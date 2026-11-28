@@ -61,4 +61,16 @@ check("the Control Tower and the admin menu lead to it", () => {
   assert.doesNotMatch(tower, /"Foundation"|Phase 13/);
 });
 
+check("Antigravity is an external, admin-only launcher with honest connection status", () => {
+  const start = page.indexOf('title="Google Antigravity"');
+  const end = page.indexOf("{!snapshot.databaseAvailable", start);
+  assert.ok(start > page.indexOf("await requireAdminAccess()") && end > start);
+  const card = page.slice(start, end);
+  assert.match(card, /External connection not verified/);
+  assert.match(card, /Connexion externe non vérifiée/);
+  assert.ok(card.includes('href="https://antigravity.google.com/" target="_blank" rel="noopener noreferrer"'));
+  assert.ok(card.includes('href="https://antigravity.google/docs/remote-control/" target="_blank" rel="noopener noreferrer"'));
+  assert.doesNotMatch(card, /onClick=|fetch\(|<form|<iframe|process\.env/);
+});
+
 console.log(`${passed} AI Control Center checks passed`);
