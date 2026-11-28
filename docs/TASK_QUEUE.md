@@ -1,5 +1,8 @@
 # TAKATAK V1 — Executable Task Queue
 
+Signed GPT-6.2 @ ChatGPT · 2026-11-28 · Google Antigravity remote control: admin-only external launcher in /dashboard/admin/ai, FR/EN, fixed official HTTPS links and honest unverified status; existing admin CI test extended. Baseline 8f7cf669fedf4e7c294dc385615f99687bf561e2. Setup/revocation and acceptance: docs/ANTIGRAVITY_REMOTE_CONTROL.md. No installation, OAuth, billing, remote host, Coolify or production change. Next: exact-head CI, review and release gate, then isolated developer host or eligible Google-managed project and S25 authenticated smoke. No live claim.
+
+
 ## Safe work cycle
 Review current main, AGENTS, WORKLOG, active PRs and foodhubca#105 before changing files. Respect active Social/Studio ownership. Reconcile reviewed changes on a separate branch, preserve newer source and all agent notes, run focused and complete CI, merge only the reviewed tested revision, then verify the actual runtime SHA and readiness. Leave signed before/during/after GitHub and Drive notes.
 
