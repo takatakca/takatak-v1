@@ -147,6 +147,34 @@ export default async function AiControlCenterPage() {
         }
       />
 
+      <Card>
+        <CardHeader
+          title="Google Antigravity"
+          subtitle={fr ? "Développement à distance · accès externe pour les administrateurs" : "Remote development · external access for administrators"}
+        />
+        <CardBody className="space-y-3">
+          <Badge tone="neutral">{fr ? "Connexion externe non vérifiée" : "External connection not verified"}</Badge>
+          <p className="text-sm text-slate-600">
+            {fr
+              ? "Ouvrez le tableau de bord officiel de Google sur votre téléphone ou ordinateur. Utilisez un agent distant admissible ou une machine de développement isolée déjà connectée à votre compte Google."
+              : "Open the official Google dashboard on your phone or computer. Use an eligible remote agent or an isolated development machine already connected to your Google account."}
+          </p>
+          <p className="text-xs text-slate-500">
+            {fr
+              ? "TAKATAK ne transmet aucun jeton, identifiant client ni commande. La connexion, les autorisations et les frais éventuels sont gérés séparément par Google."
+              : "TAKATAK sends no tokens, customer identifiers or commands. Sign-in, permissions and any charges are managed separately by Google."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <a href="https://antigravity.google.com/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+              {fr ? "Ouvrir Antigravity" : "Open Antigravity"} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </a>
+            <a href="https://antigravity.google/docs/remote-control/" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-blue-300">
+              {fr ? "Configuration officielle" : "Official setup"}
+            </a>
+          </div>
+        </CardBody>
+      </Card>
+
       {!snapshot.databaseAvailable ? (
         <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {fr
