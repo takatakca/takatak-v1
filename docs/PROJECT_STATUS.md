@@ -1,5 +1,8 @@
 # TAKATAK V1 — Project Status
 
+Signed GPT-6.2 @ ChatGPT · 2026-11-28 · Google Antigravity remote control: admin-only external launcher in /dashboard/admin/ai, FR/EN, fixed official HTTPS links and honest unverified status; existing admin CI test extended. Baseline 8f7cf669fedf4e7c294dc385615f99687bf561e2. Setup/revocation and acceptance: docs/ANTIGRAVITY_REMOTE_CONTROL.md. No installation, OAuth, billing, remote host, Coolify or production change. Next: exact-head CI, review and release gate, then isolated developer host or eligible Google-managed project and S25 authenticated smoke. No live claim.
+
+
 Guardian checkpoint — 2026-11-07T20:43Z. Production apex `takatak.ca` on 209.145.49.63 answered ready with database and Supabase ok at SHA `6488d57e24885011034ff95b3578646f39d86ce6`. The GitHub production workflow stayed skipped; native Coolify is what served that SHA. `www.takatak.ca` is not a working entry. Signed: TAKATAK GUARDIAN.
 
 ## Source of truth
