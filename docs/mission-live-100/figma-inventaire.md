@@ -1,1 +1,33 @@
-IyBGSUdNQSDigJQgaW52ZW50YWlyZSBjb21wbGV0ICgyMDI2LTExLTI4KQoKT3JkcmUgZGUgTWF0dCAoMjAyNi0xMS0yOCAwNzowOOKAkzA3OjExIEVTVCkgOiB1dGlsaXNlciBsZSBGaWdtYSBQcm8gYXUgbWF4aW11bSBwb3VyIGNvbXBsw6l0ZXIgbGVzIHNjcmVlbnMgZGUgVE9VUyBzZXMgcHJvamV0cyDDoCAxMDAgJSwgbm90w6lzIGRhbnMgR2l0SHViIGV0IEdvb2dsZSBEcml2ZSwgYXZhbnQgbCdleHBpcmF0aW9uLgoKIyMgQ29tcHRlCi0gVEFLQVRBSy5DQSDigJQgdGFrYXRhay5jYUBnbWFpbC5jb20g4oCUIMOpcXVpcGUgwqsgdGFrYXRhayBjYSdzIHRlYW0gwrsgKGlkIDE0OTAyNjU3OTc1MDI2NDIzNjQpLCBwbGFuIFByb2Zlc3Npb25hbCAoUHJvKSwgMSBzacOoZ2UgRnVsbCwgYWRtaW4uCi0gKipSZW5vdXZlbGxlbWVudCBQcm8gOiA3IGTDqWNlbWJyZSAyMDI2KiogKDI3ICQvbW9pcyA7IHByb2NoYWluZSBmYWN0dXJlIGxlIDcgZMOpYy4gOyAwIGNyw6lkaXQgSUEgcGF5w6kpLiDDiWNow6lhbmNlIGRlIHRyYXZhaWwgOiB0b3V0IGZpbmFsaXNlciBhdmFudCBsZSAyMDI2LTEyLTA3LgotIENvbm5leGlvbiB3ZWIgOiBHb29nbGUgc2V1bGVtZW50IChsZSBjb3VycmllbC9tb3QgZGUgcGFzc2UgZXN0IHJlZnVzw6kgcGFyIEZpZ21hIDogwqsgTG9nIGluIHdpdGggR29vZ2xlIG9yIHJlc2V0IHBhc3N3b3JkIMK7KSDigJQgY29uZmlybcOpIHBhciBNYXR0IDIwMjYtMTEtMjggMDc6MTUuCgojIyBQcm9qZXQgZCfDqXF1aXBlICgxIHNldWwgcHJvamV0IDogwqsgVGVhbSBwcm9qZWN0IMK7LCBkb3NzaWVyIDM2MjgzMjQwMCkKMS4gKipVbnRpdGxlZCoqIOKAlCBEZXNpZ24g4oCUIG1vZGlmacOpIGlsIHkgYSB+MSBhbiDigJQgY2zDqSBgZ29raGg2aXExUFhVUFo2eDMzTzd5VWAKMi4gKip0YWthdGFrIGNhJ3MgdGVhbSBsaWJyYXJ5Kiog4oCUIERlc2lnbiAoYmlibGlvdGjDqHF1ZSkg4oCUIG1vZGlmacOpIGlsIHkgYSB+MiBhbnMg4oCUIGNsw6kgYGx1Z3RCd2JXRFNmYmRWcWVRRUt6dzZgCgojIyBEcmFmdHMgKDggZmljaGllcnMpCjEuICoqVGFrYVRhayBNYXJrZXRwbGFjZSAoQ29weSkqKiDigJQgRGVzaWduIOKAlCBtb2RpZmnDqSBpbCB5IGEgMTAgam91cnMg4oCUIGNsw6kgYEtXMFZHTlRKZXNNdzdUeUdyWmtjc0lgIOKGkCBjb3BpZSByw6ljZW50ZSwgc291cyBsZSBjb250csO0bGUgZHUgY29tcHRlCjIuICoqVEFLQVRBSyBPRkZJQ0lBTCDigJQgRGFzaGJvYXJkIE1vY2t1cHMqKiDigJQgRGVzaWduIOKAlCBtb2RpZmnDqSBpbCB5IGEgMyBtb2lzIOKAlCBjbMOpIGBObVVrWHR2cUdGZlF4R3lKc01tUmdwYAozLiAqKlRha2FUYWsgTWFya2V0cGxhY2UgKENvcHkpKiog4oCUIERlc2lnbiDigJQgbW9kaWZpw6kgaWwgeSBhIH4xIGFuIOKAlCBjbMOpIGBRcUdJUlhYZG5UalExd1ZXTzVmZDViYCAodmllaWxsZSBjb3BpZSkKNC4gKiptLnllbHAuY29tKiog4oCUIERlc2lnbiDigJQgbW9kaWZpw6kgaWwgeSBhIH4xIGFuIOKAlCBjbMOpIGBRa3d1d01sQjhrVTBKemNPZE1YNExwYCAocsOpZsOpcmVuY2UgWWVscCDigJQgc3BlYyBRTUFQUykKNS4gKipUaW5kZXIgTW9iaWxlIEFwcCAoQ29tbXVuaXR5KSoqIOKAlCBEZXNpZ24g4oCUIGNsw6kgYDZCY2NmaVVYc2NDUXBBc3Z5d0JGWElgIChmaWNoaWVyIGNvbW11bmF1dGFpcmUpCjYuICoqVGluZGVyIEZ1bGwgVUkgS2l0IEVkaXRhYmxlIChDb21tdW5pdHkpKiog4oCUIERlc2lnbiDigJQgY2zDqSBgZ3hPZ0dGdm5URTcza01EZ1VTVXFySGAgKGZpY2hpZXIgY29tbXVuYXV0YWlyZSkKNy4gKipGaWdKYW0gYmFzaWNzKiog4oCUIEZpZ0phbSDigJQgY2zDqSBgQVdPT3RVSk9uUU1pQzBwTjJMYWhrV2AgKHR1dG9yaWVsKQo4LiAqKkZpZ21hIGJhc2ljcyoqIOKAlCBEZXNpZ24g4oCUIGNsw6kgYFdJYkplTm96dE5XN1VwbFk3V3VPcWZgICh0dXRvcmllbCkKCiMjIFBhcnRhZ8OpIGF2ZWMgbGUgY29tcHRlIChob3JzIMOpcXVpcGUpCi0gKipUYWthVGFrIE1hcmtldHBsYWNlKiogKG9yaWdpbmFsLCBwYXJ0YWfDqSBwYXIgwqsgZmFsYWtzaGVyIMK7KSDigJQgRGVzaWduIOKAlCBtb2RpZmnDqSBpbCB5IGEgMTAgam91cnMg4oCUIGNsw6kgYGVrYnRsNjlpUE5XaThDOVVGNmgyM2JgLiBMZXMgZGV1eCDCqyAoQ29weSkgwrsgZGVzIERyYWZ0cyBlbiBzb250IGRlcyBjb3BpZXMuCgojIyBDb3JiZWlsbGUgKG5vbiB0b3VjaMOpZSkKLSDCqyBVbnRpdGxlZCDCuyAoRGVzaWduLCBtaXMgw6AgbGEgY29yYmVpbGxlIGlsIHkgYSAxMCBtb2lzKSA7IMKrIFVudGl0bGVkIMK7IChTbGlkZXMsIGlsIHkgYSAxIGFuIOKAlCBzZXVsIGZpY2hpZXIgU2xpZGVzIGR1IGNvbXB0ZSkuCgojIyBUb3RhdXgKMTEgZmljaGllcnMgZGlzdGluY3RzICgyIHByb2pldCBkJ8OpcXVpcGUgKyA4IERyYWZ0cyArIDEgcGFydGFnw6kpLCAzIHZ1ZXMgcHJvdG90eXBlcy4gSW52ZW50YWlyZSBlbiBsZWN0dXJlIHNldWxlLCByaWVuIG1vZGlmacOpIChwYXNzZSBuYXZpZ2F0ZXVyIDA3OjEx4oCTMDc6MjIgRVNULCAyMDI2LTExLTI4KS4KCuKAlCBUYWt0YWsK
+# FIGMA — inventaire complet (2026-11-28)
+
+Ordre de Matt (2026-11-28 07:08–07:11 EST) : utiliser le Figma Pro au maximum pour compléter les screens de TOUS ses projets à 100 %, notés dans GitHub et Google Drive, avant l'expiration.
+
+## Compte
+- TAKATAK.CA — takatak.ca@gmail.com — équipe « takatak ca's team » (id 1490265797502642364), plan Professional (Pro), 1 siège Full, admin.
+- **Renouvellement Pro : 7 décembre 2026** (27 $/mois ; prochaine facture le 7 déc. ; 0 crédit IA payé). Échéance de travail : tout finaliser avant le 2026-12-07.
+- Connexion web : Google seulement (le courriel/mot de passe est refusé par Figma : « Log in with Google or reset password ») — confirmé par Matt 2026-11-28 07:15.
+
+## Projet d'équipe (1 seul projet : « Team project », dossier 362832400)
+1. **Untitled** — Design — modifié il y a ~1 an — clé `gokhh6iq1PXUPZ6x33O7yU`
+2. **takatak ca's team library** — Design (bibliothèque) — modifié il y a ~2 ans — clé `lugtBwbWDSfbdVqeQEKzw6`
+
+## Drafts (8 fichiers)
+1. **TakaTak Marketplace (Copy)** — Design — modifié il y a 10 jours — clé `KW0VGNTJesMw7TyGrZkcsI` ← copie récente, sous le contrôle du compte
+2. **TAKATAK OFFICIAL — Dashboard Mockups** — Design — modifié il y a 3 mois — clé `NmUkXtvqGFfQxGyJsMmRgp`
+3. **TakaTak Marketplace (Copy)** — Design — modifié il y a ~1 an — clé `QqGIRXXdnTjQ1wVWO5fd5b` (vieille copie)
+4. **m.yelp.com** — Design — modifié il y a ~1 an — clé `QkwuwMlB8kU0JzcOdMX4Lp` (référence Yelp — spec QMAPS)
+5. **Tinder Mobile App (Community)** — Design — clé `6BccfiUXscCQpAsvywBFXI` (fichier communautaire)
+6. **Tinder Full UI Kit Editable (Community)** — Design — clé `gxOgGFvnTE73kMDgUSUqrH` (fichier communautaire)
+7. **FigJam basics** — FigJam — clé `AWOOtUJOnQMiC0pN2LahkW` (tutoriel)
+8. **Figma basics** — Design — clé `WIbJeNoztNW7UplY7WuOqf` (tutoriel)
+
+## Partagé avec le compte (hors équipe)
+- **TakaTak Marketplace** (original, partagé par « falaksher ») — Design — modifié il y a 10 jours — clé `ekbtl69iPNWi8C9UF6h23b`. Les deux « (Copy) » des Drafts en sont des copies.
+
+## Corbeille (non touchée)
+- « Untitled » (Design, mis à la corbeille il y a 10 mois) ; « Untitled » (Slides, il y a 1 an — seul fichier Slides du compte).
+
+## Totaux
+11 fichiers distincts (2 projet d'équipe + 8 Drafts + 1 partagé), 3 vues prototypes. Inventaire en lecture seule, rien modifié (passe navigateur 07:11–07:22 EST, 2026-11-28).
+
+— Taktak
