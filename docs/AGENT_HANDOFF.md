@@ -1,3 +1,9 @@
+# Antigravity — mobile development handoff
+
+Signed GPT-6.2 @ ChatGPT · 2026-11-28 · Google Antigravity remote control: admin-only external launcher in /dashboard/admin/ai, FR/EN, fixed official HTTPS links and honest unverified status; existing admin CI test extended. Baseline 8f7cf669fedf4e7c294dc385615f99687bf561e2. Setup/revocation and acceptance: docs/ANTIGRAVITY_REMOTE_CONTROL.md. No installation, OAuth, billing, remote host, Coolify or production change. Next: exact-head CI, review and release gate, then isolated developer host or eligible Google-managed project and S25 authenticated smoke. No live claim.
+
+---
+
 # AI File Organizer — new native human filing inbox — 2026-11-16
 Signed GPT-6 @ ChatGPT. Source baseline main c6b6bbcd88e0620d8817f633580162456fb64b68 after filing ledger PR #331 exact CI 43810954025 SUCCESS. Branch feat/ai-file-organizer-native-inbox-20261116 adds `src/components/studio/organizer-filing-inbox.tsx`, attached to existing Studio organizer manager-only settings, with manual propose/approve/change/reject/undo. Modification uses strict new `change_destination` decision input, server-side current consent+paid entitlement+owner/project/source/version checks, revision compare-and-swap and transaction-bound audit; no file-content movement/provider calls. Authorized managers losing subscription still may reject pending and undo approved metadata through read-only history view. Added Node SSR FR/EN & tenant option QA, pure input QA, and disposable PostgreSQL retarget/tenant tests. CI pending; no hosted migrations, AI provider, private object bucket or paid checkout; feature flag remains OFF. Owner explicitly requested only real TAKATAK production work, not another environment. Next: run exact-head CI, review and merge only if green, separate protected production backup/schema review, actual signed-in A/B smoke and served SHA proof. Do not claim LIVE.
 
