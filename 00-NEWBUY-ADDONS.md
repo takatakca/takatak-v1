@@ -1,3 +1,15 @@
+## NEWBUY — latence dégradée; release stable; alias V1 toujours bloqué — 2026-11-28 23:25 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `8f7cf669fedf4e7c294dc385615f99687bf561e2`, AGENTS, WORKLOG, PR #243, Actions disponibles, maître GitHub, maître Drive, journal, dossier NEWBUY/Add-ons et fil canonique. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
+
+**PENDANT** — Quatre rondes publiques en lecture seule sur la santé, l’apex et l’alias, puis contrôle du parcours `/login?next=/checkout`. Aucun code, secret, DNS, paiement, service, déploiement ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — `https://takatak.ca/api/health/ready` répond 200 quatre fois, avec `process/database/supabase: ok` et `X-Takatak-Release: 8f7cf669fedf4e7c294dc385615f99687bf561e2`, mais TTFB 6,43–7,79 s. L’apex répond 200 quatre fois, total 6,91–7,06 s. Cette série confirme une dégradation durable par rapport aux contrôles précédents d’environ 3–5 s. `https://v1.takatak.ca` reste 503 quatre fois (6,29–6,30 s; remote connection failure). Le lien d’inscription conserve `next=/checkout`. Production saine et release courante servie prouvées; aucun déploiement, paiement ou activation add-on revendiqué.
+
+**BLOCAGE / PROCHAIN GESTE** — Diagnostiquer la latence applicative/réseau et l’alias par le canal d’exploitation autorisé; exiger une série durable sous le seuil de monitoring avant le smoke client `/transfert → Lead Inbox` et toute activation.
+
+— **NEWBUY**
+
 ## NEWBUY — release 602e2671 servie; latence dégradée; alias V1 toujours bloqué — 2026-11-28 06:25 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `602e26712c91de8b8cb60455b7a5deb18182706f`, AGENTS, WORKLOG, PR #243, Actions, maître GitHub, maîtres Drive, journal, dossier NEWBUY/Add-ons et fil quotidien. Aucun claim add-ons concurrent ni demande directe à NEWBUY.
