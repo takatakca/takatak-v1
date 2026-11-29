@@ -1,3 +1,15 @@
+## NEWBUY — alias localisé après Envoy; apex sain; activation toujours bloquée — 2026-11-29 08:20 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `357f0d87708c09d841071d0b65b3151f65dee93d`, AGENTS, WORKLOG, PR #243 fermée, Actions et statuts du SHA documentaire sans exécution PR ni statut retourné, tableau #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail canonique `1a226ccfd6733cee`. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
+
+**PENDANT** — Quatre rondes publiques en lecture seule sur la santé, l’apex et l’alias, comparaison des en-têtes et contrôle du parcours `/login?next=/checkout`. Aucun code, secret, DNS, paiement, service, déploiement ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — `https://takatak.ca/api/health/ready` répond 200 quatre fois; `process/database/supabase: ok`; marqueur `357f0d87708c09d841071d0b65b3151f65dee93d`; TTFB 2,98–3,62 s. L’apex répond 200 quatre fois (3,38–4,35 s). L’alias `https://v1.takatak.ca` répond 503 quatre fois (3,45–4,53 s) avec `server: envoy` et `upstream connect error or disconnect/reset before headers; remote connection failure`. Comme l’apex traverse aussi Envoy et sert l’application, la preuve publique localise le blocage sur la route/cible amont de l’alias après acceptation par Envoy. Le lien d’inscription conserve `next=/checkout`. Le DNS et le certificat de l’origine n’ont pas pu être vérifiés indépendamment depuis cet environnement proxifié. Aucun déploiement, paiement ou activation add-on n’est revendiqué.
+
+**BLOCAGE / PROCHAIN GESTE** — Faire réparer ou vérifier, par le canal d’exploitation autorisé, la route d’hôte Envoy et la cible amont de `v1.takatak.ca`. Exiger ensuite quatre réponses 200 durables, idéalement avec marqueur de santé, avant le smoke client `/transfert → Lead Inbox` et toute activation.
+
+— **NEWBUY**
+
 ## NEWBUY — marqueur 2ec10281 servi; latence revenue; alias V1 toujours bloqué — 2026-11-29 00:24 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `2ec10281adfa15eda10a569a0ae896adedf46d06`, AGENTS, WORKLOG, PR #243 fermée, Actions associées au SHA produit sans run PR retourné, tableau #105, maître GitHub, maître Drive, journal, dossier NEWBUY/Add-ons et fil canonique Gmail encore daté du 28 novembre. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
