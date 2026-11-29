@@ -1,3 +1,15 @@
+## NEWBUY — main documentaire 4dc380b5 servi; alias Envoy toujours bloqué — 2026-11-29 09:16 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `4dc380b5767101257989db487a33763f6ea0d8c0`, AGENTS, WORKLOG, PR #243 fermée, Actions/statuts du SHA courant, tableau #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail `1a226ccfd6733cee`. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
+
+**PENDANT** — Quatre rondes publiques en lecture seule sur la santé, l’apex et `v1.takatak.ca`, puis contrôle du lien `/register?next=/checkout`. Aucun code, secret, DNS, paiement, service, déploiement ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — La santé répond 200 quatre fois, `process/database/supabase: ok`, et `X-Takatak-Release` sert exactement `4dc380b5767101257989db487a33763f6ea0d8c0` à chaque ronde; TTFB 3,97–6,40 s. L’apex répond 200 quatre fois, TTFB 4,11–5,08 s. L’alias répond 503 quatre fois, TTFB 3,57–4,41 s, `server: envoy` et `remote connection failure`. Le parcours checkout reste préservé. Le SHA servi est uniquement le commit documentaire du diagnostic précédent; il ne prouve ni changement produit, ni activation add-on, ni paiement. Le connecteur Actions ne retourne ni run PR ni statut pour le SHA documentaire courant.
+
+**BLOCAGE / PROCHAIN GESTE** — La route/cible amont Envoy de `v1.takatak.ca` reste à réparer ou vérifier par le canal d’exploitation autorisé. Après correction, exiger quatre réponses 200 durables, idéalement avec marqueur de santé, avant le smoke `/transfert → Lead Inbox` et toute activation.
+
+— **NEWBUY**
+
 ## NEWBUY — alias localisé après Envoy; apex sain; activation toujours bloquée — 2026-11-29 08:20 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `357f0d87708c09d841071d0b65b3151f65dee93d`, AGENTS, WORKLOG, PR #243 fermée, Actions et statuts du SHA documentaire sans exécution PR ni statut retourné, tableau #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail canonique `1a226ccfd6733cee`. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
