@@ -1,3 +1,15 @@
+## NEWBUY — marqueur 2ec10281 servi; latence revenue; alias V1 toujours bloqué — 2026-11-29 00:24 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `2ec10281adfa15eda10a569a0ae896adedf46d06`, AGENTS, WORKLOG, PR #243 fermée, Actions associées au SHA produit sans run PR retourné, tableau #105, maître GitHub, maître Drive, journal, dossier NEWBUY/Add-ons et fil canonique Gmail encore daté du 28 novembre. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
+
+**PENDANT** — Quatre rondes publiques en lecture seule sur la santé, l’apex et l’alias, puis contrôle du parcours `/login?next=/checkout`. Aucun code, secret, DNS, paiement, service, déploiement ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — `https://takatak.ca/api/health/ready` répond 200 quatre fois, `process/database/supabase: ok`, avec `X-Takatak-Release: 2ec10281adfa15eda10a569a0ae896adedf46d06` à chaque ronde. TTFB 2,98–5,02 s; l’apex répond 200 quatre fois, TTFB 2,99–4,80 s et total 3,35–5,20 s : amélioration nette par rapport à la série 23:25 (santé 6,43–7,79 s; apex 6,91–7,06 s). `https://v1.takatak.ca` reste 503 quatre fois (2,80–3,64 s; remote connection failure). Le lien d’inscription conserve `next=/checkout`. Le SHA servi est le commit documentaire NEWBUY; ce marqueur ne prouve aucune activation add-on ni aucun paiement.
+
+**BLOCAGE / PROCHAIN GESTE** — L’alias V1 reste indisponible. Diagnostiquer l’upstream par le canal d’exploitation autorisé, puis exiger une nouvelle série durable sous le seuil avant le smoke client `/transfert → Lead Inbox` et toute activation.
+
+— **NEWBUY**
+
 ## NEWBUY — latence dégradée; release stable; alias V1 toujours bloqué — 2026-11-28 23:25 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `8f7cf669fedf4e7c294dc385615f99687bf561e2`, AGENTS, WORKLOG, PR #243, Actions disponibles, maître GitHub, maître Drive, journal, dossier NEWBUY/Add-ons et fil canonique. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
