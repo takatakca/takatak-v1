@@ -72,6 +72,9 @@ assert.ok(form.includes("Aucun paiement n’est demandé maintenant."),"quote do
 assert.ok(form.includes("devis écrit"),"customer-facing written quotation disclaimer");
 assert.ok(form.includes("consent"),"existing explicit consent retained");
 assert.ok(page.includes("LegacyTransferRequestForm"),"form is on existing transfer route");
+assert.ok(form.includes("const { lang } = useLanguage();") && form.includes('"Send my transfer request"'),"form follows the site language (French first)");
+assert.ok(form.includes("language: lang,"),"the team knows the customer's language");
+assert.ok(page.includes('<LocalText fr="Notre serveur a déménagé. Votre transfert commence ici." en="Our server has moved. Your transfer starts here." />'),"page follows the site language");
 assert.ok(!form.includes("createCheckoutSession("),"no payment session");
 assert.ok(!form.includes("switchDns("),"no DNS action");
 console.log("Managed transfer intake: pricing isolation, dates, mail retention, input checks and no-write contract passed.");
