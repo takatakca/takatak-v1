@@ -10,6 +10,7 @@ import { normalizeEmail, validateEmail } from "@/lib/auth/registration-validatio
 import { formatAuthErrorMessage, parseAuthResponse } from "@/lib/auth/parse-auth-response";
 import { sanitizeNextPath } from "@/lib/security/safe-redirect";
 import { useLanguage } from "@/lib/website/use-language";
+import { authMessageFr } from "@/lib/auth/auth-messages-fr";
 
 type Mode = "login" | "register";
 
@@ -169,7 +170,7 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
         </p>
       )}
 
-      {error ? <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200">{fr ? authMessageFr(error) : error}</p> : null}
     </div>
   );
 }

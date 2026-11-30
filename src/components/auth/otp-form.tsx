@@ -18,6 +18,7 @@ import {
   parseAuthResponse,
 } from "@/lib/auth/parse-auth-response";
 import { useLanguage } from "@/lib/website/use-language";
+import { authMessageFr } from "@/lib/auth/auth-messages-fr";
 
 export function OtpForm() {
   // Public page: the visitor's site language (French first for French browsers).
@@ -478,7 +479,7 @@ export function OtpForm() {
             role="alert"
             className="rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200"
           >
-            {error}
+            {fr ? authMessageFr(error) : error}
           </p>
         ) : null}
 
@@ -571,7 +572,7 @@ export function OtpForm() {
           role="alert"
           className="rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200"
         >
-          {error}
+          {fr ? authMessageFr(error) : error}
         </p>
       ) : null}
 

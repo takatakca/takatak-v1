@@ -7,6 +7,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { AuthText } from "../src/components/auth/auth-text";
+import { authMessageFr } from "../src/lib/auth/auth-messages-fr";
 import { SignupPromoPanel } from "../src/components/website/promotions/SignupPromoPanel";
 import { LanguageProvider } from "../src/lib/website/use-language";
 
@@ -62,6 +63,18 @@ check("with ?lang= in the address, the server writes only that language", () => 
   for (const path of ["src/app/(website)/login/page.tsx", "src/app/(website)/register/page.tsx", "src/app/(website)/otp/page.tsx"]) {
     assert.doesNotMatch(read(path), /<AuthText/, path);
   }
+});
+
+check("sign-in error messages are shown in French, with the support reference kept", () => {
+  assert.equal(authMessageFr("Enter a valid email address."), "Entrez une adresse courriel valide.");
+  assert.equal(authMessageFr("That code has expired. Request a new one."), "Ce code a expiré. Demandez-en un nouveau.");
+  assert.equal(
+    authMessageFr("The verification service is temporarily unavailable. (Reference: AUTH-1234)"),
+    "Le service de vérification est temporairement indisponible. (Référence : AUTH-1234)",
+  );
+  assert.equal(authMessageFr("Something new"), "Something new", "unknown messages are shown as they are");
+  assert.match(read("src/components/auth/email-google-auth-form.tsx"), /\{fr \? authMessageFr\(error\) : error\}/);
+  assert.equal((read("src/components/auth/otp-form.tsx").match(/\{fr \? authMessageFr\(error\) : error\}/g) ?? []).length, 2);
 });
 
 check("an explicit ?lang= sets the server language on the sign-in pages", () => {

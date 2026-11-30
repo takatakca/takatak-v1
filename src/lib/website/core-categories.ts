@@ -409,7 +409,8 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
       ),
     },
     from: { amount: plan.social_essential_1.displayMonthlyCad, cadence: "monthly", prefixKey: "cat.fromPlans" },
-    primary: { labelKey: "cat.social.cta", to: "/register" },
+    // The chosen service stays on the sign-up page, then the plans open.
+    primary: { labelKey: "cat.social.cta", to: "/register?plan=social&next=%2Fdashboard%2Fbilling" },
     secondary: { labelKey: "cat.social.cta2", to: "/dashboard/billing" },
   },
   {
@@ -535,7 +536,7 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
     faqs: 4,
     pricing: { kind: "quote" },
     from: "quote",
-    primary: { labelKey: "cat.billing.cta", to: "/register" },
+    primary: { labelKey: "cat.billing.cta", to: "/register?plan=billing" },
     secondary: { labelKey: "cat.billing.cta2", to: "/marketplace/post-project" },
   },
   {
