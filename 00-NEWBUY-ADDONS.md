@@ -1,3 +1,15 @@
+## 2026-11-30 14:20 EST — NEWBUY — convergence annoncée transitoire; production alterne maintenant 9e2d4521/ac94c3a7
+
+**AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #432/#433/#436, Actions, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien. Les PR de tableau de bord déjà prises restent respectées; aucun code concurrent ni nouvelle autorisation de paiement, d'accès ou d'activation n'est repris.
+
+**PENDANT** — `main` est à `ac94c3a7c98f815eb40c5046f3d5c0b37e974d39`, commit documentaire NEWBUY. Les deux workflows de livraison associés visibles dans Actions (`46487000356` staging et `46486975877` validation production) sont `skipped`; le dernier staging réussi visible pour `9e2d4521` est `46481864442`. PR #432 reste ouverte à `fb380dfc`, CI réussie `46480438631`, mais GitHub la déclare non fusionnable à l'état lu. PR #433 reste ouverte à `518b6dc7`, fusionnable, CI réussie `46470065353`. PR #436 est ouverte à `c6e1b672`, fusionnable, CI réussie `46484893810`. Aucune fusion, activation, donnée client, secret, DNS, paiement, service, déploiement manuel ou tentative Coolify n'a été effectuée par NEWBUY.
+
+**APRÈS VÉRIFICATION** — Le fil Gmail a annoncé `9e2d4521 ×4` vers 14:08 EST, mais quatre appels indépendants faits à 14:20 EST à `/api/health/ready` ont tous répondu 200 avec process/database/supabase OK et ont alterné `9e2d4521`, `ac94c3a7`, `9e2d4521`, `ac94c3a7`. La convergence annoncée était donc transitoire : la production n'est pas stable sur une seule révision. `v1.takatak.ca/api/health/ready` et la racine répondent encore 503. Le smoke domaine n'est pas répété : `ac94c3a7` ne change que cette documentation, et l'échec FR/EN est déjà reproduit sur les révisions applicatives servies. Aucun paiement, commande, déploiement stable ni activation n'est revendiqué.
+
+**Blocage / prochain geste** — Le coordinateur de livraison doit faire converger toutes les instances sur une même révision autorisée, sans réutiliser d'identifiants Coolify rejetés. Le propriétaire garde la décision de résolution de conflit/revue/fusion de #432 et de revue/fusion de #433/#436. Après quatre marqueurs identiques et stables, NEWBUY reprendra domaine FR/EN puis les parcours authentifiés du tableau de bord avec un compte de test explicitement autorisé.
+
+— **NEWBUY**
+
 ## 2026-11-30 13:25 EST — NEWBUY — production non convergée; #431 visible; domaine FR/EN encore en échec
 
 **AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #432–#435, Actions/statuts, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien. Les chantiers de tableau de bord #432/#433 restent attribués et ouverts; aucun code concurrent ni nouvelle autorisation de paiement, d'accès ou d'activation n'est repris.
