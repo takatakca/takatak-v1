@@ -90,6 +90,8 @@ check("a plan chosen on the site stays chosen on /checkout", () => {
   assert.match(plans, /planIdForChoice\(readSelection\(\)\?\.hostingPlan\)/);
   assert.match(plans, /chosen=\{plan\.id === chosenId\}/);
   assert.match(plans, /"Votre choix"/);
+  assert.match(plans, /const widgetLocale = lang === "fr" \? "fr-CA" : "en";/, "French price format for French visitors");
+  assert.doesNotMatch(plans, /locale="en"/);
 });
 
 check("site hosting prices are the billing prices (monthly, CAD)", () => {

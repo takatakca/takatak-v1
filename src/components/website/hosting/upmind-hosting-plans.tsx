@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { UpmindScripts } from "@/components/website/domain/upmind-scripts";
 import { HostingRequestFallback } from "@/components/website/hosting/HostingRequestFallback";
@@ -28,6 +28,9 @@ function UpmindPlanCard({
   chosen?: boolean;
 }) {
   const { lang } = useLanguage();
+  // French visitors get French price formatting ("35,95 $"); the widget keeps
+  // its own English labels.
+  const widgetLocale = lang === "fr" ? "fr-CA" : "en";
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +40,7 @@ function UpmindPlanCard({
     }
 
     element.setAttribute("as", "PlanCard");
-    element.setAttribute("locale", "en");
+    element.setAttribute("locale", widgetLocale);
     element.setAttribute(
       "bind",
       JSON.stringify({
@@ -51,7 +54,7 @@ function UpmindPlanCard({
     } else {
       element.removeAttribute("client-id");
     }
-  }, [clientId, planId]);
+  }, [clientId, planId, widgetLocale]);
 
   return (
     <div
@@ -64,15 +67,18 @@ function UpmindPlanCard({
           {lang === "fr" ? "Votre choix" : "Your choice"}
         </span>
       ) : null}
-      <upm-widget
-        as="PlanCard"
-        locale="en"
-        bind={JSON.stringify({
-          id: planId,
-          currencyCode: UPMIND_CURRENCY.toLowerCase(),
-        })}
-        {...(clientId ? { "client-id": clientId } : {})}
-      />
+      {/* A new widget when the language changes: it reads its locale once. */}
+      <Fragment key={widgetLocale}>
+        <upm-widget
+          as="PlanCard"
+          locale={widgetLocale}
+          bind={JSON.stringify({
+            id: planId,
+            currencyCode: UPMIND_CURRENCY.toLowerCase(),
+          })}
+          {...(clientId ? { "client-id": clientId } : {})}
+        />
+      </Fragment>
     </div>
   );
 }
