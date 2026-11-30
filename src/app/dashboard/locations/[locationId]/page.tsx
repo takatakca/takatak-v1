@@ -19,6 +19,7 @@ import { getLocationDetailData } from "@/lib/locations/location-data";
 import type { LocationStatusValue } from "@/lib/locations/location-validation";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { isUuid } from "@/lib/validation/common";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic =
   "force-dynamic";
@@ -80,6 +81,7 @@ export default async function LocationDetailPage({
     locationId: string;
   }>;
 }) {
+  const say = await accountSay();
   const access =
     await requireWorkspacePermission(
       "manage_brands",
@@ -213,7 +215,7 @@ export default async function LocationDetailPage({
 
           <CardBody>
             <p className="text-sm leading-6 text-amber-700">
-              Choisissez une marque non archivée avant d’enregistrer les changements de cet emplacement. · Select a non-archived brand before saving changes to this location.
+              {say("Choisissez une marque non archivée avant d’enregistrer les changements de cet emplacement. · Select a non-archived brand before saving changes to this location.")}
             </p>
           </CardBody>
         </Card>

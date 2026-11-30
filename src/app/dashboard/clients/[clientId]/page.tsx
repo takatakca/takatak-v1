@@ -18,6 +18,7 @@ import { getClientDetailData } from "@/lib/clients/client-data";
 import type { ClientStatusValue } from "@/lib/clients/client-validation";
 import { requireAdminAccess } from "@/lib/security/guard";
 import { isUuid } from "@/lib/validation/common";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,7 @@ export default async function ClientDetailPage({
     clientId: string;
   }>;
 }) {
+  const say = await accountSay();
   const access = await requireAdminAccess();
   const { clientId } = await params;
 
@@ -113,7 +115,7 @@ export default async function ClientDetailPage({
             href="/dashboard/clients"
             className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
-            Retour aux espaces · Back to workspaces
+            {say("Retour aux espaces · Back to workspaces")}
           </Link>
         }
       />
@@ -168,7 +170,7 @@ export default async function ClientDetailPage({
             <CardBody className="space-y-3">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-slate-500">
-                  Statut · Status
+                  {say("Statut · Status")}
                 </span>
 
                 <StatusBadge
@@ -178,7 +180,7 @@ export default async function ClientDetailPage({
 
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-slate-500">
-                  Fuseau horaire · Timezone
+                  {say("Fuseau horaire · Timezone")}
                 </span>
 
                 <span className="text-right font-medium text-slate-700">
@@ -188,7 +190,7 @@ export default async function ClientDetailPage({
 
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-slate-500">
-                  Mis à jour · Updated
+                  {say("Mis à jour · Updated")}
                 </span>
 
                 <span className="text-right font-medium text-slate-700">
@@ -216,7 +218,7 @@ export default async function ClientDetailPage({
             <CardBody className="space-y-3">
               {client.owners.length === 0 ? (
                 <p className="text-sm text-amber-700">
-                  Aucun propriétaire n’est attribué. · No owner membership is assigned.
+                  {say("Aucun propriétaire n’est attribué. · No owner membership is assigned.")}
                 </p>
               ) : (
                 client.owners.map((owner) => (

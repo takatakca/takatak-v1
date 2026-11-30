@@ -9,6 +9,7 @@ import { getSocialShellBilling } from '@/lib/billing/social/billing-banner';
 import { SOCIAL_BILLING_HREF } from '@/lib/billing/social/billing-banner-policy';
 import { requireWorkspacePermission } from '@/lib/security/workspace-guard';
 import { getSocialAnalyticsData } from '@/lib/social/social-data';
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,7 @@ const TOTAL_LABELS: Record<string, string> = {
 };
 
 export default async function SocialAnalyticsPage() {
+  const say = await accountSay();
   const access = await requireWorkspacePermission(
     'view_social',
     '/dashboard/social/analytics',
@@ -34,17 +36,17 @@ export default async function SocialAnalyticsPage() {
   return (
     <div className="space-y-5">
       <SocialHeader
-        title="Statistiques sociales · Social Analytics"
-        subtitle="Portée, impressions, engagement, clics et abonnés de vos comptes branchés ; seuls les vrais chiffres de vos comptes paraissent ici · Only real numbers from your accounts are shown."
+        title={say("Statistiques sociales · Social Analytics")}
+        subtitle={say("Portée, impressions, engagement, clics et abonnés de vos comptes branchés ; seuls les vrais chiffres de vos comptes paraissent ici · Only real numbers from your accounts are shown.")}
       />
       {historyDays !== null ? (
         <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-          L’offre gratuite comprend {historyDays} jours d’historique · Free includes {historyDays} days of history.{' '}
+          {say(`L’offre gratuite comprend ${historyDays} jours d’historique. · Free includes ${historyDays} days of history.`)}{' '}
           <Link
             href={SOCIAL_BILLING_HREF}
             className="font-medium text-[#2a1728] underline-offset-2 hover:underline"
           >
-            Starter ouvre tout l’historique · Starter unlocks the full window
+            {say("Starter ouvre tout l’historique · Starter unlocks the full window")}
           </Link>
           .
         </p>
@@ -53,11 +55,11 @@ export default async function SocialAnalyticsPage() {
       {a.hasData ? (
         <Card>
           <CardHeader
-            title="Totaux · Totals"
+            title={say("Totaux · Totals")}
             subtitle={`${a.days} jour${a.days === 1 ? '' : 's'} de données · day records`}
             action={
               a.source === 'internal_mock' ? (
-                <Badge tone="muted">Exemple (démo locale) · Sample (local demo)</Badge>
+                <Badge tone="muted">{say("Exemple (démo locale) · Sample (local demo)")}</Badge>
               ) : null
             }
           />
@@ -68,7 +70,7 @@ export default async function SocialAnalyticsPage() {
                 className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-center"
               >
                 <p className="text-lg font-semibold text-slate-900">{v}</p>
-                <p className="text-[11px] capitalize text-slate-400">{TOTAL_LABELS[k] ?? k}</p>
+                <p className="text-[11px] capitalize text-slate-400">{say(TOTAL_LABELS[k] ?? k)}</p>
               </div>
             ))}
           </CardBody>
@@ -76,8 +78,8 @@ export default async function SocialAnalyticsPage() {
       ) : (
         <SocialEmptyState
           icon={BarChart3}
-          title="Aucune statistique pour l’instant · No analytics yet"
-          description="Les chiffres paraissent dès que vos comptes sociaux sont branchés ; branchez-les dans Réseaux sociaux ou écrivez à l’équipe · Numbers appear once your accounts are connected."
+          title={say("Aucune statistique pour l’instant · No analytics yet")}
+          description={say("Les chiffres paraissent dès que vos comptes sociaux sont branchés ; branchez-les dans Réseaux sociaux ou écrivez à l’équipe · Numbers appear once your accounts are connected.")}
         />
       )}
     </div>

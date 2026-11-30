@@ -16,11 +16,13 @@ import {
 import { getBrandDirectoryData } from "@/lib/brands/brand-data";
 import { resolveBrandSessionContextFromRequest } from "@/lib/security/brand-request";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic =
   "force-dynamic";
 
 export default async function BrandsPage() {
+  const say = await accountSay();
   const access =
     await requireWorkspacePermission(
       "manage_brands",
@@ -74,7 +76,7 @@ export default async function BrandsPage() {
             </div>
 
             <p className="mt-3 text-xs leading-5 text-slate-500">
-              Choisir « Toutes les marques » garde les vues de tout l’espace. Les marques archivées ne peuvent pas être choisies. · Selecting “All brands” keeps workspace-wide views active. Archived brands cannot be selected.
+              {say("Choisir « Toutes les marques » garde les vues de tout l’espace. Les marques archivées ne peuvent pas être choisies. · Selecting “All brands” keeps workspace-wide views active. Archived brands cannot be selected.")}
             </p>
           </CardBody>
         </Card>

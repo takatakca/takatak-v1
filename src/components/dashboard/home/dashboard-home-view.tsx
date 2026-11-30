@@ -128,7 +128,7 @@ export function DashboardHomeView({
           previous={data.kpis.reach.previous}
           series={data.kpis.reach.series}
           color="#3b82f6"
-          hint={!data.kpis.reach.available ? data.kpis.reach.hint : undefined}
+          hint={!data.kpis.reach.available ? t(data.kpis.reach.hint) : undefined}
         />
         <KpiCard
           title={t(data.kpis.engagement.label)}
@@ -136,7 +136,7 @@ export function DashboardHomeView({
           previous={data.kpis.engagement.previous}
           series={data.kpis.engagement.series}
           color="#22c55e"
-          hint={!data.kpis.engagement.available ? data.kpis.engagement.hint : undefined}
+          hint={!data.kpis.engagement.available ? t(data.kpis.engagement.hint) : undefined}
         />
         <KpiCard
           title={t(data.kpis.websiteTraffic.label)}
@@ -152,7 +152,7 @@ export function DashboardHomeView({
           previous={data.kpis.conversions.previous}
           series={data.kpis.conversions.series}
           color="#f97316"
-          hint={!data.kpis.conversions.available ? data.kpis.conversions.hint : undefined}
+          hint={!data.kpis.conversions.available ? t(data.kpis.conversions.hint) : undefined}
         />
         <article className="relative col-span-2 rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] xl:col-span-1">
           <Star className="absolute right-4 top-4 h-5 w-5 fill-amber-400 text-amber-400" />
@@ -169,8 +169,8 @@ export function DashboardHomeView({
           </div>
           <p className="mt-6 text-[11px] text-slate-400">
             {data.kpis.avgRating.reviewCount
-              ? `(${formatCompactNumber(data.kpis.avgRating.reviewCount)} reviews)`
-              : data.kpis.avgRating.hint}
+              ? `(${formatCompactNumber(data.kpis.avgRating.reviewCount)} ${language === "fr" ? "avis" : "reviews"})`
+              : t(data.kpis.avgRating.hint)}
           </p>
         </article>
       </section>
@@ -357,7 +357,7 @@ export function DashboardHomeView({
         </article>
       </section>
 
-      <p className="text-[11px] text-slate-400">{data.sourceLabel}</p>
+      <p className="text-[11px] text-slate-400">{t(data.sourceLabel)}</p>
     </div>
   );
 }

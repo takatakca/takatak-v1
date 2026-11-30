@@ -5,10 +5,12 @@ import { CONNECTOR_CATEGORY_LABELS, CONNECTOR_CATEGORY_ORDER } from "@/lib/growt
 import { getConnectorStatuses } from "@/lib/growth/status";
 import { growthFr } from "@/lib/growth/growth-fr";
 import { growthReadsFrench } from "@/lib/growth/language";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function ConnectorsPage() {
+  const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/connectors");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
@@ -19,7 +21,7 @@ export default async function ConnectorsPage() {
     <div className="space-y-6">
       <GrowthHeader
         fr={fr}
-        title="Connecteurs · Connectors"
+        title={say("Connecteurs · Connectors")}
         description="Every outside platform TAKATAK plugs into: domains, social, analytics, ads, reviews, listings, messaging, SEO, leads and payments."
       />
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">

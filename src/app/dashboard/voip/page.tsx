@@ -23,6 +23,7 @@ import { getSessionUser } from "@/lib/auth/supabase-server";
 import { SUPPORT_EMAIL } from "@/lib/website/live-chat-config";
 import { probeMimtOverview } from "@/lib/voip/mimt-client";
 import { getVoipConnectionStatus } from "@/lib/voip/voip-status";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ const SALES_HREF =
   "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Business phone (VoIP)");
 
 export default async function VoipOverviewPage() {
+  const say = await accountSay();
   const status = getVoipConnectionStatus();
   const session = await getSessionUser();
   const globalUserId = session && typeof session.id === "string" ? session.id : "";
@@ -85,12 +87,12 @@ export default async function VoipOverviewPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">Téléphone d’affaires · Business phone</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900">{say("Téléphone d’affaires · Business phone")}</h1>
             <Badge tone={notConfigured ? "warning" : "neutral"}>{status.label}</Badge>
-            <Badge tone="muted">Géré par MIMT · Managed by MIMT</Badge>
+            <Badge tone="muted">{say("Géré par MIMT · Managed by MIMT")}</Badge>
           </div>
           <p className="mt-1 text-sm leading-relaxed text-slate-500">
-            Un aperçu de votre service de téléphone d’affaires. Le service lui-même roule dans MIMT, une app télécom indépendante ; TAKATAK montre seulement ce que MIMT partage avec cet espace. · An overview of your business phone service. The phone service itself runs in MIMT, an independent telecom app; TAKATAK only shows what MIMT shares with this workspace.
+            {say("Un aperçu de votre service de téléphone d’affaires. Le service lui-même roule dans MIMT, une app télécom indépendante ; TAKATAK montre seulement ce que MIMT partage avec cet espace. · An overview of your business phone service. The phone service itself runs in MIMT, an independent telecom app; TAKATAK only shows what MIMT shares with this workspace.")}
           </p>
         </div>
       </div>
@@ -111,7 +113,7 @@ export default async function VoipOverviewPage() {
           <div className="space-y-2">
             <p className="text-sm font-semibold text-slate-900">{status.label}</p>
             <p className="text-sm text-slate-600">{status.detail}</p>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">La suite · What happens next</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{say("La suite · What happens next")}</p>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">
               {OWNER_STEPS.map((step) => (
                 <li key={step}>{step}</li>
@@ -129,7 +131,7 @@ export default async function VoipOverviewPage() {
               <CardHeader
                 title={s.title}
                 subtitle={s.subtitle}
-                action={<Badge tone="muted">Aucune donnée · No data</Badge>}
+                action={<Badge tone="muted">{say("Aucune donnée · No data")}</Badge>}
               />
               <CardBody className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-400 ring-1 ring-inset ring-slate-200">
@@ -156,8 +158,8 @@ export default async function VoipOverviewPage() {
           subtitle="A Canadian business number with calls, voicemail and forwarding, through MIMT. Tell us what you need and the team sets it up."
         />
         <CardBody className="flex flex-wrap gap-2">
-          <Button href="/services/voip">Voir les forfaits de téléphone d’affaires · See business phone plans</Button>
-          <Button href={SALES_HREF} variant="secondary">Parler aux ventes · Talk to sales</Button>
+          <Button href="/services/voip">{say("Voir les forfaits de téléphone d’affaires · See business phone plans")}</Button>
+          <Button href={SALES_HREF} variant="secondary">{say("Parler aux ventes · Talk to sales")}</Button>
         </CardBody>
       </Card>
     </div>

@@ -164,6 +164,23 @@ const ACTION_LABEL_FR: Record<string, string> = {
   monthly_report_summary: "Résumé du rapport mensuel",
 };
 
+/** Module names, French first. */
+export const TAKBOT_MODULE_FR: Record<string, string> = {
+  Social: "Réseaux sociaux",
+  Reputation: "Réputation",
+  Conversations: "Conversations",
+  Ads: "Annonces",
+  SEO: "SEO",
+  Web: "Site Web",
+  "AI Studio": "Studio IA",
+  Reports: "Rapports",
+};
+
+/** A credit action's module in the visitor's language. */
+export function takbotModuleLabel(module: string, lang: string): string {
+  return lang === "fr" ? TAKBOT_MODULE_FR[module] ?? module : module;
+}
+
 /** A credit action's name in the visitor's language. */
 export function takbotActionLabel(action: { key: string; label: string }, lang: string): string {
   return lang === "fr" ? ACTION_LABEL_FR[action.key] ?? action.label : action.label;

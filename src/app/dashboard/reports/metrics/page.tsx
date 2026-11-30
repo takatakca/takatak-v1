@@ -6,6 +6,7 @@ import { getPrisma } from "@/lib/db/prisma";
 import { monthRange } from "@/lib/growth/report";
 import { REPORT_BUILDER_SOURCE } from "@/lib/reports/monthly-builder";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ const PURPOSE =
 
 /** Metrics of the last six monthly reports, side by side. Values are the stored snapshots. */
 export default async function ReportMetricsPage() {
+  const say = await accountSay();
   const access = await requireWorkspacePermission("view_reports", "/dashboard/reports/metrics");
   const prisma = getPrisma();
   const reports = prisma
@@ -39,13 +41,13 @@ export default async function ReportMetricsPage() {
 
   return (
     <div className="space-y-5">
-      <ReportHeader title={TITLE} subtitle={PURPOSE} badges={[{ label: "Données réelles · Live data" }]} />
+      <ReportHeader title={say(TITLE)} subtitle={say(PURPOSE)} badges={[{ label: say("Données réelles · Live data") }]} />
       <Card>
         <CardHeader
-          title="Mois par mois · Month by month"
+          title={say("Mois par mois · Month by month")}
           subtitle={
             columns.length
-              ? "Chaque colonne est un rapport mensuel bâti ; refaites un mois pour mettre ses chiffres à jour · Each column is a built monthly report; rebuild a month to refresh it."
+              ? say("Chaque colonne est un rapport mensuel bâti ; refaites un mois pour mettre ses chiffres à jour · Each column is a built monthly report; rebuild a month to refresh it.")
               : undefined
           }
         />
@@ -55,7 +57,7 @@ export default async function ReportMetricsPage() {
               <table className="w-full min-w-[520px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-3 font-medium">Indicateur · Metric</th>
+                    <th className="py-2 pr-3 font-medium">{say("Indicateur · Metric")}</th>
                     {columns.map((report) => (
                       <th key={report.id} className="py-2 pr-3 text-right font-medium">{monthRange(monthKey(report.periodStart)).label}</th>
                     ))}
@@ -64,7 +66,7 @@ export default async function ReportMetricsPage() {
                 <tbody>
                   {[...rows.entries()].map(([key, row]) => (
                     <tr key={key} className="border-b border-slate-100 last:border-0">
-                      <td className="py-2 pr-3 text-slate-700">{row.label}</td>
+                      <td className="py-2 pr-3 text-slate-700">{say(row.label)}</td>
                       {columns.map((report) => {
                         const metric = report.metrics.find((m) => m.key === key);
                         return (
@@ -80,9 +82,9 @@ export default async function ReportMetricsPage() {
             </div>
           ) : (
             <p className="text-sm text-slate-600">
-              Aucun rapport mensuel pour le moment · No monthly report yet.{" "}
+              {say("Aucun rapport mensuel pour le moment · No monthly report yet.")}{" "}
               <Link href="/dashboard/reports/builder" className="font-semibold text-emerald-700 hover:underline">
-                Bâtir un rapport · Build a report
+                {say("Bâtir un rapport · Build a report")}
               </Link>
             </p>
           )}

@@ -4,10 +4,12 @@ import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
 import { GrowthReportView } from "@/components/growth/growth-report-view";
 import { getGrowthReport, monthRange, previousMonth } from "@/lib/growth/report";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function GrowthReportPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+  const say = await accountSay();
   const access = await requireWorkspacePermission("view_reports", "/dashboard/growth/report");
   const month = monthRange((await searchParams).month);
   const prev = previousMonth(month);
@@ -21,7 +23,7 @@ export default async function GrowthReportPage({ searchParams }: { searchParams:
   return (
     <div className="space-y-6">
       <GrowthHeader
-        title="Bilan mensuel · Monthly Growth Report"
+        title={say("Bilan mensuel · Monthly Growth Report")}
         description="Everything TAKATAK did for this client this month: traffic, contacts, reviews, chat, leads, ads and AI work, compared with last month."
         actions={
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">

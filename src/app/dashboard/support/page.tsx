@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { DashboardSupportView } from "@/components/dashboard/support/dashboard-support-view";
 import { getServerAccessContext } from "@/lib/security/access-context";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const metadata = { title: "Soutien · Support" };
 
@@ -29,6 +30,6 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
     redirect("/login?next=%2Fdashboard%2Fsupport");
   }
   const requested = (await searchParams).demande ?? "";
-  const defaultMessage = Object.prototype.hasOwnProperty.call(PREFILLED_REQUESTS, requested) ? PREFILLED_REQUESTS[requested] : undefined;
+  const defaultMessage = Object.prototype.hasOwnProperty.call(PREFILLED_REQUESTS, requested) ? (await accountSay())(PREFILLED_REQUESTS[requested]) : undefined;
   return <DashboardSupportView email={displayEmail} defaultMessage={defaultMessage} />;
 }

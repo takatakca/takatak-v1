@@ -6,10 +6,12 @@ import { SourceBanner } from "@/components/social/source-banner";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { getSocialOverviewData, getSocialPostsData } from "@/lib/social/social-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function SocialPostsPage() {
+  const say = await accountSay();
   const [data, overview, { access }] = await Promise.all([
     getSocialPostsData(),
     getSocialOverviewData(),
@@ -20,13 +22,13 @@ export default async function SocialPostsPage() {
   return (
     <div className="space-y-5">
       <SocialHeader
-        title="Publications · Posts"
-        subtitle="Brouillons, approbations et reçus de publication. Une publication approuvée sur une page Facebook peut partir tout de suite ou à l’heure choisie ; chacune est vérifiée auprès de Facebook · Drafts, approvals and publication receipts."
-        badges={[{ label: "Pages Facebook en marche · Facebook Pages live" }]}
+        title={say("Publications · Posts")}
+        subtitle={say("Brouillons, approbations et reçus de publication. Une publication approuvée sur une page Facebook peut partir tout de suite ou à l’heure choisie ; chacune est vérifiée auprès de Facebook · Drafts, approvals and publication receipts.")}
+        badges={[{ label: say("Pages Facebook en marche · Facebook Pages live") }]}
       />
       <SourceBanner source={data.source} label={data.sourceLabel} />
       {data.posts.length ? <PostList posts={data.posts} canPublish={canPublish} /> : (
-        <SocialEmptyState title="Aucune publication pour l’instant · No posts yet" description="Les brouillons paraissent ici · Post drafts appear here." />
+        <SocialEmptyState title={say("Aucune publication pour l’instant · No posts yet")} description={say("Les brouillons paraissent ici · Post drafts appear here.")} />
       )}
       <PostStatusBoard pipeline={overview.pipeline} />
     </div>

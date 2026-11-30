@@ -13,6 +13,7 @@ import { STAFF_ONLY_ROUTES } from "@/lib/dashboard/dashboard-config";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { TAKBOT_ENGINES } from "@/lib/takbot/catalog";
 import { connectedEngines } from "@/lib/takbot/server";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -28,17 +29,18 @@ const TOOLS = [
 ];
 
 export default async function AiStudioOverviewPage() {
+  const say = await accountSay();
   const [data, connectedSet] = await Promise.all([getAiStudioOverviewData(), connectedEngines().catch(() => new Set<string>())]);
   const connected = TAKBOT_ENGINES.filter((engine) => connectedSet.has(engine.key)).length;
   const { access } = await getServerAccessContext();
   // Tools that are not self-serve yet stay with the TAKATAK team.
   const tools = access.mode === "platform_admin" ? TOOLS : TOOLS.filter((t) => !STAFF_ONLY_ROUTES.has(t.href));
   const kpis = [
-    { label: "Voix de marque · Brand voices", value: data.kpis.brandVoices, icon: Mic2 },
-    { label: "Brouillons gardés · Saved drafts", value: data.kpis.savedOutputs, icon: BookMarked },
-    { label: "Modèles · Templates", value: data.kpis.templateOutputs, icon: FileEdit },
-    { label: "Générés par IA · AI-generated", value: data.kpis.aiGeneratedOutputs, icon: Sparkles },
-    { label: "Tâches IA · AI jobs", value: data.kpis.plannedJobs, icon: Wand2 },
+    { label: say("Voix de marque · Brand voices"), value: data.kpis.brandVoices, icon: Mic2 },
+    { label: say("Brouillons gardés · Saved drafts"), value: data.kpis.savedOutputs, icon: BookMarked },
+    { label: say("Modèles · Templates"), value: data.kpis.templateOutputs, icon: FileEdit },
+    { label: say("Générés par IA · AI-generated"), value: data.kpis.aiGeneratedOutputs, icon: Sparkles },
+    { label: say("Tâches IA · AI jobs"), value: data.kpis.plannedJobs, icon: Wand2 },
   ];
   return (
     <div className="space-y-6">
@@ -70,7 +72,7 @@ export default async function AiStudioOverviewPage() {
       </section>
 
       <section className="space-y-3" aria-label="Tools">
-        <h2 className="text-sm font-semibold text-slate-900">Outils · Tools</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Outils · Tools")}</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {tools.map((t) => (
             <Link key={t.href} href={t.href} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40">
@@ -87,10 +89,10 @@ export default async function AiStudioOverviewPage() {
           <CardBody className="space-y-2">
             <p className="text-2xl font-semibold tracking-tight text-slate-900">
               {connected} / {TAKBOT_ENGINES.length}
-              <span className="ml-2 text-xs font-medium text-slate-500">branchés · connected</span>
+              <span className="ml-2 text-xs font-medium text-slate-500">{say("branchés · connected")}</span>
             </p>
             <Link href="/dashboard/ai-studio/provider-status" className="text-xs font-semibold text-indigo-700 hover:underline">
-              Voir les moteurs · See the engines
+              {say("Voir les moteurs · See the engines")}
             </Link>
           </CardBody>
         </Card>
@@ -111,11 +113,11 @@ export default async function AiStudioOverviewPage() {
       </section>
 
       <section className="space-y-3" aria-label="Voices and outputs">
-        <h2 className="text-sm font-semibold text-slate-900">Voix de marque · Brand voices</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Voix de marque · Brand voices")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.voices.map((v) => <BrandVoiceCard key={v.id} voice={v} />)}
         </div>
-        <h2 className="pt-2 text-sm font-semibold text-slate-900">Brouillons récents · Recent drafts</h2>
+        <h2 className="pt-2 text-sm font-semibold text-slate-900">{say("Brouillons récents · Recent drafts")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.recentOutputs.map((o) => (
             <SavedOutputCard key={o.id} output={o} canSend={data.source === "database"} />

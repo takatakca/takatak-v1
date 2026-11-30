@@ -4,6 +4,7 @@
 import { getPrisma } from "@/lib/db/prisma";
 import { AI_CREDIT_ACTIONS, AI_CREDIT_PACKS, type CreditActionDef } from "@/lib/growth/ai-engine";
 import { resolveDataScope } from "@/lib/security/data-scope";
+import { takbotActionLabel } from "@/lib/takbot/catalog";
 import type { TenantAccess } from "@/lib/security/tenant-access";
 
 /** Published Starter pack: 15 CAD for 100 credits. */
@@ -26,9 +27,11 @@ export function estimateCadCents(credits: number): number {
   return credits * STARTER_CENTS_PER_CREDIT;
 }
 
-export function formatCad(cents: number): string {
+/** "1,50 $ CA" in French (the default), "CA$1.50" in English. */
+export function formatCad(cents: number, lang: "fr" | "en" = "fr"): string {
   const safe = Number.isInteger(cents) && cents >= 0 ? cents : 0;
-  return `${(safe / 100).toFixed(2)} $ CA`;
+  const amount = (safe / 100).toFixed(2);
+  return lang === "fr" ? `${amount.replace(".", ",")} $ CA` : `CA$${amount}`;
 }
 
 export interface UsageEntry {
@@ -63,9 +66,10 @@ export function reasonLabel(reason: string): string {
   return REASON_LABELS[reason] ?? reason;
 }
 
-export function actionLabel(actionKey: string | null, actions: CreditActionDef[] = AI_CREDIT_ACTIONS): string {
+export function actionLabel(actionKey: string | null, actions: CreditActionDef[] = AI_CREDIT_ACTIONS, lang: "fr" | "en" = "en"): string {
   if (!actionKey) return "—";
-  return actions.find((action) => action.key === actionKey)?.label ?? actionKey;
+  const action = actions.find((item) => item.key === actionKey);
+  return action ? takbotActionLabel(action, lang) : actionKey;
 }
 
 function empty(source: UsageView["source"], label: string): UsageView {

@@ -35,6 +35,6 @@ export async function getActiveWorkspaceAdsSummary(access: TenantAccess): Promis
   }
 }
 
-export function formatCad(cents: number): string {
-  return new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(cents / 100);
+export function formatCad(cents: number, lang: "fr" | "en" = "en"): string {
+  return new Intl.NumberFormat(lang === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD" }).format(cents / 100);
 }

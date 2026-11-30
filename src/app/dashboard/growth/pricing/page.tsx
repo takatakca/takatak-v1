@@ -12,34 +12,38 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { requireGrowthAccess } from "@/lib/growth/access";
 import { AI_CREDIT_PACKS } from "@/lib/growth/ai-engine";
 import { ALL_IN_BUNDLE, GROWTH_STAGES, SERVICE_PLANS } from "@/lib/growth/plans";
+import { accountSay } from "@/lib/dashboard/account-language";
+import { AccountText } from "@/components/dashboard/account-text";
 
 export const dynamic = "force-dynamic";
 
-const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
 
 function PlanAction({ planKey, active, canBuy }: { planKey: string; active: string[]; canBuy: boolean }) {
-  if (active.includes(planKey)) return <Badge tone="success">Actif · Active</Badge>;
+  if (active.includes(planKey)) return <Badge tone="success"><AccountText text="Actif · Active" /></Badge>;
   if (!canBuy) return null;
   return (
     <form action={subscribePlanAction}>
       <input type="hidden" name="planKey" value={planKey} />
-      <button className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">S’abonner · Subscribe</button>
+      <button className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"><AccountText text="S’abonner · Subscribe" /></button>
     </form>
   );
 }
 
 const BILLING_NOTICES: Record<string, { ok: boolean; text: string }> = {
-  success: { ok: true, text: "Subscription started. It shows as active here as soon as Stripe confirms it." },
-  canceled: { ok: false, text: "Checkout was canceled. No charge was made." },
-  error: { ok: false, text: "Checkout could not start. Please try again." },
-  unavailable: { ok: false, text: "Online subscription is not available for this account yet." },
-  no_customer: { ok: false, text: "There is no billing account yet. Subscribe to a plan first." },
+  success: { ok: true, text: "Abonnement commencé. Il paraît comme actif ici dès que Stripe le confirme. · Subscription started. It shows as active here as soon as Stripe confirms it." },
+  canceled: { ok: false, text: "Paiement annulé. Aucun montant n’a été prélevé. · Checkout was canceled. No charge was made." },
+  error: { ok: false, text: "Le paiement n’a pas pu commencer. Réessayez. · Checkout could not start. Please try again." },
+  unavailable: { ok: false, text: "L’abonnement en ligne n’est pas encore offert pour ce compte. · Online subscription is not available for this account yet." },
+  no_customer: { ok: false, text: "Il n’y a pas encore de compte de facturation. Abonnez-vous d’abord à un forfait. · There is no billing account yet. Subscribe to a plan first." },
 };
 
 export default async function GrowthPricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
+  const say = await accountSay();
   const { access } = await requireGrowthAccess("/dashboard/growth/pricing");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
+  // Prices in the account's language: 1 234,00 $ in French, $1,234.00 in English.
+  const cad = new Intl.NumberFormat(fr ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD" });
   const notice = BILLING_NOTICES[(await searchParams).billing ?? ""] ?? null;
   const exempt = access.mode === "client_scoped" && isBillingExemptWorkspace(access.activeClientId);
   const canBuy = !exempt && growthBillingEnabled() && access.mode === "client_scoped" && hasEffectivePermission(access, "manage_settings");
@@ -62,9 +66,9 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
     return (
       <ModulePlaceholder
         def={{
-          title: "Forfaits et prix · Plans & pricing",
+          title: say("Forfaits et prix · Plans & pricing"),
           purpose:
-            "Les forfaits Growth de TAKATAK : l’équipe vous propose celui qui convient à votre entreprise · TAKATAK Growth plans: the team suggests the one that fits your business.",
+            say("Les forfaits Growth de TAKATAK : l’équipe vous propose celui qui convient à votre entreprise · TAKATAK Growth plans: the team suggests the one that fits your business."),
           status: "foundation",
           functions: [],
         }}
@@ -78,9 +82,9 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
     <div className="space-y-6">
       <GrowthHeader
         fr={fr}
-        title="Forfaits et prix · Plans & Pricing"
+        title={say("Forfaits et prix · Plans & Pricing")}
         description="TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything."
-        badges={[exempt ? { label: "Internal · Billing exempt", tone: "success" } : canBuy ? { label: "Online checkout", tone: "success" } : { label: "Draft pricing", tone: "warning" }]}
+        badges={[exempt ? { label: say("Interne, non facturé · Internal, billing exempt"), tone: "success" } : canBuy ? { label: say("Paiement en ligne · Online checkout"), tone: "success" } : { label: say("Prix provisoires · Draft pricing"), tone: "warning" }]}
         actions={
           canBuy && active.length ? (
             <form action={openBillingPortalAction}>
@@ -95,7 +99,7 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
           role="status"
           className={`rounded-xl border px-4 py-3 text-sm ${notice.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}
         >
-          {notice.text}
+          {say(notice.text)}
         </div>
       ) : null}
 

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
 import { requireCustomerDatabaseAccess } from "@/lib/customers/access";
 import { getCustomerDatabasePage } from "@/lib/customers/customer-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function CustomerDatabasePage({
     page?: string | string[];
   }>;
 }) {
+  const say = await accountSay();
   const params = await searchParams;
   const access = await requireCustomerDatabaseAccess("/dashboard/customers");
   const data = await getCustomerDatabasePage(
@@ -64,7 +66,7 @@ export default async function CustomerDatabasePage({
               type="submit"
               className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500"
             >
-              Rechercher · Search
+              {say("Rechercher · Search")}
             </button>
           </form>
           <p className="mt-3 text-xs text-slate-500">
@@ -80,7 +82,7 @@ export default async function CustomerDatabasePage({
               {data.total.toLocaleString("en-CA")}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Fiches clients correspondantes · Matching customer records
+              {say("Fiches clients correspondantes · Matching customer records")}
             </p>
           </CardBody>
         </Card>
@@ -90,7 +92,7 @@ export default async function CustomerDatabasePage({
               {data.page.toLocaleString("en-CA")}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Page actuelle · Current page
+              {say("Page actuelle · Current page")}
             </p>
           </CardBody>
         </Card>
@@ -100,7 +102,7 @@ export default async function CustomerDatabasePage({
               {data.totalPages.toLocaleString("en-CA")}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Pages au total · Total pages
+              {say("Pages au total · Total pages")}
             </p>
           </CardBody>
         </Card>
@@ -111,14 +113,14 @@ export default async function CustomerDatabasePage({
           <table className="min-w-full divide-y divide-slate-100 text-left text-sm">
             <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-4 py-3">Client · Customer</th>
-                {data.globalView ? <th className="px-4 py-3">Espace · Workspace</th> : null}
+                <th className="px-4 py-3">{say("Client · Customer")}</th>
+                {data.globalView ? <th className="px-4 py-3">{say("Espace · Workspace")}</th> : null}
                 <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Emplacement · Location</th>
-                <th className="px-4 py-3">Réservations · Reservations</th>
+                <th className="px-4 py-3">{say("Emplacement · Location")}</th>
+                <th className="px-4 py-3">{say("Réservations · Reservations")}</th>
                 <th className="px-4 py-3">Interactions</th>
-                <th className="px-4 py-3">Dernière visite · Last seen</th>
-                <th className="px-4 py-3">Preuve · Evidence</th>
+                <th className="px-4 py-3">{say("Dernière visite · Last seen")}</th>
+                <th className="px-4 py-3">{say("Preuve · Evidence")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -191,7 +193,7 @@ export default async function CustomerDatabasePage({
               : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           }`}
         >
-          Précédent · Previous
+          {say("Précédent · Previous")}
         </Link>
         <p className="text-xs text-slate-500">
           Page {data.page.toLocaleString("en-CA")} of {data.totalPages.toLocaleString("en-CA")}
@@ -205,7 +207,7 @@ export default async function CustomerDatabasePage({
               : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           }`}
         >
-          Suivant · Next
+          {say("Suivant · Next")}
         </Link>
       </div>
     </div>

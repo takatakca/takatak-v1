@@ -13,6 +13,7 @@ import { getAnalyticsSummary, type AnalyticsSummary } from "@/lib/analytics/serv
 import { publicAppOrigin } from "@/lib/growth/public-origin";
 import { getConnectorStatuses } from "@/lib/growth/status";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ const UNIFIED_METRICS = [
 ];
 
 export default async function GrowthAnalyticsPage({ searchParams }: { searchParams: Promise<{ site?: string; days?: string }> }) {
+  const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/analytics");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
@@ -55,7 +57,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
     <div className="space-y-6">
       <GrowthHeader fr={fr}
         title={bi("Statistiques · Analytics", fr)}
-        description="TAKATAK Analytics (sans témoins, vos propres données) avec les annonces, la recherche, les réseaux, les avis et les prospects dans un seul tableau · Cookie-free first-party analytics plus ads, search, social, reviews and leads in one scoreboard."
+        description={say("TAKATAK Analytics (sans témoins, vos propres données) avec les annonces, la recherche, les réseaux, les avis et les prospects dans un seul tableau · Cookie-free first-party analytics plus ads, search, social, reviews and leads in one scoreboard.")}
         badges={[{ label: bi("TAKATAK Analytics en marche · TAKATAK Analytics live", fr), tone: "success" }]}
       />
 
@@ -80,7 +82,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
         </HonestyNote>
       )}
 
-      <AdsSummaryCard summary={ads} />
+      <AdsSummaryCard summary={ads} fr={fr} />
 
       <Card>
         <CardHeader
@@ -92,7 +94,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
             <div key={m.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
               <p className="text-xs font-semibold text-slate-800">{bi(m.name, fr)}</p>
               <p className="mt-0.5 text-xs text-slate-500">{bi(m.detail, fr)}</p>
-              <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">Source : {m.source}</p>
+              <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">Source : {bi(m.source, fr)}</p>
             </div>
           ))}
         </CardBody>
@@ -102,8 +104,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
         <h2 className="text-sm font-semibold text-slate-900">{bi("Connecteurs de mesure · Tracking & analytics connectors", fr)}</h2>
         <ConnectorGrid fr={fr} connectors={connectors} showSetupDetails={showSetupDetails} />
         <HonestyNote>
-          Les chiffres du site et de la recherche n’apparaissent qu’une fois que GA4 ou Search Console renvoie de vraies données ; rien n’est estimé ·
-          Website and search numbers appear only after GA4 or Search Console returns real data. Nothing is estimated.
+          {say("Les chiffres du site et de la recherche n’apparaissent qu’une fois que GA4 ou Search Console renvoie de vraies données ; rien n’est estimé · Website and search numbers appear only after GA4 or Search Console returns real data. Nothing is estimated.")}
         </HonestyNote>
       </section>
     </div>

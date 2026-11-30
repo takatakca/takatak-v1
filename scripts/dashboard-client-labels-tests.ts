@@ -115,6 +115,10 @@ const homeData = readFileSync(join(ROOT, "src/lib/dashboard/home-data.ts"), "utf
 for (const match of homeData.matchAll(/(?:label|detail): "([^"]+)"/g)) {
   assert.ok(HOME_FR[match[1]], `French text missing for the dashboard home text "${match[1]}"`);
 }
+// Each KPI hint and the data-source line too ("No reviews yet." read in English before).
+for (const match of homeData.matchAll(/(?:hint: |hint = |sourceLabel: |\? |: |emptyKpi\("[^"]+", )"([A-Z][^"]+\.)"/g)) {
+  assert.ok(HOME_FR[match[1]], `French text missing for the dashboard home hint "${match[1]}"`);
+}
 assert.equal(homeText("Total Reach", "fr"), "Portée totale");
 // Real workspaces never see sample (internal_mock) social analytics rows.
 assert.match(readFileSync(join(ROOT, "src/lib/security/data-scope.ts"), "utf8"), /scope\.allowMockFallback \? \{\} : \{ source: \{ not: "internal_mock" as const \} \}/);
@@ -265,6 +269,37 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.match(placeholder, /\{inLanguage\(def\.title, lang\)\}/);
   assert.match(placeholder, /\{COPY\.notice\[lang\]\}/);
   assert.doesNotMatch(placeholder, /Fait par l’équipe TAKATAK · Done by the TAKATAK team/);
+}
+
+// Client screens never show a "français · English" pair as is: fixed pairs go through
+// say() (server pages) or AccountText (client parts), so one language is shown.
+{
+  const INLINE_PAIR = />[^<{>]*[a-zà-ÿ’] · [A-Z][^<{]*</;
+  const PROP_PAIR = /\b(title|subtitle|description|label|placeholder)="[^"]*[a-zà-ÿ’] · [A-Z][^"]*"/;
+  // The "dashboard unavailable" screen shows before any account language can be read.
+  const BOTH_ON_PURPOSE = new Set(["src/app/dashboard/layout.tsx"]);
+  const shown: string[] = [];
+  for (const path of clientPages) {
+    const rel = relative(ROOT, path);
+    if (!rel.endsWith(".tsx") || BOTH_ON_PURPOSE.has(rel)) continue;
+    readFileSync(path, "utf8").split("\n").forEach((line, index) => {
+      if (INLINE_PAIR.test(line) || PROP_PAIR.test(line)) shown.push(`${rel}:${index + 1}`);
+    });
+  }
+  assert.deepEqual(shown, [], `pairs shown as is (wrap them with say() or AccountText):\n${shown.join("\n")}`);
+  const helper = readFileSync(join(ROOT, "src/lib/dashboard/account-language.ts"), "utf8");
+  assert.match(helper, /getServerAccessContext\(\)/, "say() reads the signed-in account, like the layout");
+  assert.match(helper, /cache\(/, "one language read per request");
+  const reports = readFileSync(join(ROOT, "src/app/dashboard/reports/page.tsx"), "utf8");
+  assert.match(reports, /const say = await accountSay\(\);/);
+  assert.ok(reports.includes('title={say("Rapports · Reports")}'));
+  const quickLinks = readFileSync(join(ROOT, "src/components/dashboard/quick-links.tsx"), "utf8");
+  assert.ok(quickLinks.includes('<AccountText text={link.label} />'), "quick links in the account's language");
+  const home = readFileSync(join(ROOT, "src/components/dashboard/home/dashboard-home-view.tsx"), "utf8");
+  for (const kpi of ["reach", "engagement", "conversions"]) {
+    assert.ok(home.includes(`t(data.kpis.${kpi}.hint)`), `home: ${kpi} hint in the account's language`);
+  }
+  assert.ok(home.includes("t(data.kpis.avgRating.hint)") && home.includes("t(data.sourceLabel)"));
 }
 
 console.log(

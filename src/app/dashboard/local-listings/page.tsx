@@ -11,6 +11,7 @@ import { ReviewCard } from "@/components/local-listings/review-card";
 import { VisibilitySnapshotCard } from "@/components/local-listings/visibility-snapshot-card";
 import { getListingCitationsData, getLocalListingsOverviewData } from "@/lib/local-listings/local-listings-data";
 import { QuickLinks } from "@/components/dashboard/quick-links";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -23,25 +24,26 @@ const QUICK_ACTIONS = [
 ];
 
 export default async function LocalListingsOverviewPage() {
+  const say = await accountSay();
   const data = await getLocalListingsOverviewData();
   const citations = await getListingCitationsData();
   const kpis = [
-    { label: "Fiches · Listings", value: data.kpis.listings, icon: MapPin },
+    { label: say("Fiches · Listings"), value: data.kpis.listings, icon: MapPin },
     { label: "Citations", value: data.kpis.citations, icon: Newspaper },
-    { label: "Avis · Reviews", value: data.kpis.reviews, icon: MessageSquare },
+    { label: say("Avis · Reviews"), value: data.kpis.reviews, icon: MessageSquare },
     { label: "Photos", value: data.kpis.photos, icon: Camera },
-    { label: "Instantanés · Snapshots", value: data.kpis.snapshots, icon: LineChart },
+    { label: say("Instantanés · Snapshots"), value: data.kpis.snapshots, icon: LineChart },
   ];
   const health = [
     { label: "Total", value: data.citationHealth.total },
-    { label: "Trouvées · Found", value: data.citationHealth.foundInternal },
-    { label: "À mettre à jour · Needs update", value: data.citationHealth.needsUpdate },
-    { label: "Manquantes · Missing", value: data.citationHealth.missing },
+    { label: say("Trouvées · Found"), value: data.citationHealth.foundInternal },
+    { label: say("À mettre à jour · Needs update"), value: data.citationHealth.needsUpdate },
+    { label: say("Manquantes · Missing"), value: data.citationHealth.missing },
   ];
   return (
     <div className="space-y-6">
       <LocalListingsHeader
-        title="Fiches locales · Local listings"
+        title={say("Fiches locales · Local listings")}
         subtitle={<AccountText text="Vos fiches d’entreprise, citations d’annuaires, avis et visibilité locale au même endroit · Your listings, citations, reviews and local visibility in one place." />}
       />
 
@@ -53,7 +55,7 @@ export default async function LocalListingsOverviewPage() {
       </section>
 
       <section className="space-y-3" aria-label="Listings">
-        <h2 className="text-sm font-semibold text-slate-900">État des fiches · Listing status</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("État des fiches · Listing status")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.listings.map((l) => <LocalListingCard key={l.id} listing={l} />)}
         </div>
@@ -73,8 +75,8 @@ export default async function LocalListingsOverviewPage() {
 
       <section className="space-y-3" aria-label="Reviews">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">Suivi des avis · Review monitoring</h2>
-          <Badge tone="muted">Avis enregistrés · Stored reviews</Badge>
+          <h2 className="text-sm font-semibold text-slate-900">{say("Suivi des avis · Review monitoring")}</h2>
+          <Badge tone="muted">{say("Avis enregistrés · Stored reviews")}</Badge>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.reviews.map((r) => <ReviewCard key={r.id} review={r} />)}
@@ -82,8 +84,8 @@ export default async function LocalListingsOverviewPage() {
       </section>
 
       <section className="space-y-3" aria-label="Visibility">
-        <h2 className="text-sm font-semibold text-slate-900">Visibilité locale · Local visibility</h2>
-        <p className="text-[11px] text-slate-400">Instantanés enregistrés dans votre espace · Snapshots stored in your workspace.</p>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Visibilité locale · Local visibility")}</h2>
+        <p className="text-[11px] text-slate-400">{say("Instantanés enregistrés dans votre espace · Snapshots stored in your workspace.")}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.snapshots.map((s) => <VisibilitySnapshotCard key={s.id} snapshot={s} />)}
         </div>
