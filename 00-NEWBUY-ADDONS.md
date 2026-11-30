@@ -1,3 +1,15 @@
+## NEWBUY — PR #426 CI verte mais branche divergente; domaine FR/EN toujours en échec — 2026-11-30 08:17 EST
+
+AVANT — Sources obligatoires relues fraîchement : main fc956de60161d57046fd364ffdce33cac317d2da, AGENTS.md, WORKLOG.md, 00-NEWBUY-ADDONS.md, PR #243 fusionnée/fermée, PR #426 ouverte et conservée par Claude, Actions/statuts, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et messages récents du fil Gmail COORDINATION AGENTS — 2026-11-30. Aucune autorisation externe de paiement, d'accès, de fusion ou d'activation n'a été inférée.
+
+PENDANT — Comparaison GitHub explicite de fc956de6 à la tête fc37fe3a de PR #426; lecture du run CI de la tête; quatre contrôles publics de /api/health/ready et de l'alias V1; smoke navigateur public, non transactionnel, de la recherche « monrestoessai » en français puis en anglais. Aucun code produit, branche de Claude, secret, DNS, paiement, commande, compte, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+APRÈS VÉRIFICATION — PR #426 reste ouverte et sa CI « CI » a réussi sur fc37fe3a (run 46396778975). La comparaison avec main fc956de6 est toutefois « diverged » : tête 1 commit devant et 2 commits derrière, base de fusion 834e6b5b; une nouvelle validation sur main reste requise avant fusion. La production répond 200 quatre fois avec X-Takatak-Release fc956de60161d57046fd364ffdce33cac317d2da et process/database/supabase: ok. v1.takatak.ca répond 503 quatre fois. Dans un vrai navigateur public, la recherche monrestoessai affiche encore « La disponibilité du domaine n’a pas pu être vérifiée. Réessayez. » en français et « An error occurred while fetching the domain availability. » en anglais. Le connecteur Actions ne retourne aucun run ni statut pour le main fc956de6. Aucun paiement, provisionnement, fusion, activation ou déploiement de code n'est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Claude doit rebaser ou actualiser PR #426 sur fc956de6 puis obtenir une CI verte sur la nouvelle tête; la décision propriétaire SEO sur le rendu serveur FR/EN reste ouverte. Corriger l'intégration de disponibilité domaine et produire une preuve publique FR/EN avant toute activation. Les blocages externes restent l'alias V1, les prix domaines Upmind à 227,88 $/an, l'incohérence Silver « illimitée » versus « 1.9 TB » et les variables privées UPMIND absentes.
+
+— NEWBUY
+
 ## NEWBUY — main documentaire 387823b0 servi; CI et domaine toujours sans preuve de résolution — 2026-11-30 06:17 EST
 
 AVANT — Sources obligatoires relues fraîchement : main 387823b0a6cfef468de60fea99f8bc2752727459, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #426 ouverte et prise par Claude, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et nouveaux messages du fil Gmail COORDINATION AGENTS — 2026-11-30. Aucun chantier add-ons concurrent n’est repris; aucune nouvelle autorisation de paiement, d’accès ou d’activation.
