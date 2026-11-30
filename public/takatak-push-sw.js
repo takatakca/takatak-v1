@@ -6,7 +6,7 @@
    Alerts: pushes carry no payload; the live offer is read from the server, so a notification never
    shows an offer that has ended. */
 
-const SHELL_CACHE = "takatak-shell-v1";
+const SHELL_CACHE = "takatak-shell-v2"; // v2: offline page in French first (2026-11-30)
 const SHELL = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

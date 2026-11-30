@@ -51,6 +51,16 @@ assert.match(sw, /request\.mode !== "navigate"/);
 assert.match(sw, /addEventListener\("push"/);
 assert.doesNotMatch(sw, /cache\.put\(/, "the worker must not store pages or API answers");
 assert.ok(existsSync(publicFile("/offline.html")));
+// French first (owner, 2026-11-30): the offline page opens in French, English under it.
+{
+  const offline = readFileSync(publicFile("/offline.html"), "utf8");
+  assert.ok(offline.includes('<html lang="fr-CA">'));
+  assert.ok(offline.indexOf("Vous êtes hors connexion") < offline.indexOf("You are offline"));
+}
+{
+  assert.equal(manifest.lang, "fr-CA", "the installed app is French first");
+  assert.ok(String(manifest.description).startsWith("Sites Web, hébergement"));
+}
 for (const url of sw.match(/"\/(?:offline\.html|icons\/[^"]+)"/g) ?? []) assert.ok(existsSync(publicFile(JSON.parse(url))), url);
 
 // Android Digital Asset Links: off (404) until a valid Play signing fingerprint is configured.

@@ -1,4 +1,5 @@
 import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
+import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
 import { isBillingExemptWorkspace } from "@/lib/billing/billing-exemption-policy";
 import { Badge } from "@/components/ui/badge";
 import { activeGrowthPlans, growthEntitlementsEnforced } from "@/lib/billing/growth/entitlements";
@@ -48,6 +49,24 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
   }
 
   if (exempt) active = [ALL_IN_BUNDLE.key, ...SERVICE_PLANS.map((plan) => plan.key)];
+
+  // Draft prices are never shown to a client (owner's orders, Nov 2026: no
+  // prototype in front of a client, no invented prices). Until the owner
+  // confirms them and turns online checkout on, clients without a plan get the
+  // team instead; TAKATAK staff keep the full page.
+  if (!exempt && !growthBillingEnabled() && access.mode !== "platform_admin" && active.length === 0) {
+    return (
+      <ModulePlaceholder
+        def={{
+          title: "Forfaits et prix · Plans & pricing",
+          purpose:
+            "Les forfaits Growth de TAKATAK : l’équipe vous propose celui qui convient à votre entreprise · TAKATAK Growth plans: the team suggests the one that fits your business.",
+          status: "foundation",
+          functions: [],
+        }}
+      />
+    );
+  }
 
   const separateTotal = SERVICE_PLANS.reduce((sum, p) => sum + p.monthlyCad, 0);
 
