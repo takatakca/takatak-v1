@@ -3,6 +3,8 @@ import { ConnectorGrid } from "@/components/growth/connector-card";
 import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { requireGrowthAccess } from "@/lib/growth/access";
+import { bi, growthFr } from "@/lib/growth/growth-fr";
+import { growthReadsFrench } from "@/lib/growth/language";
 import { getActiveWorkspaceAdsSummary } from "@/lib/growth/ads-summary";
 import { getConnectorStatuses } from "@/lib/growth/status";
 
@@ -19,18 +21,20 @@ const CAPABILITIES = [
 
 export default async function AdsManagerPage() {
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/ads-manager");
+  // The account's language (Account settings › Preferences): one language on the page.
+  const fr = await growthReadsFrench(access);
   const ads = await getActiveWorkspaceAdsSummary(access);
   const connectors = getConnectorStatuses().filter((c) => c.category === "ads");
 
   return (
     <div className="space-y-6">
-      <GrowthHeader
-        title="Gestion des publicités · Ads Manager"
+      <GrowthHeader fr={fr}
+        title={bi("Gestion des publicités · Ads Manager", fr)}
         description="Gérez et comparez chaque réseau publicitaire sur un seul écran, à commencer par TAKATAK ADS, déjà en marche · Run and compare every ad network from one screen."
       />
       <AdsSummaryCard summary={ads} />
       <Card>
-        <CardHeader title="Ce que fait la gestion des publicités · What Ads Manager does" />
+        <CardHeader title={growthFr("Ce que fait la gestion des publicités · What Ads Manager does", fr)} />
         <CardBody className="grid gap-2 sm:grid-cols-2">
           {CAPABILITIES.map((c) => (
             <div key={c.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
@@ -41,11 +45,10 @@ export default async function AdsManagerPage() {
         </CardBody>
       </Card>
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Réseaux publicitaires · Ad networks</h2>
-        <ConnectorGrid connectors={connectors} showSetupDetails={showSetupDetails} />
+        <h2 className="text-sm font-semibold text-slate-900">{bi("Réseaux publicitaires · Ad networks", fr)}</h2>
+        <ConnectorGrid fr={fr} connectors={connectors} showSetupDetails={showSetupDetails} />
         <HonestyNote>
-          Les réseaux externes ne dépensent jamais d’argent depuis ce tableau de bord sans une action approuvée par une personne · External networks never
-          spend money from this dashboard without an explicit, human-approved action.
+          {bi("Les réseaux externes ne dépensent jamais d’argent depuis ce tableau de bord sans une action approuvée par une personne · External networks never spend money from this dashboard without an explicit, human-approved action.", fr)}
         </HonestyNote>
       </section>
     </div>

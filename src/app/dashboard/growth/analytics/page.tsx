@@ -6,6 +6,8 @@ import { ConnectorGrid } from "@/components/growth/connector-card";
 import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { requireGrowthAccess } from "@/lib/growth/access";
+import { bi, growthFr } from "@/lib/growth/growth-fr";
+import { growthReadsFrench } from "@/lib/growth/language";
 import { getActiveWorkspaceAdsSummary } from "@/lib/growth/ads-summary";
 import { getAnalyticsSummary, type AnalyticsSummary } from "@/lib/analytics/service";
 import { publicAppOrigin } from "@/lib/growth/public-origin";
@@ -27,6 +29,8 @@ const UNIFIED_METRICS = [
 
 export default async function GrowthAnalyticsPage({ searchParams }: { searchParams: Promise<{ site?: string; days?: string }> }) {
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/analytics");
+  // The account's language (Account settings › Preferences): one language on the page.
+  const fr = await growthReadsFrench(access);
   const params = await searchParams;
   const scoped = access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports");
   let summary: AnalyticsSummary | null = null;
@@ -49,8 +53,8 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
 
   return (
     <div className="space-y-6">
-      <GrowthHeader
-        title="Statistiques · Analytics"
+      <GrowthHeader fr={fr}
+        title={bi("Statistiques · Analytics", fr)}
         description="TAKATAK Analytics (sans témoins, vos propres données) avec les annonces, la recherche, les réseaux, les avis et les prospects dans un seul tableau · Cookie-free first-party analytics plus ads, search, social, reviews and leads in one scoreboard."
         badges={[{ label: "TAKATAK Analytics en marche · live", tone: "success" }]}
       />
@@ -77,8 +81,8 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
 
       <Card>
         <CardHeader
-          title="Tableau unifié · Unified scoreboard"
-          subtitle="Chaque mesure se remplit dès que sa source est branchée · Each metric fills in as its source is connected."
+          title={growthFr("Tableau unifié · Unified scoreboard", fr)}
+          subtitle={growthFr("Chaque mesure se remplit dès que sa source est branchée · Each metric fills in as its source is connected.", fr)}
         />
         <CardBody className="grid gap-2 sm:grid-cols-2">
           {UNIFIED_METRICS.map((m) => (
@@ -92,8 +96,8 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Connecteurs de mesure · Tracking &amp; analytics connectors</h2>
-        <ConnectorGrid connectors={connectors} showSetupDetails={showSetupDetails} />
+        <h2 className="text-sm font-semibold text-slate-900">{bi("Connecteurs de mesure · Tracking & analytics connectors", fr)}</h2>
+        <ConnectorGrid fr={fr} connectors={connectors} showSetupDetails={showSetupDetails} />
         <HonestyNote>
           Les chiffres du site et de la recherche n’apparaissent qu’une fois que GA4 ou Search Console renvoie de vraies données ; rien n’est estimé ·
           Website and search numbers appear only after GA4 or Search Console returns real data. Nothing is estimated.

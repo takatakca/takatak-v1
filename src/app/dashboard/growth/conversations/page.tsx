@@ -5,6 +5,8 @@ import { InboxPanel } from "@/components/chat/inbox-panel";
 import { WhatsAppButtonBuilder } from "@/components/growth/whatsapp-button-builder";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { requireGrowthAccess } from "@/lib/growth/access";
+import { bi, growthFr } from "@/lib/growth/growth-fr";
+import { growthReadsFrench } from "@/lib/growth/language";
 import { getInboxSnapshot, type InboxSnapshot } from "@/lib/chat/service";
 import { publicAppOrigin } from "@/lib/growth/public-origin";
 import { getConnectorStatuses } from "@/lib/growth/status";
@@ -23,6 +25,8 @@ const FEATURES = [
 
 export default async function ConversationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/conversations");
+  // The account's language (Account settings › Preferences): one language on the page.
+  const fr = await growthReadsFrench(access);
   const status = (await searchParams).status === "closed" ? "closed" : "open";
   const scoped = access.mode === "client_scoped" && hasEffectivePermission(access, "view_conversations");
   let inbox: InboxSnapshot | null = null;
@@ -40,13 +44,13 @@ export default async function ConversationsPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
-      <GrowthHeader
+      <GrowthHeader fr={fr}
         title="Conversations"
         description="Tous les messages des clients (clavardage du site, WhatsApp, Messenger, texto) dans une seule boîte, l’IA répondant en premier · Every customer message in one inbox, with AI answering first."
         badges={[{ label: inbox ? "Clavardage en marche · Web chat live" : "Bouton WhatsApp en marche · WhatsApp button live", tone: "success" }]}
         actions={
           <Link href="/dashboard/social/inbox" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
-            Boîte sociale · Social inbox →
+            {bi("Boîte sociale · Social inbox →", fr)}
           </Link>
         }
       />
@@ -63,8 +67,8 @@ export default async function ConversationsPage({ searchParams }: { searchParams
 
       <Card>
         <CardHeader
-          title="Bouton WhatsApp · WhatsApp chat button"
-          subtitle="Fonctionne dès aujourd’hui, sans API : un bouton flottant qui ouvre WhatsApp avec l’entreprise · Works today without any API."
+          title={growthFr("Bouton WhatsApp · WhatsApp chat button", fr)}
+          subtitle={growthFr("Fonctionne dès aujourd’hui, sans API : un bouton flottant qui ouvre WhatsApp avec l’entreprise · Works today without any API.", fr)}
         />
         <CardBody>
           <WhatsAppButtonBuilder />
@@ -72,7 +76,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
       </Card>
 
       <Card>
-        <CardHeader title="Boîte unifiée · Unified inbox" />
+        <CardHeader title={growthFr("Boîte unifiée · Unified inbox", fr)} />
         <CardBody className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
@@ -84,12 +88,10 @@ export default async function ConversationsPage({ searchParams }: { searchParams
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Canaux de messagerie · Messaging channels</h2>
-        <ConnectorGrid connectors={connectors} showSetupDetails={showSetupDetails} />
+        <h2 className="text-sm font-semibold text-slate-900">{bi("Canaux de messagerie · Messaging channels", fr)}</h2>
+        <ConnectorGrid fr={fr} connectors={connectors} showSetupDetails={showSetupDetails} />
         <HonestyNote>
-          Les commentaires et messages privés des réseaux sociaux restent dans la boîte du module Social ; cette page ajoute les autres canaux. Aucun
-          message n’est envoyé ni reçu avant qu’un canal soit branché et vérifié · Social comments and DMs stay in the Social inbox; no message is
-          sent or received until a channel is connected and verified.
+          {bi("Les commentaires et messages privés des réseaux sociaux restent dans la boîte du module Social ; cette page ajoute les autres canaux. Aucun message n’est envoyé ni reçu avant qu’un canal soit branché et vérifié · Social comments and DMs stay in the Social inbox; no message is sent or received until a channel is connected and verified.", fr)}
         </HonestyNote>
       </section>
     </div>

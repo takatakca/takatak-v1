@@ -170,6 +170,24 @@ export const GROWTH_FR: Record<string, string> = {
   "AI credits": "Crédits IA",
   "Pay as you go on top of any plan.": "À l’utilisation, en plus de n’importe quel forfait.",
 
+  // Reputation & Reviews page
+  "Listen to every customer, follow up thoughtfully, and manage your reputation through the TAKATAK ecosystem.":
+    "Écoutez chaque client, faites un suivi attentionné et gérez votre réputation avec l’écosystème TAKATAK.",
+  "Workspace records": "Données de l’espace",
+  "Workspace data unavailable": "Données de l’espace indisponibles",
+  "Workspace selection required": "Choix d’un espace requis",
+  "The review database is not reachable right now. Tracked requests and feedback are unavailable; the direct-link builder below still works.":
+    "La base des avis est injoignable pour le moment. Les demandes suivies et les commentaires sont indisponibles ; le lien direct ci-dessous fonctionne toujours.",
+  "Select an authorized client workspace to manage review pages, tracked requests and feedback. The direct-link builder below works without one.":
+    "Choisissez un espace client autorisé pour gérer les pages d’avis, les demandes suivies et les commentaires. Le lien direct ci-dessous fonctionne sans espace.",
+  "Google Business connection data is temporarily unavailable. Retry before changing its connection.":
+    "Les données de connexion Google Business sont temporairement indisponibles. Réessayez avant de modifier la connexion.",
+  "Select an authorized client workspace to manage its Google Business connection.":
+    "Choisissez un espace client autorisé pour gérer sa connexion Google Business.",
+  "Quick link builder": "Lien d’avis rapide",
+  "Build a direct Google review link to send yourself. Use tracked requests above when you need request activity.":
+    "Créez un lien direct vers vos avis Google pour l’envoyer vous-même. Utilisez les demandes suivies ci-dessus pour voir l’activité des demandes.",
+
   // AI actions (ai-engine.ts)
   "Social caption + hashtags": "Texte de publication et mots-clics",
   "One post adapted to every platform": "Une publication adaptée à chaque plateforme",

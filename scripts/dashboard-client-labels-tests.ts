@@ -208,11 +208,29 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.equal(growthFr("Connecteurs · Connectors", false), "Connectors");
   assert.equal(growthFr("Daily backups", false), "Daily backups", "English accounts keep English");
   assert.equal(growthFr("21 AI engines, autopilot agents and credit pricing.", true), "21 moteurs IA, agents en pilote automatique et prix des crédits.");
-  for (const page of ["page.tsx", "connectors/page.tsx", "ai-engine/page.tsx", "pricing/page.tsx"]) {
+  for (const page of [
+    "page.tsx",
+    "connectors/page.tsx",
+    "ai-engine/page.tsx",
+    "pricing/page.tsx",
+    "reviews/page.tsx",
+    "conversations/page.tsx",
+    "ads-manager/page.tsx",
+    "audiences/page.tsx",
+    "analytics/page.tsx",
+  ]) {
     const source = readFileSync(join(ROOT, "src/app/dashboard/growth", page), "utf8");
     assert.match(source, /const fr = await growthReadsFrench\(access\);/, page);
     assert.match(source, /<GrowthHeader\s+fr=\{fr\}/, `${page}: header in one language`);
+    // Text moved into a string must not keep an HTML entity ("&amp;" would show as is).
+    assert.doesNotMatch(source, /(?:bi|growthFr)\("[^"]*&(?:amp|apos|quot|nbsp);/, `${page}: no HTML entity inside a string`);
   }
+  for (const text of [
+    "Listen to every customer, follow up thoughtfully, and manage your reputation through the TAKATAK ecosystem.",
+    "Quick link builder",
+    "Workspace selection required",
+  ]) needFrench(text);
+  assert.deepEqual(missing, [], "Growth page texts without French");
 }
 
 // The "done by the team" box speaks the account's language only, never both at once.
