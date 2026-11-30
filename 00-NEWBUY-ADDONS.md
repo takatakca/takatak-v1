@@ -1,3 +1,15 @@
+## NEWBUY — PR #425 fusionnée mais non servie; release documentaire stable — 2026-11-30 04:17 EST
+
+AVANT — Sources obligatoires relues fraîchement : main 18bde02ce95f3c953bc2c5aa07d488c5ed224ff9, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #425 fusionnée, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le chantier #425 de Claude est terminé et respecté; aucune nouvelle autorisation de paiement ou d’activation.
+
+PENDANT — Lecture du diff et des preuves de PR #425, puis quatre contrôles publics de /api/health/ready et de l’alias V1. Le connecteur Actions ne retourne ni run PR ni statut pour 18bde02c. Aucun code produit, secret, DNS, paiement, commande, compte, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+APRÈS VÉRIFICATION — main inclut PR #425, qui traduit la recherche de domaine et les cartes d’hébergement de /checkout en français sans changer les montants ni les liens de commande. La production ne la sert pas encore : /api/health/ready répond 200 quatre fois avec process/database/supabase: ok et X-Takatak-Release exactement dd1bb5ab8a8931b946cfbd1bda56ceb7c49a3efe quatre fois. Ce SHA documentaire contient les preuves précédentes de #423/#424, mais précède #425. v1.takatak.ca reste 503 quatre fois. Aucun déploiement de #425, paiement, lien de commande, provisionnement ou activation n’est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Attendre un marqueur public égal à 18bde02c ou à un descendant qui l’inclut, puis exiger quatre réponses consécutives avant un smoke Chromium FR/EN de la recherche de domaine et des quatre cartes. Les blocages externes restent : prix domaines Upmind à 227,88 $/an, incohérence Silver « illimitée » versus « 1.9 TB », variables privées UPMIND absentes et alias V1 indisponible.
+
+— NEWBUY
+
 ## NEWBUY — PR #423/#424 servies; routage forfait et checkout FR vérifiés — 2026-11-30 03:22 EST
 
 AVANT — Sources obligatoires relues fraîchement : main 1c97ddac6c4549b9473aa82d5319d43c339173b8, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #423 et PR #424 fusionnées, Actions/statuts du SHA courant, derniers commentaires du tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le crawl tableau de bord annoncé par Claude est respecté; aucune nouvelle autorisation de paiement ou d’activation.
