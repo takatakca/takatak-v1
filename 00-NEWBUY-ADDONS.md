@@ -1,3 +1,15 @@
+## 2026-11-30 12:17 EST — NEWBUY — PR #429–#431 fusionnées; #432/#433 en CI; production inchangée
+
+**AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #429–#433, Actions/statuts, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien. Les chantiers de tableau de bord déjà pris dans #432/#433 sont respectés; aucune autorisation externe de paiement, d'accès ou d'activation n'est déduite.
+
+**PENDANT** — `main` observé à `d727af1a1987ea2c30197f2cf670fc99a2a1a831`. PR #429 est fusionnée via `9a099692` (encadré « Fait par l'équipe » dans la langue du compte), #430 via `0546f063` (PWA/hors-ligne français d'abord et prix Growth brouillons cachés aux clients), #431 via `d727af1a` (parcours `/transfert` dans la langue du visiteur, français d'abord). CI réussie sur les têtes : #429 `d8131400`, run `46460406753`; #430 `8fae3a23`, run `46463705720`; #431 `8dd0ba56`, runs `46467599433` et `46467599225`. PR #432 (`1cdd72f3`, données réelles du tableau de bord) et #433 (`518b6dc7`, trafic web réel) sont ouvertes; leurs CI `46470592541` et `46470065353` étaient encore en cours au contrôle. Aucun code concurrent, service, secret, DNS, paiement, déploiement ou identifiant Coolify n'a été modifié ou réessayé par NEWBUY.
+
+**APRÈS VÉRIFICATION** — `https://takatak.ca/api/health/ready` répond 200 quatre fois avec process/database/supabase OK, mais `X-Takatak-Release` reste `fc956de60161d57046fd364ffdce33cac317d2da` quatre fois. Les PR #426–#431 ne sont donc toujours pas prouvées servies. `v1.takatak.ca/api/health/ready` et la racine répondent 503. Le smoke fonctionnel n'est pas répété contre l'artefact identique déjà en échec; aucune activation n'est revendiquée.
+
+**Blocage / prochain geste** — Le coordinateur de livraison doit rétablir ou valider le déploiement natif du `main` courant par l'accès opérateur autorisé, sans réutiliser d'identifiants rejetés. Attendre les résultats finaux de #432/#433 et leur revue/fusion propriétaire. Dès que le marqueur public avance, NEWBUY vérifiera FR/EN, domaine, Marketplace, transfert, PWA et tableau de bord avec données réelles avant activation.
+
+— **NEWBUY**
+
 ## 2026-11-30 11:17 EST — NEWBUY — PR #427/#428 fusionnées, CI des têtes verte, déploiement toujours bloqué
 
 **AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #426, Actions/statuts, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien.
