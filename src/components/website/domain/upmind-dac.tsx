@@ -11,6 +11,54 @@ import { DAC_PLACEHOLDERS_FR, frenchDacText } from "@/lib/website/upmind-dac-cop
 import { watchWidgetWords } from "@/lib/website/upmind-shadow-words";
 import { useLanguage } from "@/lib/website/use-language";
 
+/** Wait before trying a failed search again, as a visitor would. */
+const RETRY_DELAY_MS = 1_500;
+
+/** The widget's message when a search fails (English, or the site's French). */
+const SEARCH_FAILED = /An error occurred while fetching the domain availability\.|La disponibilité du domaine n’a pas pu être vérifiée/;
+
+/**
+ * When the billing service does not answer a domain search, the widget shows
+ * an error and the visitor has to search again. Search again once by itself
+ * (the name is still in the box), so a passing hiccup does not leave the
+ * visitor on an error. Returns the cleanup.
+ */
+export function retryFailedSearchOnce(host: HTMLElement | null): () => void {
+  let retried = false;
+  let retryTimer = 0;
+  let observer: MutationObserver | null = null;
+  let tries = 0;
+
+  const findTimer = window.setInterval(() => {
+    const root = host?.querySelector("upm-dac")?.shadowRoot;
+    if (!root) {
+      tries += 1;
+      if (tries > 150) window.clearInterval(findTimer);
+      return;
+    }
+    window.clearInterval(findTimer);
+    const check = () => {
+      if (retried || !SEARCH_FAILED.test(root.textContent ?? "")) return;
+      const button = Array.from(root.querySelectorAll("button")).find((item) =>
+        /^(Try again|Réessayer|Search|Rechercher)$/.test(item.textContent?.trim() ?? ""),
+      );
+      const input = root.querySelector("input");
+      if (!button || !(input instanceof HTMLInputElement) || !input.value.trim()) return;
+      retried = true;
+      retryTimer = window.setTimeout(() => button.click(), RETRY_DELAY_MS);
+    };
+    check();
+    observer = new MutationObserver(check);
+    observer.observe(root, { subtree: true, childList: true, characterData: true });
+  }, 100);
+
+  return () => {
+    window.clearInterval(findTimer);
+    window.clearTimeout(retryTimer);
+    observer?.disconnect();
+  };
+}
+
 /**
  * Former TAKATAK checkout widget: native `upm-dac` with order-config-url,
  * currency-code, and optional client-id. Do not swap this for a TAKATAK form.
@@ -37,6 +85,9 @@ export function UpmindDac({
     if (lang !== "fr") return;
     return watchWidgetWords(hostRef.current, "upm-dac", frenchDacText, DAC_PLACEHOLDERS_FR);
   }, [lang]);
+
+  // One automatic retry when a search fails (a new widget per language).
+  useEffect(() => retryFailedSearchOnce(hostRef.current), [lang]);
 
   useEffect(() => {
     const host = hostRef.current;
