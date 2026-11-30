@@ -254,6 +254,10 @@ export async function getDashboardHomeData(options: {
   try {
     const where = clientWhere(scope);
     const socialWhere = socialAnalyticsWhere(scope);
+    const listingWhere = {
+      ...where,
+      ...(scope.allowMockFallback ? {} : { provider: { not: "internal_demo" as const } }),
+    };
     const [
       currentSocial,
       previousSocial,
@@ -285,7 +289,9 @@ export async function getDashboardHomeData(options: {
         select: { date: true, reach: true, engagement: true },
       }),
       prisma.domainAsset.findMany({
-        where,
+        where: scope.allowMockFallback
+          ? where
+          : { ...where, OR: [{ registrar: null }, { registrar: { not: "internal_demo" } }] },
         orderBy: { createdAt: "asc" },
         take: 3,
         select: { domainName: true, status: true },
@@ -313,12 +319,12 @@ export async function getDashboardHomeData(options: {
         where: { ...where, status: "won_internal", createdAt: dateWhere(prev) },
       }),
       prisma.listingReview.aggregate({
-        where: { ...where, rating: { not: null } },
+        where: { ...listingWhere, rating: { not: null } },
         _avg: { rating: true },
         _count: { _all: true },
       }),
       prisma.listingReview.findMany({
-        where,
+        where: listingWhere,
         orderBy: [{ reviewedAt: "desc" }, { createdAt: "desc" }],
         take: 4,
         select: {
@@ -332,7 +338,7 @@ export async function getDashboardHomeData(options: {
         },
       }),
       prisma.localListing.findMany({
-        where,
+        where: listingWhere,
         select: { provider: true, status: true, platformName: true },
       }),
       prisma.socialContentItem.findMany({
