@@ -8,8 +8,8 @@ export function ModuleHeader({
   statuses = [],
   actions,
 }: {
-  title: string;
-  description: string;
+  title: ReactNode;
+  description: ReactNode;
   statuses?: string[];
   actions?: ReactNode;
 }) {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountText } from "@/components/dashboard/account-text";
 
 import { AiHeader } from "@/components/ai-studio/ai-header";
 import { AiSourceBanner } from "@/components/ai-studio/ai-source-banner";
@@ -29,7 +30,7 @@ export default async function AiUsagePage() {
         }
       />
       <p className="text-xs text-slate-500">
-        Solde de crédits de cet espace et estimation au tarif publié du forfait Starter. Ce n’est pas une facture. · Credit balance for this workspace and an estimate at the published Starter pack rate. This is not an invoice.
+        <AccountText text="Solde de crédits de cet espace et estimation au tarif publié du forfait Starter. Ce n’est pas une facture. · Credit balance for this workspace and an estimate at the published Starter pack rate. This is not an invoice." />
       </p>
       <AiSourceBanner source={data.source === "database" ? "database" : "unavailable"} label={data.label} />
 

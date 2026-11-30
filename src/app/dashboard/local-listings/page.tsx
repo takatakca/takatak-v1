@@ -1,4 +1,5 @@
 import { Camera, LineChart, MapPin, MessageSquare, Newspaper } from "lucide-react";
+import { AccountText } from "@/components/dashboard/account-text";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { CitationCard } from "@/components/local-listings/citation-card";
@@ -41,7 +42,7 @@ export default async function LocalListingsOverviewPage() {
     <div className="space-y-6">
       <LocalListingsHeader
         title="Fiches locales · Local listings"
-        subtitle="Vos fiches d’entreprise, citations d’annuaires, avis et visibilité locale au même endroit · Your listings, citations, reviews and local visibility in one place."
+        subtitle={<AccountText text="Vos fiches d’entreprise, citations d’annuaires, avis et visibilité locale au même endroit · Your listings, citations, reviews and local visibility in one place." />}
       />
 
       <section aria-label="Local listings KPIs">
@@ -59,7 +60,7 @@ export default async function LocalListingsOverviewPage() {
       </section>
 
       <Card>
-        <CardHeader title="Santé des citations · Citation health" subtitle="Votre nom, adresse et téléphone concordent-ils d’un annuaire à l’autre · Whether your name, address and phone match across directories." />
+        <CardHeader title={<AccountText text="Santé des citations · Citation health" />} subtitle={<AccountText text="Votre nom, adresse et téléphone concordent-ils d’un annuaire à l’autre · Whether your name, address and phone match across directories." />} />
         <CardBody className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {health.map((h) => (
             <div key={h.label} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-center">

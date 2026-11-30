@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountText } from "@/components/dashboard/account-text";
 import { BookMarked, FileEdit, Mic2, Sparkles, Wand2 } from "lucide-react";
 import { AiHeader } from "@/components/ai-studio/ai-header";
 import { AiSourceBanner } from "@/components/ai-studio/ai-source-banner";
@@ -43,7 +44,7 @@ export default async function AiStudioOverviewPage() {
     <div className="space-y-6">
       <AiHeader
         title="AI Studio"
-        subtitle="Publications, légendes et idées dans la voix de votre marque. Les brouillons sont gardés ici et une personne les relit avant toute publication · Posts, captions and ideas in your brand voice, saved as drafts a person reviews before anything is published."
+        subtitle={<AccountText text="Publications, légendes et idées dans la voix de votre marque. Les brouillons sont gardés ici et une personne les relit avant toute publication · Posts, captions and ideas in your brand voice, saved as drafts a person reviews before anything is published." />}
       />
 
       <section aria-label="AI KPIs">
@@ -57,7 +58,7 @@ export default async function AiStudioOverviewPage() {
                     <Icon className="h-4.5 w-4.5" />
                   </span>
                   <div>
-                    <p className="text-xs font-medium text-slate-500">{k.label}</p>
+                    <p className="text-xs font-medium text-slate-500"><AccountText text={k.label} /></p>
                     <p className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">{k.value}</p>
                   </div>
                 </CardBody>
@@ -73,8 +74,8 @@ export default async function AiStudioOverviewPage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {tools.map((t) => (
             <Link key={t.href} href={t.href} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40">
-              <p className="text-sm font-semibold text-slate-900">{t.label}</p>
-              <p className="text-xs text-slate-500">{t.note}</p>
+              <p className="text-sm font-semibold text-slate-900"><AccountText text={t.label} /></p>
+              <p className="text-xs text-slate-500"><AccountText text={t.note} /></p>
             </Link>
           ))}
         </div>
@@ -82,7 +83,7 @@ export default async function AiStudioOverviewPage() {
 
       <section className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Moteurs IA · AI engines" subtitle="TAK-TAK choisit le meilleur moteur branché pour chaque brouillon · TAK-TAK picks the best connected engine for each draft." />
+          <CardHeader title={<AccountText text="Moteurs IA · AI engines" />} subtitle={<AccountText text="TAK-TAK choisit le meilleur moteur branché pour chaque brouillon · TAK-TAK picks the best connected engine for each draft." />} />
           <CardBody className="space-y-2">
             <p className="text-2xl font-semibold tracking-tight text-slate-900">
               {connected} / {TAKBOT_ENGINES.length}
@@ -94,7 +95,7 @@ export default async function AiStudioOverviewPage() {
           </CardBody>
         </Card>
         <Card>
-          <CardHeader title="Tâches IA · AI jobs" subtitle="Les demandes récentes d’AI Studio, par marque · Recent AI Studio requests, by brand." />
+          <CardHeader title={<AccountText text="Tâches IA · AI jobs" />} subtitle={<AccountText text="Les demandes récentes d’AI Studio, par marque · Recent AI Studio requests, by brand." />} />
           <CardBody className="space-y-2">
             {data.plannedJobs.map((j) => (
               <div key={j.id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">

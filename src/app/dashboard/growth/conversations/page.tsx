@@ -47,7 +47,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
       <GrowthHeader fr={fr}
         title="Conversations"
         description="Tous les messages des clients (clavardage du site, WhatsApp, Messenger, texto) dans une seule boîte, l’IA répondant en premier · Every customer message in one inbox, with AI answering first."
-        badges={[{ label: inbox ? "Clavardage en marche · Web chat live" : "Bouton WhatsApp en marche · WhatsApp button live", tone: "success" }]}
+        badges={[{ label: bi(inbox ? "Clavardage en marche · Web chat live" : "Bouton WhatsApp en marche · WhatsApp button live", fr), tone: "success" }]}
         actions={
           <Link href="/dashboard/social/inbox" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
             {bi("Boîte sociale · Social inbox →", fr)}
@@ -59,9 +59,12 @@ export default async function ConversationsPage({ searchParams }: { searchParams
         <InboxPanel data={inbox} canManage={access.mode === "client_scoped" && hasEffectivePermission(access, "manage_conversations")} origin={origin} status={status} />
       ) : (
         <HonestyNote>
-          {unavailable
-            ? "La base des conversations est injoignable pour le moment : la boîte est masquée plutôt qu’incomplète · The conversations database is not reachable right now, so the inbox is hidden."
-            : "Choisissez un espace client pour installer son clavardage et répondre aux conversations · Select a client workspace to install its website chat and answer conversations."}
+          {bi(
+            unavailable
+              ? "La base des conversations est injoignable pour le moment : la boîte est masquée plutôt qu’incomplète · The conversations database is not reachable right now, so the inbox is hidden."
+              : "Choisissez un espace client pour installer son clavardage et répondre aux conversations · Select a client workspace to install its website chat and answer conversations.",
+            fr,
+          )}
         </HonestyNote>
       )}
 
@@ -80,8 +83,8 @@ export default async function ConversationsPage({ searchParams }: { searchParams
         <CardBody className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
-              <p className="text-xs font-semibold text-slate-800">{f.name}</p>
-              <p className="mt-0.5 text-xs text-slate-500">{f.detail}</p>
+              <p className="text-xs font-semibold text-slate-800">{bi(f.name, fr)}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{bi(f.detail, fr)}</p>
             </div>
           ))}
         </CardBody>

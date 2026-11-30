@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Inbox } from "lucide-react";
 
@@ -6,8 +7,8 @@ export function EmptyState({
   description,
   icon: Icon = Inbox,
 }: {
-  title: string;
-  description: string;
+  title: ReactNode;
+  description: ReactNode;
   icon?: LucideIcon;
 }) {
   return (

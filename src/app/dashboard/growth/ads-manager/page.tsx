@@ -38,8 +38,8 @@ export default async function AdsManagerPage() {
         <CardBody className="grid gap-2 sm:grid-cols-2">
           {CAPABILITIES.map((c) => (
             <div key={c.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
-              <p className="text-xs font-semibold text-slate-800">{c.name}</p>
-              <p className="mt-0.5 text-xs text-slate-500">{c.detail}</p>
+              <p className="text-xs font-semibold text-slate-800">{bi(c.name, fr)}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{bi(c.detail, fr)}</p>
             </div>
           ))}
         </CardBody>

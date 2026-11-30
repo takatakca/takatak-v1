@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountText } from "@/components/dashboard/account-text";
 
 import { ModuleHeader } from "@/components/saas/module-header";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +46,7 @@ export default async function CustomerDatabasePage({
     <div className="space-y-5">
       <ModuleHeader
         title="Customer Database"
-        description="One customer record with contact details, reservation history, interactions, and traceable source evidence. Workspace users only see their own customer data; TAKATAK owner/admin can use the global view."
+        description={<AccountText text="Une fiche par client, avec ses coordonnées, l’historique des réservations, les échanges et la source de chaque donnée. Chaque espace ne voit que ses propres clients ; le propriétaire et les administrateurs TAKATAK ont la vue globale. · One customer record with contact details, reservation history, interactions, and traceable source evidence. Workspace users only see their own customer data; TAKATAK owner/admin can use the global view." />}
         statuses={[data.globalView ? "Global TAKATAK view" : "Private workspace"]}
       />
 
