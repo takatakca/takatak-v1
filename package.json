@@ -55,6 +55,7 @@
     "qa:upmind-prices": "tsx scripts/check-upmind-prices.ts",
     "qa:checkout-self-serve": "tsx scripts/checkout-self-serve-tests.ts",
     "qa:header-scroll": "tsx scripts/header-scroll-tests.ts",
+    "qa:auth-language": "tsx scripts/auth-language-tests.ts",
     "qa:member-brand-access": "tsx --require ./scripts/register-server-only.cjs scripts/verify-member-brand-access.ts",
     "qa:mobile-api": "tsx scripts/mobile-api-tests.ts",
     "qa:readiness": "tsx scripts/check-readiness.ts",

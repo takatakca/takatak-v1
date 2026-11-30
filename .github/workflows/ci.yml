@@ -201,6 +201,9 @@ jobs:
       - name: Mobile header does not flicker while scrolling
         run: npm run qa:header-scroll
 
+      - name: Sign-in pages in the visitor's language
+        run: npm run qa:auth-language
+
       - name: Native app API checks tokens and workspaces
         run: npm run qa:mobile-api
 

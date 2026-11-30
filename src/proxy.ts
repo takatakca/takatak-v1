@@ -59,6 +59,8 @@ function applyPrivateCache(response: NextResponse, path: string): NextResponse {
   return response;
 }
 
+const LANGUAGE_FROM_ADDRESS = new Set(["/", "/login", "/register", "/otp"]);
+
 function trustedRequestHeaders(
   request: NextRequest,
   input: { status: AuthStatus; userId?: string | null },
@@ -66,8 +68,11 @@ function trustedRequestHeaders(
   const headers = new Headers(request.headers);
   // Presentation only; always overwrite incoming values, never trust a client header.
   headers.delete(HOME_LANGUAGE_HEADER);
-  const requestedLanguage =
-    request.nextUrl.pathname === "/" ? requestedHomeLanguage(request.nextUrl.searchParams.get("lang")) : null;
+  // An explicit ?lang= sets the server language on the homepage and on the
+  // sign-in pages, so they are served in that language before JavaScript runs.
+  const requestedLanguage = LANGUAGE_FROM_ADDRESS.has(request.nextUrl.pathname)
+    ? requestedHomeLanguage(request.nextUrl.searchParams.get("lang"))
+    : null;
   if (requestedLanguage) headers.set(HOME_LANGUAGE_HEADER, requestedLanguage);
   applyTrustedAuthRequestHeaders(headers, {
     status: input.status,

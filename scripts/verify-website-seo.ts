@@ -210,6 +210,7 @@ check("only an explicit ?lang= locks the homepage language; otherwise the visito
   assert.equal(requestedHomeLanguage("<script>"), null);
   const proxy = readFileSync("src/proxy.ts", "utf8");
   assert.match(proxy, /requestedHomeLanguage\(request\.nextUrl\.searchParams\.get\("lang"\)\)/);
+  assert.match(proxy, /const LANGUAGE_FROM_ADDRESS = new Set\(\["\/", "\/login", "\/register", "\/otp"\]\)/, "sign-in pages honour ?lang= on the server");
   assert.match(proxy, /if \(requestedLanguage\) headers\.set\(HOME_LANGUAGE_HEADER, requestedLanguage\)/);
   // Without a server language the provider starts in English (the HTML crawlers see) and then detects the visitor's.
   function Probe() {

@@ -17,10 +17,11 @@ import {
   formatAuthErrorMessage,
   parseAuthResponse,
 } from "@/lib/auth/parse-auth-response";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useLanguage } from "@/lib/website/use-language";
 
 export function OtpForm() {
-  const fr = useDashboardLanguage() === "fr";
+  // Public page: the visitor's site language (French first for French browsers).
+  const fr = useLanguage().lang === "fr";
   const searchParams = useSearchParams();
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const submissionInProgressReference = useRef(false);
