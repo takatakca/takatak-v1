@@ -325,7 +325,7 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
       ),
     },
     from: { amount: pricing.hosting[0].amount, cadence: "monthly", prefixKey: "cat.from" },
-    primary: { labelKey: "cat.hosting.cta", to: "/checkout" },
+    primary: { labelKey: "cat.hosting.cta", to: "/checkout#checkout-hosting" },
     secondary: { labelKey: "cat.common.talk", to: "", action: "chat" },
   },
   {

@@ -5,6 +5,7 @@ import { FaSearch } from "react-icons/fa";
 
 import { UpmindDac } from "@/components/website/domain/upmind-dac";
 import { PlaceholderRow } from "@/components/website/domain/placeholder-row";
+import { DOMAIN_SEARCH_PARAM } from "@/lib/website/domain-search-state";
 import { useLanguage } from "@/lib/website/use-language";
 import styles from "./domain-search-desk.module.css";
 
@@ -16,6 +17,18 @@ export function DomainSearchDesk({
   const { lang } = useLanguage();
   const [hasTyped, setHasTyped] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    // A domain chosen elsewhere on the site arrives as ?upm-dac-search=…; the
+    // search runs at once, so the placeholder art steps aside for the results.
+    function checkIncomingSearch() {
+      if (new URLSearchParams(window.location.search).get(DOMAIN_SEARCH_PARAM)) {
+        setHasTyped(true);
+      }
+    }
+
+    checkIncomingSearch();
+  }, []);
 
   useEffect(() => {
     function checkScreen() {
