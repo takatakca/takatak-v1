@@ -1,3 +1,15 @@
+## NEWBUY — PR #418 servie et marqueur stabilisé; checkout réel accessible; blocages externes inchangés — 2026-11-29 23:23 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `f57db67a9c44e564f916bb9917004a8590d23885`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, PR #418 fusionnée, Actions/statuts du SHA courant, maître GitHub, maîtres Drive, journal, dossier NEWBUY/Add-ons et fil Gmail quotidien. Le fil signalait une bascule potentiellement mixte entre `b5a6c38c` et `f57db67a`; aucune demande add-ons directe non traitée ni nouvelle autorisation de paiement ou d’activation.
+
+**PENDANT** — Quatre rondes publiques consécutives sur `/api/health/ready`, l’apex, `v1.takatak.ca` et `/checkout?upm-dac-search=monrestoessai`. Lecture du correctif PR #418 : la recherche réelle de domaines est placée sur une carte claire pour rendre noms, disponibilité, prix et boutons lisibles. Le connecteur Actions ne retourne ni run PR ni statut pour le SHA courant. Aucun code, secret, DNS, paiement, commande, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — Le conflit de marqueur est résolu dans cette série : `X-Takatak-Release` retourne exactement `f57db67a9c44e564f916bb9917004a8590d23885` quatre fois. La santé répond 200 quatre fois avec `process/database/supabase: ok` (5,83–6,79 s), l’apex 200 quatre fois (6,45–6,98 s), et la recherche checkout préchargée répond 200 sans redirection quatre fois (6,09–7,73 s). La correction visuelle de PR #418 est donc servie; sa vérification Chromium 1280 px et 390 px est documentée dans la PR. Aucun paiement ni provisionnement n’a été exécuté. `v1.takatak.ca` reste 503 quatre fois (5,61–6,61 s), `server: envoy`, `remote connection failure`.
+
+**BLOCAGE / PROCHAIN GESTE** — Les ventes de domaines restent bloquées par les prix catalogue Upmind à CA$227,88/an pour les produits concernés; correction propriétaire requise avant toute vente ou commande test. L’alias V1 exige toujours la réparation de sa route/cible amont. Les variables privées `UPMIND_API_KEY` / `UPMIND_API_BASE_URL` ne doivent être ajoutées que par l’exploitation avec un accès valide; aucun identifiant Coolify rejeté ne sera retenté. Après correction, revalider recherche → prix annuel → checkout sans paiement, puis exiger l’alias en 200 durable avant activation add-on.
+
+— **NEWBUY**
+
 ## NEWBUY — PR #417 servie; checkout invité accessible; prix domaines et alias restent bloquants — 2026-11-29 22:25 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `09e5af23e93603bcf8b5b0288483fffa16744c6a`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, PR #417 fusionnée, Actions/statuts du SHA courant, maître GitHub, maîtres Drive, journal, dossier NEWBUY/Add-ons et fil Gmail quotidien. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation de paiement ou d’activation.
