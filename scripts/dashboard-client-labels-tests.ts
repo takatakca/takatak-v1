@@ -11,6 +11,11 @@ import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
 import { inLanguage } from "../src/components/dashboard/module-placeholder";
+import { GROWTH_FR, growthFr } from "../src/lib/growth/growth-fr";
+import { GROWTH_MODULES } from "../src/lib/growth/modules";
+import { ALL_IN_BUNDLE, GROWTH_STAGES, SERVICE_PLANS } from "../src/lib/growth/plans";
+import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connectors";
+import { AI_AGENTS } from "../src/lib/growth/ai-engine";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
 for (const label of ["Foundation", "Future phase", "Coming soon", "Phase 6/7", "Phase 12", "Internal demo", "Mock data", "No automation"]) {
@@ -180,6 +185,32 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   const pricing = readFileSync(join(ROOT, "src/app/dashboard/growth/pricing/page.tsx"), "utf8");
   assert.match(pricing, /if \(!exempt && !growthBillingEnabled\(\) && access\.mode !== "platform_admin" && active\.length === 0\) \{\s*return \(\s*<ModulePlaceholder/);
   assert.ok(pricing.indexOf("<ModulePlaceholder") < pricing.indexOf("Prices are draft values"), "clients leave before the staff note");
+}
+
+// Growth: every text built from its data has French, and the pages show one language.
+{
+  const missing: string[] = [];
+  const needFrench = (text: string) => {
+    // Words that are the same in French (Marketing, SEO) are listed as such.
+    if (growthFr(text, true) === text && !(text in GROWTH_FR)) missing.push(text);
+  };
+  for (const stage of GROWTH_STAGES) [stage.title, stage.summary].forEach(needFrench);
+  for (const plan of SERVICE_PLANS) plan.includes.forEach(needFrench);
+  needFrench(ALL_IN_BUNDLE.summary);
+  for (const module of GROWTH_MODULES) [module.title, module.summary].forEach(needFrench);
+  for (const connector of CONNECTORS) needFrench(connector.purpose);
+  Object.values(CONNECTOR_CATEGORY_LABELS).forEach(needFrench);
+  for (const agent of AI_AGENTS) needFrench(agent.mission);
+  assert.deepEqual(missing, [], "Growth texts without French");
+  assert.equal(growthFr("Connecteurs · Connectors", true), "Connecteurs");
+  assert.equal(growthFr("Connecteurs · Connectors", false), "Connectors");
+  assert.equal(growthFr("Daily backups", false), "Daily backups", "English accounts keep English");
+  assert.equal(growthFr("21 AI engines, autopilot agents and credit pricing.", true), "21 moteurs IA, agents en pilote automatique et prix des crédits.");
+  for (const page of ["page.tsx", "connectors/page.tsx", "ai-engine/page.tsx", "pricing/page.tsx"]) {
+    const source = readFileSync(join(ROOT, "src/app/dashboard/growth", page), "utf8");
+    assert.match(source, /const fr = await growthReadsFrench\(access\);/, page);
+    assert.match(source, /<GrowthHeader\s+fr=\{fr\}/, `${page}: header in one language`);
+  }
 }
 
 // The "done by the team" box speaks the account's language only, never both at once.
