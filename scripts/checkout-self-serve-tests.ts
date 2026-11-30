@@ -16,6 +16,7 @@ import { UPMIND_HOSTING_PLANS } from "../src/lib/website/upmind-config";
 import { planIdForChoice } from "../src/components/website/hosting/upmind-hosting-plans";
 import { compareCardText, comparePrices, sitePriceExpectations, UPMIND_DOMAIN_PRODUCTS } from "../src/lib/website/upmind-price-check";
 import { frenchPlanCardText, planCardBind, UPMIND_PLAN_COPY } from "../src/lib/website/upmind-plan-copy";
+import { DAC_PLACEHOLDERS_FR, frenchCadPrice, frenchDacText } from "../src/lib/website/upmind-dac-copy";
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -144,7 +145,7 @@ check("hosting plan cards speak French to French visitors, with every feature re
   }
   const plans = read("src/components/website/hosting/upmind-hosting-plans.tsx");
   assert.match(plans, /planCardBind\(planId, UPMIND_CURRENCY\.toLowerCase\(\), lang === "fr" \? "fr" : "en"\)/);
-  assert.match(plans, /if \(lang !== "fr"\) return;\s*return translateWidgetWords\(hostRef\.current\);/);
+  assert.match(plans, /if \(lang !== "fr"\) return;\s*return watchWidgetWords\(hostRef\.current, "upm-widget", frenchPlanCardText\);/);
 });
 
 check("the widget's own words are translated, prices and plan names are left alone", () => {
@@ -167,6 +168,30 @@ check("the widget's own words are translated, prices and plan names are left alo
   assert.equal(frenchPlanCardText("Silver Hosting"), null);
   assert.equal(frenchPlanCardText("35,95 $"), null);
   assert.equal(frenchPlanCardText("Bande passante illimitée"), null);
+});
+
+check("the domain search speaks French to French visitors, same prices", () => {
+  assert.equal(frenchDacText("Available"), "Disponible");
+  assert.equal(frenchDacText("Taken"), "Déjà pris");
+  assert.equal(frenchDacText("Register domain"), "Enregistrer ce domaine");
+  assert.equal(frenchDacText("Transfer domain"), "Transférer ce domaine");
+  assert.equal(frenchDacText(" / Year "), "/ an");
+  assert.equal(frenchDacText("/ 2 years"), "/ 2 ans");
+  assert.equal(frenchDacText("Load more"), "Voir plus de domaines");
+  assert.equal(frenchDacText("Search"), "Rechercher");
+  assert.equal(frenchCadPrice("CA$227.88"), "227,88\u00a0$");
+  assert.equal(frenchCadPrice("CA$1,234.50"), "1\u00a0234,50\u00a0$");
+  assert.equal(frenchCadPrice("CA$37.00"), "37,00\u00a0$");
+  assert.equal(frenchCadPrice("US$37.00"), null, "only Canadian dollars are rewritten");
+  assert.equal(frenchDacText("(Renews at CA$40.00)"), "(Renouvellement : 40,00\u00a0$)");
+  assert.equal(frenchDacText("monrestoessai"), null, "the searched name is left alone");
+  assert.equal(frenchDacText(".ca"), null);
+  assert.equal(DAC_PLACEHOLDERS_FR["Search..."], "Votre nom de domaine, ex. monresto");
+  const dac = read("src/components/website/domain/upmind-dac.tsx");
+  assert.match(dac, /if \(lang !== "fr"\) return;\s*return watchWidgetWords\(hostRef\.current, "upm-dac", frenchDacText, DAC_PLACEHOLDERS_FR\);/);
+  assert.match(dac, /<Fragment key=\{lang\}>\s*<upm-dac/, "a new search when the language changes");
+  const words = read("src/lib/website/upmind-shadow-words.ts");
+  assert.match(words, /const next = `\$\{\/\^\\s\*\/\.exec\(text\)/, "spacing around a word is kept");
 });
 
 check("the daily check flags a plan card text changed in the billing catalog", () => {

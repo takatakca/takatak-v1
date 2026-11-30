@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
 import { UpmindScripts } from "@/components/website/domain/upmind-scripts";
 import {
   UPMIND_CURRENCY,
   UPMIND_ORDER_CONFIG_URL,
 } from "@/lib/website/upmind-config";
+import { DAC_PLACEHOLDERS_FR, frenchDacText } from "@/lib/website/upmind-dac-copy";
+import { watchWidgetWords } from "@/lib/website/upmind-shadow-words";
+import { useLanguage } from "@/lib/website/use-language";
 
 /**
  * Former TAKATAK checkout widget: native `upm-dac` with order-config-url,
@@ -22,10 +25,18 @@ export function UpmindDac({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const onTypedRef = useRef(onTyped);
+  const { lang } = useLanguage();
 
   useEffect(() => {
     onTypedRef.current = onTyped;
   }, [onTyped]);
+
+  // The domain search has no French ("Available", "Register domain",
+  // "CA$227.88 / Year"): French visitors get its words in French, same prices.
+  useEffect(() => {
+    if (lang !== "fr") return;
+    return watchWidgetWords(hostRef.current, "upm-dac", frenchDacText, DAC_PLACEHOLDERS_FR);
+  }, [lang]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -67,12 +78,15 @@ export function UpmindDac({
     <>
       <UpmindScripts />
       <div ref={hostRef} className="w-full">
-        <upm-dac
-          order-config-url={UPMIND_ORDER_CONFIG_URL}
-          currency-code={UPMIND_CURRENCY}
-          {...(clientId ? { "client-id": clientId } : {})}
-          style={{ display: "block", width: "100%" }}
-        />
+        {/* A new search when the language changes, so no French word stays for English visitors. */}
+        <Fragment key={lang}>
+          <upm-dac
+            order-config-url={UPMIND_ORDER_CONFIG_URL}
+            currency-code={UPMIND_CURRENCY}
+            {...(clientId ? { "client-id": clientId } : {})}
+            style={{ display: "block", width: "100%" }}
+          />
+        </Fragment>
       </div>
     </>
   );

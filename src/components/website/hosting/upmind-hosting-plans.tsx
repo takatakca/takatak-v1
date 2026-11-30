@@ -11,48 +11,13 @@ import {
   UPMIND_HOSTING_PLANS,
 } from "@/lib/website/upmind-config";
 import { frenchPlanCardText, planCardBind } from "@/lib/website/upmind-plan-copy";
+import { watchWidgetWords } from "@/lib/website/upmind-shadow-words";
 
 /** Plan key chosen on the site ("silver") → billing plan ("Silver Hosting"). */
 export function planIdForChoice(choice: string | null | undefined): string | null {
   if (!choice) return null;
   const key = choice.trim().toLowerCase();
   return UPMIND_HOSTING_PLANS.find((plan) => plan.name.toLowerCase().startsWith(key))?.id ?? null;
-}
-
-/** Puts the French words in every text of a root that is a widget word. */
-export function translateTextNodes(root: Node): void {
-  const doc = root.ownerDocument ?? (root as Document);
-  const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const french = node.nodeValue ? frenchPlanCardText(node.nodeValue) : null;
-    if (french !== null && french !== node.nodeValue) node.nodeValue = french;
-  }
-}
-
-/**
- * Watches the plan card widget under `host` (it draws in an open shadow root,
- * once its script has loaded) and translates its words as they appear.
- * Returns the cleanup.
- */
-function translateWidgetWords(host: HTMLElement | null): () => void {
-  let observer: MutationObserver | null = null;
-  let tries = 0;
-  const timer = window.setInterval(() => {
-    const root = host?.querySelector("upm-widget")?.shadowRoot;
-    if (!root) {
-      tries += 1;
-      if (tries > 150) window.clearInterval(timer);
-      return;
-    }
-    window.clearInterval(timer);
-    translateTextNodes(root);
-    observer = new MutationObserver(() => translateTextNodes(root));
-    observer.observe(root, { subtree: true, childList: true, characterData: true });
-  }, 100);
-  return () => {
-    window.clearInterval(timer);
-    observer?.disconnect();
-  };
 }
 
 function UpmindPlanCard({
@@ -92,7 +57,7 @@ function UpmindPlanCard({
   // them as the card draws them. Its prices and links are left alone.
   useEffect(() => {
     if (lang !== "fr") return;
-    return translateWidgetWords(hostRef.current);
+    return watchWidgetWords(hostRef.current, "upm-widget", frenchPlanCardText);
   }, [lang]);
 
   return (
