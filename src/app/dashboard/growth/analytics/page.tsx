@@ -1,3 +1,4 @@
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { AnalyticsPanel } from "@/components/analytics/analytics-panel";
 import { Ga4Card } from "@/components/analytics/ga4-card";
 import { fetchGa4Daily, googleServiceAccountConfigured, googleServiceAccountEmail } from "@/lib/integrations/google/client";
@@ -39,7 +40,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
   let unavailable = false;
   if (scoped) {
     try {
-      summary = await getAnalyticsSummary(access.activeClientId, { siteId: params.site ?? null, days: Number(params.days) || 30 });
+      summary = await getAnalyticsSummary(access.activeClientId, { siteId: params.site ?? null, days: Number(params.days) || 30, brandRestriction: await loadBrandRestriction(access) });
     } catch {
       unavailable = true;
       console.error("[analytics] summary unavailable");

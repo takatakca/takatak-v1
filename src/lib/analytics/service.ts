@@ -1,3 +1,5 @@
+import type { BrandRestriction } from "@/lib/security/brand-access-policy";
+import { brandIdFilter, businessBrandIdFilter } from "@/lib/security/member-brand-access";
 import "server-only";
 
 // First-party analytics — collection and tenant-scoped reporting.
@@ -224,14 +226,15 @@ export async function estimateAudienceReach(
   return Number(rows[0]?.count ?? 0);
 }
 
-export async function getAnalyticsSummary(clientId: string, opts: { siteId?: string | null; days?: number } = {}): Promise<AnalyticsSummary> {
+export async function getAnalyticsSummary(clientId: string, opts: { siteId?: string | null; days?: number; brandRestriction?: BrandRestriction } = {}): Promise<AnalyticsSummary> {
   const prisma = requirePrisma();
   const days = opts.days === 7 || opts.days === 90 ? opts.days : 30;
+  const restriction = opts.brandRestriction ?? null;
   const since = new Date(Date.now() - days * 86_400_000);
 
   const [sites, audiences, brands] = await Promise.all([
     prisma.analyticsSite.findMany({
-      where: { clientId },
+      where: { clientId, ...businessBrandIdFilter(restriction) },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
@@ -247,17 +250,20 @@ export async function getAnalyticsSummary(clientId: string, opts: { siteId?: str
       },
     }),
     prisma.analyticsAudience.findMany({
-      where: { clientId },
+      where: { clientId, site: { clientId, ...businessBrandIdFilter(restriction) } },
       orderBy: { createdAt: "asc" },
       select: { id: true, name: true, siteId: true, pathPrefixes: true, eventNames: true, lookbackDays: true, site: { select: { name: true } } },
     }),
-    prisma.businessBrand.findMany({ where: { clientId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    prisma.businessBrand.findMany({ where: { clientId, ...brandIdFilter(restriction) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
 
   const selectedSiteId = opts.siteId && sites.some((s) => s.id === opts.siteId) ? opts.siteId : null;
-  const where = selectedSiteId
-    ? Prisma.sql`"clientId" = ${clientId}::uuid AND "siteId" = ${selectedSiteId}::uuid AND "occurredAt" >= ${since}`
-    : Prisma.sql`"clientId" = ${clientId}::uuid AND "occurredAt" >= ${since}`;
+  const siteScope = selectedSiteId
+    ? Prisma.sql`AND "siteId" = ${selectedSiteId}::uuid`
+    : restriction === null
+      ? Prisma.empty
+      : Prisma.sql`AND "siteId" = ANY(${sites.map((site) => site.id)}::uuid[])`;
+  const where = Prisma.sql`"clientId" = ${clientId}::uuid AND "occurredAt" >= ${since} ${siteScope}`;
 
   const [dailyRows, topPages, topReferrers, campaigns, devices, countries, conversions] = await Promise.all([
     prisma.$queryRaw<Array<{ day: Date; pageviews: bigint; visitors: bigint; events: bigint; conversions: bigint; converting: bigint }>>`

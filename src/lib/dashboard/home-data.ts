@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { getPrisma } from "@/lib/db/prisma";
 import { clientWhere, resolveDataScope, socialAnalyticsWhere } from "@/lib/security/data-scope";
 import type { TenantAccess } from "@/lib/security/tenant-access";
@@ -251,10 +252,17 @@ export async function getDashboardHomeData(options: {
   if (access?.mode === "client_scoped" && hasEffectivePermission(access, "view_reports")) {
     const currentPeriod = dateWhere(range);
     const previousPeriod = dateWhere(prev);
+    const restriction = await loadBrandRestriction(access);
+    const brandScope = restriction === null ? Prisma.empty : Prisma.sql`
+      AND "siteId" IN (
+        SELECT "id" FROM "analytics_sites"
+        WHERE "clientId" = ${access.activeClientId}::uuid
+          AND "businessBrandId" = ANY(${[...restriction]}::uuid[])
+      )`;
     const pageviews = Prisma.sql`
       FROM analytics_events
       WHERE "clientId" = ${access.activeClientId}::uuid AND "type" = 'pageview'
-        AND "occurredAt" BETWEEN ${previousPeriod.gte} AND ${currentPeriod.lte}`;
+        AND "occurredAt" BETWEEN ${previousPeriod.gte} AND ${currentPeriod.lte} ${brandScope}`;
     try {
       const [daily, pages] = await Promise.all([
         prisma.$queryRaw<Array<{ day: string; count: bigint }>>`
