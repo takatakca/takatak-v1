@@ -3,6 +3,7 @@
 
 import { getPrisma } from "@/lib/db/prisma";
 import { clientWhere, resolveDataScope } from "@/lib/security/data-scope";
+import type { BrandRestriction } from "@/lib/security/brand-access-policy";
 import type { TenantAccess } from "@/lib/security/tenant-access";
 import type {
   DnsRecordSummary,
@@ -169,7 +170,7 @@ export async function getDomainAssetsData(access?: TenantAccess): Promise<Source
 }
 
 // ── Hosting services ─────────────────────────────────────────
-export async function getHostingServicesData(access?: TenantAccess): Promise<SourceMeta & { hostingServices: HostingServiceSummary[] }> {
+export async function getHostingServicesData(access?: TenantAccess, restriction: BrandRestriction = null): Promise<SourceMeta & { hostingServices: HostingServiceSummary[] }> {
   const scope = await resolveDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, hostingServices: [] };
@@ -178,7 +179,7 @@ export async function getHostingServicesData(access?: TenantAccess): Promise<Sou
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.hostingService.findMany({
-        where: clientWhere(scope),
+        where: { ...clientWhere(scope), ...(restriction === null ? {} : { businessBrandId: { in: [...restriction] } }) },
         include: { businessBrand: { select: { name: true } }, primaryDomain: { select: { domainName: true } } },
         orderBy: { createdAt: "asc" },
       });

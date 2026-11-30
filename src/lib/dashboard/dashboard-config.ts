@@ -245,7 +245,6 @@ export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/web-hosting/backups",
   "/dashboard/web-hosting/pages",
   "/dashboard/web-hosting/staging",
-  "/dashboard/web-hosting/provisioning",
 ]);
 
 export function pageTitleForPath(pathname: string): string {

@@ -7,7 +7,6 @@ import {
   Activity,
   Check,
   ChevronDown,
-  Database,
   Eye,
   Globe,
   HardDrive,
@@ -18,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { DonutChart, Sparkline } from "@/components/dashboard/home/charts";
-import { formatCompactNumber, formatRelativeTime } from "@/components/dashboard/home/format";
+import { formatCompactNumber } from "@/components/dashboard/home/format";
 import { SiteMark } from "@/components/web-hosting/web-workspace-ui";
 import {
   daysLeft,
@@ -31,7 +30,6 @@ import {
 import type {
   DomainSummary,
   HostingServiceSummary,
-  ProvisioningStepSummary,
 } from "@/lib/web-hosting/types";
 import { pricing } from "@/lib/website/pricing";
 import { RECOMMENDED_HOSTING_PLAN, writeSelection } from "@/lib/website/domain-hosting-selection";
@@ -173,12 +171,10 @@ function UsageBar({ value }: { value: number | null }) {
 export function HostingOverview({
   services,
   domains,
-  activity,
   sourceLabel,
 }: {
   services: HostingServiceSummary[];
   domains: DomainSummary[];
-  activity: ProvisioningStepSummary[];
   sourceLabel: string;
 }) {
   const fr = useDashboardLanguage() === "fr";
@@ -620,26 +616,12 @@ export function HostingOverview({
         </article>
 
         <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-          <h3 className="text-sm font-semibold text-slate-900">{fr ? "Activité récente de l’hébergement" : "Recent Hosting Activity"}</h3>
-          {activity.length ? (
-            <ul className="mt-4 space-y-3">
-              {activity.slice(0, 6).map((step) => (
-                <li key={step.id} className="flex gap-3 text-sm">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-                    <Database className="h-3.5 w-3.5" />
-                  </span>
-                  <div>
-                    <p className="text-slate-800">{step.title}</p>
-                    <p className="text-[11px] text-slate-400">
-                      {formatRelativeTime(step.completedAt ?? step.startedAt ?? step.plannedAt) || step.groupName}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-4 text-sm text-slate-400">{fr ? "Aucune activité récente d’hébergement." : "No recent hosting activity."}</p>
-          )}
+          <h3 className="text-sm font-semibold text-slate-900">
+            {fr ? "Mise en service" : "Hosting setup"}
+          </h3>
+          <Link href="/dashboard/web-hosting/provisioning" className="mt-4 inline-block text-sm font-medium text-blue-700 hover:underline">
+            {fr ? "Voir l’état des hébergements" : "View hosting status"}
+          </Link>
         </article>
       </section>
 
