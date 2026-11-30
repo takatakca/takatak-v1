@@ -66,6 +66,13 @@ check("a name typed with capitals, spaces or accents is cleaned, not refused", (
   assert.equal(validateLabel("x".repeat(64)), "invalid");
 });
 
+check("service buttons keep the chosen service through sign-up", () => {
+  const categories = read("src/lib/website/core-categories.ts");
+  assert.match(categories, /primary: \{ labelKey: "cat\.social\.cta", to: "\/register\?plan=social&next=%2Fdashboard%2Fbilling" \}/);
+  assert.match(categories, /primary: \{ labelKey: "cat\.billing\.cta", to: "\/register\?plan=billing" \}/);
+  assert.doesNotMatch(categories, /to: "\/register" \}/, "no service button drops the chosen service");
+});
+
 check("hosting buttons go straight to the plans", () => {
   assert.match(read("src/lib/website/core-categories.ts"), /primary: \{ labelKey: "cat\.hosting\.cta", to: "\/checkout#checkout-hosting" \}/);
   const legacy = read("src/components/website/pages/hosting-page-content.tsx");
