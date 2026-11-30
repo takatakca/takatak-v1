@@ -1,5 +1,7 @@
 import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
 import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
+import { bi, growthFr } from "@/lib/growth/growth-fr";
+import { growthReadsFrench } from "@/lib/growth/language";
 import { isBillingExemptWorkspace } from "@/lib/billing/billing-exemption-policy";
 import { Badge } from "@/components/ui/badge";
 import { activeGrowthPlans, growthEntitlementsEnforced } from "@/lib/billing/growth/entitlements";
@@ -36,6 +38,8 @@ const BILLING_NOTICES: Record<string, { ok: boolean; text: string }> = {
 
 export default async function GrowthPricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
   const { access } = await requireGrowthAccess("/dashboard/growth/pricing");
+  // The account's language (Account settings › Preferences): one language on the page.
+  const fr = await growthReadsFrench(access);
   const notice = BILLING_NOTICES[(await searchParams).billing ?? ""] ?? null;
   const exempt = access.mode === "client_scoped" && isBillingExemptWorkspace(access.activeClientId);
   const canBuy = !exempt && growthBillingEnabled() && access.mode === "client_scoped" && hasEffectivePermission(access, "manage_settings");
@@ -73,13 +77,14 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
   return (
     <div className="space-y-6">
       <GrowthHeader
+        fr={fr}
         title="Forfaits et prix · Plans & Pricing"
         description="TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything."
         badges={[exempt ? { label: "Internal · Billing exempt", tone: "success" } : canBuy ? { label: "Online checkout", tone: "success" } : { label: "Draft pricing", tone: "warning" }]}
         actions={
           canBuy && active.length ? (
             <form action={openBillingPortalAction}>
-              <button className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">Gérer la facturation · Manage billing</button>
+              <button className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">{bi("Gérer la facturation · Manage billing", fr)}</button>
             </form>
           ) : undefined
         }
@@ -95,14 +100,18 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
       ) : null}
 
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Forfait tout-en-un · All-in bundle</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{bi("Forfait tout-en-un · All-in bundle", fr)}</p>
         <div className="mt-1 flex flex-wrap items-baseline gap-3">
           <p className="text-xl font-bold text-indigo-950">{ALL_IN_BUNDLE.name}</p>
-          <p className="text-lg font-semibold text-indigo-900">{cad.format(ALL_IN_BUNDLE.monthlyCad)}/mo</p>
-          <p className="text-xs text-indigo-700 line-through">{cad.format(separateTotal)}/mo separately</p>
+          <p className="text-lg font-semibold text-indigo-900">{cad.format(ALL_IN_BUNDLE.monthlyCad)}{fr ? "/mois" : "/mo"}</p>
+          <p className="text-xs text-indigo-700 line-through">{cad.format(separateTotal)}{fr ? "/mois séparément" : "/mo separately"}</p>
         </div>
-        <p className="mt-1 text-sm text-indigo-800">{ALL_IN_BUNDLE.summary}</p>
-        <p className="mt-1 text-xs text-indigo-700">Includes {ALL_IN_BUNDLE.includedCredits.toLocaleString("en-CA")} AI credits every month.</p>
+        <p className="mt-1 text-sm text-indigo-800">{growthFr(ALL_IN_BUNDLE.summary, fr)}</p>
+        <p className="mt-1 text-xs text-indigo-700">
+          {fr
+            ? `Comprend ${ALL_IN_BUNDLE.includedCredits.toLocaleString("fr-CA")} crédits IA chaque mois.`
+            : `Includes ${ALL_IN_BUNDLE.includedCredits.toLocaleString("en-CA")} AI credits every month.`}
+        </p>
         <div className="mt-3">
           <PlanAction planKey={ALL_IN_BUNDLE.key} active={active} canBuy={canBuy} />
         </div>
@@ -114,7 +123,7 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
         return (
           <section key={stage.key} className="space-y-3">
             <h2 className="text-sm font-semibold text-slate-900">
-              {stage.step}. {stage.title}
+              {stage.step}. {growthFr(stage.title, fr)}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {plans.map((plan) => (
@@ -123,12 +132,12 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
                     <p className="text-sm font-semibold text-slate-900">{plan.name}</p>
                     <p className="mt-1 text-xl font-bold text-slate-950">
                       {cad.format(plan.monthlyCad)}
-                      <span className="text-xs font-medium text-slate-500">/mo</span>
+                      <span className="text-xs font-medium text-slate-500">{fr ? "/mois" : "/mo"}</span>
                     </p>
-                    {plan.replaces ? <p className="text-[11px] text-slate-400">Replaces {plan.replaces}</p> : null}
+                    {plan.replaces ? <p className="text-[11px] text-slate-400">{fr ? "Remplace" : "Replaces"} {plan.replaces}</p> : null}
                     <ul className="mt-3 space-y-1 text-xs text-slate-600">
                       {plan.includes.map((item) => (
-                        <li key={item}>✓ {item}</li>
+                        <li key={item}>✓ {growthFr(item, fr)}</li>
                       ))}
                     </ul>
                     <div className="mt-3">
@@ -143,11 +152,11 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
       })}
 
       <Card>
-        <CardHeader title="AI credits" subtitle="Pay as you go on top of any plan." />
+        <CardHeader title={growthFr("AI credits", fr)} subtitle={growthFr("Pay as you go on top of any plan.", fr)} />
         <CardBody className="flex flex-wrap gap-3">
           {AI_CREDIT_PACKS.map((p) => (
             <div key={p.key} className="rounded-xl border border-slate-200 px-4 py-2 text-sm">
-              <span className="font-semibold text-slate-900">{p.credits.toLocaleString("en-CA")} credits</span>{" "}
+              <span className="font-semibold text-slate-900">{p.credits.toLocaleString(fr ? "fr-CA" : "en-CA")} {fr ? "crédits" : "credits"}</span>{" "}
               <span className="text-slate-600">· {cad.format(p.priceCad)}</span>
             </div>
           ))}

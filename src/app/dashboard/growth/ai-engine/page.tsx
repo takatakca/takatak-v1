@@ -3,6 +3,8 @@ import Link from "next/link";
 import { AgentsPanel } from "@/components/ai-agents/agents-panel";
 import { GrantCreditsForm } from "@/components/growth/grant-credits-form";
 import { GrowthHeader, GrowthKpi, HonestyNote } from "@/components/growth/growth-header";
+import { bi, growthFr } from "@/lib/growth/growth-fr";
+import { growthReadsFrench } from "@/lib/growth/language";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { requireGrowthAccess } from "@/lib/growth/access";
@@ -56,6 +58,8 @@ const CAPABILITY_FR: Record<string, string> = {
 
 export default async function AiEnginePage({ searchParams }: { searchParams: Promise<{ credits?: string }> }) {
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/ai-engine");
+  // The account's language (Account settings › Preferences): one language on the page.
+  const fr = await growthReadsFrench(access);
   const notice = CHECKOUT_NOTICES[(await searchParams).credits ?? ""] ?? null;
   const canBuy = aiCreditsCheckoutEnabled() && access.mode === "client_scoped" && hasEffectivePermission(access, "manage_settings");
   let credits: CreditSnapshot | null = null;
@@ -86,28 +90,29 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <GrowthHeader
+        fr={fr}
         title="Moteur IA et crédits · AI Engine & Credits"
         description="Chaque tâche IA (publications, réponses, annonces, audits, rapports) passe par TAK-TAK, qui choisit le meilleur moteur, et se paie en crédits · Every AI task runs through TAK-TAK, which picks the best engine, and is billed in credits."
         actions={
           <Link href="/dashboard/ai-studio" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
-            Studio IA · AI Studio →
+            {bi("Studio IA · AI Studio", fr)} →
           </Link>
         }
       />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {credits ? (
-          <GrowthKpi label="Solde de crédits · Credit balance" value={credits.balance.toLocaleString("fr-CA")} hint="En direct · Live" />
+          <GrowthKpi fr={fr} label="Solde de crédits · Credit balance" value={credits.balance.toLocaleString("fr-CA")} hint="En direct · Live" />
         ) : (
-          <GrowthKpi
+          <GrowthKpi fr={fr}
             label="Moteur · Engine"
             value={status.gateway.configured ? "Passerelle · Gateway" : "TAK-TAK"}
             hint={status.gateway.configured ? "Passerelle externe · External gateway" : "Intégré · Built in"}
           />
         )}
-        <GrowthKpi label="Moteurs IA branchés · AI engines connected" value={`${rosterConnected} / ${AI_PROVIDERS.length}`} hint="TAK-TAK choisit pour vous · TAK-TAK picks for you" />
-        <GrowthKpi label="Agents autopilote · Autopilot agents" value={String(AI_AGENTS.length)} hint="Avec votre approbation · Approval-gated" />
-        <GrowthKpi label="Actions tarifées · Priced actions" value={String(AI_CREDIT_ACTIONS.length)} hint="Prix fixe par tâche · Fixed price per task" />
+        <GrowthKpi fr={fr} label="Moteurs IA branchés · AI engines connected" value={`${rosterConnected} / ${AI_PROVIDERS.length}`} hint="TAK-TAK choisit pour vous · TAK-TAK picks for you" />
+        <GrowthKpi fr={fr} label="Agents autopilote · Autopilot agents" value={String(AI_AGENTS.length)} hint="Avec votre approbation · Approval-gated" />
+        <GrowthKpi fr={fr} label="Actions tarifées · Priced actions" value={String(AI_CREDIT_ACTIONS.length)} hint="Prix fixe par tâche · Fixed price per task" />
       </section>
 
       {notice ? (
@@ -115,19 +120,19 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
           role="status"
           className={`rounded-xl border px-4 py-3 text-sm ${notice.tone === "ok" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}
         >
-          {notice.text}
+          {bi(notice.text, fr)}
         </div>
       ) : null}
 
       {credits ? (
         <Card>
           <CardHeader
-            title="Vos crédits IA · Your AI credits"
-            subtitle="Solde en direct. Chaque tâche IA est débitée ici avec son reçu, et remboursée si le moteur échoue · Live balance; every AI task is debited here with its receipt and refunded if the engine fails."
+            title={growthFr("Vos crédits IA · Your AI credits", fr)}
+            subtitle={growthFr("Solde en direct. Chaque tâche IA est débitée ici avec son reçu, et remboursée si le moteur échoue · Live balance; every AI task is debited here with its receipt and refunded if the engine fails.", fr)}
           />
           <CardBody className="space-y-4">
             <p className="text-3xl font-bold text-slate-950">
-              {credits.balance.toLocaleString("fr-CA")} <span className="text-base font-medium text-slate-500">crédits · credits</span>
+              {credits.balance.toLocaleString("fr-CA")} <span className="text-base font-medium text-slate-500">{fr ? "crédits" : "credits"}</span>
             </p>
             {credits.entries.length ? (
               <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 text-xs">
@@ -149,7 +154,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
                 })}
               </ul>
             ) : (
-              <p className="text-sm text-slate-500">Aucune activité de crédits pour l’instant · No credit activity yet.</p>
+              <p className="text-sm text-slate-500">{bi("Aucune activité de crédits pour l’instant · No credit activity yet.", fr)}</p>
             )}
           </CardBody>
         </Card>
@@ -158,8 +163,8 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
       {adminClients ? (
         <Card>
           <CardHeader
-            title="Accorder des crédits IA · Grant AI credits"
-            subtitle="Administration. Chaque envoi est inscrit au registre du client et ne s’applique jamais deux fois · Each grant is recorded in the client’s ledger and can never apply twice."
+            title={growthFr("Accorder des crédits IA · Grant AI credits", fr)}
+            subtitle={growthFr("Administration. Chaque envoi est inscrit au registre du client et ne s’applique jamais deux fois · Each grant is recorded in the client’s ledger and can never apply twice.", fr)}
           />
           <CardBody>
             <GrantCreditsForm clients={adminClients} nonce={randomUUID()} />
@@ -169,15 +174,15 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
 
       {ledgerUnavailable ? (
         <HonestyNote>
-          Le registre des crédits est injoignable pour le moment : les soldes sont masqués plutôt qu’inventés · The credit ledger is not reachable right now; balances are hidden rather than guessed.
+          {bi("Le registre des crédits est injoignable pour le moment : les soldes sont masqués plutôt qu’inventés · The credit ledger is not reachable right now; balances are hidden rather than guessed.", fr)}
         </HonestyNote>
       ) : null}
 
       <Card>
         <CardHeader
-          title="Comment ça marche · How it works"
-          subtitle="Le tableau de bord envoie la tâche à TAK-TAK, qui garde les clés des moteurs, choisit le modèle, compte l’usage et débite les crédits · The dashboard sends the task to TAK-TAK, which holds the engine keys, picks the model, meters usage and debits credits."
-          action={<Badge tone={running ? "success" : "warning"}>{running ? "En marche · Running" : "Aucun moteur branché · No engine connected"}</Badge>}
+          title={growthFr("Comment ça marche · How it works", fr)}
+          subtitle={growthFr("Le tableau de bord envoie la tâche à TAK-TAK, qui garde les clés des moteurs, choisit le modèle, compte l’usage et débite les crédits · The dashboard sends the task to TAK-TAK, which holds the engine keys, picks the model, meters usage and debits credits.", fr)}
+          action={<Badge tone={running ? "success" : "warning"}>{bi(running ? "En marche · Running" : "Aucun moteur branché · No engine connected", fr)}</Badge>}
         />
         <CardBody className="space-y-3 text-xs leading-5 text-slate-600">
           <ol className="grid gap-2 md:grid-cols-4">
@@ -189,9 +194,9 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
             ].map(([title, detail], i) => (
               <li key={title} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
                 <p className="font-semibold text-slate-800">
-                  {i + 1}. {title}
+                  {i + 1}. {bi(title, fr)}
                 </p>
-                <p className="mt-0.5">{detail}</p>
+                <p className="mt-0.5">{bi(detail, fr)}</p>
               </li>
             ))}
           </ol>
@@ -205,15 +210,15 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
 
       <Card>
         <CardHeader
-          title="Moteurs IA · AI engines"
-          subtitle={`${AI_PROVIDERS.length} moteurs ; TAK-TAK prend le meilleur moteur branché pour chaque tâche · ${AI_PROVIDERS.length} engines; TAK-TAK uses the best connected engine for each task.`}
+          title={growthFr("Moteurs IA · AI engines", fr)}
+          subtitle={growthFr(`${AI_PROVIDERS.length} moteurs ; TAK-TAK prend le meilleur moteur branché pour chaque tâche · ${AI_PROVIDERS.length} engines; TAK-TAK uses the best connected engine for each task.`, fr)}
         />
         <CardBody className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {AI_PROVIDERS.map((p) => (
             <div key={p.key} className="rounded-lg border border-slate-200 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900">{p.name}</p>
-                <Badge tone={isConnected(p.key) ? "success" : "muted"}>{isConnected(p.key) ? "Branché · Connected" : "Non branché · Not connected"}</Badge>
+                <Badge tone={isConnected(p.key) ? "success" : "muted"}>{bi(isConnected(p.key) ? "Branché · Connected" : "Non branché · Not connected", fr)}</Badge>
               </div>
               <p className="mt-0.5 text-xs text-slate-600">{p.bestFor}</p>
               <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">{p.capabilities.map((c) => CAPABILITY_FR[c] ?? c).join(" · ")}</p>
@@ -235,19 +240,19 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
       ) : (
         <Card>
           <CardHeader
-            title="Agents autopilote · Autopilot agents"
-            subtitle="Les agents travaillent pour le client jour et nuit ; publier ou dépenser demande toujours une approbation · Agents work around the clock; publishing and spending always need approval."
+            title={growthFr("Agents autopilote · Autopilot agents", fr)}
+            subtitle={growthFr("Les agents travaillent pour le client jour et nuit ; publier ou dépenser demande toujours une approbation · Agents work around the clock; publishing and spending always need approval.", fr)}
           />
           <CardBody className="grid gap-3 lg:grid-cols-2">
             {AI_AGENTS.map((agent) => (
               <div key={agent.key} className="rounded-xl border border-slate-200 p-3">
                 <p className="text-sm font-semibold text-slate-900">{agent.name}</p>
-                <p className="mt-1 text-xs leading-5 text-slate-600">{agent.mission}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{growthFr(agent.mission, fr)}</p>
                 <p className="mt-2 text-[11px] text-slate-500">
-                  <span className="font-semibold text-slate-700">Déclencheurs · Triggers :</span> {agent.triggers.join(", ")}
+                  <span className="font-semibold text-slate-700">{fr ? "Déclencheurs" : "Triggers"} :</span> {agent.triggers.join(", ")}
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  <span className="font-semibold text-slate-700">Utilise · Uses :</span> {agent.connectorKeys.map((k) => connectorByKey(k)?.name ?? k).join(", ")}
+                  <span className="font-semibold text-slate-700">{fr ? "Utilise" : "Uses"} :</span> {agent.connectorKeys.map((k) => connectorByKey(k)?.name ?? k).join(", ")}
                 </p>
               </div>
             ))}
@@ -257,22 +262,21 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Coût en crédits par action · Credit cost per action" />
+          <CardHeader title={growthFr("Coût en crédits par action · Credit cost per action", fr)} />
           <CardBody className="p-0">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500">
                 <tr>
                   <th className="px-4 py-2 font-medium">Action</th>
                   <th className="px-4 py-2 font-medium">Module</th>
-                  <th className="px-4 py-2 text-right font-medium">Crédits · Credits</th>
+                  <th className="px-4 py-2 text-right font-medium">{fr ? "Crédits" : "Credits"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {AI_CREDIT_ACTIONS.map((a) => (
                   <tr key={a.key}>
                     <td className="px-4 py-2 text-slate-800">
-                      {takbotActionLabel(a, "fr")}
-                      <span className="block text-[10px] text-slate-400">{a.label}</span>
+                      {fr ? takbotActionLabel(a, "fr") : a.label}
                     </td>
                     <td className="px-4 py-2 text-slate-500">{MODULE_FR[a.module] ?? a.module}</td>
                     <td className="px-4 py-2 text-right font-semibold text-slate-900">{a.credits}</td>
@@ -284,25 +288,26 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
         </Card>
         <Card>
           <CardHeader
-            title="Forfaits de crédits · Credit packs"
-            subtitle={
+            title={growthFr("Forfaits de crédits · Credit packs", fr)}
+            subtitle={growthFr(
               canBuy
                 ? "Paiement sécurisé par Stripe ; les crédits s’ajoutent automatiquement après le paiement · Secure Stripe checkout; credits are added automatically."
-                : "Prix en dollars canadiens. Pour acheter un forfait, écrivez-nous · Prices in CAD. To buy a pack, message us."
-            }
+                : "Prix en dollars canadiens. Pour acheter un forfait, écrivez-nous · Prices in CAD. To buy a pack, message us.",
+              fr,
+            )}
           />
           <CardBody className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               {AI_CREDIT_PACKS.map((pack) => (
                 <div key={pack.key} className="rounded-xl border border-slate-200 p-3">
                   <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">{pack.label}</p>
-                  <p className="mt-1 text-lg font-bold text-slate-950">{pack.credits.toLocaleString("fr-CA")} crédits</p>
+                  <p className="mt-1 text-lg font-bold text-slate-950">{pack.credits.toLocaleString(fr ? "fr-CA" : "en-CA")} {fr ? "crédits" : "credits"}</p>
                   <p className="text-sm text-slate-700">{cad.format(pack.priceCad)}</p>
                   <p className="text-[11px] text-slate-400">{cad.format(pack.priceCad / pack.credits)} / crédit</p>
                   {canBuy ? (
                     <form action={buyCreditsAction} className="mt-2">
                       <input type="hidden" name="packKey" value={pack.key} />
-                      <button className="w-full rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">Acheter · Buy</button>
+                      <button className="w-full rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">{bi("Acheter · Buy", fr)}</button>
                     </form>
                   ) : null}
                 </div>
@@ -310,7 +315,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
             </div>
             {!canBuy && access.mode === "client_scoped" ? (
               <Link href="/dashboard/support" className="inline-flex rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300">
-                Écrire au soutien · Message support →
+                {bi("Écrire au soutien · Message support", fr)} →
               </Link>
             ) : null}
           </CardBody>
@@ -318,7 +323,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
       </div>
 
       <p className="text-xs leading-5 text-slate-500">
-        Cette page ne lance aucune tâche IA. Le prix d’une tâche vient toujours du tableau ci-dessus, et une tâche qui échoue chez le moteur est remboursée · This page runs no AI task; the price always comes from the table above, and a task the engine fails is refunded.
+        {bi("Cette page ne lance aucune tâche IA. Le prix d’une tâche vient toujours du tableau ci-dessus, et une tâche qui échoue chez le moteur est remboursée · This page runs no AI task; the price always comes from the table above, and a task the engine fails is refunded.", fr)}
         {showSetupDetails ? " La passerelle externe, si elle est configurée, débite par POST /api/ai/credits/debit (jeton TAKATAK_AI_GATEWAY_TOKEN)." : ""}
       </p>
     </div>
