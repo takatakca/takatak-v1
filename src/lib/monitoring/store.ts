@@ -1,6 +1,8 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/db/prisma";
+import type { BrandRestriction } from "@/lib/security/brand-access-policy";
+import { businessBrandIdFilter } from "@/lib/security/member-brand-access";
 import { ServiceError } from "@/lib/services/service-error";
 import { monitoringDomainWhere, record, snapshotSchema, type MonitoringSnapshot } from "./policy";
 
@@ -31,9 +33,9 @@ export type MonitoringRow = {
   billing: { status: string; paidUntil: number | null; cancelAtPeriodEnd: boolean };
 };
 
-export async function getMonitoringRows(clientId: string): Promise<MonitoringRow[]> {
+export async function getMonitoringRows(clientId: string, restriction: BrandRestriction = null): Promise<MonitoringRow[]> {
   const rows = await monitoringDb().domainAsset.findMany({
-    where: monitoringDomainWhere(clientId), select: { id: true, domainName: true, metadata: true }, orderBy: { domainName: "asc" },
+    where: { ...monitoringDomainWhere(clientId), ...businessBrandIdFilter(restriction) }, select: { id: true, domainName: true, metadata: true }, orderBy: { domainName: "asc" },
   });
   return rows.map(row => {
     const meta = record(row.metadata), billing = record(meta.monitoringBilling);
@@ -47,7 +49,7 @@ export async function getMonitoringRows(clientId: string): Promise<MonitoringRow
   });
 }
 
-export async function getMonitoringDashboard(clientId: string) {
-  try { return { rows: await getMonitoringRows(clientId), now: Date.now(), unavailable: false }; }
+export async function getMonitoringDashboard(clientId: string, restriction: BrandRestriction) {
+  try { return { rows: await getMonitoringRows(clientId, restriction), now: Date.now(), unavailable: false }; }
   catch { return { rows: [] as MonitoringRow[], now: Date.now(), unavailable: true }; }
 }

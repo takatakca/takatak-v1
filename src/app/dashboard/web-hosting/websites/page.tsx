@@ -1,6 +1,8 @@
 import { WebsitesManager } from "@/components/web-hosting/websites-manager";
 import { normalizeSiteDomain } from "@/lib/analytics/parse";
 import { getPrisma } from "@/lib/db/prisma";
+import { monitoringWorkspaceEntitled, snapshotState } from "@/lib/monitoring/policy";
+import { getMonitoringDashboard } from "@/lib/monitoring/store";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
@@ -10,9 +12,13 @@ export const dynamic = "force-dynamic";
 
 export default async function WebsitesPage() {
   const { access } = await getServerAccessContext();
-  const [domains, hosting] = await Promise.all([
+  const restriction = access.mode === "client_scoped" ? await loadBrandRestriction(access) : null;
+  const [domains, hosting, monitoring] = await Promise.all([
     getDomainAssetsData(access),
     getHostingServicesData(access),
+    access.mode === "client_scoped" && hasEffectivePermission(access, "view_dashboard")
+      ? getMonitoringDashboard(access.activeClientId, restriction)
+      : null,
   ]);
   const liveDomains = domains.domains.filter((domain) => domain.registrar !== "internal_demo");
   const hosts = liveDomains.flatMap((domain) => normalizeSiteDomain(domain.domainName) ?? []);
@@ -22,7 +28,6 @@ export default async function WebsitesPage() {
   let trafficUnavailable = false;
 
   if (prisma && canViewTraffic && hosts.length > 0) {
-    const restriction = await loadBrandRestriction(access);
     const end = new Date();
     const start = new Date(end.getTime() - 30 * 86_400_000);
     try {
@@ -57,6 +62,15 @@ export default async function WebsitesPage() {
     }
   }
 
+  const monitoringByDomain = access.mode === "client_scoped" && monitoring
+    ? Object.fromEntries(monitoring.rows.map((row) => [
+        row.id,
+        monitoringWorkspaceEntitled(access.activeClientId, row.billing, monitoring.now)
+          ? snapshotState(row.snapshot, monitoring.now)
+          : "inactive" as const,
+      ] as const))
+    : {};
+
   return (
     <WebsitesManager
       domains={liveDomains}
@@ -64,6 +78,8 @@ export default async function WebsitesPage() {
       sourceLabel={domains.sourceLabel}
       trafficByHost={trafficByHost}
       trafficUnavailable={trafficUnavailable}
+      monitoringByDomain={monitoringByDomain}
+      monitoringUnavailable={monitoring?.unavailable ?? false}
     />
   );
 }
