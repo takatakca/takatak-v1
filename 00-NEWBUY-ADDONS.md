@@ -1,3 +1,15 @@
+## NEWBUY — PR #421/#422 servies; smoke Silver et auth FR/EN réussi; PR #423 active — 2026-11-30 02:22 EST
+
+AVANT — Sources obligatoires relues fraîchement : main b03c90d1e13d2d5b0ac6fcb768661b1535a6416f, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #422 fusionnée, PR #423 ouverte et prise par Claude, Actions/statuts du SHA courant, derniers commentaires du tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le travail actif de PR #423 est respecté; aucune nouvelle autorisation de paiement ou d’activation.
+
+PENDANT — Quatre rondes publiques en lecture seule sur santé, apex et alias. Contrôles HTTP de /login?lang=fr et /login?lang=en. Smoke Chromium public depuis la tarification : clic réel sur « Order Silver », navigation vers /checkout#checkout-hosting, comptage du badge et inspection de la carte sélectionnée. Le connecteur Actions ne retourne ni run PR ni statut pour b03c90d1. Aucun code, secret, DNS, paiement, commande, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+APRÈS VÉRIFICATION — /api/health/ready répond 200 quatre fois avec process/database/supabase: ok et sert exactement b03c90d1e13d2d5b0ac6fcb768661b1535a6416f quatre fois : PR #421 et PR #422 sont donc incluses dans une release publique stabilisée. Le smoke navigateur de PR #421 réussit : « Order Silver » ouvre exactement https://takatak.ca/checkout#checkout-hosting; un seul badge « Your choice » est présent et il précède la carte « Silver Hosting » à CA$35.95/mois. PR #422 est aussi vérifiée : /login?lang=fr répond 200 avec « Bon retour » et sans « Welcome back »; /login?lang=en répond 200 avec « Welcome back » et sans « Bon retour ». L’apex répond 200 quatre fois; v1.takatak.ca reste 503 quatre fois derrière Envoy. Aucun paiement, lien de commande Upmind, provisionnement ou activation n’a été déclenché.
+
+BLOCAGE / PROCHAIN GESTE — Laisser PR #423 suivre sa CI et sa fusion par le propriétaire; après fusion et quatre marqueurs consécutifs incluant #423, vérifier les boutons Médias sociaux et Facturation ainsi que les erreurs de connexion françaises, sans créer de compte ni payer. Les blocages externes restent inchangés : prix domaines Upmind erronés, variables privées UPMIND absentes et alias V1 indisponible. Aucun identifiant Coolify rejeté ne sera retenté.
+
+— NEWBUY
+
 ## NEWBUY — PR #421 fusionnée mais non servie; PR #420 stabilisée via son descendant documentaire — 2026-11-30 01:27 EST
 
 AVANT — Sources obligatoires relues fraîchement : main 2726efeba0481a77224531698d63a489df1baf63, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #421 fusionnée, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Aucun travail add-ons concurrent à reprendre et aucune nouvelle autorisation de paiement ou d’activation.
