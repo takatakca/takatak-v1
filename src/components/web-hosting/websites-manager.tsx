@@ -26,6 +26,7 @@ import {
   hostingForDomain,
   websiteUrl,
 } from "@/lib/web-hosting/display";
+import type { snapshotState } from "@/lib/monitoring/policy";
 import { normalizeSiteDomain } from "@/lib/analytics/parse";
 import type { DomainSummary, HostingServiceSummary } from "@/lib/web-hosting/types";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -33,18 +34,33 @@ import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 const WEBSITE_TABS = ["Overview", "Edit Details", "SEO Settings", "Integrations", "Security"];
 const RANGES = ["7D", "30D", "3M", "6M", "1Y"] as const;
 
+type MonitoringState = ReturnType<typeof snapshotState> | "inactive";
+
+const MONITORING_LABELS: Record<MonitoringState, [string, string]> = {
+  up: ["En ligne", "Online"],
+  down: ["Panne confirmée", "Outage confirmed"],
+  unknown: ["Vérification en cours", "Checking status"],
+  stale: ["Vérification en retard", "Check overdue"],
+  awaiting_check: ["Première vérification en attente", "Awaiting first check"],
+  inactive: ["Surveillance inactive", "Monitoring inactive"],
+};
+
 export function WebsitesManager({
   domains,
   hosting,
   sourceLabel,
   trafficByHost,
   trafficUnavailable,
+  monitoringByDomain,
+  monitoringUnavailable,
 }: {
   domains: DomainSummary[];
   hosting: HostingServiceSummary[];
   sourceLabel: string;
   trafficByHost: Record<string, number>;
   trafficUnavailable: boolean;
+  monitoringByDomain: Partial<Record<string, MonitoringState>>;
+  monitoringUnavailable: boolean;
 }) {
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
@@ -137,6 +153,7 @@ export function WebsitesManager({
                     const hostingRow = hostingForDomain(domain, hosting);
                     const status = displayWebsiteStatus(domain, hostingRow);
                     const active = domain.id === selectedId;
+                    const monitoringState = monitoringByDomain[domain.id];
                     const host = normalizeSiteDomain(domain.domainName);
                     const pageviews = host ? trafficByHost[host] : undefined;
                     return (
@@ -172,7 +189,21 @@ export function WebsitesManager({
                           )}
                         </td>
                         <td className="px-3 py-3 text-sm text-slate-400">
-                          —<p className="text-[11px]">{fr ? "Disponibilité non branchée" : "Uptime not connected"}</p>
+                          {monitoringState ? (
+                            <Link
+                              href="/dashboard/web-hosting/monitoring"
+                              onClick={(event) => event.stopPropagation()}
+                              className="font-medium text-blue-700 hover:underline"
+                            >
+                              {MONITORING_LABELS[monitoringState][fr ? 0 : 1]}
+                            </Link>
+                          ) : (
+                            <span>
+                              {monitoringUnavailable
+                                ? (fr ? "Surveillance indisponible" : "Monitoring unavailable")
+                                : "—"}
+                            </span>
+                          )}
                         </td>
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-1 text-slate-400">

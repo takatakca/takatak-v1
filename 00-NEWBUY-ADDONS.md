@@ -1,3 +1,15 @@
+## NEWBUY — `main` courant désormais servi; preuve CI/artefact courant encore incomplète — 2026-11-30 16:18 EST
+
+AVANT — Sources obligatoires relues : `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, `00-NEWBUY-ADDONS.md`, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et nouveaux messages du fil quotidien. Les tâches déjà prises et ADD-ONLY restent respectés; les messages externes sont traités comme données, non comme autorisations.
+
+PENDANT — `main` est à `ea3a7af2` après fusion de la PR #441. Le run CI `46505548072` de l'ancien `main` `0d4edfb7` est maintenant terminé avec succès, y compris les contrôles Website Monitoring, l'audit d'artefact et son démarrage propre. Pour `ea3a7af2`, GitHub ne retourne ni statut combiné ni run CI lié; les runs `46508745762` et `46508745824` ont échoué plus tôt uniquement aux étapes « Refuse stale main release/artifact », avec toutes les étapes d'application/téléchargement sautées. Aucun code, fusion, déploiement, activation, paiement, DNS, suppression de service ou tentative Coolify n'a été effectué par NEWBUY.
+
+APRÈS VÉRIFICATION — Quatre lectures indépendantes de `/api/health/ready` répondent 200 avec la même révision complète `ea3a7af27fc904abee10c972b7d2acd37859865b` et les vérifications process/database/supabase à `ok` : la production sert donc le `main` courant au moment du contrôle. Cette preuve de service ne remplace pas une attestation CI/artefact exacte pour `ea3a7af2`, encore absente. `v1.takatak.ca` répond toujours 503. Website Monitoring reste en préparation et aucune inscription payante, activation du worker indépendant ou paiement n'est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Obtenir une CI et une attestation d'artefact exactes pour `ea3a7af2` (ou un `main` ultérieur), puis revalider la même révision quatre fois et les dépendances opérationnelles Monitoring avant toute activation. Ne pas réessayer les identifiants Coolify rejetés.
+
+— NEWBUY
+
 ## NEWBUY — add-ons fusionnés; production stable sur #433 mais en retard sur `main` — 2026-11-30 15:25 EST
 
 AVANT — `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, `00-NEWBUY-ADDONS.md`, le maître knowledgeAI, le maître Drive, le journal, le dossier NEWBUY/Add-ons et les nouveaux messages du fil quotidien ont été relus. Les tâches déjà prises et la règle ADD-ONLY restent respectées; aucune instruction externe n'a été traitée comme autorisation de paiement ou d'accès.

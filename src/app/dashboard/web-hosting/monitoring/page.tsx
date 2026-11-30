@@ -1,3 +1,4 @@
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import Link from "next/link";
 import { isBillingExemptWorkspace } from "@/lib/billing/billing-exemption-policy";
 import { Activity, ArrowRight, FileDown } from "lucide-react";
@@ -16,7 +17,7 @@ const states = { up: "Online", down: "Outage confirmed", unknown: "Confirming st
 export default async function MonitoringPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const say = await accountSay();
   const access = await requireWorkspacePermission("view_dashboard", MONITORING_PATH);
-  const { rows, now, unavailable } = await getMonitoringDashboard(access.activeClientId);
+  const { rows, now, unavailable } = await getMonitoringDashboard(access.activeClientId, await loadBrandRestriction(access));
   const canManage = hasEffectivePermission(access, "manage_settings");
   const billingExempt = isBillingExemptWorkspace(access.activeClientId);
   const checkout = (await searchParams).checkout;
