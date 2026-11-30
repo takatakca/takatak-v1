@@ -1,3 +1,15 @@
+## NEWBUY — PR #421 fusionnée mais non servie; PR #420 stabilisée via son descendant documentaire — 2026-11-30 01:27 EST
+
+AVANT — Sources obligatoires relues fraîchement : main 2726efeba0481a77224531698d63a489df1baf63, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #421 fusionnée, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Aucun travail add-ons concurrent à reprendre et aucune nouvelle autorisation de paiement ou d’activation.
+
+PENDANT — Lecture de PR #421 : « Commander <forfait> » conserve désormais le choix, ouvre /checkout#checkout-hosting et doit marquer une carte « Votre choix »; qa:checkout-self-serve passe 9 contrôles localement. Quatre rondes publiques en lecture seule sur santé, apex et alias, plus contrôle HTTP de /checkout#checkout-hosting. Le connecteur Actions ne retourne ni run PR ni statut pour 2726efeb. Aucun code, secret, DNS, paiement, commande, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+APRÈS VÉRIFICATION — /api/health/ready répond 200 quatre fois avec process/database/supabase: ok et sert exactement 0296905da74e9ba2c98e08f66b2e44a984d37790 quatre fois. Ce descendant documentaire inclut PR #420 : sa convergence est donc vérifiée, mais aucun smoke mobile visuel indépendant n’est revendiqué. La tête main 2726efeb de PR #421 n’est pas encore servie. /checkout#checkout-hosting répond 200 sans redirection et le HTML contient l’ancre checkout-hosting; l’état sessionStorage et le badge « Votre choix » ne sont pas prouvés par ce seul contrôle HTTP. L’apex répond 200 quatre fois; v1.takatak.ca reste 503 quatre fois derrière Envoy. Aucun paiement, provisionnement ou activation n’a été exécuté ou revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Attendre la convergence vers 2726efeb ou un descendant, exiger quatre marqueurs consécutifs, puis faire un smoke navigateur depuis « Commander Silver » et vérifier l’ancre ainsi qu’une seule carte « Votre choix ». Les blocages externes restent inchangés : prix domaines Upmind erronés, variables privées UPMIND absentes et alias V1 indisponible. Aucun identifiant Coolify rejeté ne sera retenté.
+
+— NEWBUY
+
 ## NEWBUY — PR #420 en déploiement mixte; santé verte mais release non stabilisée — 2026-11-30 00:25 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `b02a583599c5ced48ce0d45e82c2b2932234d02c`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, PR #420 fusionnée, Actions/statuts du SHA courant, maître GitHub, maître Drive, journal, dossier NEWBUY/Add-ons et nouveau fil Gmail `COORDINATION AGENTS — 2026-11-30`. Aucun travail add-ons concurrent à reprendre, aucune demande directe non traitée et aucune nouvelle autorisation de paiement ou d’activation.
