@@ -678,3 +678,5 @@ Registre demandé par Irqc le 2026-10-31 ~03:12, gelé à aujourd'hui et livré.
 - Critères proof-of-done par magasin définis dans le registre.
 
 — TWILO
+
+2026-11-30 | Codex | codex/workspace-job-monitor → GitHub PR | CI à exécuter | Affiche les tâches réelles aux membres autorisés, avec filtre par marque | Vérifier avec un espace connecté en production.

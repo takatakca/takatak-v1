@@ -240,7 +240,6 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/jobs",
   "/dashboard/files",
   "/dashboard/hosting/servers",
   "/dashboard/hosting/email",
