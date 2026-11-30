@@ -4,8 +4,11 @@ import { HERO_CHIPS, normalize, respond, suggest, understand } from "../src/lib/
 import { FICHE_ORDER, answer, emptyFiche, fichePayload, question } from "../src/lib/website/sales-fiche";
 import { resolveIntent } from "../src/lib/website/service-intent";
 import { MARKETPLACE_PACKAGES } from "../src/lib/website/marketplace-packages";
-import { MARKETPLACE_PACKAGES as REAL_PACKAGES } from "../src/lib/website/marketplace-catalog";
+import { MARKETPLACE_PACKAGES as REAL_PACKAGES, searchMarketplacePackages } from "../src/lib/website/marketplace-catalog";
+import { PUBLIC_SERVICE_FR, PUBLIC_SERVICES } from "../src/lib/website/public-services";
 import { PACKAGE_TITLE_FR, formatCad, startingPrice } from "../src/lib/website/marketplace-i18n";
+import { CATALOG_TEXT_FR, catalogText } from "../src/lib/website/marketplace-catalog-fr";
+import { readFileSync } from "node:fs";
 import { SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
 
 assert.equal(normalize("Hébergement Ça!").trim(), "hebergement ca");
@@ -78,6 +81,44 @@ assert.equal(resolveIntent("Je veux un site web premium pour mon restaurant").in
 // Header mega-menu: every package has a French name, prices read "249 $" in French.
 for (const p of MARKETPLACE_PACKAGES) assert.ok(PACKAGE_TITLE_FR[p.id], `French title missing for ${p.id}`);
 for (const p of REAL_PACKAGES) assert.ok(PACKAGE_TITLE_FR[p.id], `French title missing for ${p.id} (real catalog)`);
+// Package pages: every text a visitor reads (descriptions, what each tier
+// includes, options, deliverables, questions) has French.
+for (const p of REAL_PACKAGES) {
+  const visible = [
+    p.blurb,
+    p.description,
+    ...p.tiers.flatMap((t) => t.includes),
+    ...p.addons.map((a) => a.label),
+    ...p.deliverables,
+    ...p.faq.flatMap((f) => [f.q, f.a]),
+  ];
+  for (const text of visible) assert.ok(CATALOG_TEXT_FR[text], `French missing for "${text}" (${p.id})`);
+}
+assert.equal(catalogText("Contact form", "fr"), "Formulaire de contact");
+assert.equal(catalogText("Contact form", "en"), "Contact form");
+assert.equal(catalogText("Not in the catalog", "fr"), "Not in the catalog");
+const gigPage = readFileSync("src/components/website/marketplace/gig-detail-client.tsx", "utf8");
+for (const field of ["catalogText(pkg.description, lang)", "catalogText(item.q, lang)", "catalogText(item.a, lang)", "catalogText(item.label, lang)", "COPY.unlimitedRevisions[lang]"]) {
+  assert.ok(gigPage.includes(field), `package page shows ${field}`);
+}
+assert.equal(
+  gigPage.split("COPY.unlimitedRevisions[lang]").length,
+  gigPage.split("fill(COPY.revisions[lang]").length,
+  "every revision count says \"Révisions illimitées\" for Premium, never \"Unlimited révisions\"",
+);
+// Search finds packages in French as in English, accents or not.
+const ids = (q: string) => searchMarketplacePackages(q).map((p) => p.id);
+assert.ok(ids("création de site web").includes("website-starter"));
+assert.ok(ids("creation site web pour mon restaurant").includes("website-restaurant"));
+assert.deepEqual(ids("publicité facebook"), ["meta-ads"]);
+assert.ok(ids("carte d’affaires").includes("business-card-design"));
+assert.ok(ids("logo design").includes("logo-design"), "English still works");
+assert.deepEqual(ids("zzz"), []);
+// /search: every public service has French, and the page follows the site language.
+for (const service of PUBLIC_SERVICES) assert.ok(PUBLIC_SERVICE_FR[service.slug], `French missing for service ${service.slug}`);
+const searchView = readFileSync("src/components/website/search/site-search-view.tsx", "utf8");
+assert.ok(searchView.includes("const { lang } = useLanguage();") && searchView.includes("Rechercher sur TAKATAK"));
+assert.ok(readFileSync("src/app/(website)/search/page.tsx", "utf8").includes("<SiteSearchView"));
 assert.equal(formatCad(24900, "fr"), "249\u00a0$");
 assert.equal(formatCad(124900, "en"), "$1,249");
 assert.ok(startingPrice({ tiers: [{ priceCents: 50000 }, { priceCents: 24900 }] } as never, "fr").startsWith("dès 249"));

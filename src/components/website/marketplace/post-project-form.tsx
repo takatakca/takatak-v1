@@ -24,6 +24,7 @@ import {
   readQuotePrefill,
 } from "@/lib/website/marketplace-storage";
 import { categoryName, packageTitle } from "@/lib/website/marketplace-i18n";
+import { catalogText } from "@/lib/website/marketplace-catalog-fr";
 import { detectLanguage, type Language } from "@/lib/website/i18n";
 import { useLanguage } from "@/lib/website/use-language";
 import {
@@ -396,7 +397,7 @@ export function PostProjectForm({
             pf("tier", prefill.tierName),
             pf(
               "addons",
-              prefill.addons.map((item) => item.label).join(", ") || pf("none"),
+              prefill.addons.map((item) => catalogText(item.label, prefillLang)).join(", ") || pf("none"),
             ),
             pf("total", String(Math.round(prefill.totalCents / 100))),
             "",

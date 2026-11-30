@@ -132,3 +132,42 @@ export interface PublicServiceDefinition {
         service.slug === slug,
     );
   }
+/** French name and short description of each public service (search results). */
+export const PUBLIC_SERVICE_FR: Record<string, { title: string; shortDescription: string }> = {
+  websites: {
+    title: "Création de site web",
+    shortDescription: "Des sites web sur mesure, pensés pour votre marque, votre offre, votre contenu et vos objectifs de conversion.",
+  },
+  "mobile-apps": {
+    title: "Création d’application mobile",
+    shortDescription: "Planifiez et lancez votre application mobile avec un cahier des charges structuré et une livraison encadrée.",
+  },
+  voip: {
+    title: "Téléphonie d’affaires IP",
+    shortDescription: "Numéros d’affaires, acheminement des appels, boîte vocale et outils de gestion des appels.",
+  },
+  marketing: {
+    title: "Marketing en ligne",
+    shortDescription: "Planification de campagnes, mise en place publicitaire, suivi et croissance mesurable.",
+  },
+  "social-media": {
+    title: "Automatisation des réseaux sociaux",
+    shortDescription: "Planification du contenu, processus de publication et organisation de vos réseaux.",
+  },
+  "local-listings": {
+    title: "Visibilité locale",
+    shortDescription: "Améliorez la présence de votre entreprise sur les cartes, dans les annuaires et dans la recherche locale.",
+  },
+  "lead-generation": {
+    title: "Génération de clients potentiels",
+    shortDescription: "Un système pour attirer des clients potentiels : formulaire, répartition, suivi et relance.",
+  },
+  "ai-business-tools": {
+    title: "Outils d’affaires assistés par l’IA",
+    shortDescription: "Des outils d’automatisation concrets qui réduisent le travail manuel et organisent vos opérations.",
+  },
+  marketplace: {
+    title: "Place de marché TAKATAK",
+    shortDescription: "Demandez sites web, design, contenu, technologie et tâches d’affaires par l’entremise de TAKATAK.",
+  },
+};

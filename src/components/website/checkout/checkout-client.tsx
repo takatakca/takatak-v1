@@ -15,6 +15,7 @@ import {
   type CheckoutSelection,
 } from "@/lib/website/marketplace-storage";
 import { categoryName, packageTitle, tierName } from "@/lib/website/marketplace-i18n";
+import { catalogText } from "@/lib/website/marketplace-catalog-fr";
 import { useLanguage } from "@/lib/website/use-language";
 import { submitWebsiteRequest } from "@/lib/website/website-requests";
 import { EmailFallback } from "@/components/website/support/EmailFallback";
@@ -185,7 +186,7 @@ function MarketplaceOrder({
                 <div key={item.label} className="flex justify-between">
                   <span className="inline-flex items-center gap-2 text-slate-600">
                     <Check size={13} className="text-primary" />
-                    {item.label}
+                    {catalogText(item.label, lang)}
                   </span>
                   <span className="font-medium text-slate-950">
                     {dollars(item.priceCents, lang)}
@@ -217,7 +218,7 @@ function MarketplaceOrder({
                 subject={`TAKATAK · ${lang === "fr" ? "Commande" : "Order"} · ${title} (${tier})`}
                 lines={[
                   `${lang === "fr" ? "Forfait" : "Package"} : ${title} (${tier})`,
-                  selection.addons.length > 0 && `${lang === "fr" ? "Options" : "Add-ons"} : ${selection.addons.map((item) => item.label).join(", ")}`,
+                  selection.addons.length > 0 && `${lang === "fr" ? "Options" : "Add-ons"} : ${selection.addons.map((item) => catalogText(item.label, lang)).join(", ")}`,
                   selection.promoCode && `${lang === "fr" ? "Code promo" : "Promo code"} : ${selection.promoCode}`,
                   `${lang === "fr" ? "Total affiché" : "Displayed total"} : ${dollars(selection.finalTotalCents, lang)}`,
                   `${lang === "fr" ? "Référence du forfait" : "Package reference"} : ${selection.packageId}`,
