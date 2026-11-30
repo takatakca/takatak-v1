@@ -5,7 +5,7 @@ import { PrivacyManagerView } from "@/components/website/privacy/PrivacyManagerV
 export const metadata: Metadata = {
   title: "Confidentialité · Privacy manager",
   description:
-    "Review the data TAKATAK collects across domains, hosting, marketplace, QMAPS, FLEXS, AI tools and notifications, and exercise your privacy rights.",
+    "Consultez les données que TAKATAK recueille (domaines, hébergement, place de marché, QMAPS, FLEXS, outils IA, avis) et exercez vos droits sur vos renseignements personnels.",
   alternates: { canonical: "/privacy-manager" },
 };
 

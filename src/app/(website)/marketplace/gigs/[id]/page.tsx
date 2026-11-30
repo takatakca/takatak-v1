@@ -10,6 +10,7 @@ import {
   relatedPackages,
 } from "@/lib/website/marketplace-catalog";
 import { packageTitle } from "@/lib/website/marketplace-i18n";
+import { catalogText } from "@/lib/website/marketplace-catalog-fr";
 
 export function generateStaticParams() {
   return MARKETPLACE_PACKAGES.map(
@@ -44,7 +45,7 @@ export async function generateMetadata({
         ? `${pkg.title} — Place de marché · Marketplace`
         : `${fr} · ${pkg.title} — Place de marché · Marketplace`;
     })(),
-    description: pkg.description,
+    description: catalogText(pkg.description, "fr"),
     alternates: { canonical: `/marketplace/gigs/${pkg.id}` },
   };
 }

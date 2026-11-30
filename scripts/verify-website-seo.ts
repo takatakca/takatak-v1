@@ -235,6 +235,24 @@ check("the server writes every site page in French unless the address or the vis
   assert.doesNotMatch(i18n, /navigator\.language/);
 });
 
+check("search results show French descriptions, like the pages (French first)", () => {
+  const page = (file: string) => readFileSync(`${WEBSITE}/${file}`, "utf8");
+  assert.match(page("services/[slug]/page.tsx"), /description: service\.tagline\.fr,/);
+  assert.match(page("marketplace/category/[slug]/page.tsx"), /description: `Parcourez les forfaits \$\{categoryName\(category\.slug, category\.name, "fr"\)/);
+  assert.match(page("marketplace/gigs/[id]/page.tsx"), /description: catalogText\(pkg\.description, "fr"\),/);
+  for (const [file, words] of [
+    ["domain/page.tsx", "Enregistrez votre .ca"],
+    ["hosting/page.tsx", "Hébergement géré avec SSL gratuit"],
+    ["monitoring/page.tsx", "Vérification de la disponibilité"],
+    ["pricing/page.tsx", "Tarifs clairs en dollars canadiens"],
+    ["privacy-manager/page.tsx", "Consultez les données que TAKATAK recueille"],
+    ["services/page.tsx", "Tous les services TAKATAK"],
+  ] as const) {
+    assert.ok(page(file).includes(words), `${file}: French description`);
+  }
+  assert.match(readFileSync("src/lib/takbot/copy.ts", "utf8"), /description: "TAK-TAK, le bot IA maître de TAKATAK/);
+});
+
 check("French and English content render correctly before JavaScript runs", () => {
   function Probe() {
     const { lang, tx } = useLanguage();

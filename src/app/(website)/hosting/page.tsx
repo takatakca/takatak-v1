@@ -4,7 +4,7 @@ import { CategorySalesPage } from "@/components/website/premium/CategorySalesPag
 
 export const metadata: Metadata = {
   title: "Hébergement web · Web hosting",
-  description: "Managed hosting with free SSL, daily backups, business email and cPanel, supported by people in Canada.",
+  description: "Hébergement géré avec SSL gratuit, sauvegardes quotidiennes, courriel d’entreprise et cPanel, soutenu par une équipe au Canada.",
   alternates: { canonical: "/hosting" },
 };
 

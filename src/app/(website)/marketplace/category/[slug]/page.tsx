@@ -44,7 +44,7 @@ export async function generateMetadata({
         ? `${category.name} — Place de marché · Marketplace`
         : `${fr} · ${category.name} — Place de marché · Marketplace`;
     })(),
-    description: `Browse ${category.name} packages on the TAKATAK marketplace.`,
+    description: `Parcourez les forfaits ${categoryName(category.slug, category.name, "fr").toLowerCase()} de la place de marché TAKATAK : prix affichés, livraison et révisions incluses.`,
     alternates: { canonical: `/marketplace/category/${category.slug}` },
   };
 }

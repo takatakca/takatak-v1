@@ -4,7 +4,7 @@ import { CategorySalesPage } from "@/components/website/premium/CategorySalesPag
 
 export const metadata: Metadata = {
   title: "Noms de domaine · Domain names",
-  description: "Register your .ca, .com, .net or .org with DNS, business email and renewals handled by the TAKATAK team.",
+  description: "Enregistrez votre .ca, .com, .net ou .org : DNS, courriel d’entreprise et renouvellements pris en charge par l’équipe TAKATAK.",
   alternates: { canonical: "/domain" },
 };
 

@@ -5,7 +5,7 @@ import { PricingPageContent } from "@/components/website/pages/pricing-page-cont
 export const metadata: Metadata = {
   title: "Tarifs ($ CA) · Pricing (CAD)",
   description:
-    "Transparent CAD pricing for domains, hosting, websites, apps, branding, marketing, VoIP, automation and design services.",
+    "Tarifs clairs en dollars canadiens : domaines, hébergement, sites web, applications, image de marque, marketing, téléphonie, automatisation et design.",
   alternates: { canonical: "/pricing" },
 };
 
