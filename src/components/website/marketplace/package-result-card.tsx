@@ -6,6 +6,7 @@ import { Clock, ShieldCheck } from "lucide-react";
 import { ServiceThumbnail } from "@/components/website/marketplace/ServiceThumbnail";
 import type { MarketplacePackage } from "@/lib/website/marketplace-catalog";
 import { categoryName, fastestDelivery, packageTitle, startingPrice } from "@/lib/website/marketplace-i18n";
+import { catalogText } from "@/lib/website/marketplace-catalog-fr";
 import { useLanguage } from "@/lib/website/use-language";
 
 const COPY = {
@@ -36,7 +37,7 @@ export function PackageResultCard({ pkg }: { pkg: MarketplacePackage }) {
           {title}
         </Link>
 
-        {lang === "en" && <p className="mt-1 line-clamp-2 text-sm text-slate-600">{pkg.blurb}</p>}
+        <p className="mt-1 line-clamp-2 text-sm text-slate-600">{catalogText(pkg.blurb, lang)}</p>
 
         <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
           <span className="inline-flex items-center gap-1">

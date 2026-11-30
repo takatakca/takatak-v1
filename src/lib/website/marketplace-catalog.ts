@@ -1,3 +1,6 @@
+import { CATALOG_TEXT_FR } from "./marketplace-catalog-fr";
+import { CATEGORY_NAME_FR, PACKAGE_TITLE_FR } from "./marketplace-i18n";
+
 export type MarketplaceThumbnail =
   | "website"
   | "mobile"
@@ -1602,12 +1605,42 @@ export function relatedPackages(
   ).slice(0, limit);
 }
 
+/** Lowercase, without accents: "Création" and "creation" match. */
+export function foldSearchText(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** Little words a visitor types that say nothing about the service. */
+const SEARCH_SKIP_WORDS = new Set([
+  "de", "du", "des", "d", "la", "le", "les", "l", "un", "une", "pour", "et", "en", "mon", "ma", "mes", "notre", "nos", "votre", "vos",
+  "a", "an", "the", "for", "and", "of", "my", "our", "your",
+]);
+
+/** Words a visitor uses for the same thing ("création" of a site is its "conception"). */
+const SEARCH_SAME_WORDS: Record<string, string[]> = {
+  creation: ["creation", "conception", "design"],
+  creer: ["creation", "conception", "design"],
+  conception: ["conception", "design"],
+  pub: ["pub", "publicite", "ads"],
+  pubs: ["pub", "publicite", "ads"],
+  appli: ["appli", "application", "app"],
+  app: ["app", "appli", "application"],
+  courriel: ["courriel", "email"],
+  infolettre: ["infolettre", "email", "courriel"],
+};
+
+/**
+ * Packages matching every word of the query, in French or in English (title,
+ * category, descriptions and tags), so "création site web" finds the website
+ * packages like "website design" does.
+ */
 export function searchMarketplacePackages(
   query: string,
   category?: string,
 ): MarketplacePackage[] {
-  const normalized =
-    query.trim().toLowerCase();
+  const words = foldSearchText(query)
+    .split(/[\s'’,.!?]+/)
+    .filter((word) => word && !SEARCH_SKIP_WORDS.has(word));
 
   return MARKETPLACE_PACKAGES.filter(
     (item) => {
@@ -1618,21 +1651,27 @@ export function searchMarketplacePackages(
         return false;
       }
 
-      if (!normalized) {
+      if (words.length === 0) {
         return true;
       }
 
-      const haystack = [
-        item.title,
-        item.categoryName,
-        item.blurb,
-        item.description,
-        ...item.tags,
-      ]
-        .join(" ")
-        .toLowerCase();
+      const haystack = foldSearchText(
+        [
+          item.title,
+          PACKAGE_TITLE_FR[item.id] ?? "",
+          item.categoryName,
+          CATEGORY_NAME_FR[item.category] ?? "",
+          item.blurb,
+          CATALOG_TEXT_FR[item.blurb] ?? "",
+          item.description,
+          CATALOG_TEXT_FR[item.description] ?? "",
+          ...item.tags,
+        ].join(" "),
+      );
 
-      return haystack.includes(normalized);
+      return words.every((word) =>
+        (SEARCH_SAME_WORDS[word] ?? [word]).some((form) => haystack.includes(form)),
+      );
     },
   );
 }

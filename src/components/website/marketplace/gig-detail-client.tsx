@@ -27,6 +27,7 @@ import {
   startingPrice,
   tierName,
 } from "@/lib/website/marketplace-i18n";
+import { catalogText } from "@/lib/website/marketplace-catalog-fr";
 import { previewPromoBackend } from "@/lib/website/promotions";
 import { useLanguage } from "@/lib/website/use-language";
 
@@ -46,6 +47,7 @@ const COPY = {
   },
   days: { fr: "{n} jours", en: "{n} days" },
   revisions: { fr: "{n} révisions", en: "{n} revisions" },
+  unlimitedRevisions: { fr: "Révisions illimitées", en: "Unlimited revisions" },
   addons: { fr: "Options et ajouts", en: "Add-ons and upgrades" },
   addonsLead: { fr: "Extras facultatifs à ajouter à ce forfait.", en: "Optional extras you can add to this package." },
   faq: { fr: "Questions fréquentes", en: "Frequently asked questions" },
@@ -298,7 +300,7 @@ export function GigDetailClient({
                       className="mt-1 shrink-0 text-primary"
                     />
 
-                    {item}
+                    {catalogText(item, lang)}
                   </div>
                 ),
               )}
@@ -330,7 +332,7 @@ export function GigDetailClient({
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              {pkg.description}
+              {catalogText(pkg.description, lang)}
             </p>
 
             {lang === "fr" ? (
@@ -378,7 +380,9 @@ export function GigDetailClient({
 
                   <span className="inline-flex items-center gap-1">
                     <RefreshCw size={12} />
-                    {fill(COPY.revisions[lang], { n: tier.revisions })}
+                    {tier.revisions === "Unlimited"
+                      ? COPY.unlimitedRevisions[lang]
+                      : fill(COPY.revisions[lang], { n: tier.revisions })}
                   </span>
                 </div>
               </div>
@@ -395,7 +399,7 @@ export function GigDetailClient({
                         className="mt-1 shrink-0 text-primary"
                       />
 
-                      {item}
+                      {catalogText(item, lang)}
                     </li>
                   ),
                 )}
@@ -449,7 +453,7 @@ export function GigDetailClient({
                           </span>
 
                           <span className="font-medium text-slate-950">
-                            {item.label}
+                            {catalogText(item.label, lang)}
                           </span>
                         </span>
 
@@ -479,11 +483,11 @@ export function GigDetailClient({
                   className="py-3"
                 >
                   <p className="text-sm font-medium text-slate-950">
-                    {item.q}
+                    {catalogText(item.q, lang)}
                   </p>
 
                   <p className="mt-1 text-sm leading-6 text-slate-600">
-                    {item.a}
+                    {catalogText(item.a, lang)}
                   </p>
                 </li>
               ))}
@@ -565,7 +569,9 @@ export function GigDetailClient({
 
                 <span>·</span>
                 <span>
-                  {fill(COPY.revisions[lang], { n: tier.revisions })}
+                  {tier.revisions === "Unlimited"
+                    ? COPY.unlimitedRevisions[lang]
+                    : fill(COPY.revisions[lang], { n: tier.revisions })}
                 </span>
               </div>
 

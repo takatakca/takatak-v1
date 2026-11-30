@@ -3,6 +3,7 @@
 import { Clock, ShieldCheck } from "lucide-react";
 
 import { categoryName, fastestDelivery, packageTitle, startingPrice } from "@/lib/website/marketplace-i18n";
+import { catalogText } from "@/lib/website/marketplace-catalog-fr";
 import { pickCards, type MarketplaceCard } from "@/lib/website/marketplace-cards";
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
@@ -52,7 +53,7 @@ export function PopularServicesGrid({ cards }: { cards: MarketplaceCard[] }) {
             <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
               {packageTitle(p, lang)}
             </h3>
-            {lang === "en" && <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">{p.blurb}</p>}
+            <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">{catalogText(p.blurb, lang)}</p>
             <div className="mt-2 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
               <ShieldCheck size={11} className="text-primary" aria-hidden />
               {COPY.managed[lang]}
