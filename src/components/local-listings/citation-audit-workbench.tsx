@@ -19,6 +19,13 @@ const FIELD_NAMES: Record<(typeof FIELDS)[number], string> = {
 const CHECK_LABEL: Record<FieldFinding, string> = {
   match: "Matches", mismatch: "Different", missing_in_citation: "Not supplied", reference_missing: "No reference",
 };
+// The same names in French (account language).
+const FIELD_NAMES_FR: Record<(typeof FIELDS)[number], string> = {
+  name: "Nom de l’entreprise", address: "Adresse complète", phone: "Numéro de téléphone", website: "Site Web",
+};
+const CHECK_LABEL_FR: Record<FieldFinding, string> = {
+  match: "Identique", mismatch: "Différent", missing_in_citation: "Non fourni", reference_missing: "Aucune référence",
+};
 
 export function CitationAuditWorkbench({
   profiles, savedEvidence,
@@ -27,6 +34,7 @@ export function CitationAuditWorkbench({
   savedEvidence: SavedCitationEvidence[];
 }) {
   const fr = useDashboardLanguage() === "fr";
+  const fieldName = (field: (typeof FIELDS)[number]) => (fr ? FIELD_NAMES_FR[field] : FIELD_NAMES[field]);
   const [reference, setReference] = useState<BusinessNap>(EMPTY);
   const [selectedProfile, setSelectedProfile] = useState("");
   const [csv, setCsv] = useState("");
@@ -34,8 +42,8 @@ export function CitationAuditWorkbench({
   const [fileError, setFileError] = useState("");
   const parsed = useMemo(() => {
     try { return { data: parseCitationCsv(csv), error: "" }; }
-    catch (error) { return { data: { rows: [], warnings: [] }, error: error instanceof Error ? error.message : "Invalid CSV" }; }
-  }, [csv]);
+    catch (error) { return { data: { rows: [], warnings: [] }, error: error instanceof Error ? error.message : fr ? "CSV invalide" : "Invalid CSV" }; }
+  }, [csv, fr]);
   const selected = profiles.find(profile => profile.id === selectedProfile);
   const linkedEvidence = useMemo(() => selected
     ? savedEvidence.filter(item => citationEvidenceMatchesProfile(selected, item)) : [],
@@ -69,20 +77,20 @@ export function CitationAuditWorkbench({
   async function loadFile(file: File | undefined) {
     setFileError("");
     if (!file) return;
-    if (file.size > 250_000) { setFileError("Maximum CSV size is 250 KB."); return; }
+    if (file.size > 250_000) { setFileError(fr ? "Le CSV ne doit pas dépasser 250 Ko." : "Maximum CSV size is 250 KB."); return; }
     try { setCsv(await file.text()); setEvidenceMode("csv"); }
-    catch { setFileError("Could not read this file."); }
+    catch { setFileError(fr ? "Impossible de lire ce fichier." : "Could not read this file."); }
   }
 
   return (
     <div className="space-y-5">
       <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
-        <strong>Private evidence check — not an online directory scanner.</strong>
+        <strong>{fr ? "Vérification privée de vos preuves — pas un analyseur d’annuaires en ligne." : "Private evidence check — not an online directory scanner."}</strong>
         <p className="mt-1">{fr ? "Comparez votre propre CSV, ou les citations TAKATAK enregistrées et les instantanés Google branchés, aux informations de référence. Aucune nouvelle requête n’est faite aux annuaires, aucune fiche n’est modifiée et les données CSV saisies restent dans le navigateur." : "Compare your own CSV or saved TAKATAK citations and connected Google snapshots against the reference details. No fresh publisher API requests are made, no listings are changed, and manually entered CSV data stays in the browser."}</p>
       </div>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="business-reference-title">
-        <h2 id="business-reference-title" className="text-lg font-semibold text-slate-900">1. Official business details</h2>
+        <h2 id="business-reference-title" className="text-lg font-semibold text-slate-900">{fr ? "1. Coordonnées officielles de l’entreprise" : "1. Official business details"}</h2>
         <p className="mb-4 text-sm text-slate-500">{fr ? "Utilisez vos coordonnées complètes (nom, adresse, téléphone) comme référence. Un champ vide ne peut pas être validé." : "Use your full NAP details as the source of truth. Fields left blank cannot be validated."}</p>
         {profiles.length > 0 && <label className="mb-4 block text-sm font-medium text-slate-800">
           {fr ? "Partir d’un profil d’entreprise enregistré dans l’espace" : "Start with a saved workspace business profile"}
@@ -101,7 +109,7 @@ export function CitationAuditWorkbench({
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map(field => (
             <label key={field} className="block text-sm font-medium text-slate-800">
-              {FIELD_NAMES[field]}
+              {fieldName(field)}
               <input
                 className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
                 autoComplete="off"
@@ -117,7 +125,7 @@ export function CitationAuditWorkbench({
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="evidence-title">
-        <h2 id="evidence-title" className="text-lg font-semibold text-slate-900">2. Import citation evidence</h2>
+        <h2 id="evidence-title" className="text-lg font-semibold text-slate-900">{fr ? "2. Importer les preuves de citations" : "2. Import citation evidence"}</h2>
         <p className="mb-3 text-sm text-slate-500">{fr ? "Choisissez des fiches enregistrées de cette entreprise ou de cet emplacement, ou comparez votre propre CSV. Les fiches enregistrées sont des preuves historiques, pas une vérification en direct des annuaires." : "Choose saved records from this business/location or compare your own CSV. Saved records are historical evidence, not live directory verification."}</p>
         <div className="mb-4 flex flex-wrap gap-2">
           <button type="button" onClick={() => setEvidenceMode("csv")}
@@ -129,22 +137,22 @@ export function CitationAuditWorkbench({
             disabled={!selected || linkedEvidence.length === 0}
             aria-pressed={evidenceMode === "saved"}
             className={evidenceMode === "saved" ? "rounded-lg bg-blue-700 px-3 py-2 text-sm font-medium text-white" : "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-40"}>
-            Linked saved evidence ({linkedEvidence.length})
+            {fr ? "Preuves enregistrées liées" : "Linked saved evidence"} ({linkedEvidence.length})
           </button>
         </div>
         {evidenceMode === "saved" && (
           <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-            <p>Using {linkedEvidence.length} saved citation or Google Business snapshot record(s). Unverified or missing NAP fields will be marked as needing verification.</p>
+            <p>{fr ? `${linkedEvidence.length} citation(s) enregistrée(s) ou relevé(s) Google Business utilisé(s). Les coordonnées non vérifiées ou manquantes seront marquées « à vérifier ».` : `Using ${linkedEvidence.length} saved citation or Google Business snapshot record(s). Unverified or missing NAP fields will be marked as needing verification.`}</p>
             <ul className="mt-2 space-y-1">
               {linkedEvidence.slice(0, 10).map(item => (
                 <li key={item.id}>{item.row.directory} — {item.sourceLabel}
-                  {item.observedAt ? " (saved " + item.observedAt.slice(0, 10) + ")" : " (date unknown)"}</li>
+                  {item.observedAt ? (fr ? " (enregistré le " : " (saved ") + item.observedAt.slice(0, 10) + ")" : fr ? " (date inconnue)" : " (date unknown)"}</li>
               ))}
-              {linkedEvidence.length > 10 && <li>And {linkedEvidence.length - 10} more saved records.</li>}
+              {linkedEvidence.length > 10 && <li>{fr ? `Et ${linkedEvidence.length - 10} autre(s) relevé(s) enregistré(s).` : `And ${linkedEvidence.length - 10} more saved records.`}</li>}
             </ul>
           </div>
         )}
-        <p className="mb-3 text-xs text-slate-500">CSV column headers: directory, name, address, phone, website, listing_url. Up to 500 records, 250 KB. Values may be quoted and contain commas.</p>
+        <p className="mb-3 text-xs text-slate-500">{fr ? "En-têtes de colonnes du CSV : directory, name, address, phone, website, listing_url. Jusqu’à 500 lignes, 250 Ko. Les valeurs peuvent être entre guillemets et contenir des virgules." : "CSV column headers: directory, name, address, phone, website, listing_url. Up to 500 records, 250 KB. Values may be quoted and contain commas."}</p>
         <label className="mb-3 block text-sm font-medium text-slate-800">
           {fr ? "Choisir un fichier CSV local" : "Select a local CSV file"}
           <input className="mt-1 block w-full text-sm" type="file" accept=".csv,text/csv" onChange={event => void loadFile(event.target.files?.[0])} />
@@ -165,8 +173,8 @@ export function CitationAuditWorkbench({
       <section className="rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="findings-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="findings-title" className="text-lg font-semibold text-slate-900">3. Citation findings</h2>
-            <p className="text-xs text-slate-500">“Consistent” means a match against selected stored or CSV evidence only; it does not verify current publisher data.</p>
+            <h2 id="findings-title" className="text-lg font-semibold text-slate-900">{fr ? "3. Résultats des citations" : "3. Citation findings"}</h2>
+            <p className="text-xs text-slate-500">{fr ? "« Cohérent » veut dire identique aux preuves enregistrées ou au CSV choisis seulement ; cela ne vérifie pas les données actuelles de l’annuaire." : "“Consistent” means a match against selected stored or CSV evidence only; it does not verify current publisher data."}</p>
           </div>
           <button disabled={!ready} type="button" onClick={exportReport}
             className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">
@@ -175,11 +183,11 @@ export function CitationAuditWorkbench({
         </div>
         <div className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {[
-            ["Rows", results.summary.total],
-            ["Consistent in evidence", ready ? results.summary.consistent : 0],
-            ["Needs update", ready ? results.summary.needsUpdate : 0],
-            ["Needs verification", ready ? results.summary.needsVerification : 0],
-            ["Possible duplicates", ready ? results.summary.duplicates : 0],
+            [fr ? "Lignes" : "Rows", results.summary.total],
+            [fr ? "Cohérentes" : "Consistent in evidence", ready ? results.summary.consistent : 0],
+            [fr ? "À mettre à jour" : "Needs update", ready ? results.summary.needsUpdate : 0],
+            [fr ? "À vérifier" : "Needs verification", ready ? results.summary.needsVerification : 0],
+            [fr ? "Doublons possibles" : "Possible duplicates", ready ? results.summary.duplicates : 0],
           ].map(([label, number]) => (
             <div key={label} className="rounded-lg bg-slate-50 p-3 text-center">
               <p className="text-xl font-bold text-slate-900">{number}</p>
@@ -196,7 +204,7 @@ export function CitationAuditWorkbench({
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="border-b border-slate-200 text-slate-600">
                 <tr><th className="p-2">{fr ? "Annuaire" : "Directory"}</th><th className="p-2">{fr ? "Résultat" : "Result"}</th>
-                  {FIELDS.map(field => <th className="p-2" key={field}>{FIELD_NAMES[field]}</th>)}
+                  {FIELDS.map(field => <th className="p-2" key={field}>{fieldName(field)}</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -207,10 +215,10 @@ export function CitationAuditWorkbench({
                       {item.listingUrl && <a className="block break-all text-xs text-blue-700 underline" href={item.listingUrl} target="_blank" rel="noreferrer noopener">{fr ? "Voir le lien fourni" : "View supplied link"}</a>}
                       {item.duplicate && <span className="block text-xs text-amber-700">{fr ? "Doublon possible" : "Possible duplicate"}</span>}
                     </td>
-                    <td className="p-2">{item.status === "needs_update" ? "Needs update" : item.status === "needs_verification" ? "Needs verification" : "Consistent in supplied evidence"}</td>
+                    <td className="p-2">{item.status === "needs_update" ? (fr ? "À mettre à jour" : "Needs update") : item.status === "needs_verification" ? (fr ? "À vérifier" : "Needs verification") : fr ? "Cohérente avec les preuves fournies" : "Consistent in supplied evidence"}</td>
                     {FIELDS.map(field => <td key={field} className="p-2">
                       <span className={item.fields[field] === "mismatch" ? "font-medium text-red-700" : item.fields[field] === "match" ? "text-green-700" : "text-slate-500"}>
-                        {CHECK_LABEL[item.fields[field]]}
+                        {fr ? CHECK_LABEL_FR[item.fields[field]] : CHECK_LABEL[item.fields[field]]}
                       </span>
                     </td>)}
                   </tr>

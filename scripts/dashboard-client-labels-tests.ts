@@ -13,6 +13,11 @@ import { bestTimeScores } from "../src/lib/social/planning/planning-types";
 import { AUDIT_CHECK_LABEL_FR, frenchAuditText } from "../src/lib/seo/site-audit-fr";
 import { SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
 import { SEO_TOOL_FR } from "../src/lib/seo/free-tools-fr";
+import { DASHBOARD_WORDS_FR, dashboardWord } from "../src/lib/dashboard/words-fr";
+import { LEAD_PRIORITY_FR, LEAD_PRIORITY_LABELS, LEAD_STATUS_FR, LEAD_STATUS_LABELS, leadStatusPair } from "../src/lib/leads/status";
+import * as reportStatus from "../src/lib/reports/status";
+import * as listingStatus from "../src/lib/local-listings/status";
+import * as leadStatus from "../src/lib/leads/status";
 import { inLanguage } from "../src/components/dashboard/module-placeholder";
 import { GROWTH_FR, growthFr } from "../src/lib/growth/growth-fr";
 import { GROWTH_MODULES } from "../src/lib/growth/modules";
@@ -334,6 +339,34 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.match(source, /const fr = useDashboardLanguage\(\) === "fr";/, `${file}: account language`);
     assert.doesNotMatch(source, /PAGESPEED_API_KEY/, `${file}: no setting names in front of a client`);
   }
+}
+
+// Leads, local listings, reports and Rentauto in the account's language.
+{
+  for (const key of Object.keys(LEAD_STATUS_LABELS)) assert.ok(LEAD_STATUS_FR[key], `French missing for the lead status "${key}"`);
+  for (const key of Object.keys(LEAD_PRIORITY_LABELS)) assert.ok(LEAD_PRIORITY_FR[key], `French missing for the lead priority "${key}"`);
+  assert.equal(leadStatusPair("won_internal"), "Gagné (interne) · Won (internal only)");
+  // Every status/type label of these lists has its French (shown through <AccountWord>).
+  for (const mod of [reportStatus, listingStatus, leadStatus] as Array<Record<string, unknown>>) {
+    for (const [name, value] of Object.entries(mod)) {
+      if (!name.endsWith("_LABELS") || /^LEAD_(STATUS|PRIORITY)_LABELS$/.test(name) || typeof value !== "object" || !value) continue;
+      for (const label of Object.values(value as Record<string, string>)) {
+        assert.ok(DASHBOARD_WORDS_FR[label], `French missing for the dashboard label "${label}" (${name})`);
+      }
+    }
+  }
+  assert.equal(dashboardWord("Draft", "fr"), "Brouillon");
+  // A component never ends up pasted inside a string ("$<AccountWord …").
+  for (const path of [...clientPages, ...sharedComponents]) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /\$<Account(Word|Text)/, `${relative(ROOT, path)}: component inside a template string`);
+  }
+  assert.equal(dashboardWord("Draft", "en"), "Draft");
+  for (const file of ["src/components/reports/report-draft-card.tsx", "src/components/local-listings/review-card.tsx", "src/components/leads/lead-source-card.tsx"]) {
+    assert.match(readFileSync(join(ROOT, file), "utf8"), /<AccountWord text=\{/, `${file}: labels in the account's language`);
+  }
+  const rentauto = readFileSync(join(ROOT, "src/app/dashboard/rentauto/page.tsx"), "utf8");
+  assert.match(rentauto, /const lang = await getAccountLanguage\(\);/);
+  assert.doesNotMatch(rentauto, /\{(money|when|dateRange|sentenceStatus)\([^{}]*[^g]\)\}/, "Rentauto: every date, amount and status gets the account's language");
 }
 
 console.log(

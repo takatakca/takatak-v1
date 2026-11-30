@@ -9,7 +9,7 @@ import { LeadCard } from "@/components/leads/lead-card";
 import { LeadsHeader } from "@/components/leads/leads-header";
 import { LeadsKpiCard } from "@/components/leads/leads-kpi-card";
 import { LeadsSourceBanner } from "@/components/leads/source-banner";
-import { LEAD_STATUS_LABELS, leadToneForStatus } from "@/lib/leads/status";
+import { leadStatusPair, leadToneForStatus } from "@/lib/leads/status";
 import { getLeadsOverviewData } from "@/lib/leads/leads-data";
 import { accountSay } from "@/lib/dashboard/account-language";
 
@@ -54,7 +54,7 @@ export default async function LeadsOverviewPage() {
         <CardBody className="flex flex-wrap gap-2">
           {data.pipelineCounts.map((p) => (
             <span key={p.status} className="flex items-center gap-1.5 text-xs text-slate-600">
-              <Badge tone={leadToneForStatus(p.status)}>{LEAD_STATUS_LABELS[p.status] ?? p.status}</Badge> ×{p.count}
+              <Badge tone={leadToneForStatus(p.status)}>{say(leadStatusPair(p.status))}</Badge> ×{p.count}
             </span>
           ))}
         </CardBody>

@@ -1,3 +1,5 @@
+import { AccountText } from "@/components/dashboard/account-text";
+import { AccountWord } from "@/components/dashboard/account-word";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
@@ -10,12 +12,12 @@ export function ReviewCard({ review }: { review: ListingReviewSummary }) {
       <CardBody className="space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">{review.title ?? "Untitled review"}</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{review.title ?? <AccountText text="Avis sans titre · Untitled review" />}</h3>
             <p className="text-[11px] text-slate-400">
-              {review.reviewerName ?? "Anonymous"} · {review.listingName ?? "Unlinked"}{review.reviewedAt ? ` · ${review.reviewedAt}` : ""}
+              {review.reviewerName ?? <AccountText text="Anonyme · Anonymous" />} · {review.listingName ?? <AccountText text="Non liée · Unlinked" />}{review.reviewedAt ? ` · ${review.reviewedAt}` : ""}
             </p>
           </div>
-          <Badge tone={localToneForStatus(review.status)}>{REVIEW_STATUS_LABELS[review.status] ?? review.status}</Badge>
+          <Badge tone={localToneForStatus(review.status)}><AccountWord text={REVIEW_STATUS_LABELS[review.status] ?? review.status} /></Badge>
         </div>
         {typeof review.rating === "number" ? (
           <p className="flex items-center gap-1 text-xs text-slate-600">
@@ -27,12 +29,12 @@ export function ReviewCard({ review }: { review: ListingReviewSummary }) {
         ) : null}
         {review.bodyPreview ? <p className="text-xs leading-relaxed text-slate-600">{review.bodyPreview}</p> : null}
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-          <Badge tone={localToneForStatus(review.sentiment)}>{SENTIMENT_LABELS[review.sentiment] ?? review.sentiment}</Badge>
-          <Badge tone={localToneForStatus(review.replyStatus)}>{REPLY_STATUS_LABELS[review.replyStatus] ?? review.replyStatus}</Badge>
-          <Badge tone="muted">{LISTING_PROVIDER_LABELS[review.provider] ?? review.provider}</Badge>
-          {review.qmapsReplyState === "sent_to_qmaps" ? <Badge tone="success">Envoyée à QMAPS</Badge> : null}
-          {review.qmapsReplyState === "not_sent" ? <span>Brouillon conservé. QMAPS n&apos;a pas reçu la réponse.</span> : null}
-          {review.replyStatus === "draft_reply" && !review.qmapsReplyState ? <span>Draft reply — future workflow.</span> : null}
+          <Badge tone={localToneForStatus(review.sentiment)}><AccountWord text={SENTIMENT_LABELS[review.sentiment] ?? review.sentiment} /></Badge>
+          <Badge tone={localToneForStatus(review.replyStatus)}><AccountWord text={REPLY_STATUS_LABELS[review.replyStatus] ?? review.replyStatus} /></Badge>
+          <Badge tone="muted"><AccountWord text={LISTING_PROVIDER_LABELS[review.provider] ?? review.provider} /></Badge>
+          {review.qmapsReplyState === "sent_to_qmaps" ? <Badge tone="success"><AccountText text="Envoyée à QMAPS · Sent to QMAPS" /></Badge> : null}
+          {review.qmapsReplyState === "not_sent" ? <span><AccountText text="Brouillon conservé. QMAPS n’a pas reçu la réponse. · Draft kept. QMAPS did not receive the reply." /></span> : null}
+          {review.replyStatus === "draft_reply" && !review.qmapsReplyState ? <span><AccountText text="Brouillon de réponse, pas encore envoyé. · Draft reply, not sent yet." /></span> : null}
         </div>
       </CardBody>
     </Card>

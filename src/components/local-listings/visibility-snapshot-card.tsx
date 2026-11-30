@@ -1,3 +1,4 @@
+import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { VISIBILITY_SOURCE_LABELS, localToneForStatus } from "@/lib/local-listings/status";
@@ -16,7 +17,7 @@ export function VisibilitySnapshotCard({ snapshot }: { snapshot: LocalVisibility
       <CardHeader
         title={snapshot.listingName ?? "Portfolio snapshot"}
         subtitle={`Captured ${snapshot.capturedAt}`}
-        action={<Badge tone={localToneForStatus(snapshot.source)}>{VISIBILITY_SOURCE_LABELS[snapshot.source] ?? snapshot.source}</Badge>}
+        action={<Badge tone={localToneForStatus(snapshot.source)}><AccountWord text={VISIBILITY_SOURCE_LABELS[snapshot.source] ?? snapshot.source} /></Badge>}
       />
       <CardBody className="space-y-2">
         <div className="grid grid-cols-5 gap-2">

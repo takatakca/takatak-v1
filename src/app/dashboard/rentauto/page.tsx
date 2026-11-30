@@ -22,28 +22,31 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getRentautoClientData } from "@/lib/rentauto/rentauto-client-data";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEnabledServiceModule } from "@/lib/services/service-access";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-function money(amountMinor: number, currency: string): string {
-  return new Intl.NumberFormat("en-CA", {
+type Lang = "fr" | "en";
+const locale = (lang: Lang) => (lang === "fr" ? "fr-CA" : "en-CA");
+
+function money(amountMinor: number, currency: string, lang: Lang): string {
+  return new Intl.NumberFormat(locale(lang), {
     style: "currency",
     currency: currency || "CAD",
   }).format(amountMinor / 100);
 }
 
-function when(value: string | null): string {
-  if (!value) return "Not synchronized yet";
-  return new Intl.DateTimeFormat("en-CA", {
+function when(value: string | null, lang: Lang): string {
+  if (!value) return lang === "fr" ? "Pas encore synchronisé" : "Not synchronized yet";
+  return new Intl.DateTimeFormat(locale(lang), {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "America/Toronto",
   }).format(new Date(value));
 }
 
-function dateRange(startAt: string, endAt: string): string {
-  const format = new Intl.DateTimeFormat("en-CA", {
+function dateRange(startAt: string, endAt: string, lang: Lang): string {
+  const format = new Intl.DateTimeFormat(locale(lang), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -71,8 +74,36 @@ function tripTone(status: string): "success" | "warning" | "neutral" | "danger" 
   return "neutral";
 }
 
-function sentenceStatus(value: string | null): string {
-  if (!value) return "Not started";
+/** Rentauto statuses in French (trips, verifications, host applications). */
+const STATUS_FR: Record<string, string> = {
+  draft: "Brouillon",
+  requested: "Demandée",
+  pending: "En attente",
+  pending_payment: "Paiement en attente",
+  approved: "Approuvée",
+  confirmed: "Confirmée",
+  active: "En cours",
+  check_in_pending: "Prise en charge à faire",
+  check_out_pending: "Retour à faire",
+  completed: "Terminée",
+  cancelled: "Annulée",
+  canceled: "Annulée",
+  disputed: "Contestée",
+  declined: "Refusée",
+  rejected: "Refusée",
+  expired: "Expirée",
+  submitted: "Envoyée",
+  under_review: "En révision",
+  in_review: "En révision",
+  verified: "Vérifiée",
+  not_started: "Pas commencée",
+  needs_info: "Information requise",
+  suspended: "Suspendue",
+};
+
+function sentenceStatus(value: string | null, lang: Lang): string {
+  if (!value) return lang === "fr" ? "Pas commencé" : "Not started";
+  if (lang === "fr" && STATUS_FR[value]) return STATUS_FR[value];
   return value
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -80,6 +111,7 @@ function sentenceStatus(value: string | null): string {
 
 export default async function RentautoDashboardPage() {
   const say = await accountSay();
+  const lang = await getAccountLanguage();
   const { access } = await getServerAccessContext();
   const enabled = await hasEnabledServiceModule(access, "rentauto");
 
@@ -97,22 +129,22 @@ export default async function RentautoDashboardPage() {
   const actionItems = [
     !data.emailVerified
       ? {
-          label: "Verify your email",
-          detail: "Required for a fully verified TAKATAK identity.",
+          label: say("Vérifiez votre courriel · Verify your email"),
+          detail: say("Requis pour une identité TAKATAK entièrement vérifiée. · Required for a fully verified TAKATAK identity."),
           href: "https://rentauto.ca/profile",
         }
       : null,
     data.approvedAwaitingPaymentCount > 0
       ? {
-          label: `${data.approvedAwaitingPaymentCount} approved booking${data.approvedAwaitingPaymentCount === 1 ? "" : "s"} ready for payment`,
-          detail: "The host approved your request. Complete payment while the vehicle hold is active.",
+          label: say(`${data.approvedAwaitingPaymentCount} réservation(s) approuvée(s) prête(s) pour le paiement · ${data.approvedAwaitingPaymentCount} approved booking${data.approvedAwaitingPaymentCount === 1 ? "" : "s"} ready for payment`),
+          detail: say("L’hôte a approuvé votre demande. Payez pendant que le véhicule vous est réservé. · The host approved your request. Complete payment while the vehicle hold is active."),
           href: "https://rentauto.ca/trips",
         }
       : null,
     data.pendingRequestCount > 0
       ? {
-          label: `${data.pendingRequestCount} booking request${data.pendingRequestCount === 1 ? "" : "s"} awaiting host`,
-          detail: "No payment has been taken while the host reviews the request.",
+          label: say(`${data.pendingRequestCount} demande(s) de réservation en attente de l’hôte · ${data.pendingRequestCount} booking request${data.pendingRequestCount === 1 ? "" : "s"} awaiting host`),
+          detail: say("Aucun paiement n’est pris pendant que l’hôte étudie la demande. · No payment has been taken while the host reviews the request."),
           href: "https://rentauto.ca/trips",
         }
       : null,
@@ -120,47 +152,47 @@ export default async function RentautoDashboardPage() {
       ? {
           label:
             data.driverVerificationStatus === "pending"
-              ? "Driver verification under review"
-              : "Verify your driver licence",
+              ? say("Vérification du conducteur en cours · Driver verification under review")
+              : say("Faites vérifier votre permis de conduire · Verify your driver licence"),
           detail:
             data.driverVerificationStatus === "pending"
-              ? "Rentauto must approve your licence before booking payment unlocks."
-              : "A verified driver licence is required to reserve and pay for vehicles.",
+              ? say("Rentauto doit approuver votre permis avant que le paiement de la réservation se débloque. · Rentauto must approve your licence before booking payment unlocks.")
+              : say("Un permis de conduire vérifié est requis pour réserver et payer un véhicule. · A verified driver licence is required to reserve and pay for vehicles."),
           href: "https://rentauto.ca/dashboard/documents?focus=driver",
         }
       : null,
     hostVisible && data.host.verificationStatus !== "approved"
       ? {
-          label: "Finish host identity review",
-          detail: "Host verification must be approved before publishing vehicles.",
+          label: say("Terminez la vérification d’identité de l’hôte · Finish host identity review"),
+          detail: say("La vérification de l’hôte doit être approuvée avant de publier des véhicules. · Host verification must be approved before publishing vehicles."),
           href: "https://rentauto.ca/host/onboarding",
         }
       : null,
     hostVisible && !data.host.payoutsReady
       ? {
-          label: "Finish payout setup",
-          detail: "Stripe charges and payouts must both be enabled.",
+          label: say("Terminez la configuration des versements · Finish payout setup"),
+          detail: say("Les paiements et les versements Stripe doivent être activés tous les deux. · Stripe charges and payouts must both be enabled."),
           href: "https://rentauto.ca/host/onboarding",
         }
       : null,
     data.host.pendingVehicleReviewCount > 0
       ? {
-          label: `${data.host.pendingVehicleReviewCount} vehicle review${data.host.pendingVehicleReviewCount === 1 ? "" : "s"} pending`,
-          detail: "TAKATAK administration is reviewing registration and insurance.",
+          label: say(`${data.host.pendingVehicleReviewCount} véhicule(s) en révision · ${data.host.pendingVehicleReviewCount} vehicle review${data.host.pendingVehicleReviewCount === 1 ? "" : "s"} pending`),
+          detail: say("L’administration TAKATAK vérifie l’immatriculation et l’assurance. · TAKATAK administration is reviewing registration and insurance."),
           href: "https://rentauto.ca/host/cars",
         }
       : null,
     data.openSupportCount > 0
       ? {
-          label: `${data.openSupportCount} open support request${data.openSupportCount === 1 ? "" : "s"}`,
-          detail: "Track replies and unresolved requests.",
+          label: say(`${data.openSupportCount} demande(s) de soutien ouverte(s) · ${data.openSupportCount} open support request${data.openSupportCount === 1 ? "" : "s"}`),
+          detail: say("Suivez les réponses et les demandes non résolues. · Track replies and unresolved requests."),
           href: "https://rentauto.ca/dashboard/support",
         }
       : null,
     data.unreadNotifications > 0
       ? {
-          label: `${data.unreadNotifications} unread Rentauto notice${data.unreadNotifications === 1 ? "" : "s"}`,
-          detail: "Booking, payment, verification and trip updates.",
+          label: say(`${data.unreadNotifications} avis Rentauto non lu(s) · ${data.unreadNotifications} unread Rentauto notice${data.unreadNotifications === 1 ? "" : "s"}`),
+          detail: say("Nouvelles des réservations, paiements, vérifications et trajets. · Booking, payment, verification and trip updates."),
           href: "https://rentauto.ca/dashboard/notifications",
         }
       : null,
@@ -236,7 +268,7 @@ export default async function RentautoDashboardPage() {
                   {say("Prochain trajet Rentauto · Next Rentauto trip")}
                 </p>
                 <Badge tone={tripTone(data.nextTrip.status)}>
-                  {sentenceStatus(data.nextTrip.status)}
+                  {sentenceStatus(data.nextTrip.status, lang)}
                 </Badge>
               </div>
               <h2 className="mt-2 text-xl font-semibold">
@@ -245,12 +277,12 @@ export default async function RentautoDashboardPage() {
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                  {dateRange(data.nextTrip.startAt, data.nextTrip.endAt)}
+                  {dateRange(data.nextTrip.startAt, data.nextTrip.endAt, lang)}
                 </span>
                 <span>{data.nextTrip.bookingReference}</span>
                 {data.nextTrip.totalCents !== null ? (
                   <span>
-                    {money(data.nextTrip.totalCents, data.nextTrip.currency)}
+                    {money(data.nextTrip.totalCents, data.nextTrip.currency, lang)}
                   </span>
                 ) : null}
               </div>
@@ -264,7 +296,7 @@ export default async function RentautoDashboardPage() {
               }
               className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg bg-white px-4 text-sm font-semibold text-slate-950 transition hover:bg-slate-100"
             >
-              {data.nextTrip.status === "approved" ? "Complete payment" : "View trip"}
+              {data.nextTrip.status === "approved" ? say("Payer · Complete payment") : say("Voir le trajet · View trip")}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -273,8 +305,8 @@ export default async function RentautoDashboardPage() {
 
       <Card>
         <CardHeader
-          title="Rentauto command center"
-          subtitle="Live operational state from the shared TAKATAK backend — not a delayed reporting snapshot."
+          title={say("Centre de commande Rentauto · Rentauto command center")}
+          subtitle={say("État en direct venant du système TAKATAK partagé — pas un rapport en différé. · Live operational state from the shared TAKATAK backend — not a delayed reporting snapshot.")}
         />
         <CardBody>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -284,7 +316,7 @@ export default async function RentautoDashboardPage() {
             </div>
             <div className="rounded-xl border border-slate-200 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{say("Total payé · Lifetime paid")}</p>
-              <p className="mt-2 text-2xl font-semibold text-slate-950">{money(data.lifetimePaidCents, "CAD")}</p>
+              <p className="mt-2 text-2xl font-semibold text-slate-950">{money(data.lifetimePaidCents, "CAD", lang)}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{say("Ouvrir le soutien · Open support")}</p>
@@ -339,7 +371,7 @@ export default async function RentautoDashboardPage() {
       </Card>
 
       <Card>
-        <CardHeader title="Account connection" subtitle={data.sourceLabel} />
+        <CardHeader title={say("Liaison du compte · Account connection")} subtitle={data.sourceLabel} />
         <CardBody>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-xl border border-slate-200 p-4">
@@ -353,7 +385,7 @@ export default async function RentautoDashboardPage() {
                 </span>
               </div>
               <p className="mt-2 text-sm text-slate-500">
-                {data.linked ? "Linked" : "Not linked yet"}
+                {data.linked ? say("Lié · Linked") : say("Pas encore lié · Not linked yet")}
               </p>
             </div>
 
@@ -368,7 +400,7 @@ export default async function RentautoDashboardPage() {
                 </span>
               </div>
               <p className="mt-2 text-sm text-slate-500">
-                {data.emailVerified ? "Verified" : "Not verified"}
+                {data.emailVerified ? say("Vérifié · Verified") : say("Non vérifié · Not verified")}
               </p>
             </div>
 
@@ -383,11 +415,11 @@ export default async function RentautoDashboardPage() {
                 </span>
               </div>
               <p className="mt-2 text-sm text-slate-500">
-                {sentenceStatus(data.driverVerificationStatus)}
+                {sentenceStatus(data.driverVerificationStatus, lang)}
               </p>
               {data.driverLicenseExpiresOn ? (
                 <p className="mt-1 text-xs text-slate-400">
-                  Licence expiry: {data.driverLicenseExpiresOn}
+                  {say("Expiration du permis : · Licence expiry:")} {data.driverLicenseExpiresOn}
                 </p>
               ) : null}
             </div>
@@ -403,17 +435,17 @@ export default async function RentautoDashboardPage() {
                 </span>
               </div>
               <p className="mt-2 text-sm text-slate-500">
-                {data.phoneVerified ? "Verified" : "Not verified"}
+                {data.phoneVerified ? say("Vérifié · Verified") : say("Non vérifié · Not verified")}
               </p>
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span>
-              Account status: {data.accountStatus ?? "Not synchronized"}
+              {say("Statut du compte : · Account status:")} {data.accountStatus ? sentenceStatus(data.accountStatus, lang) : say("Pas synchronisé · Not synchronized")}
             </span>
             <span aria-hidden="true">•</span>
-            <span>Last sync: {when(data.lastSynchronizedAt)}</span>
+            <span>{say("Dernière synchro : · Last sync:")} {when(data.lastSynchronizedAt, lang)}</span>
           </div>
         </CardBody>
       </Card>
@@ -421,8 +453,8 @@ export default async function RentautoDashboardPage() {
       {hostVisible ? (
         <Card>
           <CardHeader
-            title="Host operations"
-            subtitle="Rentauto host access stays separate from your other TAKATAK services."
+            title={say("Activités d’hôte · Host operations")}
+            subtitle={say("L’accès d’hôte Rentauto reste séparé de vos autres services TAKATAK. · Rentauto host access stays separate from your other TAKATAK services.")}
             action={
               data.roles.includes("host") || data.roles.includes("admin") ? (
                 <Link
@@ -442,7 +474,7 @@ export default async function RentautoDashboardPage() {
                   {say("Demande · Application")}
                 </p>
                 <p className="mt-2 text-sm font-semibold text-slate-900">
-                  {sentenceStatus(data.host.applicationStatus)}
+                  {sentenceStatus(data.host.applicationStatus, lang)}
                 </p>
               </div>
               <div>
@@ -451,7 +483,7 @@ export default async function RentautoDashboardPage() {
                 </p>
                 <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <ShieldCheck className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                  {sentenceStatus(data.host.verificationStatus)}
+                  {sentenceStatus(data.host.verificationStatus, lang)}
                 </p>
               </div>
               <div>
@@ -459,10 +491,10 @@ export default async function RentautoDashboardPage() {
                   {say("Flotte · Fleet")}
                 </p>
                 <p className="mt-2 text-sm font-semibold text-slate-900">
-                  {data.host.activeVehicleCount} active / {data.host.vehicleCount} total
+                  {say(`${data.host.activeVehicleCount} actif(s) sur ${data.host.vehicleCount} · ${data.host.activeVehicleCount} active / ${data.host.vehicleCount} total`)}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {data.host.draftVehicleCount} draft · {data.host.pendingVehicleReviewCount} awaiting review
+                  {say(`${data.host.draftVehicleCount} brouillon(s), ${data.host.pendingVehicleReviewCount} en attente de révision · ${data.host.draftVehicleCount} draft, ${data.host.pendingVehicleReviewCount} awaiting review`)}
                 </p>
               </div>
               <div>
@@ -471,15 +503,15 @@ export default async function RentautoDashboardPage() {
                 </p>
                 <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <WalletCards className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                  {data.host.payoutsReady ? "Account ready" : "Setup required"}
+                  {data.host.payoutsReady ? say("Compte prêt · Account ready") : say("Configuration requise · Setup required")}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Rentauto settlement:{" "}
+                  {say("Règlement Rentauto : · Rentauto settlement:")}{" "}
                   {data.host.payoutReleaseEnabled
-                    ? "release enabled"
+                    ? say("versement activé · release enabled")
                     : data.host.settlementPolicyConfigured
-                      ? "release disabled"
-                      : "policy not configured"}
+                      ? say("versement désactivé · release disabled")
+                      : say("règle non configurée · policy not configured")}
                 </p>
               </div>
             </div>
@@ -509,32 +541,32 @@ export default async function RentautoDashboardPage() {
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{say("Valeur brute des réservations · Gross booking value")}</p>
                 <p className="mt-1 inline-flex items-center gap-2 text-lg font-semibold text-slate-950">
                   <TrendingUp className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                  {money(data.host.grossBookingValueCents, "CAD")}
+                  {money(data.host.grossBookingValueCents, "CAD", lang)}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{say("Revenus admissibles · Eligible earnings")}</p>
                 <p className="mt-1 text-lg font-semibold text-slate-950">
-                  {money(data.host.eligibleEarningsCents, data.host.settlementCurrency)}
+                  {money(data.host.eligibleEarningsCents, data.host.settlementCurrency, lang)}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{say("Retenu / bloqué · Held / blocked")}</p>
                 <p className="mt-1 text-lg font-semibold text-slate-950">
-                  {money(data.host.heldEarningsCents, data.host.settlementCurrency)}
+                  {money(data.host.heldEarningsCents, data.host.settlementCurrency, lang)}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{say("Net transféré · Net transferred")}</p>
                 <p className="mt-1 text-lg font-semibold text-slate-950">
-                  {money(data.host.transferredEarningsCents, data.host.settlementCurrency)}
+                  {money(data.host.transferredEarningsCents, data.host.settlementCurrency, lang)}
                 </p>
               </div>
             </div>
 
             {data.host.reversalRequiredCount > 0 ? (
               <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                {data.host.reversalRequiredCount} payout{data.host.reversalRequiredCount === 1 ? "" : "s"} require a reversal review in Rentauto.
+                {say(`${data.host.reversalRequiredCount} versement(s) demandent une révision d’annulation dans Rentauto. · ${data.host.reversalRequiredCount} payout${data.host.reversalRequiredCount === 1 ? "" : "s"} require a reversal review in Rentauto.`)}
               </div>
             ) : null}
           </CardBody>
@@ -543,13 +575,13 @@ export default async function RentautoDashboardPage() {
 
       <Card>
         <CardHeader
-          title="Rentauto payment projection"
-          subtitle="Customer-facing booking summaries synchronized from Rentauto. Processor IDs are never shown."
+          title={say("Paiements Rentauto · Rentauto payment projection")}
+          subtitle={say("Sommaires de réservation synchronisés depuis Rentauto. Les identifiants du processeur de paiement ne sont jamais affichés. · Customer-facing booking summaries synchronized from Rentauto. Processor IDs are never shown.")}
           action={
             data.unreadNotifications > 0 ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
                 <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                {data.unreadNotifications} unread
+                {say(`${data.unreadNotifications} non lu(s) · ${data.unreadNotifications} unread`)}
               </span>
             ) : undefined
           }
@@ -573,7 +605,7 @@ export default async function RentautoDashboardPage() {
                       </p>
                     </div>
                     <p className="mt-1 text-xs text-slate-500">
-                      {when(payment.transactionDate)}
+                      {when(payment.transactionDate, lang)}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -589,7 +621,7 @@ export default async function RentautoDashboardPage() {
                       {payment.status}
                     </Badge>
                     <span className="text-sm font-semibold text-slate-900">
-                      {money(payment.amountMinor, payment.currency)}
+                      {money(payment.amountMinor, payment.currency, lang)}
                     </span>
                   </div>
                 </div>
