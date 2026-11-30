@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
 
-import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
 import { ReportHeader } from "@/components/reports/report-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -9,7 +8,7 @@ import { getPrisma } from "@/lib/db/prisma";
 import { runDueMonthlySchedules } from "@/lib/reports/build-monthly";
 import { monthCoveredBy, MONTHLY_SCHEDULE_SOURCE } from "@/lib/reports/monthly-schedule";
 import { monthRange } from "@/lib/growth/report";
-import { getServerAccessContext } from "@/lib/security/access-context";
+import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 
 import { setMonthlySchedule } from "./actions";
@@ -32,20 +31,7 @@ const day = (value: Date) => value.toLocaleDateString("fr-CA", { day: "numeric",
 export default async function ReportSchedulesPage({ searchParams }: { searchParams: Promise<{ saved?: string | string[] }> }) {
   const params = await searchParams;
   const saved = Array.isArray(params.saved) ? params.saved[0] : params.saved;
-  const { access } = await getServerAccessContext();
-
-  if (access.mode !== "client_scoped") {
-    if (access.mode !== "platform_admin") return <ModulePlaceholder def={{ title: TITLE, purpose: PURPOSE, status: "foundation", functions: [] }} />;
-    return (
-      <div className="space-y-5">
-        <ReportHeader title={TITLE} subtitle={PURPOSE} />
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Choisissez un espace client (en haut de l’écran) pour régler son rapport automatique · Select a client workspace to set its automatic report.
-        </p>
-      </div>
-    );
-  }
-
+  const access = await requireWorkspacePermission("view_reports", "/dashboard/reports/schedules");
   const prisma = getPrisma();
   const clientId = access.activeClientId;
   // Catch-up: a report that came due is built on the next visit, even before the scheduler runs.
@@ -59,7 +45,7 @@ export default async function ReportSchedulesPage({ searchParams }: { searchPara
         .catch(() => null)
     : null;
   const on = schedule?.status === "active_internal";
-  const canChange = hasEffectivePermission(access, "view_reports") && hasEffectivePermission(access, "create_content");
+  const canChange = hasEffectivePermission(access, "create_content");
   const notice = saved ? NOTICES[saved] : undefined;
 
   return (
