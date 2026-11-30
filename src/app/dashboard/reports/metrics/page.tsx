@@ -1,12 +1,11 @@
 import Link from "next/link";
 
-import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
 import { ReportHeader } from "@/components/reports/report-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getPrisma } from "@/lib/db/prisma";
 import { monthRange } from "@/lib/growth/report";
 import { REPORT_BUILDER_SOURCE } from "@/lib/reports/monthly-builder";
-import { getServerAccessContext } from "@/lib/security/access-context";
+import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -16,19 +15,7 @@ const PURPOSE =
 
 /** Metrics of the last six monthly reports, side by side. Values are the stored snapshots. */
 export default async function ReportMetricsPage() {
-  const { access } = await getServerAccessContext();
-  if (access.mode !== "client_scoped") {
-    if (access.mode !== "platform_admin") return <ModulePlaceholder def={{ title: TITLE, purpose: PURPOSE, status: "foundation", functions: [] }} />;
-    return (
-      <div className="space-y-5">
-        <ReportHeader title={TITLE} subtitle={PURPOSE} />
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Choisissez un espace client (en haut de l’écran) pour voir ses indicateurs · Select a client workspace to see its metrics.
-        </p>
-      </div>
-    );
-  }
-
+  const access = await requireWorkspacePermission("view_reports", "/dashboard/reports/metrics");
   const prisma = getPrisma();
   const reports = prisma
     ? await prisma.report
