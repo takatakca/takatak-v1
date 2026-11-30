@@ -32,7 +32,8 @@ export async function generateMetadata({
       service.title.fr === service.title.en
         ? service.title.en
         : `${service.title.fr} · ${service.title.en}`,
-    description: service.tagline.en,
+    // French first (owner, 2026-11-30): the page is served in French.
+    description: service.tagline.fr,
     alternates: { canonical: `/services/${service.slug}` },
   };
 }

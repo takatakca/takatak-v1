@@ -5,7 +5,7 @@ import { ServicesIndexContent } from "@/components/website/pages/services-index-
 export const metadata: Metadata = {
   title: "Tous les services · All services",
   description:
-    "Every TAKATAK service: domains, hosting, websites, apps, marketing, social, local visibility, leads, VoIP, automation and marketplace talent.",
+    "Tous les services TAKATAK : domaines, hébergement, sites web, applications, marketing, réseaux sociaux, visibilité locale, prospects, téléphonie, automatisation et pigistes.",
   alternates: { canonical: "/services" },
 };
 

@@ -39,7 +39,7 @@ export const takbotModeCopy: Record<TakbotMode, { name: Bi; hint: Bi; placeholde
 export const takbotCopy = {
   meta: {
     title: "TAK-TAK — une IA, tous les moteurs · one AI, every engine",
-    description: "TAK-TAK is TAKATAK's master AI bot. Ask once; it relays to Claude, ChatGPT, Gemini, Mistral and more. Pay with credits.",
+    description: "TAK-TAK, le bot IA maître de TAKATAK : posez votre question une fois, il la confie à Claude, ChatGPT, Gemini, Mistral et d’autres. Payez en crédits.",
   },
   hero: {
     eyebrow: { en: "TAKATAK AI · Master bot", fr: "TAKATAK IA · Bot maître" },
