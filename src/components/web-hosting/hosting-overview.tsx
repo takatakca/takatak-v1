@@ -192,7 +192,7 @@ export function HostingOverview({
   // which asks for the domain and payment and sends the real order.
   const choosePlan = (planKey: string) => {
     writeSelection({ hostingPlan: planKey });
-    router.push("/checkout");
+    router.push("/checkout#checkout-hosting");
   };
 
   const currentPlanKeys = useMemo(() => {

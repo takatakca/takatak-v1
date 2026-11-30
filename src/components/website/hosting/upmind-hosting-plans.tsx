@@ -4,18 +4,30 @@ import { useEffect, useRef, useState } from "react";
 
 import { UpmindScripts } from "@/components/website/domain/upmind-scripts";
 import { HostingRequestFallback } from "@/components/website/hosting/HostingRequestFallback";
+import { readSelection } from "@/lib/website/domain-hosting-selection";
+import { useLanguage } from "@/lib/website/use-language";
 import {
   UPMIND_CURRENCY,
   UPMIND_HOSTING_PLANS,
 } from "@/lib/website/upmind-config";
 
+/** Plan key chosen on the site ("silver") → billing plan ("Silver Hosting"). */
+export function planIdForChoice(choice: string | null | undefined): string | null {
+  if (!choice) return null;
+  const key = choice.trim().toLowerCase();
+  return UPMIND_HOSTING_PLANS.find((plan) => plan.name.toLowerCase().startsWith(key))?.id ?? null;
+}
+
 function UpmindPlanCard({
   planId,
   clientId,
+  chosen = false,
 }: {
   planId: string;
   clientId?: string | null;
+  chosen?: boolean;
 }) {
+  const { lang } = useLanguage();
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +54,16 @@ function UpmindPlanCard({
   }, [clientId, planId]);
 
   return (
-    <div ref={hostRef} className="w-full">
+    <div
+      ref={hostRef}
+      data-chosen-plan={chosen ? "true" : undefined}
+      className={chosen ? "relative w-full rounded-2xl ring-2 ring-[#2F7BFF] ring-offset-4" : "w-full"}
+    >
+      {chosen ? (
+        <span className="absolute -top-3 left-4 z-10 rounded-full bg-[#2F7BFF] px-3 py-1 text-xs font-semibold text-white">
+          {lang === "fr" ? "Votre choix" : "Your choice"}
+        </span>
+      ) : null}
       <upm-widget
         as="PlanCard"
         locale="en"
@@ -65,6 +86,16 @@ export function UpmindHostingPlans({
   clientId?: string | null;
 }) {
   const [widgetsUnavailable, setWidgetsUnavailable] = useState(false);
+  // A plan chosen on the site ("Commander Silver") stays chosen here.
+  const [chosenId, setChosenId] = useState<string | null>(null);
+
+  useEffect(() => {
+    function readChoice() {
+      setChosenId(planIdForChoice(readSelection()?.hostingPlan));
+    }
+
+    readChoice();
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.customElements) return;
@@ -90,6 +121,7 @@ export function UpmindHostingPlans({
             key={plan.id}
             planId={plan.id}
             clientId={clientId}
+            chosen={plan.id === chosenId}
           />
         ))}
       </div>

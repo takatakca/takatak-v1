@@ -13,6 +13,7 @@ import {
 } from "../src/lib/website/domain-search-state";
 import { pricing } from "../src/lib/website/pricing";
 import { UPMIND_HOSTING_PLANS } from "../src/lib/website/upmind-config";
+import { planIdForChoice } from "../src/components/website/hosting/upmind-hosting-plans";
 import { comparePrices, sitePriceExpectations, UPMIND_DOMAIN_PRODUCTS } from "../src/lib/website/upmind-price-check";
 
 let passed = 0;
@@ -69,6 +70,19 @@ check("hosting buttons go straight to the plans", () => {
   assert.match(read("src/lib/website/core-categories.ts"), /primary: \{ labelKey: "cat\.hosting\.cta", to: "\/checkout#checkout-hosting" \}/);
   const legacy = read("src/components/website/pages/hosting-page-content.tsx");
   assert.doesNotMatch(legacy, /to="\/login"/);
+});
+
+check("a plan chosen on the site stays chosen on /checkout", () => {
+  assert.equal(planIdForChoice("silver"), UPMIND_HOSTING_PLANS[2].id);
+  assert.equal(planIdForChoice("Gold"), UPMIND_HOSTING_PLANS[3].id);
+  assert.equal(planIdForChoice("platinum"), null);
+  assert.equal(planIdForChoice(null), null);
+  assert.match(read("src/components/website/funnel/PricingTabs.tsx"), /writeSelection\(\{ hostingPlan: card\.action\.plan \}\);\s*router\.push\("\/checkout#checkout-hosting"\)/);
+  assert.match(read("src/components/web-hosting/hosting-overview.tsx"), /router\.push\("\/checkout#checkout-hosting"\)/);
+  const plans = read("src/components/website/hosting/upmind-hosting-plans.tsx");
+  assert.match(plans, /planIdForChoice\(readSelection\(\)\?\.hostingPlan\)/);
+  assert.match(plans, /chosen=\{plan\.id === chosenId\}/);
+  assert.match(plans, /"Votre choix"/);
 });
 
 check("site hosting prices are the billing prices (monthly, CAD)", () => {
