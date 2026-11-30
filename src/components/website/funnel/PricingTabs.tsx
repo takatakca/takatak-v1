@@ -97,7 +97,7 @@ export function PricingTabs() {
   const choose = (card: Card) => {
     if (card.action.kind !== "checkout") return;
     writeSelection({ hostingPlan: card.action.plan });
-    router.push("/checkout");
+    router.push("/checkout#checkout-hosting");
   };
 
   const tabs = Object.keys(t.tabs) as TabKey[];
