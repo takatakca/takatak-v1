@@ -263,7 +263,7 @@ export function CloverSuitePage() {
       </section>
 
       {/* App menu */}
-      <nav aria-label={tx({ fr: "Les neuf applications", en: "The nine apps" })} className="sticky z-30 border-y border-white/[0.08] bg-[#060D1F]/95 backdrop-blur-xl" style={{ top: "var(--tk-header-h, 64px)" }}>
+      <nav aria-label={tx({ fr: "Les neuf applications", en: "The nine apps" })} className="sticky z-30 border-y border-white/[0.08] bg-[#060D1F]/95 backdrop-blur-xl" style={{ top: "var(--tk-header-h, 64px)", transition: "top 300ms ease-out" }}>
         <ul className="tk-no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 py-2.5">
           <li className="shrink-0">
             <a href="#clover-how" className="inline-flex rounded-full border border-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-white/65 hover:text-white">

@@ -66,7 +66,7 @@ export function HomeSectionNav() {
     <nav
       aria-label={homeCopy.nav.label[lang]}
       className="hp-line sticky z-30 border-b backdrop-blur-xl backdrop-saturate-150"
-      style={{ top: "var(--tk-header-h, 64px)", background: "color-mix(in oklab, var(--hp-bg) 96%, transparent)" }}
+      style={{ top: "var(--tk-header-h, 64px)", transition: "top 300ms ease-out", background: "color-mix(in oklab, var(--hp-bg) 96%, transparent)" }}
     >
       <span aria-hidden className="hp-progress" style={{ transform: `scaleX(${progress.toFixed(4)})` }} />
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
