@@ -166,7 +166,7 @@ export function FoodHubPage() {
         </div>
       </section>
 
-      <nav aria-label={tx({ fr: "Sur cette page", en: "On this page" })} className="sticky z-30 border-y border-white/[0.08] bg-[#060D1F]/95 backdrop-blur-xl" style={{ top: "var(--tk-header-h, 64px)" }}>
+      <nav aria-label={tx({ fr: "Sur cette page", en: "On this page" })} className="sticky z-30 border-y border-white/[0.08] bg-[#060D1F]/95 backdrop-blur-xl" style={{ top: "var(--tk-header-h, 64px)", transition: "top 300ms ease-out" }}>
         <ul className="tk-no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 py-2.5">
           {SECTIONS.map((s) => (
             <li key={s.id} className="shrink-0">

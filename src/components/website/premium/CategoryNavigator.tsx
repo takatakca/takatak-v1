@@ -7,18 +7,30 @@ import { accentStyle, useCopy } from "./ui";
 
 export const blockId = (key: string) => `core-${key}`;
 
-/** Keeps --tk-header-h on <html> equal to the sticky site header's height. */
+/**
+ * Keeps --tk-header-h on <html> equal to the visible height of the sticky site
+ * header. While the header tucks its search row and category rail away (they fade
+ * out, the header keeps its size), only the nav row counts, so sticky section bars
+ * slide up under it instead of leaving a gap.
+ */
 export function useHeaderHeight() {
   useEffect(() => {
     const header = document.querySelector<HTMLElement>("header");
     if (!header) return;
-    const apply = () => document.documentElement.style.setProperty("--tk-header-h", `${header.offsetHeight}px`);
+    const visibleHeight = () =>
+      header.dataset.tuckedHeader === "true"
+        ? (header.querySelector<HTMLElement>("nav")?.offsetHeight ?? header.offsetHeight)
+        : header.offsetHeight;
+    const apply = () => document.documentElement.style.setProperty("--tk-header-h", `${visibleHeight()}px`);
     apply();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(apply) : null;
     ro?.observe(header);
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(apply) : null;
+    mo?.observe(header, { attributes: true, attributeFilter: ["data-tucked-header"] });
     window.addEventListener("resize", apply);
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
       window.removeEventListener("resize", apply);
     };
   }, []);

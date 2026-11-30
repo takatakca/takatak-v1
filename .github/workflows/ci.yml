@@ -198,6 +198,9 @@ jobs:
       - name: Self-serve domain and hosting checkout
         run: npm run qa:checkout-self-serve
 
+      - name: Mobile header does not flicker while scrolling
+        run: npm run qa:header-scroll
+
       - name: Native app API checks tokens and workspaces
         run: npm run qa:mobile-api
 

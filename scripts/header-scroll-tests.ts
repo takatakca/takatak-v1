@@ -1,0 +1,38 @@
+// Mobile header must not flicker while scrolling: tucking the search row and
+// the category rail must never change the header's height (a height change
+// made Chrome shift the scroll position, which toggled the header back and
+// forth), and the compact nav switch needs two thresholds.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path: string) => readFileSync(path, "utf8");
+let passed = 0;
+function check(name: string, fn: () => void) {
+  fn();
+  passed += 1;
+  console.log(`ok ${name}`);
+}
+
+const header = read("src/components/website/layout/SiteHeader.tsx");
+const heightHook = read("src/components/website/premium/CategoryNavigator.tsx");
+
+check("tucked extras fade out instead of collapsing the header", () => {
+  assert.doesNotMatch(header, /grid-rows-\[0fr\]/, "no collapsing grid row");
+  assert.match(header, /data-\[tucked=true\]:opacity-0/);
+  assert.match(header, /inert=\{hideExtras \? true : undefined\}/);
+  assert.match(header, /style=\{hideExtras \? \{ backgroundColor: "transparent" \} : undefined\}/);
+  assert.match(header, /hideExtras \? "pointer-events-none" : ""/, "taps reach the page under the faded area");
+  assert.match(header, /className=\{`pointer-events-auto mx-auto flex/, "the nav row stays usable");
+});
+
+check("the compact nav switch has two thresholds", () => {
+  assert.match(header, /setScrolled\(\(was\) => \(was \? y > 4 : y > 24\)\)/);
+});
+
+check("sticky section bars follow the visible header height", () => {
+  assert.match(heightHook, /header\.dataset\.tuckedHeader === "true"/);
+  assert.match(heightHook, /attributeFilter: \["data-tucked-header"\]/);
+  assert.match(read("src/components/website/funnel/HomeSectionNav.tsx"), /transition: "top 300ms ease-out"/);
+});
+
+console.log(`\n${passed} header scroll checks passed`);

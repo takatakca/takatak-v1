@@ -29,13 +29,17 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   // While reading down the page, the search row and the category rail tuck away so the
   // content keeps most of a phone screen; scrolling up (or reaching the top) brings them back.
+  // They fade out instead of collapsing: the header keeps its height, so the page never
+  // moves under the reader. A collapsing header made Chrome shift the scroll position,
+  // which read as a scroll the other way and made the header flicker on phones.
   const [tucked, setTucked] = useState(false);
   const lastY = useRef(0);
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 8);
+      // Two thresholds, so the 8px compact nav cannot bounce on the line.
+      setScrolled((was) => (was ? y > 4 : y > 24));
       const delta = y - lastY.current;
       if (y < 160) setTucked(false);
       else if (delta > 6) setTucked(true);
@@ -52,18 +56,29 @@ export function SiteHeader() {
     menuButtonRef.current?.focus();
   };
 
+  const hideExtras = tucked && !menuOpen;
+
   return (
-    <header className="brand-dark relative sticky top-0 z-50 overflow-visible">
-      {/* Blur on a sibling layer so dropdowns are not clipped by backdrop-filter. */}
+    <header
+      data-tucked-header={hideExtras ? "true" : undefined}
+      className={`brand-dark relative sticky top-0 z-50 overflow-visible ${hideExtras ? "pointer-events-none" : ""}`}
+      // The brand surface paints the whole header navy; while tucked, only the
+      // nav row keeps a background (the blur layer below) so the page shows through.
+      style={hideExtras ? { backgroundColor: "transparent" } : undefined}
+    >
+      {/* Blur on a sibling layer so dropdowns are not clipped by backdrop-filter.
+          While the extras are tucked, it covers only the nav row. */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-0 border-b bg-background/80 backdrop-blur-xl transition-all duration-300 supports-[backdrop-filter]:bg-background/70 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 border-b bg-background/80 backdrop-blur-xl transition-all duration-300 supports-[backdrop-filter]:bg-background/70 ${
+          hideExtras ? "h-14" : "h-full"
+        } ${
           scrolled ? "border-border shadow-[0_10px_30px_-24px_rgb(0_0_0/0.6)]" : "border-border/60"
         }`}
       />
       <div className="relative">
       <nav
-        className={`mx-auto flex max-w-7xl items-center gap-3 px-4 transition-all duration-300 ${
+        className={`pointer-events-auto mx-auto flex max-w-7xl items-center gap-3 px-4 transition-all duration-300 ${
           scrolled ? "h-14" : "h-16"
         }`}
       >
@@ -140,10 +155,10 @@ export function SiteHeader() {
       </nav>
 
       <div
-        data-tucked={tucked && !menuOpen ? "true" : undefined}
-        className="grid grid-cols-1 grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-300 ease-out data-[tucked=true]:grid-rows-[0fr] data-[tucked=true]:opacity-0 motion-reduce:transition-none"
+        data-tucked={hideExtras ? "true" : undefined}
+        className="transition-[opacity,transform] duration-300 ease-out data-[tucked=true]:pointer-events-none data-[tucked=true]:-translate-y-2 data-[tucked=true]:opacity-0 motion-reduce:transition-none"
       >
-        <div className={tucked && !menuOpen ? "min-h-0 min-w-0 overflow-hidden" : "min-h-0 min-w-0"} inert={tucked && !menuOpen ? true : undefined}>
+        <div className="min-w-0" inert={hideExtras ? true : undefined}>
           <div className="border-t border-border/60 px-4 py-2 md:hidden">
             <UniversalSearchPanel compact />
           </div>
@@ -152,7 +167,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <div id="tk-site-menu">
+      <div id="tk-site-menu" className="pointer-events-auto">
         <SiteMenuDrawer open={menuOpen} onClose={closeMenu} />
       </div>
       </div>

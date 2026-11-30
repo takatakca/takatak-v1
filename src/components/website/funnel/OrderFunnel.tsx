@@ -564,7 +564,7 @@ export function OrderFunnel() {
   return (
     <div ref={topRef} className="hp-bg min-h-[80vh]" style={{ scrollMarginTop: "var(--tk-header-h, 64px)" }}>
       {/* Progress + cart counter */}
-      <div className="hp-line sticky z-30 border-b backdrop-blur-xl" style={{ top: "var(--tk-header-h, 64px)", background: "color-mix(in oklab, var(--hp-bg) 94%, transparent)" }}>
+      <div className="hp-line sticky z-30 border-b backdrop-blur-xl" style={{ top: "var(--tk-header-h, 64px)", transition: "top 300ms ease-out", background: "color-mix(in oklab, var(--hp-bg) 94%, transparent)" }}>
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
           <p className="hp-ink hidden text-[14px] font-semibold sm:block">{C.title[lang]}</p>
           <ol className="tk-no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto">
