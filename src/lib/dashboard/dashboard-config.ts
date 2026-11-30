@@ -244,7 +244,6 @@ export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/hosting/servers",
   "/dashboard/hosting/email",
   "/dashboard/web-hosting/backups",
-  "/dashboard/web-hosting/blog",
   "/dashboard/web-hosting/pages",
   "/dashboard/web-hosting/staging",
   "/dashboard/web-hosting/provisioning",
@@ -529,12 +528,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     status: "planned",
     functions: ["Page list", "Templates", "Publish state", "SEO fields"],
     note: "Page management activates with the website builder.",
-  },
-  "web-blog": {
-    title: "Blog & Content",
-    purpose: "Articles, drafts, and content calendars for the website.",
-    status: "planned",
-    functions: ["Posts", "Categories", "Authors", "Publish schedule"],
   },
   "web-analytics": {
     title: "Website Analytics",
