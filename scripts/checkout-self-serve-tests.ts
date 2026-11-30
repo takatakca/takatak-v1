@@ -14,7 +14,8 @@ import {
 import { pricing } from "../src/lib/website/pricing";
 import { UPMIND_HOSTING_PLANS } from "../src/lib/website/upmind-config";
 import { planIdForChoice } from "../src/components/website/hosting/upmind-hosting-plans";
-import { comparePrices, sitePriceExpectations, UPMIND_DOMAIN_PRODUCTS } from "../src/lib/website/upmind-price-check";
+import { compareCardText, comparePrices, sitePriceExpectations, UPMIND_DOMAIN_PRODUCTS } from "../src/lib/website/upmind-price-check";
+import { frenchPlanCardText, planCardBind, UPMIND_PLAN_COPY } from "../src/lib/website/upmind-plan-copy";
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -119,6 +120,64 @@ check("the price comparison catches a different, missing or matching price", () 
   const missing = comparePrices([ca], { [ca.productId]: null });
   assert.equal(missing[0].ok, false);
   assert.equal(missing[0].catalogPrice, null);
+});
+
+check("hosting plan cards speak French to French visitors, with every feature readable", () => {
+  const silver = UPMIND_HOSTING_PLANS[2].id;
+  const fr = planCardBind(silver, "cad", "fr");
+  assert.equal(fr.id, silver);
+  assert.equal(fr.currencyCode, "cad");
+  assert.equal(fr.title, "Hébergement Silver");
+  assert.equal(fr.showDescription, false, "the catalog paragraph was cut after four lines");
+  assert.deepEqual(fr.features?.map((f) => f.label), ["WordPress préinstallé", "Bande passante illimitée", "100 Go SSD NVMe", "1 cœur vCPU · 3 Go de RAM garantie"]);
+  assert.equal(fr.ctaText, "Commencer");
+  assert.equal(fr.priceSuffix, "/ mois");
+  const en = planCardBind(silver, "cad", "en");
+  assert.equal(en.title, "Silver Hosting");
+  assert.equal(en.features?.[1].label, "Unlimited bandwidth", "no French feature text for English visitors");
+  assert.equal(en.ctaText, undefined, "English visitors keep the widget's own words");
+  for (const plan of UPMIND_HOSTING_PLANS) {
+    const copy = UPMIND_PLAN_COPY[plan.id];
+    assert.ok(copy, `${plan.name} has its card words`);
+    assert.equal(copy.fr.features.length, copy.en.features.length, `${plan.name}: same features in both languages`);
+    assert.equal(copy.fr.features.length, copy.source.split("\n").length, `${plan.name}: one feature per catalog line`);
+  }
+  const plans = read("src/components/website/hosting/upmind-hosting-plans.tsx");
+  assert.match(plans, /planCardBind\(planId, UPMIND_CURRENCY\.toLowerCase\(\), lang === "fr" \? "fr" : "en"\)/);
+  assert.match(plans, /if \(lang !== "fr"\) return;\s*return translateWidgetWords\(hostRef\.current\);/);
+});
+
+check("the widget's own words are translated, prices and plan names are left alone", () => {
+  assert.equal(frenchPlanCardText("From"), "À partir de");
+  assert.equal(frenchPlanCardText(" Get started "), "Commencer");
+  assert.equal(frenchPlanCardText("/ month"), "/ mois");
+  assert.equal(
+    frenchPlanCardText("For a 1-month term. Pay 35,95 $ today, then every month on renewal."),
+    "Pour une période de 1 mois. Payez 35,95 $ aujourd’hui, puis chaque mois au renouvellement.",
+  );
+  assert.equal(
+    frenchPlanCardText("For a 12-month term. Pay 200,00 $ today, then 40,00 $/mo on renewal."),
+    "Pour une période de 12 mois. Payez 200,00 $ aujourd’hui, puis 40,00 $/mois au renouvellement.",
+  );
+  assert.equal(
+    frenchPlanCardText("For a 1-year term. Pay 99,00 $ today, then every year on renewal."),
+    "Pour une période de 1 an. Payez 99,00 $ aujourd’hui, puis chaque année au renouvellement.",
+  );
+  assert.equal(frenchPlanCardText("Was 40,00 $/mo"), "Prix régulier 40,00 $/mois");
+  assert.equal(frenchPlanCardText("Silver Hosting"), null);
+  assert.equal(frenchPlanCardText("35,95 $"), null);
+  assert.equal(frenchPlanCardText("Bande passante illimitée"), null);
+});
+
+check("the daily check flags a plan card text changed in the billing catalog", () => {
+  const texts = Object.fromEntries(UPMIND_HOSTING_PLANS.map((plan) => [plan.id, UPMIND_PLAN_COPY[plan.id].source]));
+  assert.ok(compareCardText(texts).every((row) => row.ok));
+  const spaced = { ...texts, [UPMIND_HOSTING_PLANS[0].id]: `  ${texts[UPMIND_HOSTING_PLANS[0].id].replace(/\n/g, " \n ")} ` };
+  assert.ok(compareCardText(spaced).every((row) => row.ok), "spacing alone is not a change");
+  const changed = compareCardText({ ...texts, [UPMIND_HOSTING_PLANS[2].id]: "✔ 80 GB SSD" });
+  assert.deepEqual(changed.filter((row) => !row.ok).map((row) => row.label), ["Silver Hosting"]);
+  assert.equal(compareCardText({ ...texts, [UPMIND_HOSTING_PLANS[3].id]: null })[3].ok, false);
+  assert.match(read("scripts/check-upmind-prices.ts"), /compareCardText\(cardTexts\)/);
 });
 
 check("the daily price workflow runs on a schedule, never on pull requests", () => {
