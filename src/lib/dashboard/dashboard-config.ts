@@ -240,12 +240,10 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/jobs",
   "/dashboard/files",
   "/dashboard/hosting/servers",
   "/dashboard/hosting/email",
   "/dashboard/web-hosting/backups",
-  "/dashboard/web-hosting/blog",
   "/dashboard/web-hosting/pages",
   "/dashboard/web-hosting/staging",
   "/dashboard/web-hosting/provisioning",
@@ -530,12 +528,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     status: "planned",
     functions: ["Page list", "Templates", "Publish state", "SEO fields"],
     note: "Page management activates with the website builder.",
-  },
-  "web-blog": {
-    title: "Blog & Content",
-    purpose: "Articles, drafts, and content calendars for the website.",
-    status: "planned",
-    functions: ["Posts", "Categories", "Authors", "Publish schedule"],
   },
   "web-analytics": {
     title: "Website Analytics",

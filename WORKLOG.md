@@ -579,6 +579,8 @@ Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 Full backlog with priorities: knowledgeAI `docs/11-DEV-BACKLOG.md` (branch `claude/ecosystem-integration-map`).
 - 2026-10-10 | ChatGPT/GitHub agent | feat/revers-experience-bridge → PR pending | active | Add the TAKATAK experience-launch bridge and signed event intake for REVERS CANADA | run bridge QA, review PR, configure production secrets/callback, then verify exchange
 
+2026-11-30 | Codex | codex/monthly-reports-access → PR #438 | CI relancée | Permissions de lecture des rapports mensuels | Vérifier les rôles dans un espace de production.
+
 ## 🔒 Release control (owner, 2026-10-10)
 Until the owner lifts it, **one coordinator merges and deploys**: the TAKATAK-V1 session (01W1ntbf). Every other agent (Claude, Codex, Cursor, ChatGPT) and every person-run bot:
 - does **not** merge into `main` or push to `main` (WORKLOG and docs included): open a PR and hand its number to the coordinator;
@@ -681,4 +683,4 @@ Registre demandé par Irqc le 2026-10-31 ~03:12, gelé à aujourd'hui et livré.
 
 2026-11-30 | Codex | codex/dashboard-live-data → PR #432 | CI relancée sur main actuel | Mode démo verrouillé, accueil filtré et accès aux photos Google Business | Vérifier la révision servie et les parcours authentifiés. Trafic web en PR #433.
 
-2026-11-30 | Codex | codex/monthly-reports-access → GitHub PR | CI à exécuter | Applique le droit de lecture des rapports aux trois écrans mensuels | Vérifier les rôles dans un espace connecté.
+2026-11-30 | Codex | codex/workspace-job-monitor → PR #437 | CI en cours | Affiche les tâches réelles aux membres autorisés, avec filtre par marque | Vérifier avec un espace connecté en production.

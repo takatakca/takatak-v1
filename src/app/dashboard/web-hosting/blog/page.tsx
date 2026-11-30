@@ -1,6 +1,5 @@
-import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
-import { MODULE_PLACEHOLDERS } from "@/lib/dashboard/dashboard-config";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return <ModulePlaceholder def={MODULE_PLACEHOLDERS["web-blog"]} />;
+export default function BlogPage() {
+  redirect("/dashboard/social/blog");
 }
