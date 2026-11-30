@@ -1,16 +1,69 @@
 import { WebsitesManager } from "@/components/web-hosting/websites-manager";
+import { normalizeSiteDomain } from "@/lib/analytics/parse";
+import { getPrisma } from "@/lib/db/prisma";
+import { getServerAccessContext } from "@/lib/security/access-context";
+import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { getDomainAssetsData, getHostingServicesData } from "@/lib/web-hosting/web-hosting-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function WebsitesPage() {
-  const [domains, hosting] = await Promise.all([getDomainAssetsData(), getHostingServicesData()]);
+  const { access } = await getServerAccessContext();
+  const [domains, hosting] = await Promise.all([
+    getDomainAssetsData(access),
+    getHostingServicesData(access),
+  ]);
+  const liveDomains = domains.domains.filter((domain) => domain.registrar !== "internal_demo");
+  const hosts = liveDomains.flatMap((domain) => normalizeSiteDomain(domain.domainName) ?? []);
+  const prisma = getPrisma();
+  const canViewTraffic = access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports");
+  const trafficByHost: Record<string, number> = {};
+  let trafficUnavailable = false;
+
+  if (prisma && canViewTraffic && hosts.length > 0) {
+    const restriction = await loadBrandRestriction(access);
+    const end = new Date();
+    const start = new Date(end.getTime() - 30 * 86_400_000);
+    try {
+      const sites = await prisma.analyticsSite.findMany({
+        where: {
+          clientId: access.activeClientId,
+          ...businessBrandIdFilter(restriction),
+          active: true,
+          domain: { in: hosts },
+        },
+        select: {
+          domain: true,
+          _count: {
+            select: {
+              events: {
+                where: {
+                  clientId: access.activeClientId,
+                  type: "pageview",
+                  occurredAt: { gte: start, lte: end },
+                },
+              },
+            },
+          },
+        },
+      });
+      for (const site of sites) {
+        trafficByHost[site.domain] = (trafficByHost[site.domain] ?? 0) + site._count.events;
+      }
+    } catch {
+      trafficUnavailable = true;
+      console.error("[hosting-websites] Website traffic unavailable");
+    }
+  }
 
   return (
     <WebsitesManager
-      domains={domains.domains}
+      domains={liveDomains}
       hosting={hosting.hostingServices}
       sourceLabel={domains.sourceLabel}
+      trafficByHost={trafficByHost}
+      trafficUnavailable={trafficUnavailable}
     />
   );
 }

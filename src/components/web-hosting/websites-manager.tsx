@@ -26,6 +26,7 @@ import {
   hostingForDomain,
   websiteUrl,
 } from "@/lib/web-hosting/display";
+import { normalizeSiteDomain } from "@/lib/analytics/parse";
 import type { DomainSummary, HostingServiceSummary } from "@/lib/web-hosting/types";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
@@ -36,10 +37,14 @@ export function WebsitesManager({
   domains,
   hosting,
   sourceLabel,
+  trafficByHost,
+  trafficUnavailable,
 }: {
   domains: DomainSummary[];
   hosting: HostingServiceSummary[];
   sourceLabel: string;
+  trafficByHost: Record<string, number>;
+  trafficUnavailable: boolean;
 }) {
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
@@ -132,6 +137,8 @@ export function WebsitesManager({
                     const hostingRow = hostingForDomain(domain, hosting);
                     const status = displayWebsiteStatus(domain, hostingRow);
                     const active = domain.id === selectedId;
+                    const host = normalizeSiteDomain(domain.domainName);
+                    const pageviews = host ? trafficByHost[host] : undefined;
                     return (
                       <tr
                         key={domain.id}
@@ -156,7 +163,13 @@ export function WebsitesManager({
                           <StatusDot tone={status.tone} label={status.label} />
                         </td>
                         <td className="px-3 py-3 text-sm text-slate-400">
-                          —<p className="text-[11px]">{fr ? "Statistiques non branchées" : "Analytics not connected"}</p>
+                          {pageviews === undefined ? (
+                            <span title={trafficUnavailable ? (fr ? "Statistiques indisponibles" : "Analytics unavailable") : undefined}>—</span>
+                          ) : (
+                            <span className="font-medium text-slate-800">
+                              {new Intl.NumberFormat(fr ? "fr-CA" : "en-CA").format(pageviews)} {fr ? "pages vues" : "page views"}
+                            </span>
+                          )}
                         </td>
                         <td className="px-3 py-3 text-sm text-slate-400">
                           —<p className="text-[11px]">{fr ? "Disponibilité non branchée" : "Uptime not connected"}</p>
