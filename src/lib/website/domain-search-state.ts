@@ -15,6 +15,20 @@ export type { SupportedDomainTld };
 
 const STORAGE_KEY = "takatak:domain-search";
 
+/** Query parameter the live domain search on /checkout reads and runs at once. */
+export const DOMAIN_SEARCH_PARAM = "upm-dac-search";
+
+/**
+ * /checkout address that opens the live domain search already run for this
+ * name: real availability and the real yearly price for every extension.
+ */
+export function checkoutDomainSearchHref(label: string): string {
+  const name = sanitizeLabel(label);
+  return name
+    ? `/checkout?${DOMAIN_SEARCH_PARAM}=${encodeURIComponent(name)}`
+    : "/checkout";
+}
+
 export interface DomainSearchQuery {
   label: string;
   tld: SupportedDomainTld;
@@ -22,30 +36,36 @@ export interface DomainSearchQuery {
   at: string;
 }
 
-/** Strip protocol/path/invalid characters from user input. */
+/**
+ * Turn what a visitor typed into a domain name: "Mon Resto Café.ca" →
+ * "monrestocafe". Lower-case, accents removed, spaces dropped, protocol,
+ * "www." and path ignored; only letters, digits and dashes stay.
+ */
 export function sanitizeLabel(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .split("/")[0]
-    ?.split(".")[0]
-    ?.replace(/[^a-z0-9-]/g, "") ?? "";
+  return (
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/^www\./, "")
+      .split("/")[0]
+      ?.split(".")[0]
+      ?.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9-]/g, "") ?? ""
+  );
 }
 
 export type DomainInputError = "empty" | "tooShort" | "invalid" | null;
 
+/** Checks the cleaned name, so capitals, spaces and accents are not errors. */
 export function validateLabel(raw: string): DomainInputError {
-  const trimmed = raw.trim();
-  if (!trimmed) return "empty";
-  const label = sanitizeLabel(trimmed);
+  if (!raw.trim()) return "empty";
+  const label = sanitizeLabel(raw);
   if (!label) return "invalid";
   if (label.length < 2) return "tooShort";
+  if (label.length > 63) return "invalid";
   if (label.startsWith("-") || label.endsWith("-")) return "invalid";
-  if (/[^a-z0-9-]/.test(trimmed.replace(/^https?:\/\//, "").replace(/^www\./, "").split(".")[0] ?? "")) {
-    return "invalid";
-  }
   return null;
 }
 

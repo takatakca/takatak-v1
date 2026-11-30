@@ -60,7 +60,9 @@ const COPY = {
   journey: { en: "Checkout: Get Started With Your Domain & Hosting Journey", fr: "Commande : votre domaine et votre hébergement" },
   domainTitle: { en: "Power Your Online Success", fr: "Lancez votre présence en ligne" },
   domainTitle2: { en: "with the Perfect Domain.", fr: "avec le bon domaine." },
-  upmindNote: { en: "Billing has its own account. First order: choose “New customer”, use your TAKATAK email and create your password. Already registered: choose “Existing customer” (no password yet? use “Forgotten your password?”).", fr: "La facturation a son propre compte. Première commande : choisissez « New customer », avec votre courriel TAKATAK, et créez votre mot de passe. Déjà inscrit : choisissez « Existing customer » (pas de mot de passe ? « Forgotten your password? »)." },
+  upmindNote: { en: "Search, pick “Register domain”, then pay on the secure TAKATAK billing page. First order: choose “New customer” and create your password there (use the same email as your TAKATAK account to see your services in your dashboard). Already a customer: choose “Existing customer”.", fr: "Cherchez, choisissez « Register domain », puis payez sur la page de facturation sécurisée de TAKATAK. Première commande : choisissez « New customer » et créez votre mot de passe (utilisez le même courriel que votre compte TAKATAK pour retrouver vos services dans votre tableau de bord). Déjà client : choisissez « Existing customer »." },
+  signInToSend: { en: "Sign in to send this order", fr: "Connectez-vous pour envoyer cette commande" },
+  signInNote: { en: "Your selection is kept while you sign in or create your account.", fr: "Votre choix est gardé pendant que vous vous connectez ou créez votre compte." },
   hostingTitle: { en: "Pick a plan and", fr: "Choisissez un forfait et" },
   hostingTitle2: { en: " supercharge your WordPress.", fr: " propulsez votre WordPress." },
   hostingLead: { en: "Order your go-to setup, or explore a bold new option. Our TAKATAK WordPress hosting plans are built to match any project — including yours.", fr: "Commandez la configuration qui vous convient, ou essayez une nouvelle option. Les forfaits d’hébergement WordPress TAKATAK s’adaptent à tous les projets, y compris le vôtre." },
@@ -72,10 +74,12 @@ function fill(text: string, vars: Record<string, string | number>): string {
 
 function MarketplaceOrder({
   selection,
+  isAuthenticated,
   onClear,
   onSent,
 }: {
   selection: CheckoutSelection;
+  isAuthenticated: boolean;
   onClear: () => void;
   onSent: () => void;
 }) {
@@ -220,14 +224,26 @@ function MarketplaceOrder({
                 ]}
               />
             ) : null}
-            <button
-              type="button"
-              onClick={sendOrder}
-              disabled={sending}
-              className="mt-6 inline-flex w-full justify-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
-            >
-              {sending ? c(COPY.sending) : c(COPY.send)}
-            </button>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={sendOrder}
+                disabled={sending}
+                className="mt-6 inline-flex w-full justify-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
+              >
+                {sending ? c(COPY.sending) : c(COPY.send)}
+              </button>
+            ) : (
+              <>
+                <Link
+                  href={`/login?next=${encodeURIComponent("/checkout")}`}
+                  className="mt-6 inline-flex w-full justify-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white"
+                >
+                  {c(COPY.signInToSend)}
+                </Link>
+                <p className="mt-2 text-center text-xs text-slate-500">{c(COPY.signInNote)}</p>
+              </>
+            )}
             <p className="mt-2 text-center text-xs text-slate-500">{c(COPY.noPay)}</p>
             <button
               type="button"
@@ -245,8 +261,10 @@ function MarketplaceOrder({
 
 export function CheckoutClient({
   upmindClientId = null,
+  isAuthenticated = false,
 }: {
   upmindClientId?: string | null;
+  isAuthenticated?: boolean;
 }) {
   const router = useRouter();
   const { lang } = useLanguage();
@@ -267,6 +285,7 @@ export function CheckoutClient({
     return (
       <MarketplaceOrder
         selection={selection}
+        isAuthenticated={isAuthenticated}
         onClear={() => {
           clearCheckoutSelection();
           setSelection(null);

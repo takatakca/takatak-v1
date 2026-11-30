@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { CheckoutClient } from "@/components/website/checkout/checkout-client";
 import { getWebsiteSession } from "@/lib/website/website-session";
@@ -11,16 +10,22 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Domain search and hosting plans are open to every visitor: the billing
+ * checkout creates the customer account, takes the payment and provisions the
+ * order. A TAKATAK sign-in is needed only to send a marketplace package order,
+ * and it links the billing customer to the TAKATAK profile (same email).
+ */
 export default async function CheckoutPage() {
   const session = await getWebsiteSession();
+  const customer = session.isAuthenticated
+    ? await getUpmindSessionCustomer()
+    : { authenticated: false, clientId: null };
 
-  if (!session.isAuthenticated) {
-    redirect(
-      `/login?next=${encodeURIComponent("/checkout")}`,
-    );
-  }
-
-  const customer = await getUpmindSessionCustomer();
-
-  return <CheckoutClient upmindClientId={customer.clientId} />;
+  return (
+    <CheckoutClient
+      upmindClientId={customer.clientId}
+      isAuthenticated={session.isAuthenticated}
+    />
+  );
 }

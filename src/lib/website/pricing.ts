@@ -19,11 +19,13 @@ export const pricing = {
     register: { key: "domain-register", name: "Domain registration", amount: 19.99, cadence: "yearly" as Cadence },
     transfer: { key: "domain-transfer", name: "Domain transfer", amount: 19.99, cadence: "one-time" as Cadence },
   },
+  // Same prices and features as the TAKATAK billing catalog where hosting is
+  // paid (monthly term, CAD). `npm run qa:upmind-prices` compares them daily.
   hosting: [
-    { key: "portfolio", name: "Portfolio", amount: 9.99, cadence: "monthly", description: "Personal sites and simple landing pages.", features: ["1 site", "10 GB SSD", "Free SSL", "Email-ready"] },
-    { key: "bronze", name: "Bronze", amount: 19.99, cadence: "monthly", description: "Small business websites and portfolios.", features: ["Up to 3 sites", "30 GB SSD", "Daily backups", "Free SSL + email"] },
-    { key: "silver", name: "Silver", amount: 39.99, cadence: "monthly", description: "WordPress and growing business sites.", features: ["Up to 10 sites", "80 GB SSD", "WordPress tuning", "cPanel + staging"] },
-    { key: "gold", name: "Gold", amount: 79.99, cadence: "monthly", description: "High-traffic and ecommerce-ready hosting.", features: ["Unlimited sites", "200 GB SSD NVMe", "Priority routing", "Ecommerce ready"] },
+    { key: "portfolio", name: "Portfolio", amount: 18.99, cadence: "monthly", description: "Portfolios, online CVs and one-page sites.", features: ["1 website", "30 GB SSD", "100 GB bandwidth", "1 database · 1 FTP"] },
+    { key: "bronze", name: "Bronze", amount: 24.95, cadence: "monthly", description: "Small business websites and blogs.", features: ["50 GB SSD", "About 1 TB bandwidth", "25 email accounts", "2 add-on domains"] },
+    { key: "silver", name: "Silver", amount: 35.95, cadence: "monthly", description: "Growing businesses and several websites.", features: ["100 GB SSD", "1.9 TB bandwidth", "50 email accounts", "5 add-on domains"] },
+    { key: "gold", name: "Gold", amount: 40, cadence: "monthly", description: "Businesses, agencies and online stores.", features: ["Up to 5 websites", "Unlimited SSD storage", "Unlimited bandwidth", "Unlimited email accounts"] },
   ] as const,
   websites: [
     { key: "starter", name: "Starter Website", amount: 499, cadence: "one-time", description: "1–3 pages, mobile-ready, launch in days." },

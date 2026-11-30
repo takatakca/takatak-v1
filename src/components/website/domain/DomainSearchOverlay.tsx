@@ -2,14 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@/lib/website/nav";
-import { ArrowRight, Check, Globe2, Loader2, MessageSquare, Search, X } from "lucide-react";
+import { ArrowRight, Globe2, MessageSquare, Search, X } from "lucide-react";
 import { UpmindScripts } from "@/components/website/domain/upmind-scripts";
 import { DomainRequestFallback } from "@/components/website/domain/DomainRequestFallback";
 import { useLanguage } from "@/lib/website/use-language";
-import { formatCAD } from "@/lib/website/pricing";
 import { trackEvent } from "@/lib/website/service-intent";
 import {
-  buildCandidates,
+  checkoutDomainSearchHref,
   detectTld,
   DOMAIN_TLDS,
   sanitizeLabel,
@@ -18,7 +17,7 @@ import {
   type SupportedDomainTld,
 } from "@/lib/website/domain-search-state";
 
-type Phase = "idle" | "checking" | "results" | "fallback";
+type Phase = "idle" | "fallback";
 
 const ERROR_KEYS = {
   empty: "domainPanel.error.empty",
@@ -27,10 +26,11 @@ const ERROR_KEYS = {
 } as const;
 
 /**
- * TAKATAK Domain Search panel. Uses the managed TAKATAK domain layer when it
- * is available and switches to the TAKATAK request fallback whenever the
- * live registration service cannot be reached. Customers never see provider
- * names or raw provider errors.
+ * TAKATAK Domain Search panel. A search opens the live domain search on
+ * /checkout, already run for the typed name (real availability and price,
+ * then "Register domain" to pay and register). When the live registration
+ * service cannot be reached, the TAKATAK request form is shown instead.
+ * Customers never see provider names or raw provider errors.
  */
 export function DomainSearchOverlay({ onClose }: { onClose: () => void }) {
   const { t } = useLanguage();
@@ -40,11 +40,9 @@ export function DomainSearchOverlay({ onClose }: { onClose: () => void }) {
   const [tld, setTld] = useState<SupportedDomainTld>("ca");
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
   const [layerReady, setLayerReady] = useState<boolean | null>(null);
 
   const label = useMemo(() => sanitizeLabel(raw), [raw]);
-  const candidates = useMemo(() => buildCandidates(label, tld), [label, tld]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -66,30 +64,19 @@ export function DomainSearchOverlay({ onClose }: { onClose: () => void }) {
     }
     setError(null);
     const nextTld = detectTld(raw, tld);
+    const domain = `${label}.${nextTld}`;
     setTld(nextTld);
-    setPhase("checking");
-    trackEvent("domain_search", { domain: `${label}.${nextTld}`, surface: "header" });
-    window.setTimeout(() => {
-      setSelected(`${label}.${nextTld}`);
-      setPhase("results");
-    }, 700);
-  }
-
-  function selectDomain(domain: string, chosenTld: SupportedDomainTld) {
-    setSelected(domain);
-    saveDomainQuery({ label, tld: chosenTld, domain });
-  }
-
-  function continueToCheckout() {
-    if (!selected) return;
-    saveDomainQuery({ label, tld, domain: selected });
-    trackEvent("domain_continue", { domain: selected, live: layerReady === true });
-    if (layerReady) {
-      onClose();
-      void navigate({ to: "/checkout" });
+    saveDomainQuery({ label, tld: nextTld, domain });
+    trackEvent("domain_search", { domain, surface: "header", live: layerReady !== false });
+    // Live search unavailable: keep the request form so the visitor is not lost.
+    if (layerReady === false) {
+      setPhase("fallback");
       return;
     }
-    setPhase("fallback");
+    // The live search on /checkout runs at once with this name: real
+    // availability and the real yearly price for every extension.
+    onClose();
+    void navigate(checkoutDomainSearchHref(label));
   }
 
   return (
@@ -132,7 +119,7 @@ export function DomainSearchOverlay({ onClose }: { onClose: () => void }) {
               type="submit"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"
             >
-              <Search size={15} /> {t("domainPanel.search")}
+              <Search size={15} /> {t("domainPanel.search")} <ArrowRight size={15} />
             </button>
           </form>
 
@@ -152,78 +139,21 @@ export function DomainSearchOverlay({ onClose }: { onClose: () => void }) {
                 .{option}
               </button>
             ))}
-            <span className="ml-auto self-center text-xs text-muted-foreground">
-              {t("domainPanel.from", { price: formatCAD(19.99) })}
-            </span>
           </div>
 
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
 
-          {phase === "checking" && (
-            <div className="mt-5 flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
-              <Loader2 size={16} className="animate-spin text-primary" />
-              {t("domainPanel.checking", { domain: `${label}.${tld}` })}
-            </div>
-          )}
+          <p className="mt-3 text-xs text-muted-foreground">{t("domainPanel.liveNote")}</p>
 
-          {phase === "results" && (
-            <div className="mt-5 space-y-2">
-              {candidates.map((c) => (
-                <button
-                  key={c.domain}
-                  type="button"
-                  onClick={() => selectDomain(c.domain, c.tld)}
-                  className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all hover:border-primary/50 ${
-                    selected === c.domain ? "border-primary/60 bg-primary/5" : "border-border bg-card"
-                  }`}
-                >
-                  <span
-                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${
-                      selected === c.domain ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
-                    }`}
-                  >
-                    <Check size={14} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-foreground">{c.domain}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {c.primary ? t("domainPanel.yourChoice") : t("domainPanel.alternative")}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-sm font-medium text-foreground">
-                    {formatCAD(c.price)}
-                    <span className="ml-1 text-xs font-normal text-muted-foreground">{t("domainPanel.perYear")}</span>
-                  </span>
-                </button>
-              ))}
-
-              <p className="pt-1 text-xs text-muted-foreground">{t("domainPanel.verifyNote")}</p>
-
-              <div className="flex flex-wrap gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={continueToCheckout}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
-                >
-                  {t("domainPanel.continue")} <ArrowRight size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setPhase("idle"); setRaw(""); inputRef.current?.focus(); }}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary"
-                >
-                  {t("domainPanel.tryAnother")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { onClose(); void navigate({ to: "/dashboard/support" }); }}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary"
-                >
-                  <MessageSquare size={15} /> {t("domainPanel.talk")}
-                </button>
-              </div>
-            </div>
-          )}
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => { onClose(); void navigate({ to: "/dashboard/support" }); }}
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary"
+            >
+              <MessageSquare size={15} /> {t("domainPanel.talk")}
+            </button>
+          </div>
         </>
       )}
 

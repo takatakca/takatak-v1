@@ -173,16 +173,11 @@ function PurchaseLink({
   className: string;
   children: ReactNode;
 }) {
-  if (isAuthenticated) {
-    return (
-      <Link to="/checkout" className={className}>
-        {children}
-      </Link>
-    );
-  }
-
+  // Hosting plans are open to every visitor on /checkout; signed-in visitors
+  // and new ones land on the same plans.
+  void isAuthenticated;
   return (
-    <Link to="/login" search={{ next: "/checkout" }} className={className}>
+    <Link to="/checkout" hash="checkout-hosting" className={className}>
       {children}
     </Link>
   );

@@ -39,11 +39,24 @@ import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 const TABS = ["Overview", "Edit Details", "Resources", "Billing", "Security"];
 
-const PLAN_SPECS: Record<string, string[]> = {
-  portfolio: ["10 GB SSD Storage", "Shared bandwidth", "1 website", "Free SSL certificate", "Email-ready", "Standard support"],
-  bronze: ["30 GB SSD Storage", "Business bandwidth", "Up to 3 websites", "Free SSL + email", "Daily backups", "Standard support"],
-  silver: ["80 GB SSD Storage", "Priority bandwidth", "Up to 10 websites", "Free SSL certificate", "Daily backups + staging", "Priority support"],
-  gold: ["200 GB SSD NVMe", "Unmetered bandwidth", "Unlimited websites", "Free SSL certificate", "Daily backups + staging", "Priority routing"],
+// Same features as the TAKATAK billing catalog where the plans are paid.
+const PLAN_SPECS: Record<string, { fr: string[]; en: string[] }> = {
+  portfolio: {
+    fr: ["30 Go de stockage SSD", "100 Go de bande passante", "2 sous-domaines", "1 base de données SQL · 1 compte FTP"],
+    en: ["30 GB SSD storage", "100 GB bandwidth", "2 subdomains", "1 SQL database · 1 FTP account"],
+  },
+  bronze: {
+    fr: ["50 Go de stockage SSD", "Environ 1 To de bande passante", "25 comptes courriel (1 Go chacun)", "25 bases de données · 10 comptes FTP", "2 domaines additionnels · 25 sous-domaines"],
+    en: ["50 GB SSD storage", "About 1 TB bandwidth", "25 email accounts (1 GB each)", "25 SQL databases · 10 FTP accounts", "2 add-on domains · 25 subdomains"],
+  },
+  silver: {
+    fr: ["100 Go de stockage SSD", "1,9 To de bande passante", "50 comptes courriel (2 Go chacun)", "50 bases de données · 20 comptes FTP", "5 domaines additionnels · 50 sous-domaines"],
+    en: ["100 GB SSD storage", "1.9 TB bandwidth", "50 email accounts (2 GB each)", "50 SQL databases · 20 FTP accounts", "5 add-on domains · 50 subdomains"],
+  },
+  gold: {
+    fr: ["Jusqu’à 5 sites web", "Stockage SSD illimité", "Bande passante illimitée", "Comptes courriel illimités"],
+    en: ["Up to 5 websites", "Unlimited SSD storage", "Unlimited bandwidth", "Unlimited email accounts"],
+  },
 };
 
 function catalogKeyForPlan(planName: string): string | null {
@@ -374,7 +387,7 @@ export function HostingOverview({
                   <span className="text-sm font-medium text-slate-400">/mo</span>
                 </p>
                 <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-600">
-                  {(PLAN_SPECS[plan.key] ?? plan.features ?? []).map((feature) => (
+                  {(PLAN_SPECS[plan.key]?.[fr ? "fr" : "en"] ?? plan.features ?? []).map((feature) => (
                     <li key={feature} className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
                       {feature}
