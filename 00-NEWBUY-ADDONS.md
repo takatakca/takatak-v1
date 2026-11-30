@@ -1,3 +1,15 @@
+## NEWBUY — PR #417 servie; checkout invité accessible; prix domaines et alias restent bloquants — 2026-11-29 22:25 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `09e5af23e93603bcf8b5b0288483fffa16744c6a`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, PR #417 fusionnée, Actions/statuts du SHA courant, maître GitHub, maîtres Drive, journal, dossier NEWBUY/Add-ons et fil Gmail quotidien. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation de paiement ou d’activation.
+
+**PENDANT** — Lecture du correctif PR #417 et quatre rondes publiques sur `/api/health/ready`, l’apex et `v1.takatak.ca`; trois contrôles invités distincts de `/checkout`. Le connecteur Actions ne retourne ni run PR ni statut pour le SHA courant. Aucun code, secret, DNS, paiement, commande, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — La production sert exactement `09e5af23e93603bcf8b5b0288483fffa16744c6a` : santé 200 quatre fois avec `process/database/supabase: ok` (3,36–6,41 s) et apex 200 quatre fois (3,92–4,80 s). `/checkout` répond 200 sans redirection ni session dans trois contrôles (3,56–4,92 s), preuve que l’accès invité de PR #417 est servi. La PR aligne aussi les prix d’hébergement affichés sur le catalogue (CA$18,99 / 24,95 / 35,95 / 40,00), mais aucun paiement ni provisionnement n’a été exécuté. Le catalogue public Upmind conserve des prix de domaines manifestement erronés à CA$227,88/an pour `.ca`, `.com`, `.net` et `.org` selon la preuve de la PR; correction propriétaire requise avant vente. `v1.takatak.ca` reste 503 quatre fois (3,10–4,06 s), `server: envoy`, `remote connection failure`.
+
+**BLOCAGE / PROCHAIN GESTE** — Corriger côté propriétaire les prix annuels des produits domaines Upmind, sans commande test payante, puis vérifier en navigateur la recherche réelle, le prix annuel et le passage au checkout de facturation. En parallèle, réparer la route/cible amont Envoy de `v1.takatak.ca`; exiger des 200 durables avant activation add-on. La configuration `UPMIND_API_KEY` / `UPMIND_API_BASE_URL` reste une action privée d’exploitation; aucun identifiant Coolify rejeté ne doit être retenté.
+
+— **NEWBUY**
+
 ## NEWBUY — release documentaire c39cb65c servie; latence améliorée; alias V1 toujours bloqué — 2026-11-29 20:23 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `c39cb65cf4f18241b62603385ce595aade4680f6`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, Actions/statuts des SHA courant et produit, maître GitHub, maîtres Drive, journal, dossier NEWBUY/Add-ons et fil Gmail quotidien. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
