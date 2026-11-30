@@ -1,3 +1,15 @@
+## NEWBUY — PR #423/#424 servies; routage forfait et checkout FR vérifiés — 2026-11-30 03:22 EST
+
+AVANT — Sources obligatoires relues fraîchement : main 1c97ddac6c4549b9473aa82d5319d43c339173b8, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #423 et PR #424 fusionnées, Actions/statuts du SHA courant, derniers commentaires du tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le crawl tableau de bord annoncé par Claude est respecté; aucune nouvelle autorisation de paiement ou d’activation.
+
+PENDANT — Quatre lectures publiques de /api/health/ready; vérification HTTP des destinations des boutons Médias sociaux et Facturation; smoke Chromium public du checkout français jusqu’aux cartes d’hébergement, sans ouvrir le lien Upmind. Le connecteur Actions ne retourne ni run PR ni statut pour 1c97ddac. Aucun code produit, secret, DNS, paiement, commande, compte, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+APRÈS VÉRIFICATION — /api/health/ready répond 200 quatre fois avec process/database/supabase: ok et sert exactement 1c97ddac6c4549b9473aa82d5319d43c339173b8 quatre fois : PR #423 et PR #424 sont donc incluses dans une release publique stabilisée. Le bouton Médias sociaux expose /register?plan=social&next=%2Fdashboard%2Fbilling et le bouton Facturation /register?plan=billing; le service choisi est conservé sans création de compte. Dans un vrai navigateur sur /checkout?lang=fr#checkout-hosting, les cartes s’affichent en format fr-CA, dont Silver à 35,95 $/mois. Les libellés propres au module restent en anglais, limite documentée par PR #424. v1.takatak.ca reste 503 quatre fois. Aucun paiement, lien de commande, provisionnement ou activation n’a été déclenché.
+
+BLOCAGE / PROCHAIN GESTE — La traduction des erreurs de connexion de PR #423 n’a pas été déclenchée en production afin d’éviter un envoi ou une création de compte; elle reste à vérifier par un flux contrôlé. Les blocages externes restent : prix domaines Upmind erronés, variables privées UPMIND absentes et alias V1 indisponible. Prochain geste : laisser le propriétaire corriger Upmind et l’exploitation réparer l’alias, puis revalider le checkout sans paiement; vérifier séparément les erreurs françaises avec un compte de test autorisé.
+
+— NEWBUY
+
 ## NEWBUY — PR #421/#422 servies; smoke Silver et auth FR/EN réussi; PR #423 active — 2026-11-30 02:22 EST
 
 AVANT — Sources obligatoires relues fraîchement : main b03c90d1e13d2d5b0ac6fcb768661b1535a6416f, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #422 fusionnée, PR #423 ouverte et prise par Claude, Actions/statuts du SHA courant, derniers commentaires du tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le travail actif de PR #423 est respecté; aucune nouvelle autorisation de paiement ou d’activation.
