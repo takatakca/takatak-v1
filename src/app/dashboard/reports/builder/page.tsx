@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { FileDown, Sparkles } from "lucide-react";
 
-import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
 import { ReportHeader } from "@/components/reports/report-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getPrisma } from "@/lib/db/prisma";
 import { monthRange } from "@/lib/growth/report";
 import { buildableMonths, REPORT_BUILDER_SOURCE } from "@/lib/reports/monthly-builder";
-import { getServerAccessContext } from "@/lib/security/access-context";
+import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
-import { isUuid } from "@/lib/validation/common";
 
 import { buildMonthlyReport } from "./actions";
 
@@ -36,21 +34,8 @@ const SECTIONS = [
 export default async function ReportBuilderPage({ searchParams }: { searchParams: Promise<{ built?: string | string[] }> }) {
   const params = await searchParams;
   const built = Array.isArray(params.built) ? params.built[0] : params.built;
-  const { access } = await getServerAccessContext();
-
-  if (access.mode !== "client_scoped") {
-    if (access.mode !== "platform_admin") return <ModulePlaceholder def={{ title: TITLE, purpose: PURPOSE, status: "foundation", functions: [] }} />;
-    return (
-      <div className="space-y-5">
-        <ReportHeader title={TITLE} subtitle={PURPOSE} />
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Choisissez un espace client (en haut de l’écran) pour bâtir son rapport · Select a client workspace to build its report.
-        </p>
-      </div>
-    );
-  }
-
-  const canBuild = hasEffectivePermission(access, "view_reports") && hasEffectivePermission(access, "create_content");
+  const access = await requireWorkspacePermission("view_reports", "/dashboard/reports/builder");
+  const canBuild = hasEffectivePermission(access, "create_content");
   const prisma = getPrisma();
   const reports = prisma
     ? await prisma.report
@@ -63,7 +48,7 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
         .catch(() => [])
     : [];
   const months = buildableMonths();
-  const notice = built && isUuid(built) ? { tone: "ok" as const, text: "Rapport prêt : téléchargez le PDF ou remettez-le depuis Rapports. · Report ready: download the PDF or deliver it from Reports." } : built ? NOTICES[built] : undefined;
+  const notice = reports.some((report) => report.id === built) ? { tone: "ok" as const, text: "Rapport prêt : téléchargez le PDF ou remettez-le depuis Rapports. · Report ready: download the PDF or deliver it from Reports." } : built ? NOTICES[built] : undefined;
 
   return (
     <div className="space-y-5">
