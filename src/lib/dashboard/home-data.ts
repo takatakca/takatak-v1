@@ -1,5 +1,5 @@
 import { getPrisma } from "@/lib/db/prisma";
-import { clientWhere, resolveDataScope } from "@/lib/security/data-scope";
+import { clientWhere, resolveDataScope, socialAnalyticsWhere } from "@/lib/security/data-scope";
 import type { TenantAccess } from "@/lib/security/tenant-access";
 import { getServerAccessContext } from "@/lib/security/access-context";
 
@@ -253,6 +253,7 @@ export async function getDashboardHomeData(options: {
 
   try {
     const where = clientWhere(scope);
+    const socialWhere = socialAnalyticsWhere(scope);
     const [
       currentSocial,
       previousSocial,
@@ -271,15 +272,15 @@ export async function getDashboardHomeData(options: {
       socialPosts,
     ] = await Promise.all([
       prisma.socialAnalyticsDaily.aggregate({
-        where: { ...where, date: dateWhere(range) },
+        where: { ...socialWhere, date: dateWhere(range) },
         _sum: { reach: true, engagement: true },
       }),
       prisma.socialAnalyticsDaily.aggregate({
-        where: { ...where, date: dateWhere(prev) },
+        where: { ...socialWhere, date: dateWhere(prev) },
         _sum: { reach: true, engagement: true },
       }),
       prisma.socialAnalyticsDaily.findMany({
-        where: { ...where, date: dateWhere(range) },
+        where: { ...socialWhere, date: dateWhere(range) },
         orderBy: { date: "asc" },
         select: { date: true, reach: true, engagement: true },
       }),

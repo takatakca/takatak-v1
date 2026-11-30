@@ -54,3 +54,11 @@ export async function resolveDataScope(access?: TenantAccess): Promise<DataScope
 export function clientWhere(scope: { clientIds: string[] | null }): { clientId?: { in: string[] } } {
   return scope.clientIds ? { clientId: { in: scope.clientIds } } : {};
 }
+
+/** Scope analytics to the workspace and exclude demo rows from configured environments. */
+export function socialAnalyticsWhere(scope: Extract<DataScope, { kind: "db" }>) {
+  return {
+    ...clientWhere(scope),
+    ...(scope.allowMockFallback ? {} : { source: { not: "internal_mock" as const } }),
+  };
+}
