@@ -4,7 +4,7 @@ import type {
 } from "next";
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
-import { HOME_LANGUAGE_HEADER, HOME_SEO } from "@/lib/website/home-seo";
+import { HOME_LANGUAGE_HEADER, HOME_SEO, homeLanguage } from "@/lib/website/home-seo";
 import localFont from "next/font/local";
 
 import { SiteShell } from "@/components/website/layout/SiteShell";
@@ -38,10 +38,10 @@ const montserrat = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "TAKATAK — Websites, Hosting & Digital Marketing in Montréal",
+    default: HOME_SEO.fr.title,
     template: "%s — TAKATAK",
   },
-  description: HOME_SEO.en.description,
+  description: HOME_SEO.fr.description,
   applicationName: "TAKATAK",
   authors: [{ name: "TAKATAK" }],
   creator: "TAKATAK",
@@ -55,13 +55,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "TAKATAK",
-    title: HOME_SEO.en.title,
-    description: HOME_SEO.en.description,
+    locale: "fr_CA",
+    alternateLocale: "en_CA",
+    title: HOME_SEO.fr.title,
+    description: HOME_SEO.fr.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: HOME_SEO.en.title,
-    description: HOME_SEO.en.description,
+    title: HOME_SEO.fr.title,
+    description: HOME_SEO.fr.description,
   },
 };
 
@@ -85,7 +87,7 @@ export default async function WebsiteLayout({
       className={`website-surface ${inter.variable} ${montserrat.variable}`}
     >
       <WebsiteProviders
-        initialLanguage={homeLocale === "fr" ? "fr" : homeLocale === "en" ? "en" : undefined}
+        initialLanguage={homeLanguage(homeLocale)}
         isAuthenticated={session.isAuthenticated}
         email={session.email}
         catalogRows={catalogRows}

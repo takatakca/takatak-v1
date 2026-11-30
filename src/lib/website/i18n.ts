@@ -15,7 +15,7 @@ export function isLanguage(value: unknown): value is Language {
 }
 
 export function detectLanguage(): Language {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "fr";
   // A link that says which language to open (?lang=fr or ?lang=en) wins, and is remembered for the next pages.
   try {
     const fromUrl = new URL(window.location.href).searchParams.get("lang");
@@ -32,13 +32,21 @@ export function detectLanguage(): Language {
   } catch {
     /* storage may be unavailable */
   }
-  const nav = typeof navigator !== "undefined" ? navigator.language : "";
-  return nav?.toLowerCase().startsWith("fr") ? "fr" : "en";
+  // French first (owner's decision, 2026-11-30): English only when asked for.
+  return "fr";
 }
 
 export function storeLanguage(lang: Language): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    /* ignore */
+  }
+  // The server reads the same choice (cookie takatak_lang, see home-seo.ts), so
+  // the next pages are written in it before JavaScript runs.
+  try {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `takatak_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   } catch {
     /* ignore */
   }

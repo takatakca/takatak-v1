@@ -4,7 +4,7 @@
 import { brand } from "./brand";
 import { HOME_SEO, type HomeLanguage } from "./home-seo";
 
-export function websiteStructuredData(origin: string, lang: HomeLanguage = "en"): string {
+export function websiteStructuredData(origin: string, lang: HomeLanguage = "fr"): string {
   const base = origin.replace(/\/+$/, "");
   const graph = {
     "@context": "https://schema.org",
@@ -27,8 +27,8 @@ export function websiteStructuredData(origin: string, lang: HomeLanguage = "en")
       },
       {
         "@type": "WebPage",
-        "@id": `${base}/${lang === "fr" ? "?lang=fr" : ""}#webpage`,
-        url: `${base}/${lang === "fr" ? "?lang=fr" : ""}`,
+        "@id": `${base}/${lang === "en" ? "?lang=en" : ""}#webpage`,
+        url: `${base}/${lang === "en" ? "?lang=en" : ""}`,
         name: HOME_SEO[lang].title,
         description: HOME_SEO[lang].description,
         inLanguage: lang === "fr" ? "fr-CA" : "en-CA",

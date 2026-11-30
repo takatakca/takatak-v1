@@ -11,6 +11,7 @@ import {
 } from '@/lib/auth/registration-validation';
 import { createSupabaseServerClient } from '@/lib/auth/supabase-server';
 import { normalizePhone } from '@/lib/auth/otp/phone';
+import { LANGUAGE_COOKIE, homeLanguage } from '@/lib/website/home-seo';
 
 export type ProfileSyncOutcome =
   | { outcome: 'existing'; profileId: string }
@@ -430,6 +431,22 @@ export async function ensurePersonalClientWorkspace(
   });
 }
 
+/**
+ * Dashboard language of a new account: the language the visitor used on the
+ * site (cookie takatak_lang), French when none was chosen (owner's decision,
+ * 2026-11-30). Only read when the profile is created; the account changes it
+ * later in Préférences.
+ */
+async function siteLanguageForNewProfile(): Promise<'fr' | 'en'> {
+  try {
+    const { cookies } = await import('next/headers');
+    return homeLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value);
+  } catch {
+    // Outside a web request (scripts, jobs): French first.
+    return 'fr';
+  }
+}
+
 export async function ensureProfileForSupabaseUser(
   user: User,
   options: ProfileSyncOptions = {},
@@ -612,6 +629,7 @@ export async function ensureProfileForSupabaseUser(
         displayName: identity.displayName,
         role: 'user',
         status: identity.verified ? 'active' : 'invited',
+        language: await siteLanguageForNewProfile(),
       },
     });
 

@@ -22,7 +22,7 @@ import {
 } from "@/lib/auth/workspace-session-cookies";
 import { isProductionAppRuntime, originFromRequest } from "@/lib/config/app-origin";
 import { httpsRedirectTarget } from "@/lib/security/https-redirect";
-import { HOME_LANGUAGE_HEADER, requestedHomeLanguage } from "@/lib/website/home-seo";
+import { HOME_LANGUAGE_HEADER, LANGUAGE_COOKIE, serverLanguage } from "@/lib/website/home-seo";
 import {
   AUTH_IDENTITY_COOKIE,
   AUTH_VERIFIED_AT_COOKIE,
@@ -59,7 +59,10 @@ function applyPrivateCache(response: NextResponse, path: string): NextResponse {
   return response;
 }
 
-const LANGUAGE_FROM_ADDRESS = new Set(["/", "/login", "/register", "/otp"]);
+/** Pages with their own language (the account's for the dashboard), not the site's. */
+function writesSiteLanguage(pathname: string): boolean {
+  return !pathname.startsWith("/api/") && pathname !== "/api" && !pathname.startsWith("/dashboard");
+}
 
 function trustedRequestHeaders(
   request: NextRequest,
@@ -68,12 +71,15 @@ function trustedRequestHeaders(
   const headers = new Headers(request.headers);
   // Presentation only; always overwrite incoming values, never trust a client header.
   headers.delete(HOME_LANGUAGE_HEADER);
-  // An explicit ?lang= sets the server language on the homepage and on the
-  // sign-in pages, so they are served in that language before JavaScript runs.
-  const requestedLanguage = LANGUAGE_FROM_ADDRESS.has(request.nextUrl.pathname)
-    ? requestedHomeLanguage(request.nextUrl.searchParams.get("lang"))
-    : null;
-  if (requestedLanguage) headers.set(HOME_LANGUAGE_HEADER, requestedLanguage);
+  // The site is served in its language before JavaScript runs (owner's
+  // decision, 2026-11-30: French first): ?lang= in the address, else the
+  // language the visitor chose before (cookie), else French.
+  if (writesSiteLanguage(request.nextUrl.pathname)) {
+    headers.set(
+      HOME_LANGUAGE_HEADER,
+      serverLanguage(request.nextUrl.searchParams.get("lang"), request.cookies.get(LANGUAGE_COOKIE)?.value),
+    );
+  }
   applyTrustedAuthRequestHeaders(headers, {
     status: input.status,
     pathname: request.nextUrl.pathname,

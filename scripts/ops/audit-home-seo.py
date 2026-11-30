@@ -52,7 +52,8 @@ class Page(HTMLParser):
 
 
 def audit(origin):
-    for lang, path in [("en", "/"), ("fr", "/?lang=fr")]:
+    # French at "/" (default, owner 2026-11-30), English at "/?lang=en".
+    for lang, path in [("fr", "/"), ("en", "/?lang=en")]:
         url = origin.rstrip("/") + path
         with urlopen(Request(url, headers={"User-Agent": "TAKATAK-SEO-Verification/1.0"}), timeout=45) as response:
             page = Page()
