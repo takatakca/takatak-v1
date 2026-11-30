@@ -14,7 +14,6 @@ export const HOME_SECTIONS: readonly { id: HomeSectionId; label: Bi }[] = [
   { id: "plan", label: { en: "Build my plan", fr: "Mon forfait" } },
   { id: "takbot", label: { en: "TAK-TAK AI", fr: "TAK-TAK IA" } },
   { id: "phone", label: { en: "Phone", fr: "Téléphonie" } },
-  { id: "suite", label: { en: "Product suite", fr: "Nos produits" } },
   { id: "pricing", label: { en: "Pricing", fr: "Tarifs" } },
   { id: "faq", label: { en: "FAQ", fr: "FAQ" } },
 ];
