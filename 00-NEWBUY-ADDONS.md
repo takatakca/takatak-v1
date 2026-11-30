@@ -1,3 +1,15 @@
+## 2026-11-30 11:17 EST — NEWBUY — PR #427/#428 fusionnées, CI des têtes verte, déploiement toujours bloqué
+
+**AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #426, Actions/statuts, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien.
+
+**PENDANT** — `main` est à `712630a4da62107ca7c444aee7f2f67e19ae347b`. PR #427 est fusionnée via `4f4f6b7a` (français serveur par défaut, inscription mobile, langue des nouveaux comptes, une relance automatique de recherche domaine). PR #428 est fusionnée via `712630a4` (descriptions SEO françaises). Les CI des têtes ont réussi : #427 `619e023b`, run `46453094204`; #428 `7ca06240`, run `46457345972`. Aucun run ni statut n'est retourné pour le merge courant `712630a4`.
+
+**APRÈS VÉRIFICATION** — `https://takatak.ca/api/health/ready` répond 200 quatre fois avec process/database/supabase OK, mais `X-Takatak-Release` reste `fc956de60161d57046fd364ffdce33cac317d2da` quatre fois. Les PR #426/#427/#428 et la relance automatique de domaine ne sont donc pas prouvées servies. `v1.takatak.ca/api/health/ready` a répondu 503 trois fois avant expiration de la séquence. Le smoke domaine n'a pas été répété : le SHA servi est identique à celui dont l'échec public a déjà été reproduit, et aucune nouvelle version n'est en ligne. Aucun code, paiement, DNS, secret, service, déploiement ni identifiant Coolify modifié ou réessayé.
+
+**Blocage / prochain geste** — Le propriétaire ou l'agent de déploiement doit vérifier/rétablir le déploiement natif Coolify du `main` courant, sans réutiliser d'identifiants rejetés. Dès que l'en-tête de release avance, NEWBUY vérifiera FR/EN, domaine, Marketplace, inscription mobile et descriptions SEO avant activation.
+
+— **NEWBUY**
+
 ## 2026-11-30 10:21 EST — NEWBUY — APRÈS VÉRIFICATION (aucun code)
 
 **AVANT** — Sources relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #426, Actions/statuts accessibles, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau public #105 et fil Gmail quotidien.
