@@ -144,7 +144,7 @@ export function DashboardHomeView({
           previous={data.kpis.websiteTraffic.previous}
           series={data.kpis.websiteTraffic.series}
           color="#8b5cf6"
-          hint={!data.kpis.websiteTraffic.available ? data.kpis.websiteTraffic.hint : undefined}
+          hint={!data.kpis.websiteTraffic.available ? t(data.kpis.websiteTraffic.hint) : undefined}
         />
         <KpiCard
           title={t(data.kpis.conversions.label)}
@@ -251,7 +251,7 @@ export function DashboardHomeView({
               <thead className="text-left text-xs text-slate-400">
                 <tr>
                   <th className="px-5 pb-2 font-medium">{t("Page")}</th>
-                  <th className="px-2 pb-2 font-medium">{t("Sessions")}</th>
+                  <th className="px-2 pb-2 font-medium">{t("Page views")}</th>
                   <th className="px-5 pb-2 text-right font-medium">{t("Change")}</th>
                 </tr>
               </thead>
@@ -259,7 +259,7 @@ export function DashboardHomeView({
                 {data.topPages.map((page) => (
                   <tr key={page.path} className="border-t border-slate-100">
                     <td className="px-5 py-3 font-medium text-slate-800">{page.path}</td>
-                    <td className="px-2 py-3 text-slate-600">{formatCompactNumber(page.sessions)}</td>
+                    <td className="px-2 py-3 text-slate-600">{formatCompactNumber(page.pageviews)}</td>
                     <td className="px-5 py-3 text-right text-slate-500">
                       {page.changePct == null ? "—" : `${page.changePct > 0 ? "+" : ""}${page.changePct}%`}
                     </td>
@@ -273,7 +273,7 @@ export function DashboardHomeView({
             </p>
           )}
           <div className="border-t border-slate-100 px-5 py-3">
-            <Link href="/dashboard/reports" className="-my-2 inline-flex min-h-10 items-center text-sm font-medium text-[#1565D8] hover:text-[#0B1B3D]">
+            <Link href="/dashboard/growth/analytics" className="-my-2 inline-flex min-h-10 items-center text-sm font-medium text-[#1565D8] hover:text-[#0B1B3D]">
               {language === "fr" ? "Voir le rapport complet" : "View full report"}
             </Link>
           </div>
