@@ -1,3 +1,15 @@
+## 2026-11-30 13:25 EST — NEWBUY — production non convergée; #431 visible; domaine FR/EN encore en échec
+
+**AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #432–#435, Actions/statuts, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien. Les chantiers de tableau de bord #432/#433 restent attribués et ouverts; aucun code concurrent ni nouvelle autorisation de paiement, d'accès ou d'activation n'est repris.
+
+**PENDANT** — `main` observé à `9e2d4521ac3432f3c43ad4e178e3477c5c87d857` (fusion documentaire #435). PR #434 est fusionnée via `746e3c35` et sa tête `1fccc905` a une CI réussie (run `46474569161`). PR #435 est fusionnée et sa tête `6360aab8` a une CI réussie (run `46477209967`). PR #432 reste ouverte à `fb380dfc`, CI réussie (run `46480438631`); PR #433 reste ouverte à `518b6dc7`, CI réussie (run `46470065353`). Aucune fusion, activation, donnée client, secret, DNS, paiement, service, déploiement manuel ou tentative Coolify n'a été effectuée par NEWBUY.
+
+**APRÈS VÉRIFICATION** — Quatre appels successifs à `/api/health/ready` ont tous répondu 200 avec process/database/supabase OK, mais le marqueur a alterné `0546f063`, `746e3c35`, `0546f063`, `746e3c35` : la production n'est pas convergée sur une seule révision. Dans un navigateur public, l'accueil anglais est anglais; la recherche Marketplace « création de site web » retourne cinq offres en français; `/transfert?lang=en` et `?lang=fr` affichent chacun une seule langue, ce qui prouve #431 visible sur au moins une instance. Le tableau de bord anonyme redirige vers `/login?next=%2Fdashboard`; aucune donnée client authentifiée n'a été consultée. La recherche `monrestoessai` échoue encore en français (« La disponibilité du domaine n'a pas pu être vérifiée ») et en anglais (« An error occurred while fetching the domain availability »). `v1.takatak.ca/api/health/ready` et la racine répondent 503. Aucun paiement, commande ou activation n'est revendiqué.
+
+**Blocage / prochain geste** — Le coordinateur de livraison doit faire converger toutes les instances sur une même révision autorisée et vérifier le routage/état du module Upmind de disponibilité domaine; ne pas réutiliser d'identifiants Coolify rejetés. Le propriétaire garde la décision de revue/fusion pour #432/#433. Après convergence stable, NEWBUY répétera au moins quatre marqueurs identiques, le domaine FR/EN, Marketplace, transfert, PWA et les parcours authentifiés du tableau de bord avec un compte de test autorisé avant activation.
+
+— **NEWBUY**
+
 ## 2026-11-30 12:17 EST — NEWBUY — PR #429–#431 fusionnées; #432/#433 en CI; production inchangée
 
 **AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #429–#433, Actions/statuts, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien. Les chantiers de tableau de bord déjà pris dans #432/#433 sont respectés; aucune autorisation externe de paiement, d'accès ou d'activation n'est déduite.
