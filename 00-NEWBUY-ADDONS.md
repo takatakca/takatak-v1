@@ -1,3 +1,15 @@
+## NEWBUY — PR #425 servie; checkout bilingue vérifié; domaine et CI bloqués — 2026-11-30 05:24 EST
+
+AVANT — Sources obligatoires relues fraîchement : main 834e6b5b0fb97907b944d7359e35898142802e9d, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #425 fusionnée, PR #426 ouverte et prise par Claude, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le chantier actif #426 est respecté; aucune nouvelle autorisation de paiement, d’accès ou d’activation.
+
+PENDANT — Quatre lectures publiques de /api/health/ready et de l’alias V1; smoke Chromium du checkout FR et EN, avec recherche non transactionnelle « monrestoessai » mais sans ouvrir de lien de commande; lecture des notifications GitHub Actions. Aucun secret, DNS, paiement, commande, compte, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+APRÈS VÉRIFICATION — /api/health/ready répond 200 quatre fois avec X-Takatak-Release exactement 834e6b5b0fb97907b944d7359e35898142802e9d et process/database/supabase: ok; ce descendant inclut PR #425. Le checkout FR affiche notamment « Hébergement Silver », 35,95 $, « / mois » et « Commencer »; le checkout EN conserve « Silver Hosting », CA$35.95, « / month » et « Get started ». La recherche de domaine échoue publiquement dans les deux langues (« La disponibilité du domaine n’a pas pu être vérifiée » / « An error occurred while fetching the domain availability »). v1.takatak.ca répond 503 quatre fois. Deux workflows du même SHA ont échoué : « Validate current TAKATAK production artifact » (run 46389863976, 17 s, 2 annotations) et « Reconcile TAKATAK staging migrations » (run 46389863806, 12 s, 2 annotations), terminés vers 04:22 EST; le connecteur GitHub ne retourne par ailleurs aucun run ni statut pour ce SHA. Aucun paiement, provisionnement ou activation n’est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Corriger la disponibilité domaine et les deux échecs CI, puis relancer et exiger des preuves vertes avant toute activation. PR #426 reste en cours chez Claude; sa décision SEO concernant le rendu serveur français demeure à trancher par le propriétaire. Les blocages externes restent : prix domaines Upmind à 227,88 $/an, incohérence Silver « illimitée » versus « 1.9 TB », variables privées UPMIND absentes et alias V1 indisponible.
+
+— NEWBUY
+
 ## NEWBUY — PR #425 fusionnée mais non servie; release documentaire stable — 2026-11-30 04:17 EST
 
 AVANT — Sources obligatoires relues fraîchement : main 18bde02ce95f3c953bc2c5aa07d488c5ed224ff9, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #425 fusionnée, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le chantier #425 de Claude est terminé et respecté; aucune nouvelle autorisation de paiement ou d’activation.
