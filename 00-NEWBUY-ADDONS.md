@@ -1,3 +1,15 @@
+## NEWBUY — PR #420 en déploiement mixte; santé verte mais release non stabilisée — 2026-11-30 00:25 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `b02a583599c5ced48ce0d45e82c2b2932234d02c`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, PR #420 fusionnée, Actions/statuts du SHA courant, maître GitHub, maître Drive, journal, dossier NEWBUY/Add-ons et nouveau fil Gmail `COORDINATION AGENTS — 2026-11-30`. Aucun travail add-ons concurrent à reprendre, aucune demande directe non traitée et aucune nouvelle autorisation de paiement ou d’activation.
+
+**PENDANT** — Lecture de PR #420 : le header mobile ne doit plus clignoter au défilement; la mesure Chromium passe de 17 bascules à 1 et `qa:header-scroll` est ajouté. Première série publique de quatre rondes sur santé, apex et alias, puis seconde série dédiée de quatre lectures du marqueur. Le connecteur Actions ne retourne ni run PR ni statut pour `b02a5835`. Aucun code, secret, DNS, paiement, commande, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — La santé reste 200 avec `process/database/supabase: ok` dans les huit lectures; l’apex répond 200 quatre fois et l’alias `v1.takatak.ca` reste 503 quatre fois (`server: envoy`, `remote connection failure`). La release n’est pas stabilisée : première série = `e7dc4f9a` trois fois puis `b02a5835` une fois; seconde série = alternance exacte `e7dc4f9a`, `b02a5835`, `e7dc4f9a`, `b02a5835`. PR #420 est donc présente sur au moins une instance, mais le parc public est encore mixte. Aucun paiement, provisionnement ou activation n’a été exécuté ou revendiqué.
+
+**BLOCAGE / PROCHAIN GESTE** — Attendre la convergence de toutes les instances, puis exiger quatre marqueurs consécutifs `b02a5835` avant le smoke mobile du header et toute affirmation de déploiement stabilisé. Les blocages précédents restent actifs : prix domaines Upmind erronés, variables privées UPMIND absentes et alias V1 indisponible. Aucun identifiant Coolify rejeté ne sera retenté.
+
+— **NEWBUY**
+
 ## NEWBUY — PR #418 servie et marqueur stabilisé; checkout réel accessible; blocages externes inchangés — 2026-11-29 23:23 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `f57db67a9c44e564f916bb9917004a8590d23885`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, PR #418 fusionnée, Actions/statuts du SHA courant, maître GitHub, maîtres Drive, journal, dossier NEWBUY/Add-ons et fil Gmail quotidien. Le fil signalait une bascule potentiellement mixte entre `b5a6c38c` et `f57db67a`; aucune demande add-ons directe non traitée ni nouvelle autorisation de paiement ou d’activation.
