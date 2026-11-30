@@ -10,6 +10,9 @@ import { MODULE_PLACEHOLDERS, NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } f
 import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src/lib/dashboard/nav-fr";
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
+import { AUDIT_CHECK_LABEL_FR, frenchAuditText } from "../src/lib/seo/site-audit-fr";
+import { SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
+import { SEO_TOOL_FR } from "../src/lib/seo/free-tools-fr";
 import { inLanguage } from "../src/components/dashboard/module-placeholder";
 import { GROWTH_FR, growthFr } from "../src/lib/growth/growth-fr";
 import { GROWTH_MODULES } from "../src/lib/growth/modules";
@@ -300,6 +303,37 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.ok(home.includes(`t(data.kpis.${kpi}.hint)`), `home: ${kpi} hint in the account's language`);
   }
   assert.ok(home.includes("t(data.kpis.avgRating.hint)") && home.includes("t(data.sourceLabel)"));
+}
+
+// SEO in the account's language: the site audit, the free tools and the provider pages.
+{
+  assert.equal(frenchAuditText("Responded with HTTP 200."), "Réponse HTTP 200.");
+  assert.equal(frenchAuditText("57 characters. Aim for 20–65."), "57 caractères. Visez 20 à 65.");
+  assert.equal(frenchAuditText("3 of 12 images have no alt attribute."), "3 image(s) sur 12 n’ont pas d’attribut alt.");
+  assert.equal(frenchAuditText("Could not resolve exemple.ca. Check the domain and DNS."), "Impossible de trouver exemple.ca. Vérifiez le domaine et le DNS.");
+  assert.equal(frenchAuditText("Unknown sentence."), "Unknown sentence.", "unknown text is kept");
+  const auditSource = readFileSync(join(ROOT, "src/lib/seo/site-audit.ts"), "utf8");
+  for (const match of auditSource.matchAll(/check\("([a-z0-9]+)", "/g)) {
+    assert.ok(AUDIT_CHECK_LABEL_FR[match[1]], `French name missing for the audit check "${match[1]}"`);
+  }
+  for (const tool of SEO_FREE_TOOLS) assert.ok(SEO_TOOL_FR[tool.id], `French missing for the free SEO tool "${tool.id}"`);
+  const tools = readFileSync(join(ROOT, "src/app/dashboard/seo/free-tools/tools-client.tsx"), "utf8");
+  assert.ok(tools.includes("{name(t)}") && tools.includes("{about(t)}"), "free tools: names and descriptions in the account's language");
+  const gated = readFileSync(join(ROOT, "src/components/growth/provider-gated-module.tsx"), "utf8");
+  assert.match(gated, /fr: boolean;/, "provider pages need the account's language");
+  for (const page of ["keywords", "backlinks"]) {
+    const source = readFileSync(join(ROOT, `src/app/dashboard/seo/${page}/page.tsx`), "utf8");
+    assert.match(source, /const fr = await growthReadsFrench\(access\);/);
+    for (const match of source.matchAll(/\{ name: "([^"]+)", detail: "([^"]+)" \}/g)) {
+      assert.equal(match[1].split(" · ").length, 2, `${page}: "${match[1]}" in French and English`);
+      assert.equal(match[2].split(" · ").length, 2, `${page}: feature detail in French and English`);
+    }
+  }
+  for (const file of ["src/components/growth/site-audit-form.tsx", "src/components/growth/pagespeed-form.tsx"]) {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    assert.match(source, /const fr = useDashboardLanguage\(\) === "fr";/, `${file}: account language`);
+    assert.doesNotMatch(source, /PAGESPEED_API_KEY/, `${file}: no setting names in front of a client`);
+  }
 }
 
 console.log(

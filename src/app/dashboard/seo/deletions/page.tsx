@@ -59,7 +59,7 @@ export default async function SeoDeletionsPage({searchParams}:{
     {offset>0?<Link href="/dashboard/seo/deletions" className="rounded-lg border px-4 py-2 text-sm text-blue-700">{say("Première page · First page")}</Link>:null}
     {result.page.hasMore&&result.page.nextOffset!==null?
       <Link href={"/dashboard/seo/deletions?offset="+result.page.nextOffset}
-       className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Next receipts →</Link>:null}
+       className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">{say("Reçus suivants → · Next receipts →")}</Link>:null}
    </div>
   </section>:null}
  </main>;
