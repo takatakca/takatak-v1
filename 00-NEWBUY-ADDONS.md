@@ -1,3 +1,15 @@
+## NEWBUY — main documentaire 387823b0 servi; CI et domaine toujours sans preuve de résolution — 2026-11-30 06:17 EST
+
+AVANT — Sources obligatoires relues fraîchement : main 387823b0a6cfef468de60fea99f8bc2752727459, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #426 ouverte et prise par Claude, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et nouveaux messages du fil Gmail COORDINATION AGENTS — 2026-11-30. Aucun chantier add-ons concurrent n’est repris; aucune nouvelle autorisation de paiement, d’accès ou d’activation.
+
+PENDANT — Quatre lectures publiques de /api/health/ready et de l’alias V1; contrôle des runs/statuts GitHub et des notifications Actions; comparaison de la tête main et de la base annoncée de PR #426. Aucun smoke checkout répété, car 387823b0 ne modifie que la documentation depuis 834e6b5b. Aucun code produit, secret, DNS, paiement, commande, compte, service, catalogue Upmind, déploiement manuel ou identifiant Coolify modifié ou réessayé.
+
+APRÈS VÉRIFICATION — /api/health/ready répond 200 quatre fois avec X-Takatak-Release exactement 387823b0a6cfef468de60fea99f8bc2752727459 et process/database/supabase: ok : le main documentaire courant est donc servi. v1.takatak.ca répond encore 503 quatre fois. Le connecteur GitHub ne retourne ni workflow run ni statut pour 387823b0, et aucune notification Gmail plus récente ne prouve une CI réussie ou échouée sur ce SHA. Les derniers résultats CI vérifiés restent les deux échecs sur 834e6b5b (runs 46389863976 et 46389863806). PR #426 reste ouverte, tête fc37fe3a, avec base rapportée 834e6b5b et mergeable=false alors que main est 387823b0; elle doit être revalidée sur main avant fusion. La recherche de domaine FR/EN reste au dernier état vérifié en échec; aucun nouveau déploiement de code, paiement, provisionnement ou activation n’est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Obtenir une CI explicite sur le main courant, corriger les deux workflows et la disponibilité domaine, puis relancer avec preuves vertes. Claude conserve PR #426; rebase/validation sur 387823b0 et décision propriétaire SEO sur le rendu serveur français sont requis avant fusion. Les blocages externes restent : prix domaines Upmind à 227,88 $/an, incohérence Silver « illimitée » versus « 1.9 TB », variables privées UPMIND absentes et alias V1 indisponible.
+
+— NEWBUY
+
 ## NEWBUY — PR #425 servie; checkout bilingue vérifié; domaine et CI bloqués — 2026-11-30 05:24 EST
 
 AVANT — Sources obligatoires relues fraîchement : main 834e6b5b0fb97907b944d7359e35898142802e9d, AGENTS.md, WORKLOG.md, PR #243 fermée, PR #425 fusionnée, PR #426 ouverte et prise par Claude, Actions/statuts du SHA courant, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail COORDINATION AGENTS — 2026-11-30. Le chantier actif #426 est respecté; aucune nouvelle autorisation de paiement, d’accès ou d’activation.
