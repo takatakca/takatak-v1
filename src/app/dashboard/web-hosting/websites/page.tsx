@@ -12,11 +12,12 @@ export const dynamic = "force-dynamic";
 
 export default async function WebsitesPage() {
   const { access } = await getServerAccessContext();
+  const restriction = access.mode === "client_scoped" ? await loadBrandRestriction(access) : null;
   const [domains, hosting, monitoring] = await Promise.all([
     getDomainAssetsData(access),
     getHostingServicesData(access),
     access.mode === "client_scoped" && hasEffectivePermission(access, "view_dashboard")
-      ? getMonitoringDashboard(access.activeClientId)
+      ? getMonitoringDashboard(access.activeClientId, restriction)
       : null,
   ]);
   const liveDomains = domains.domains.filter((domain) => domain.registrar !== "internal_demo");
@@ -27,7 +28,6 @@ export default async function WebsitesPage() {
   let trafficUnavailable = false;
 
   if (prisma && canViewTraffic && hosts.length > 0) {
-    const restriction = await loadBrandRestriction(access);
     const end = new Date();
     const start = new Date(end.getTime() - 30 * 86_400_000);
     try {
