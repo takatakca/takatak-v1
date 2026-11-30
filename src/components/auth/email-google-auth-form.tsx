@@ -9,7 +9,7 @@ import { createSupabaseBrowserClient } from "@/lib/auth/supabase-browser";
 import { normalizeEmail, validateEmail } from "@/lib/auth/registration-validation";
 import { formatAuthErrorMessage, parseAuthResponse } from "@/lib/auth/parse-auth-response";
 import { sanitizeNextPath } from "@/lib/security/safe-redirect";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useLanguage } from "@/lib/website/use-language";
 
 type Mode = "login" | "register";
 
@@ -23,7 +23,8 @@ const GOOGLE_MARK = (
 );
 
 export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?: string }) {
-  const fr = useDashboardLanguage() === "fr";
+  // Public pages: the visitor's site language (French first for French browsers).
+  const fr = useLanguage().lang === "fr";
   const router = useRouter();
   const searchParams = useSearchParams();
   const inFlight = useRef(false);
@@ -36,7 +37,11 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
 
   function requireTerms(): boolean {
     if (needsTerms && !accepted) {
-      setError("Please accept the Terms and the Privacy Policy to create your account.");
+      setError(
+        fr
+          ? "Acceptez les Conditions et la Politique de confidentialité pour créer votre compte."
+          : "Please accept the Terms and the Privacy Policy to create your account.",
+      );
       return false;
     }
     return true;
@@ -76,7 +81,7 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
       if (next !== "/dashboard") otpUrl.searchParams.set("next", next);
       router.push(`${otpUrl.pathname}${otpUrl.search}`);
     } catch {
-      setError("A network error occurred. Check your connection and try again.");
+      setError(fr ? "Erreur réseau. Vérifiez votre connexion et réessayez." : "A network error occurred. Check your connection and try again.");
     } finally {
       setLoading(null);
       inFlight.current = false;
@@ -87,7 +92,7 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
     if (loading || inFlight.current || !requireTerms()) return;
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setError("TAKATAK authentication is not configured.");
+      setError(fr ? "La connexion TAKATAK n’est pas configurée." : "TAKATAK authentication is not configured.");
       return;
     }
     inFlight.current = true;
@@ -101,7 +106,11 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
     });
     // On success the browser is already leaving for Google.
     if (oauthError) {
-      setError("Google sign-in could not be started. Please try again or use your email.");
+      setError(
+        fr
+          ? "La connexion avec Google n’a pas pu démarrer. Réessayez ou utilisez votre courriel."
+          : "Google sign-in could not be started. Please try again or use your email.",
+      );
       setLoading(null);
       inFlight.current = false;
     }
@@ -120,23 +129,23 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input id="auth-email" type="email" autoComplete="email" inputMode="email" value={email} disabled={busy}
               onChange={(event) => { setEmail(event.target.value); setError(null); }}
-              className={inputClass} placeholder="you@company.com" />
+              className={inputClass} placeholder={fr ? "vous@entreprise.ca" : "you@company.com"} />
           </div>
         </div>
         <button type="submit" disabled={busy}
           className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-60"
           style={{ backgroundImage: "var(--gradient-hero)" }}>
           {loading === "email" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-          {loading === "email" ? "Sending code…" : "Send email code"}
+          {loading === "email" ? (fr ? "Envoi du code…" : "Sending code…") : fr ? "Recevoir un code par courriel" : "Send email code"}
         </button>
       </form>
 
-      <p className="text-center text-xs text-muted-foreground" aria-hidden="true">or</p>
+      <p className="text-center text-xs text-muted-foreground" aria-hidden="true">{fr ? "ou" : "or"}</p>
 
       <button type="button" onClick={handleGoogle} disabled={busy}
         className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm transition hover:bg-muted disabled:opacity-60">
         {loading === "google" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : GOOGLE_MARK}
-        Continue with Google
+        {fr ? "Continuer avec Google" : "Continue with Google"}
       </button>
 
       {needsTerms ? (
@@ -145,14 +154,17 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
             onChange={(event) => { setAccepted(event.target.checked); setError(null); }}
             className="mt-0.5 h-4 w-4 rounded border-border" />
           <span>
-            I accept the <a href="/terms" className="font-semibold text-primary" target="_blank" rel="noopener noreferrer">{fr ? "Conditions" : "Terms"}</a> and
-            the <a href="/privacy" className="font-semibold text-primary" target="_blank" rel="noopener noreferrer">{fr ? "Politique de confidentialité" : "Privacy Policy"}</a>.
+            {fr ? "J’accepte les " : "I accept the "}
+            <a href="/terms" className="font-semibold text-primary" target="_blank" rel="noopener noreferrer">{fr ? "Conditions" : "Terms"}</a>
+            {fr ? " et la " : " and the "}
+            <a href="/privacy" className="font-semibold text-primary" target="_blank" rel="noopener noreferrer">{fr ? "Politique de confidentialité" : "Privacy Policy"}</a>.
           </span>
         </label>
       ) : (
         <p className="text-center text-xs text-muted-foreground">
-          By continuing you accept the{" "}
-          <a href="/terms" className="font-semibold text-primary" target="_blank" rel="noopener noreferrer">{fr ? "Conditions" : "Terms"}</a> and the{" "}
+          {fr ? "En continuant, vous acceptez les " : "By continuing you accept the "}
+          <a href="/terms" className="font-semibold text-primary" target="_blank" rel="noopener noreferrer">{fr ? "Conditions" : "Terms"}</a>
+          {fr ? " et la " : " and the "}
           <a href="/privacy" className="font-semibold text-primary" target="_blank" rel="noopener noreferrer">{fr ? "Politique de confidentialité" : "Privacy Policy"}</a>.
         </p>
       )}
