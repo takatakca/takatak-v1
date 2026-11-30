@@ -59,7 +59,8 @@ check("credit spend is the absolute sum of debits since the month start", () => 
   assert.equal(estimateCadCents(spent), 60);
   assert.equal(estimateCadCents(10), 150);
   assert.equal(estimateCadCents(-1), 0);
-  assert.equal(formatCad(150), "1.50 $ CA");
+  assert.equal(formatCad(150), "1,50 $ CA", "French decimal comma by default");
+assert.equal(formatCad(150, "en"), "CA$1.50");
 });
 
 check("notices stay on the known codes", () => {

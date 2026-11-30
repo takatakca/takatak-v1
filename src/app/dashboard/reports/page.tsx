@@ -12,6 +12,7 @@ import { getPrisma } from "@/lib/db/prisma";
 import { runDueMonthlySchedules } from "@/lib/reports/build-monthly";
 import { getReportsOverviewData } from "@/lib/reports/reporting-data";
 import { getServerAccessContext } from "@/lib/security/access-context";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export default async function ReportsOverviewPage({
 }: {
   searchParams: Promise<{ delivery?: string | string[] }>;
 }) {
+  const say = await accountSay();
   const params = await searchParams;
   const raw = Array.isArray(params.delivery) ? params.delivery[0] : params.delivery;
   // Catch-up: an automatic monthly report that came due is built on the next visit.
@@ -31,21 +33,21 @@ export default async function ReportsOverviewPage({
   const data = await getReportsOverviewData();
   const canExport = data.source === "database";
   const kpis = [
-    { label: "Rapports · Reports", value: data.kpis.reports, icon: FileText },
-    { label: "Modèles · Templates", value: data.kpis.templates, icon: LayoutTemplate },
-    { label: "Brouillons · Drafts", value: data.kpis.draftReports, icon: FileBarChart2 },
-    { label: "Prêts · Ready", value: data.kpis.readyReports, icon: FileCheck2 },
-    { label: "Planifiés · Scheduled", value: data.kpis.scheduledReports, icon: CalendarClock },
+    { label: say("Rapports · Reports"), value: data.kpis.reports, icon: FileText },
+    { label: say("Modèles · Templates"), value: data.kpis.templates, icon: LayoutTemplate },
+    { label: say("Brouillons · Drafts"), value: data.kpis.draftReports, icon: FileBarChart2 },
+    { label: say("Prêts · Ready"), value: data.kpis.readyReports, icon: FileCheck2 },
+    { label: say("Planifiés · Scheduled"), value: data.kpis.scheduledReports, icon: CalendarClock },
   ];
   return (
     <div className="space-y-6">
       <ReportHeader
-        title="Rapports · Reports"
-        subtitle="Les rapports de cet espace : PDF privé et remise dans le tableau de bord · This workspace's reports: private PDF and in-dashboard delivery."
-        badges={[{ label: "PDF" }, { label: "Remise dans le tableau de bord · In-dashboard delivery" }]}
+        title={say("Rapports · Reports")}
+        subtitle={say("Les rapports de cet espace : PDF privé et remise dans le tableau de bord · This workspace's reports: private PDF and in-dashboard delivery.")}
+        badges={[{ label: "PDF" }, { label: say("Remise dans le tableau de bord · In-dashboard delivery") }]}
         actions={
           <Link href="/dashboard/reports/builder" className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700">
-            Bâtir un rapport mensuel · Build a monthly report
+            {say("Bâtir un rapport mensuel · Build a monthly report")}
           </Link>
         }
       />
@@ -74,26 +76,26 @@ export default async function ReportsOverviewPage({
       </section>
 
       <section className="space-y-3" aria-label="Templates">
-        <h2 className="text-sm font-semibold text-slate-900">Modèles · Templates</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Modèles · Templates")}</h2>
         <div className="grid gap-3 lg:grid-cols-3 sm:grid-cols-2">
           {data.templates.map((t) => <ReportTemplateCard key={t.id} template={t} />)}
         </div>
       </section>
 
       <section className="space-y-3" aria-label="Recent drafts">
-        <h2 className="text-sm font-semibold text-slate-900">Rapports récents · Recent reports</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Rapports récents · Recent reports")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.drafts.map((d) => <ReportDraftCard key={d.id} draft={d} canExport={canExport} />)}
         </div>
       </section>
 
       <section className="space-y-3" aria-label="Metrics snapshot">
-        <h2 className="text-sm font-semibold text-slate-900">Indicateurs · Metrics</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Indicateurs · Metrics")}</h2>
         <ReportMetricList metrics={data.metrics} />
       </section>
 
       <section className="space-y-3" aria-label="Schedules">
-        <h2 className="text-sm font-semibold text-slate-900">Rapports planifiés · Scheduled reports</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Rapports planifiés · Scheduled reports")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.schedules.map((s) => <ReportScheduleCard key={s.id} schedule={s} />)}
         </div>

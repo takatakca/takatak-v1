@@ -12,6 +12,7 @@ import {
   enterPlatformAdministration,
   setActiveClient,
 } from "./actions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ type SelectClientPageProps = {
 export default async function SelectClientPage({
   searchParams,
 }: SelectClientPageProps) {
+  const say = await accountSay();
   const parameters = await searchParams;
 
   const nextPath = sanitizeNextPath(
@@ -74,11 +76,11 @@ export default async function SelectClientPage({
       <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <section className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm">
           <h1 className="text-xl font-semibold text-slate-950">
-            Espaces injoignables · Workspaces unavailable
+            {say("Espaces injoignables · Workspaces unavailable")}
           </h1>
 
           <p className="mt-2 text-sm text-slate-600">
-            La base de données est momentanément injoignable. · The database is temporarily unavailable.
+            {say("La base de données est momentanément injoignable. · The database is temporarily unavailable.")}
           </p>
         </section>
       </main>
@@ -140,17 +142,17 @@ export default async function SelectClientPage({
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-slate-950">
-          Choisissez votre façon de travailler · Choose your working mode
+          {say("Choisissez votre façon de travailler · Choose your working mode")}
         </h1>
 
         <p className="mt-2 text-sm leading-6 text-slate-500">
-          Choisissez l’administration de la plateforme ou entrez dans un de vos espaces. · Select Platform Administration or enter one of your workspaces.
+          {say("Choisissez l’administration de la plateforme ou entrez dans un de vos espaces. · Select Platform Administration or enter one of your workspaces.")}
         </p>
 
         {canUsePlatformAdministration ? (
           <div className="mt-6">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Plateforme · Platform
+              {say("Plateforme · Platform")}
             </p>
 
             <form
@@ -168,11 +170,11 @@ export default async function SelectClientPage({
 
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
-                    Administration de la plateforme · Platform Administration
+                    {say("Administration de la plateforme · Platform Administration")}
                   </p>
 
                   <p className="mt-0.5 text-xs text-slate-500">
-                    Gérez les utilisateurs, clients, tâches et journaux d’audit de toute la plateforme. · Manage platform-wide users, clients, jobs, and audit records.
+                    {say("Gérez les utilisateurs, clients, tâches et journaux d’audit de toute la plateforme. · Manage platform-wide users, clients, jobs, and audit records.")}
                   </p>
                 </div>
               </button>
@@ -182,7 +184,7 @@ export default async function SelectClientPage({
 
         <div className="mt-6">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Espaces · Workspaces
+            {say("Espaces · Workspaces")}
           </p>
 
           <div className="space-y-2">
@@ -250,7 +252,7 @@ export default async function SelectClientPage({
 
             {memberships.length === 0 ? (
               <p className="rounded-xl bg-slate-50 px-4 py-4 text-sm text-slate-500">
-                Aucune adhésion active à un espace. · No active workspace memberships were found.
+                {say("Aucune adhésion active à un espace. · No active workspace memberships were found.")}
               </p>
             ) : null}
           </div>

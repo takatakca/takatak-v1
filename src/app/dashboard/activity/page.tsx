@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { getWorkspaceActivityData } from "@/lib/activity/activity-data";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +93,7 @@ function getActionClasses(action: string): string {
 }
 
 export default async function ActivityPage() {
+  const say = await accountSay();
   const access =
   await requireWorkspacePermission(
     "view_activity_log",
@@ -106,17 +108,17 @@ export default async function ActivityPage() {
       <main className="space-y-6">
         <header>
           <p className="text-sm font-medium text-indigo-600">
-            Administration de l’espace · Workspace administration
+            {say("Administration de l’espace · Workspace administration")}
           </p>
 
           <h1 className="mt-1 text-2xl font-semibold text-slate-950">
-            Activité · Activity
+            {say("Activité · Activity")}
           </h1>
         </header>
 
         <section className="rounded-2xl border border-rose-200 bg-rose-50 p-6">
           <h2 className="font-semibold text-rose-900">
-            Activité injoignable · Activity unavailable
+            {say("Activité injoignable · Activity unavailable")}
           </h2>
 
           <p className="mt-2 text-sm text-rose-700">
@@ -132,11 +134,11 @@ export default async function ActivityPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-sm font-medium text-indigo-600">
-            Administration de l’espace · Workspace administration
+            {say("Administration de l’espace · Workspace administration")}
           </p>
 
           <h1 className="mt-1 text-2xl font-semibold text-slate-950">
-            Activité · Activity
+            {say("Activité · Activity")}
           </h1>
 
           <p className="mt-2 text-sm text-slate-600">
@@ -154,7 +156,7 @@ export default async function ActivityPage() {
             className="h-3.5 w-3.5"
           />
 
-          Fiches en direct de la base de données · Live database records
+          {say("Fiches en direct de la base de données · Live database records")}
         </div>
       </header>
 
@@ -170,7 +172,7 @@ export default async function ActivityPage() {
 
             <div>
               <p className="text-sm text-slate-500">
-                Événements enregistrés · Recorded events
+                {say("Événements enregistrés · Recorded events")}
               </p>
 
               <p className="text-2xl font-semibold text-slate-950">
@@ -191,11 +193,11 @@ export default async function ActivityPage() {
 
             <div>
               <p className="text-sm text-slate-500">
-                Protection des données · Data protection
+                {say("Protection des données · Data protection")}
               </p>
 
               <p className="text-sm font-semibold text-slate-950">
-                Limité à l’espace · Workspace-scoped
+                {say("Limité à l’espace · Workspace-scoped")}
               </p>
             </div>
           </div>
@@ -205,11 +207,11 @@ export default async function ActivityPage() {
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 px-5 py-4">
           <h2 className="font-semibold text-slate-950">
-            Activité récente · Recent activity
+            {say("Activité récente · Recent activity")}
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Les 100 derniers événements de sécurité et d’administration. · The latest 100 security and administrative events.
+            {say("Les 100 derniers événements de sécurité et d’administration. · The latest 100 security and administrative events.")}
           </p>
         </div>
 
@@ -223,11 +225,11 @@ export default async function ActivityPage() {
             </span>
 
             <h3 className="mt-4 font-semibold text-slate-900">
-              Aucune activité enregistrée · No activity recorded
+              {say("Aucune activité enregistrée · No activity recorded")}
             </h3>
 
             <p className="mt-1 text-sm text-slate-500">
-              Les actions de l’espace apparaissent ici dès qu’elles se produisent. · Workspace actions will appear here after they occur.
+              {say("Les actions de l’espace apparaissent ici dès qu’elles se produisent. · Workspace actions will appear here after they occur.")}
             </p>
           </div>
         ) : (
@@ -291,7 +293,7 @@ export default async function ActivityPage() {
                       </p>
                     ) : (
                       <p className="mt-3 text-xs text-slate-400">
-                        Aucune note supplémentaire enregistrée. · No additional event note was recorded.
+                        {say("Aucune note supplémentaire enregistrée. · No additional event note was recorded.")}
                       </p>
                     )}
                   </div>

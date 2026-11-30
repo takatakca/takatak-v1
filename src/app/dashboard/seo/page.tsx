@@ -10,6 +10,7 @@ import { requireGrowthAccess } from "@/lib/growth/access";
 import { getConnectorStatuses } from "@/lib/growth/status";
 import { pageSpeedConfigured } from "@/lib/seo/pagespeed";
 import { listSeoScores } from "@/lib/seo/score-store";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export default async function SeoOverviewPage({
 }: {
   searchParams: Promise<{ reaudit?: string | string[] }>;
 }) {
+  const say = await accountSay();
   const params = await searchParams;
   const rawCount = Array.isArray(params.reaudit) ? params.reaudit[0] : params.reaudit;
   const reauditCount = rawCount !== undefined && /^[0-3]$/.test(rawCount) ? Number(rawCount) : null;
@@ -70,11 +72,11 @@ export default async function SeoOverviewPage({
 
       <Link href="/dashboard/seo/portfolio" className="block rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm transition hover:border-blue-400">
         <p className="text-sm font-bold">Managed SEO sites →</p>
-        <p className="mt-1 text-xs text-slate-600">Voyez les sites du portfolio de l’espace TAKATAK actif, fournis par le service SEOTAKATAK une fois branché. · See portfolio sites for the active TAKATAK workspace, powered by the SEOTAKATAK service when connected.</p>
+        <p className="mt-1 text-xs text-slate-600">{say("Voyez les sites du portfolio de l’espace TAKATAK actif, fournis par le service SEOTAKATAK une fois branché. · See portfolio sites for the active TAKATAK workspace, powered by the SEOTAKATAK service when connected.")}</p>
       </Link>
 
       <Link href="/dashboard/seo/free-tools" className="block rounded-2xl border border-blue-200 bg-gradient-to-r from-[#0B1B3D] to-[#1565D8] p-5 text-white shadow-lg transition hover:shadow-xl">
-        <p className="text-xs font-bold uppercase tracking-wider text-blue-200">SEOTAKATAK · Client tools</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-blue-200">{say("SEOTAKATAK, outils client · SEOTAKATAK, client tools")}</p>
         <p className="mt-1 text-lg font-bold">23 free SEO & AI visibility tools →</p>
         <p className="mt-1 text-sm text-blue-100">Use scanners, markup generators, keyword analysis and evidence-based search visibility—all inside your TAKATAK account.</p>
       </Link>
@@ -82,19 +84,19 @@ export default async function SeoOverviewPage({
       <div className="grid gap-3 sm:grid-cols-2">
         <Link href="/dashboard/seo/keywords" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300">
           <p className="text-sm font-semibold text-slate-900">Keywords →</p>
-          <p className="mt-1 text-xs text-slate-600">Suivi du classement, volume de recherche et occasions. · Rank tracking, search volume and opportunities.</p>
+          <p className="mt-1 text-xs text-slate-600">{say("Suivi du classement, volume de recherche et occasions. · Rank tracking, search volume and opportunities.")}</p>
         </Link>
         <Link href="/dashboard/seo/backlinks" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300">
           <p className="text-sm font-semibold text-slate-900">Backlinks →</p>
-          <p className="mt-1 text-xs text-slate-600">Domaines référents, liens gagnés et perdus, surveillance des liens toxiques. · Referring domains, new and lost links, toxic link watch.</p>
+          <p className="mt-1 text-xs text-slate-600">{say("Domaines référents, liens gagnés et perdus, surveillance des liens toxiques. · Referring domains, new and lost links, toxic link watch.")}</p>
         </Link>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Fournisseurs de données SEO · SEO data providers</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Fournisseurs de données SEO · SEO data providers")}</h2>
         <ConnectorGrid connectors={seoConnectors} showSetupDetails={showSetupDetails} />
         <HonestyNote>
-          Les volumes de mots-clés, les classements et les nombres de liens entrants ne sont jamais estimés. Ils apparaissent seulement quand un fournisseur ci-dessus a de vrais identifiants et un appel d’API vérifié. · Keyword volumes, rankings and backlink counts are never estimated. They appear only after a provider above has real credentials and a verified API call.
+          {say("Les volumes de mots-clés, les classements et les nombres de liens entrants ne sont jamais estimés. Ils apparaissent seulement quand un fournisseur ci-dessus a de vrais identifiants et un appel d’API vérifié. · Keyword volumes, rankings and backlink counts are never estimated. They appear only after a provider above has real credentials and a verified API call.")}
         </HonestyNote>
       </section>
     </div>

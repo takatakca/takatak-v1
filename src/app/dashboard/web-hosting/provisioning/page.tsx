@@ -4,6 +4,7 @@ import { WebHostingHeader } from "@/components/web-hosting/web-hosting-header";
 import { WebSourceBanner } from "@/components/web-hosting/source-banner";
 import { getProvisioningTimelineData } from "@/lib/web-hosting/web-hosting-data";
 import { StaffOnly } from "@/components/dashboard/staff-only";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +30,11 @@ async function ProvisioningPageScreen() {
 // Not self-serve for clients yet: TAKATAK staff see the screen, clients see
 // what it is for and ask the team (owner's order, Nov 2026: no prototypes).
 export default async function ProvisioningPage() {
+  const say = await accountSay();
   return (
     <StaffOnly
-      title="Mise en service · Setup timeline"
-      purpose="Où en est la mise en service de chaque hébergement · Where the setup of each hosting service stands."
+      title={say("Mise en service · Setup timeline")}
+      purpose={say("Où en est la mise en service de chaque hébergement · Where the setup of each hosting service stands.")}
     >
       <ProvisioningPageScreen />
     </StaffOnly>

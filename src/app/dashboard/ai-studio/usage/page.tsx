@@ -5,6 +5,8 @@ import { AiHeader } from "@/components/ai-studio/ai-header";
 import { AiSourceBanner } from "@/components/ai-studio/ai-source-banner";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { actionLabel, estimateCadCents, formatCad, getAiUsageData, reasonLabel, starterPackRateLabel } from "@/lib/ai/usage";
+import { getAccountLanguage } from "@/lib/dashboard/account-language";
+import { takbotActionLabel, takbotModuleLabel } from "@/lib/takbot/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ export const metadata = {
 
 export default async function AiUsagePage() {
   const data = await getAiUsageData();
+  const lang = await getAccountLanguage();
   const rate = starterPackRateLabel();
 
   return (
@@ -51,7 +54,7 @@ export default async function AiUsagePage() {
           <Card>
             <CardBody>
               <p className="text-xs font-medium text-slate-500">Coût estimé</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">{formatCad(data.estimatedCadCents ?? 0)}</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{formatCad(data.estimatedCadCents ?? 0, lang)}</p>
             </CardBody>
           </Card>
         </section>
@@ -71,7 +74,7 @@ export default async function AiUsagePage() {
               <div key={entry.id} className="flex items-start justify-between gap-3 border-b border-slate-100 pb-2 last:border-0">
                 <div>
                   <p className="text-xs font-medium text-slate-800">
-                    {reasonLabel(entry.reason)} · {actionLabel(entry.actionKey, data.actions)}
+                    {reasonLabel(entry.reason)} · {actionLabel(entry.actionKey, data.actions, lang)}
                   </p>
                   <p className="text-[11px] text-slate-400">{entry.createdAt}</p>
                 </div>
@@ -92,10 +95,10 @@ export default async function AiUsagePage() {
           {data.actions.map((action) => (
             <div key={action.key} className="flex items-center justify-between gap-3 text-xs">
               <span className="text-slate-700">
-                {action.label} <span className="text-slate-400">· {action.module}</span>
+                {takbotActionLabel(action, lang)} <span className="text-slate-400">· {takbotModuleLabel(action.module, lang)}</span>
               </span>
               <span className="font-medium text-slate-900">
-                {action.credits} crédit{action.credits > 1 ? "s" : ""} · {formatCad(estimateCadCents(action.credits))}
+                {action.credits} crédit{action.credits > 1 ? "s" : ""} · {formatCad(estimateCadCents(action.credits), lang)}
               </span>
             </div>
           ))}

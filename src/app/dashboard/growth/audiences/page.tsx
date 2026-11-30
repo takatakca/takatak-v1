@@ -9,6 +9,7 @@ import { growthReadsFrench } from "@/lib/growth/language";
 import { listAudiencesWithReach } from "@/lib/analytics/service";
 import { getConnectorStatusMap } from "@/lib/growth/status";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ const GEO = [
 ];
 
 export default async function AudiencesPage() {
+  const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/audiences");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
@@ -49,7 +51,7 @@ export default async function AudiencesPage() {
     <div className="space-y-6">
       <GrowthHeader fr={fr}
         title={bi("Reciblage et géociblage · Retargeting & Geo-targeting", fr)}
-        description="Faites revenir les gens qui ont déjà montré de l’intérêt, et ne dépensez que dans les quartiers qui comptent · Bring back interested people and spend only where it matters."
+        description={say("Faites revenir les gens qui ont déjà montré de l’intérêt, et ne dépensez que dans les quartiers qui comptent · Bring back interested people and spend only where it matters.")}
       />
 
       {audiences ? (
@@ -66,8 +68,8 @@ export default async function AudiencesPage() {
               audiences.map((a) => (
                 <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs">
                   <span className="font-semibold text-slate-800">{a.name}</span>
-                  <span className="text-slate-500">{a.siteName} · {a.lookbackDays} jours · days</span>
-                  <Badge tone="accent">{a.reach.toLocaleString("fr-CA")} personnes · reach</Badge>
+                  <span className="text-slate-500">{a.siteName} · {a.lookbackDays}{" "}{say("jours · days")}</span>
+                  <Badge tone="accent">{a.reach.toLocaleString("fr-CA")}{" "}{say("personnes · reach")}</Badge>
                 </div>
               ))
             )}
@@ -86,7 +88,7 @@ export default async function AudiencesPage() {
             <div key={g.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-800">{g.name}</p>
-                <Badge tone={g.live ? "success" : "muted"}>{g.live ? "En marche · Live" : "Prévu · Planned"}</Badge>
+                <Badge tone={g.live ? "success" : "muted"}>{g.live ? say("En marche · Live") : say("Prévu · Planned")}</Badge>
               </div>
               <p className="mt-0.5 text-xs text-slate-500">{g.detail}</p>
             </div>
@@ -104,7 +106,7 @@ export default async function AudiencesPage() {
             <div key={r.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
               <p className="text-xs font-semibold text-slate-800">{r.name}</p>
               <p className="mt-0.5 text-xs text-slate-500">{r.detail}</p>
-              <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">Requis · Needs : {r.needs}</p>
+              <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">{say("Requis : · Needs :")}{" "}{r.needs}</p>
             </div>
           ))}
         </CardBody>

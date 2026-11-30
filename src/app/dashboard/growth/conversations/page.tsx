@@ -11,6 +11,7 @@ import { getInboxSnapshot, type InboxSnapshot } from "@/lib/chat/service";
 import { publicAppOrigin } from "@/lib/growth/public-origin";
 import { getConnectorStatuses } from "@/lib/growth/status";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ const FEATURES = [
 ];
 
 export default async function ConversationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/conversations");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
@@ -46,7 +48,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
     <div className="space-y-6">
       <GrowthHeader fr={fr}
         title="Conversations"
-        description="Tous les messages des clients (clavardage du site, WhatsApp, Messenger, texto) dans une seule boîte, l’IA répondant en premier · Every customer message in one inbox, with AI answering first."
+        description={say("Tous les messages des clients (clavardage du site, WhatsApp, Messenger, texto) dans une seule boîte, l’IA répondant en premier · Every customer message in one inbox, with AI answering first.")}
         badges={[{ label: bi(inbox ? "Clavardage en marche · Web chat live" : "Bouton WhatsApp en marche · WhatsApp button live", fr), tone: "success" }]}
         actions={
           <Link href="/dashboard/social/inbox" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">

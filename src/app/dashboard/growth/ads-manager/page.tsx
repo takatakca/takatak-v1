@@ -7,6 +7,7 @@ import { bi, growthFr } from "@/lib/growth/growth-fr";
 import { growthReadsFrench } from "@/lib/growth/language";
 import { getActiveWorkspaceAdsSummary } from "@/lib/growth/ads-summary";
 import { getConnectorStatuses } from "@/lib/growth/status";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ const CAPABILITIES = [
 ];
 
 export default async function AdsManagerPage() {
+  const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/ads-manager");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
@@ -30,9 +32,9 @@ export default async function AdsManagerPage() {
     <div className="space-y-6">
       <GrowthHeader fr={fr}
         title={bi("Gestion des publicités · Ads Manager", fr)}
-        description="Gérez et comparez chaque réseau publicitaire sur un seul écran, à commencer par TAKATAK ADS, déjà en marche · Run and compare every ad network from one screen."
+        description={say("Gérez et comparez chaque réseau publicitaire sur un seul écran, à commencer par TAKATAK ADS, déjà en marche · Run and compare every ad network from one screen.")}
       />
-      <AdsSummaryCard summary={ads} />
+      <AdsSummaryCard summary={ads} fr={fr} />
       <Card>
         <CardHeader title={growthFr("Ce que fait la gestion des publicités · What Ads Manager does", fr)} />
         <CardBody className="grid gap-2 sm:grid-cols-2">

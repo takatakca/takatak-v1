@@ -10,6 +10,7 @@ import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 
 import { buildMonthlyReport } from "./actions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ const SECTIONS = [
 ];
 
 export default async function ReportBuilderPage({ searchParams }: { searchParams: Promise<{ built?: string | string[] }> }) {
+  const say = await accountSay();
   const params = await searchParams;
   const built = Array.isArray(params.built) ? params.built[0] : params.built;
   const access = await requireWorkspacePermission("view_reports", "/dashboard/reports/builder");
@@ -48,31 +50,31 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
         .catch(() => [])
     : [];
   const months = buildableMonths();
-  const notice = reports.some((report) => report.id === built) ? { tone: "ok" as const, text: "Rapport prêt : téléchargez le PDF ou remettez-le depuis Rapports. · Report ready: download the PDF or deliver it from Reports." } : built ? NOTICES[built] : undefined;
+  const notice = reports.some((report) => report.id === built) ? { tone: "ok" as const, text: say("Rapport prêt : téléchargez le PDF ou remettez-le depuis Rapports. · Report ready: download the PDF or deliver it from Reports.") } : built ? NOTICES[built] : undefined;
 
   return (
     <div className="space-y-5">
-      <ReportHeader title={TITLE} subtitle={PURPOSE} badges={[{ label: "PDF" }, { label: "Données réelles · Live data" }]} />
+      <ReportHeader title={say(TITLE)} subtitle={say(PURPOSE)} badges={[{ label: "PDF" }, { label: say("Données réelles · Live data") }]} />
 
       {notice ? (
         <p
           role="status"
           className={`rounded-xl border px-4 py-3 text-sm ${notice.tone === "ok" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-950"}`}
         >
-          {notice.text}
+          {say(notice.text)}
         </p>
       ) : null}
 
       {canBuild ? (
         <Card>
           <CardHeader
-            title="Bâtir un rapport · Build a report"
-            subtitle="Refaire le même mois met ses chiffres à jour. Rien n’est envoyé par courriel · Building the same month again refreshes its numbers. Nothing is emailed."
+            title={say("Bâtir un rapport · Build a report")}
+            subtitle={say("Refaire le même mois met ses chiffres à jour. Rien n’est envoyé par courriel · Building the same month again refreshes its numbers. Nothing is emailed.")}
           />
           <CardBody>
             <form action={buildMonthlyReport} className="flex flex-wrap items-end gap-3">
               <label className="space-y-1 text-xs font-medium text-slate-600">
-                Mois · Month
+                {say("Mois · Month")}
                 <select name="month" defaultValue={months[1]} className="block w-56 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
                   {months.map((key) => (
                     <option key={key} value={key}>{monthRange(key).label}</option>
@@ -81,24 +83,24 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
               </label>
               <button className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700">
                 <Sparkles className="h-3.5 w-3.5" />
-                Bâtir le rapport · Build report
+                {say("Bâtir le rapport · Build report")}
               </button>
             </form>
             <ul className="mt-4 grid gap-1.5 sm:grid-cols-2">
               {SECTIONS.map((section) => (
-                <li key={section} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs text-slate-700">{section}</li>
+                <li key={section} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs text-slate-700">{say(section)}</li>
               ))}
             </ul>
           </CardBody>
         </Card>
       ) : (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
-          Votre rôle permet de lire les rapports, pas d’en créer · Your role can read reports, not build them.
+          {say("Votre rôle permet de lire les rapports, pas d’en créer · Your role can read reports, not build them.")}
         </p>
       )}
 
       <Card>
-        <CardHeader title="Rapports bâtis · Built reports" subtitle={reports.length ? undefined : "Aucun rapport pour le moment · No report yet."} />
+        <CardHeader title={say("Rapports bâtis · Built reports")} subtitle={reports.length ? undefined : say("Aucun rapport pour le moment · No report yet.")} />
         {reports.length ? (
           <CardBody>
             <ul className="divide-y divide-slate-100">

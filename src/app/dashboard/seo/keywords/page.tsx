@@ -5,10 +5,12 @@ import { fetchSearchQueries, googleServiceAccountConfigured } from "@/lib/integr
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { requireGrowthAccess } from "@/lib/growth/access";
 import { getConnectorStatusMap } from "@/lib/growth/status";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function SeoKeywordsPage() {
+  const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/seo/keywords");
   let live: Array<{ siteName: string; property: string; result: Awaited<ReturnType<typeof fetchSearchQueries>> }> = [];
   if (access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports") && googleServiceAccountConfigured()) {
@@ -33,11 +35,11 @@ export default async function SeoKeywordsPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-500">
                   <tr>
-                    <th className="px-4 py-2 font-medium">Requête · Query</th>
-                    <th className="px-4 py-2 text-right font-medium">Clics · Clicks</th>
+                    <th className="px-4 py-2 font-medium">{say("Requête · Query")}</th>
+                    <th className="px-4 py-2 text-right font-medium">{say("Clics · Clicks")}</th>
                     <th className="px-4 py-2 text-right font-medium">Impressions</th>
                     <th className="px-4 py-2 text-right font-medium">CTR</th>
-                    <th className="px-4 py-2 text-right font-medium">Position moyenne · Avg. position</th>
+                    <th className="px-4 py-2 text-right font-medium">{say("Position moyenne · Avg. position")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

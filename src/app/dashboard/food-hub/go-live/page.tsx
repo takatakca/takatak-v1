@@ -13,6 +13,7 @@ import { getFees } from '@/lib/food-hub/recon/fees';
 import { getRepo } from '@/lib/food-hub/repo';
 import { lastSyncReport } from '@/lib/food-hub/sync';
 import { can } from '@/lib/food-hub/session';
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,7 @@ type Gate = { label: string; done: boolean; how: string; required: boolean };
 
 // Live checklist: every line is computed from the real configuration, not ticked by hand.
 export default async function GoLivePage() {
+  const say = await accountSay();
   const access = await getFoodHubAccess();
   if (access.state !== 'ok' || !can(access.actor.role, 'stores:map')) redirect('/dashboard/food-hub');
   const has = (k: string) => Boolean(process.env[k]);
@@ -69,13 +71,13 @@ export default async function GoLivePage() {
     <div>
       <div className="fh-head">
         <div>
-          <h1>Liste de mise en ligne · Go-Live Checklist</h1>
+          <h1>{say("Liste de mise en ligne · Go-Live Checklist")}</h1>
           <div className="small">Computed from your real configuration. {doneRequired}/{totalRequired} required steps done.</div>
         </div>
         <Link className="button" href="/dashboard/food-hub/channels">Open Channels &amp; Setup</Link>
       </div>
       <table>
-        <thead><tr><th></th><th>Étape · Step</th><th>Comment / statut · How / status</th></tr></thead>
+        <thead><tr><th></th><th>{say("Étape · Step")}</th><th>{say("Comment / statut · How / status")}</th></tr></thead>
         <tbody>
           {gates.map((g, i) => (
             <tr key={g.label}>

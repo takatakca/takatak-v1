@@ -15,9 +15,10 @@ import { listAgentRuns, listAgentSettings, type AgentSettingView, type RunView }
 import { getCreditSnapshot, listClientBalances, type CreditSnapshot } from "@/lib/ai-credits/ledger";
 import { aiCreditsCheckoutEnabled } from "@/lib/billing/ai-credits/stripe";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
-import { TAKBOT_ENGINES, takbotActionLabel } from "@/lib/takbot/catalog";
+import { TAKBOT_ENGINES, TAKBOT_MODULE_FR as MODULE_FR, takbotActionLabel } from "@/lib/takbot/catalog";
 import { connectedEngines } from "@/lib/takbot/server";
 import { buyCreditsAction } from "./actions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -35,17 +36,6 @@ const CHECKOUT_NOTICES: Record<string, { tone: "ok" | "warn"; text: string }> = 
   unavailable: { tone: "warn", text: "L’achat de crédits n’est pas encore ouvert pour ce compte · Buying credits is not available for this account yet." },
 };
 
-/** Module names, French first. */
-const MODULE_FR: Record<string, string> = {
-  Social: "Réseaux sociaux",
-  Reputation: "Réputation",
-  Conversations: "Conversations",
-  Ads: "Annonces",
-  SEO: "SEO",
-  Web: "Site Web",
-  "AI Studio": "Studio IA",
-  Reports: "Rapports",
-};
 
 const CAPABILITY_FR: Record<string, string> = {
   text: "texte",
@@ -57,6 +47,7 @@ const CAPABILITY_FR: Record<string, string> = {
 };
 
 export default async function AiEnginePage({ searchParams }: { searchParams: Promise<{ credits?: string }> }) {
+  const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/ai-engine");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
@@ -91,8 +82,8 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <GrowthHeader
         fr={fr}
-        title="Moteur IA et crédits · AI Engine & Credits"
-        description="Chaque tâche IA (publications, réponses, annonces, audits, rapports) passe par TAK-TAK, qui choisit le meilleur moteur, et se paie en crédits · Every AI task runs through TAK-TAK, which picks the best engine, and is billed in credits."
+        title={say("Moteur IA et crédits · AI Engine & Credits")}
+        description={say("Chaque tâche IA (publications, réponses, annonces, audits, rapports) passe par TAK-TAK, qui choisit le meilleur moteur, et se paie en crédits · Every AI task runs through TAK-TAK, which picks the best engine, and is billed in credits.")}
         actions={
           <Link href="/dashboard/ai-studio" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
             {bi("Studio IA · AI Studio", fr)} →
@@ -102,17 +93,17 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {credits ? (
-          <GrowthKpi fr={fr} label="Solde de crédits · Credit balance" value={credits.balance.toLocaleString("fr-CA")} hint="En direct · Live" />
+          <GrowthKpi fr={fr} label={say("Solde de crédits · Credit balance")} value={credits.balance.toLocaleString("fr-CA")} hint={say("En direct · Live")} />
         ) : (
           <GrowthKpi fr={fr}
-            label="Moteur · Engine"
-            value={status.gateway.configured ? "Passerelle · Gateway" : "TAK-TAK"}
-            hint={status.gateway.configured ? "Passerelle externe · External gateway" : "Intégré · Built in"}
+            label={say("Moteur · Engine")}
+            value={status.gateway.configured ? say("Passerelle · Gateway") : "TAK-TAK"}
+            hint={status.gateway.configured ? say("Passerelle externe · External gateway") : say("Intégré · Built in")}
           />
         )}
-        <GrowthKpi fr={fr} label="Moteurs IA branchés · AI engines connected" value={`${rosterConnected} / ${AI_PROVIDERS.length}`} hint="TAK-TAK choisit pour vous · TAK-TAK picks for you" />
-        <GrowthKpi fr={fr} label="Agents autopilote · Autopilot agents" value={String(AI_AGENTS.length)} hint="Avec votre approbation · Approval-gated" />
-        <GrowthKpi fr={fr} label="Actions tarifées · Priced actions" value={String(AI_CREDIT_ACTIONS.length)} hint="Prix fixe par tâche · Fixed price per task" />
+        <GrowthKpi fr={fr} label={say("Moteurs IA branchés · AI engines connected")} value={`${rosterConnected} / ${AI_PROVIDERS.length}`} hint={say("TAK-TAK choisit pour vous · TAK-TAK picks for you")} />
+        <GrowthKpi fr={fr} label={say("Agents autopilote · Autopilot agents")} value={String(AI_AGENTS.length)} hint={say("Avec votre approbation · Approval-gated")} />
+        <GrowthKpi fr={fr} label={say("Actions tarifées · Priced actions")} value={String(AI_CREDIT_ACTIONS.length)} hint={say("Prix fixe par tâche · Fixed price per task")} />
       </section>
 
       {notice ? (
@@ -187,10 +178,10 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
         <CardBody className="space-y-3 text-xs leading-5 text-slate-600">
           <ol className="grid gap-2 md:grid-cols-4">
             {[
-              ["Tâche · Task", "Un module demande un travail (ex. : « écrire les publications de la semaine ») · A module asks for work."],
-              ["Choix · Route", "TAK-TAK choisit le moteur selon la tâche, la langue, le coût et la qualité · TAK-TAK picks the engine by task, language, cost and quality."],
-              ["Approbation · Approve", "Tout ce qui publie ou dépense attend votre approbation · Anything that publishes or spends waits for your approval."],
-              ["Facturation · Bill", "Les crédits sont débités par action et visibles dans votre solde · Credits are debited per action and shown on your balance."],
+              [say("Tâche · Task"), say("Un module demande un travail (ex. : « écrire les publications de la semaine ») · A module asks for work.")],
+              [say("Choix · Route"), say("TAK-TAK choisit le moteur selon la tâche, la langue, le coût et la qualité · TAK-TAK picks the engine by task, language, cost and quality.")],
+              [say("Approbation · Approve"), say("Tout ce qui publie ou dépense attend votre approbation · Anything that publishes or spends waits for your approval.")],
+              [say("Facturation · Bill"), say("Les crédits sont débités par action et visibles dans votre solde · Credits are debited per action and shown on your balance.")],
             ].map(([title, detail], i) => (
               <li key={title} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
                 <p className="font-semibold text-slate-800">
@@ -202,7 +193,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
           </ol>
           {showSetupDetails ? (
             <p className="font-mono text-[10px] text-slate-400">
-              Passerelle externe · External gateway : {status.gateway.configured ? "configurée · configured" : `non utilisée (TAK-TAK intégré) · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`} · moteurs TAK-TAK branchés {enginesConnected}/{TAKBOT_ENGINES.length}
+              {say("Passerelle externe : · External gateway :")}{" "}{status.gateway.configured ? say("configurée · configured") : `non utilisée (TAK-TAK intégré) · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`} · moteurs TAK-TAK branchés {enginesConnected}/{TAKBOT_ENGINES.length}
             </p>
           ) : null}
         </CardBody>

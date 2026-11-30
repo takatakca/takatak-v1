@@ -11,10 +11,12 @@ import { TAKBOT_ENGINES } from "@/lib/takbot/catalog";
 import { connectedEngines } from "@/lib/takbot/server";
 import { bi, growthFr } from "@/lib/growth/growth-fr";
 import { growthReadsFrench } from "@/lib/growth/language";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function GrowthHubPage() {
+  const say = await accountSay();
   const { access } = await requireGrowthAccess("/dashboard/growth");
   // The account's language (Account settings › Preferences): one language on the page.
   const fr = await growthReadsFrench(access);
@@ -33,27 +35,27 @@ export default async function GrowthHubPage() {
     <div className="space-y-6">
       <GrowthHeader
         fr={fr}
-        title="Centre de croissance · Growth Hub"
-        description="Votre croissance au même endroit, du domaine au marketing par l’IA · Your growth in one place, from your domain to AI-run marketing."
+        title={say("Centre de croissance · Growth Hub")}
+        description={say("Votre croissance au même endroit, du domaine au marketing par l’IA · Your growth in one place, from your domain to AI-run marketing.")}
       />
 
       {report ? (
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={bi("Ce mois-ci · This month", fr)}>
-          <GrowthKpi fr={fr} label="Visites du site · Website visits" value={report.current.visits.toLocaleString("fr-CA")} hint={month.label} />
-          <GrowthKpi fr={fr} label="Actions de contact · Contact actions" value={report.current.conversions.toLocaleString("fr-CA")} hint="Appels, formulaires, WhatsApp · Calls, forms" />
-          <GrowthKpi fr={fr} label="Nouveaux prospects · New leads" value={report.current.leads.toLocaleString("fr-CA")} hint={month.label} />
+          <GrowthKpi fr={fr} label={say("Visites du site · Website visits")} value={report.current.visits.toLocaleString("fr-CA")} hint={month.label} />
+          <GrowthKpi fr={fr} label={say("Actions de contact · Contact actions")} value={report.current.conversions.toLocaleString("fr-CA")} hint={say("Appels, formulaires, WhatsApp · Calls, forms")} />
+          <GrowthKpi fr={fr} label={say("Nouveaux prospects · New leads")} value={report.current.leads.toLocaleString("fr-CA")} hint={month.label} />
           <GrowthKpi fr={fr}
-            label="Nouveaux avis · New reviews"
+            label={say("Nouveaux avis · New reviews")}
             value={report.current.ratings.toLocaleString("fr-CA")}
             hint={report.current.averageRating !== null ? fr ? `Note moyenne ${report.current.averageRating.toFixed(1)} / 5` : `Average rating ${report.current.averageRating.toFixed(1)} / 5` : month.label}
           />
         </section>
       ) : (
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={bi("Catalogue · Catalog", fr)}>
-          <GrowthKpi fr={fr} label="Connecteurs · Connectors" value={String(connectors.length)} hint="Du domaine aux paiements · Domains to payments" />
-          <GrowthKpi fr={fr} label="Clés posées · Keys set" value={`${credentialed} / ${external.length}`} hint="Présence seulement · Presence only" />
-          <GrowthKpi fr={fr} label="Moteurs intégrés · Built-in engines" value={String(builtIn)} hint="Sans clé externe · No third-party key" />
-          <GrowthKpi fr={fr} label="Moteurs IA branchés · AI engines" value={`${enginesConnected} / ${TAKBOT_ENGINES.length}`} hint="TAK-TAK" />
+          <GrowthKpi fr={fr} label={say("Connecteurs · Connectors")} value={String(connectors.length)} hint={say("Du domaine aux paiements · Domains to payments")} />
+          <GrowthKpi fr={fr} label={say("Clés posées · Keys set")} value={`${credentialed} / ${external.length}`} hint={say("Présence seulement · Presence only")} />
+          <GrowthKpi fr={fr} label={say("Moteurs intégrés · Built-in engines")} value={String(builtIn)} hint={say("Sans clé externe · No third-party key")} />
+          <GrowthKpi fr={fr} label={say("Moteurs IA branchés · AI engines")} value={`${enginesConnected} / ${TAKBOT_ENGINES.length}`} hint="TAK-TAK" />
         </section>
       )}
 
