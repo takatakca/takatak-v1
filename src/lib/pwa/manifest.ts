@@ -15,8 +15,9 @@ export function takatakManifest(): MetadataRoute.Manifest {
     name: "TAKATAK — Digital Solutions. Real Results.",
     short_name: "TAKATAK",
     description:
-      "Websites, hosting, marketing, AI tools and your TAKATAK dashboard in one app. Sites Web, hébergement, marketing et IA : votre tableau de bord TAKATAK.",
-    lang: "en-CA",
+      "Sites Web, hébergement, marketing et IA : votre tableau de bord TAKATAK dans une seule appli. Websites, hosting, marketing, AI tools and your TAKATAK dashboard in one app.",
+    // French first (owner, 2026-11-30), like the site.
+    lang: "fr-CA",
     dir: "ltr",
     start_url: "/?source=pwa",
     scope: "/",
@@ -35,9 +36,9 @@ export function takatakManifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Dashboard / Tableau de bord", short_name: "Dashboard", url: "/dashboard", icons: [icon192] },
+      { name: "Tableau de bord / Dashboard", short_name: "Tableau de bord", url: "/dashboard", icons: [icon192] },
       { name: "Services", url: "/services", icons: [icon192] },
-      { name: "Deals / Offres", short_name: "Deals", url: "/offres", icons: [icon192] },
+      { name: "Offres / Deals", short_name: "Offres", url: "/offres", icons: [icon192] },
       { name: "Contact", url: "/contact", icons: [icon192] },
     ],
     screenshots: [
