@@ -5,8 +5,15 @@
   color: #fff;
 }
 
+/* The live search draws dark text (names, prices, "Available"): it sits on a
+   light card so it stays readable on the navy section. */
 .bar {
   margin: 30px 100px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
 .row {
