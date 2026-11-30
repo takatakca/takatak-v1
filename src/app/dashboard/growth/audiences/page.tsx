@@ -4,6 +4,8 @@ import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { requireGrowthAccess } from "@/lib/growth/access";
+import { bi, growthFr } from "@/lib/growth/growth-fr";
+import { growthReadsFrench } from "@/lib/growth/language";
 import { listAudiencesWithReach } from "@/lib/analytics/service";
 import { getConnectorStatusMap } from "@/lib/growth/status";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
@@ -30,6 +32,8 @@ const GEO = [
 
 export default async function AudiencesPage() {
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/growth/audiences");
+  // The account's language (Account settings › Preferences): one language on the page.
+  const fr = await growthReadsFrench(access);
   let audiences: Awaited<ReturnType<typeof listAudiencesWithReach>> | null = null;
   if (access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports")) {
     try {
@@ -43,21 +47,21 @@ export default async function AudiencesPage() {
 
   return (
     <div className="space-y-6">
-      <GrowthHeader
-        title="Reciblage et géociblage · Retargeting & Geo-targeting"
+      <GrowthHeader fr={fr}
+        title={bi("Reciblage et géociblage · Retargeting & Geo-targeting", fr)}
         description="Faites revenir les gens qui ont déjà montré de l’intérêt, et ne dépensez que dans les quartiers qui comptent · Bring back interested people and spend only where it matters."
       />
 
       {audiences ? (
         <Card>
           <CardHeader
-            title="Vos publics · Your audiences"
-            subtitle="Bâtis à partir des visiteurs de TAKATAK Analytics ; la synchro avec Meta ou Google s’active quand ces comptes sont branchés · Sync turns on when those ad accounts are connected."
-            action={<Link href="/dashboard/growth/analytics" className="text-xs font-medium text-indigo-600 hover:text-indigo-800">Gérer · Manage →</Link>}
+            title={growthFr("Vos publics · Your audiences", fr)}
+            subtitle={growthFr("Bâtis à partir des visiteurs de TAKATAK Analytics ; la synchro avec Meta ou Google s’active quand ces comptes sont branchés · Sync turns on when those ad accounts are connected.", fr)}
+            action={<Link href="/dashboard/growth/analytics" className="text-xs font-medium text-indigo-600 hover:text-indigo-800">{bi("Gérer · Manage →", fr)}</Link>}
           />
           <CardBody className="space-y-2">
             {audiences.length === 0 ? (
-              <p className="text-sm text-slate-500">Aucun public pour l’instant ; créez-en un dans Analytique dès que votre site recueille des visites · No audiences yet.</p>
+              <p className="text-sm text-slate-500">{bi("Aucun public pour l’instant ; créez-en un dans Analytique dès que votre site recueille des visites · No audiences yet.", fr)}</p>
             ) : (
               audiences.map((a) => (
                 <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs">
@@ -73,8 +77,8 @@ export default async function AudiencesPage() {
 
       <Card>
         <CardHeader
-          title="Géociblage · Geo-targeting"
-          subtitle="Les règles « En marche » fonctionnent déjà dans TAKATAK ADS · Rules marked Live already run in TAKATAK ADS today."
+          title={growthFr("Géociblage · Geo-targeting", fr)}
+          subtitle={growthFr("Les règles « En marche » fonctionnent déjà dans TAKATAK ADS · Rules marked Live already run in TAKATAK ADS today.", fr)}
           action={<Link href="/dashboard/advertising" className="text-xs font-medium text-indigo-600 hover:text-indigo-800">TAKATAK ADS →</Link>}
         />
         <CardBody className="grid gap-2 sm:grid-cols-2">
@@ -92,8 +96,8 @@ export default async function AudiencesPage() {
 
       <Card>
         <CardHeader
-          title="Publics de reciblage · Retargeting audiences"
-          subtitle="Créés sur chaque réseau dès que son pixel ou son compte est branché · Built on each network once its pixel or account is connected."
+          title={growthFr("Publics de reciblage · Retargeting audiences", fr)}
+          subtitle={growthFr("Créés sur chaque réseau dès que son pixel ou son compte est branché · Built on each network once its pixel or account is connected.", fr)}
         />
         <CardBody className="grid gap-2 sm:grid-cols-2">
           {RETARGETING.map((r) => (
@@ -107,12 +111,10 @@ export default async function AudiencesPage() {
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Pixels et réseaux · Pixels &amp; networks</h2>
-        <ConnectorGrid connectors={connectors} showSetupDetails={showSetupDetails} />
+        <h2 className="text-sm font-semibold text-slate-900">{bi("Pixels et réseaux · Pixels & networks", fr)}</h2>
+        <ConnectorGrid fr={fr} connectors={connectors} showSetupDetails={showSetupDetails} />
         <HonestyNote>
-          Le reciblage exige une bannière de consentement sur le site (Loi 25 du Québec, LPRPDE). TAKATAK ADS ne garde aucune adresse IP brute,
-          aucun courriel ni empreinte · Retargeting requires a consent banner (Québec Law 25 / PIPEDA); TAKATAK ADS stores no raw IPs, emails or
-          fingerprints.
+          {bi("Le reciblage exige une bannière de consentement sur le site (Loi 25 du Québec, LPRPDE). TAKATAK ADS ne garde aucune adresse IP brute, aucun courriel ni empreinte · Retargeting requires a consent banner (Québec Law 25 / PIPEDA); TAKATAK ADS stores no raw IPs, emails or fingerprints.", fr)}
         </HonestyNote>
       </section>
     </div>
