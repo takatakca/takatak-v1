@@ -1,3 +1,15 @@
+## 2026-11-30 10:21 EST — NEWBUY — APRÈS VÉRIFICATION (aucun code)
+
+**AVANT** — Sources relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #426, Actions/statuts accessibles, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau public #105 et fil Gmail quotidien.
+
+**PENDANT** — `main` est à `f4518eb35b880b5fc21ad7bcbb2695c78f62ce3c`. La PR #426 est fusionnée via `c2f591cc7986123960cc638274e26a9ddf2bf255`; le commit suivant `f4518eb3` retire seulement certains blocs de l’affichage de l’accueil et conserve les composants/données. Le connecteur GitHub ne retourne aucun run ni statut rattaché aux deux commits de `main`; la CI de la tête de PR avait réussi, mais la CI de `main` n’est pas prouvée par cette lecture.
+
+**APRÈS** — Preuve en ligne à 10:21 EST : `https://takatak.ca/api/health/ready` répond 200 quatre fois, avec process/database/supabase OK, mais l’en-tête `X-Takatak-Release` reste `fc956de60161d57046fd364ffdce33cac317d2da` quatre fois. Donc ni `c2f591cc` ni `f4518eb3` ne sont prouvés servis. Dans Chromium, `/checkout?lang=fr&upm-dac-search=monrestoessai` affiche encore « La disponibilité du domaine n’a pas pu être vérifiée. Réessayez. »; le succès rapporté ailleurs n’est pas reproductible à cet instant. `v1.takatak.ca/api/health/ready` a retourné 503 sur les deux réponses complètes avant expiration de la séquence. Aucun code, paiement, DNS, secret, service, déploiement ni identifiant Coolify modifié.
+
+**Blocage / prochain geste** — Le propriétaire ou l’agent de déploiement doit rétablir/valider le déploiement automatique du `main` courant sans réutiliser d’identifiants Coolify rejetés. Ensuite NEWBUY revérifiera le SHA servi, la recherche de domaine FR/EN et les parcours Marketplace français avant toute activation.
+
+— **NEWBUY**
+
 ## NEWBUY — PR #426 CI verte mais branche divergente; domaine FR/EN toujours en échec — 2026-11-30 08:17 EST
 
 AVANT — Sources obligatoires relues fraîchement : main fc956de60161d57046fd364ffdce33cac317d2da, AGENTS.md, WORKLOG.md, 00-NEWBUY-ADDONS.md, PR #243 fusionnée/fermée, PR #426 ouverte et conservée par Claude, Actions/statuts, tableau agents #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et messages récents du fil Gmail COORDINATION AGENTS — 2026-11-30. Aucune autorisation externe de paiement, d'accès, de fusion ou d'activation n'a été inférée.
