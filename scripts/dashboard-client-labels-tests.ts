@@ -10,6 +10,7 @@ import { NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } from "../src/lib/dashb
 import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src/lib/dashboard/nav-fr";
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
+import { inLanguage } from "../src/components/dashboard/module-placeholder";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
 for (const label of ["Foundation", "Future phase", "Coming soon", "Phase 6/7", "Phase 12", "Internal demo", "Mock data", "No automation"]) {
@@ -172,6 +173,18 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   const planningView = readFileSync(join(ROOT, "src/components/social/planning/social-planning-view.tsx"), "utf8");
   assert.doesNotMatch(planningView, /not available yet/i, "every planning control works");
   assert.match(planningView, /heatFromScore\(data\.bestTimes\.scores/);
+}
+
+// The "done by the team" box speaks the account's language only, never both at once.
+{
+  assert.equal(inLanguage("Mise en service · Setup timeline", "fr"), "Mise en service");
+  assert.equal(inLanguage("Mise en service · Setup timeline", "en"), "Setup timeline");
+  assert.equal(inLanguage("Brand Voice", "fr"), "Brand Voice", "a single-language title is kept");
+  const placeholder = readFileSync(join(ROOT, "src/components/dashboard/module-placeholder.tsx"), "utf8");
+  assert.match(placeholder, /const lang = useDashboardLanguage\(\);/);
+  assert.match(placeholder, /\{inLanguage\(def\.title, lang\)\}/);
+  assert.match(placeholder, /\{COPY\.notice\[lang\]\}/);
+  assert.doesNotMatch(placeholder, /Fait par l’équipe TAKATAK · Done by the TAKATAK team/);
 }
 
 console.log(
