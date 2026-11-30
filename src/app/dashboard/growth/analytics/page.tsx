@@ -56,7 +56,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
       <GrowthHeader fr={fr}
         title={bi("Statistiques · Analytics", fr)}
         description="TAKATAK Analytics (sans témoins, vos propres données) avec les annonces, la recherche, les réseaux, les avis et les prospects dans un seul tableau · Cookie-free first-party analytics plus ads, search, social, reviews and leads in one scoreboard."
-        badges={[{ label: "TAKATAK Analytics en marche · live", tone: "success" }]}
+        badges={[{ label: bi("TAKATAK Analytics en marche · TAKATAK Analytics live", fr), tone: "success" }]}
       />
 
       {summary ? (
@@ -71,9 +71,12 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
         </>
       ) : (
         <HonestyNote>
-          {unavailable
-            ? "La base d’analytique est injoignable pour le moment : les chiffres du site sont masqués plutôt qu’inventés · The analytics database is not reachable right now; numbers are hidden rather than guessed."
-            : "Choisissez un espace client pour ajouter ses sites, installer TAKATAK Analytics et voir le trafic en direct · Select a client workspace to add its websites and see live traffic."}
+          {bi(
+            unavailable
+              ? "La base d’analytique est injoignable pour le moment : les chiffres du site sont masqués plutôt qu’inventés · The analytics database is not reachable right now; numbers are hidden rather than guessed."
+              : "Choisissez un espace client pour ajouter ses sites, installer TAKATAK Analytics et voir le trafic en direct · Select a client workspace to add its websites and see live traffic.",
+            fr,
+          )}
         </HonestyNote>
       )}
 
@@ -87,8 +90,8 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
         <CardBody className="grid gap-2 sm:grid-cols-2">
           {UNIFIED_METRICS.map((m) => (
             <div key={m.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
-              <p className="text-xs font-semibold text-slate-800">{m.name}</p>
-              <p className="mt-0.5 text-xs text-slate-500">{m.detail}</p>
+              <p className="text-xs font-semibold text-slate-800">{bi(m.name, fr)}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{bi(m.detail, fr)}</p>
               <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">Source : {m.source}</p>
             </div>
           ))}

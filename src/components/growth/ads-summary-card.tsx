@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountText } from "@/components/dashboard/account-text";
 import { GrowthKpi } from "@/components/growth/growth-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { formatCad, type AdsSummary } from "@/lib/growth/ads-summary";
@@ -8,7 +9,7 @@ export function AdsSummaryCard({ summary }: { summary: AdsSummary | null }) {
     <Card>
       <CardHeader
         title="TAKATAK ADS — résultats en direct · live results"
-        subtitle="Les vrais chiffres de votre espace, aucun chiffre simulé · Real numbers from your workspace, no simulated figures."
+        subtitle={<AccountText text="Les vrais chiffres de votre espace, aucun chiffre simulé · Real numbers from your workspace, no simulated figures." />}
         action={
           <Link href="/dashboard/advertising" className="text-xs font-medium text-indigo-600 hover:text-indigo-800">
             Ouvrir · Open →

@@ -1,4 +1,5 @@
 import { CitationAuditWorkbench } from "@/components/local-listings/citation-audit-workbench";
+import { AccountText } from "@/components/dashboard/account-text";
 import { getCitationReferenceProfiles } from "@/lib/local-listings/citation-reference-profiles";
 import { getSavedCitationEvidence } from "@/lib/local-listings/citation-evidence-data";
 import { LocalListingsHeader } from "@/components/local-listings/local-listings-header";
@@ -13,7 +14,7 @@ export default async function CitationAuditPage() {
     <div className="space-y-5">
       <LocalListingsHeader
         title="Local Citation Audit"
-        subtitle="Check directory citation evidence against your business name, address, phone, and website."
+        subtitle={<AccountText text="Comparez les mentions des annuaires avec le nom, l’adresse, le téléphone et le site de votre entreprise. · Check directory citation evidence against your business name, address, phone, and website." />}
         badges={[{ label: "Private CSV comparison" }, { label: "No provider scans" }]}
       />
       <CitationAuditWorkbench profiles={profiles} savedEvidence={savedEvidence} />

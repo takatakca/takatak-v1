@@ -1,4 +1,5 @@
 import { Activity, Inbox, Megaphone, Target, Users } from "lucide-react";
+import { AccountText } from "@/components/dashboard/account-text";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { QuickLinks } from "@/components/dashboard/quick-links";
@@ -36,7 +37,7 @@ export default async function LeadsOverviewPage() {
     <div className="space-y-6">
       <LeadsHeader
         title="Prospects · Leads"
-        subtitle="Toutes les demandes de votre site et de vos campagnes au même endroit : réception, pipeline et suivis · Every request from your website and campaigns in one place."
+        subtitle={<AccountText text="Toutes les demandes de votre site et de vos campagnes au même endroit : réception, pipeline et suivis · Every request from your website and campaigns in one place." />}
       />
 
       <section aria-label="Leads KPIs">
@@ -47,7 +48,7 @@ export default async function LeadsOverviewPage() {
       </section>
 
       <Card>
-        <CardHeader title="Pipeline" subtitle="Combien de prospects à chaque étape · How many leads at each stage." />
+        <CardHeader title="Pipeline" subtitle={<AccountText text="Combien de prospects à chaque étape · How many leads at each stage." />} />
         <CardBody className="flex flex-wrap gap-2">
           {data.pipelineCounts.map((p) => (
             <span key={p.status} className="flex items-center gap-1.5 text-xs text-slate-600">

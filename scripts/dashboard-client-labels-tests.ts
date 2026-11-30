@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { clientBadges, isBuildPhaseLabel, LIVE_DATA_LABEL } from "../src/lib/dashboard/client-labels";
-import { NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } from "../src/lib/dashboard/dashboard-config";
+import { MODULE_PLACEHOLDERS, NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } from "../src/lib/dashboard/dashboard-config";
 import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src/lib/dashboard/nav-fr";
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
@@ -231,6 +231,28 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     "Workspace selection required",
   ]) needFrench(text);
   assert.deepEqual(missing, [], "Growth page texts without French");
+}
+
+// Client screens show fixed texts in the account's language (French audit of 2026-11-30).
+{
+  const accountText = readFileSync(join(ROOT, "src/components/dashboard/account-text.tsx"), "utf8");
+  assert.match(accountText, /inLanguage\(text, useDashboardLanguage\(\)\)/);
+  for (const [file, text] of [
+    ["src/app/dashboard/leads/campaigns/page.tsx", "Les campagnes qui vous amènent des prospects"],
+    ["src/app/dashboard/leads/inbox/page.tsx", "Chaque demande et commande envoyée depuis votre site"],
+    ["src/app/dashboard/local-listings/citations/audit/page.tsx", "Comparez les mentions des annuaires"],
+    ["src/app/dashboard/customers/page.tsx", "Une fiche par client"],
+    ["src/app/dashboard/beh4vior/page.tsx", "Recopiez les visages de la feuille"],
+    ["src/app/dashboard/academy/page.tsx", "Votre compte TAKATAK reste la référence"],
+  ] as const) {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    assert.ok(source.includes(`<AccountText text="${text}`), `${file}: French first, one language shown`);
+  }
+  for (const key of ["files", "hosting-email", "hosting-servers", "web-backups", "web-pages", "web-staging"]) {
+    const def = MODULE_PLACEHOLDERS[key];
+    assert.equal(def.title.split(" · ").length, 2, `${key}: title in French and English`);
+    assert.equal(def.purpose.split(" · ").length, 2, `${key}: purpose in French and English`);
+  }
 }
 
 // The "done by the team" box speaks the account's language only, never both at once.

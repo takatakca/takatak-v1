@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, LifeBuoy } from "lucide-react";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import type { ModulePlaceholderDef } from "@/lib/dashboard/types";
+import { inLanguage } from "@/lib/dashboard/in-language";
 
 const COPY = {
   badge: { fr: "Fait par l’équipe TAKATAK", en: "Done by the TAKATAK team" },
@@ -18,11 +19,7 @@ const COPY = {
 // Shown for a dashboard space that is not self-serve yet. Clients never see
 // internal build notes here: they see what the space is for and a direct way
 // to have the TAKATAK team do it for them now.
-/** "Français · English" → the part in the account's language; any other text as it is. */
-export function inLanguage(text: string, lang: "fr" | "en"): string {
-  const parts = text.split(" · ");
-  return parts.length === 2 ? parts[lang === "fr" ? 0 : 1].trim() : text;
-}
+export { inLanguage } from "@/lib/dashboard/in-language";
 
 // Its words follow the account's language (Account settings › Preferences).
 export function ModulePlaceholder({ def }: { def: ModulePlaceholderDef }) {

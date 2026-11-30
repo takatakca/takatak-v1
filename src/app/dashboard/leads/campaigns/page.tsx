@@ -1,4 +1,5 @@
 import { LeadCampaignCard } from "@/components/leads/lead-campaign-card";
+import { AccountText } from "@/components/dashboard/account-text";
 import { LeadsEmptyState } from "@/components/leads/leads-empty-state";
 import { LeadsHeader } from "@/components/leads/leads-header";
 import { LeadsSourceBanner } from "@/components/leads/source-banner";
@@ -12,7 +13,7 @@ export default async function LeadCampaignsPage() {
     <div className="space-y-5">
       <LeadsHeader
         title="Lead Campaigns"
-        subtitle="The campaigns that bring you leads, with their goal, dates and results."
+        subtitle={<AccountText text="Les campagnes qui vous amènent des prospects, avec leur objectif, leurs dates et leurs résultats. · The campaigns that bring you leads, with their goal, dates and results." />}
       />
       <LeadsSourceBanner source={data.source} label={data.sourceLabel} />
       {data.campaigns.length ? (
@@ -20,7 +21,7 @@ export default async function LeadCampaignsPage() {
           {data.campaigns.map((c) => <LeadCampaignCard key={c.id} campaign={c} />)}
         </div>
       ) : (
-        <LeadsEmptyState title="No campaigns yet" description="Lead campaigns appear here." />
+        <LeadsEmptyState title={<AccountText text="Aucune campagne pour l’instant · No campaigns yet" />} description={<AccountText text="Vos campagnes de prospects apparaîtront ici. · Lead campaigns appear here." />} />
       )}
     </div>
   );

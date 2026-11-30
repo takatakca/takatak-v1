@@ -9,8 +9,8 @@ export function AiHeader({
   badges = [],
   actions,
 }: {
-  title: string;
-  subtitle: string;
+  title: ReactNode;
+  subtitle: ReactNode;
   badges?: { label: string; status?: string }[];
   actions?: ReactNode;
 }) {

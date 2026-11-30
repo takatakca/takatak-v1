@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { AccountText } from "@/components/dashboard/account-text";
 import { ArrowDown, CheckCircle2, Loader2, Route, TriangleAlert, XCircle } from "lucide-react";
 
 import { redirectCheckAction, type RedirectCheckState } from "@/app/dashboard/web-hosting/redirects/actions";
@@ -21,7 +22,7 @@ export function RedirectCheckForm() {
       <Card>
         <CardHeader
           title="Suivre un lien · Follow a link"
-          subtitle="Chaque étape, son code et la page finale, comme un navigateur. Utile après un déménagement de site · Each step, its code and the final page, like a browser. Useful after moving a site."
+          subtitle={<AccountText text="Chaque étape, son code et la page finale, comme un navigateur. Utile après un déménagement de site · Each step, its code and the final page, like a browser. Useful after moving a site." />}
         />
         <CardBody>
           <form action={action} className="flex flex-wrap items-end gap-3">
