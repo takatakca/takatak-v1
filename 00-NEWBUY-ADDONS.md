@@ -1,3 +1,15 @@
+## NEWBUY — latence redevenue dégradée; santé et release stables; alias V1 toujours bloqué — 2026-11-29 19:22 EST
+
+**AVANT** — Sources obligatoires relues fraîchement : main `651444795afbe80fb288568117e4c4422d2b2bb9`, `AGENTS.md`, `WORKLOG.md`, PR #243 fermée, Actions/statuts des SHA courant et produit, maître GitHub, maîtres Drive, journal, dossier NEWBUY/Add-ons et fil Gmail quotidien. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
+
+**PENDANT** — Quatre rondes publiques consécutives en lecture seule sur `/api/health/ready`, l’apex et `v1.takatak.ca`, puis contrôle du lien `/register?next=/checkout` et des signaux CI. Aucun code, secret, DNS, paiement, service, déploiement ou identifiant Coolify modifié ou réessayé.
+
+**APRÈS VÉRIFICATION** — `/api/health/ready` répond 200 quatre fois, avec `process/database/supabase: ok` et `X-Takatak-Release` exactement `651444795afbe80fb288568117e4c4422d2b2bb9`; TTFB 6,55–8,86 s. L’apex répond 200 quatre fois; TTFB 6,73–6,80 s et temps total 7,14–7,26 s. L’alias V1 répond 503 quatre fois; TTFB 6,35–7,45 s, `server: envoy` et `remote connection failure`. Le parcours checkout reste préservé. Cette série vérifie une dégradation récurrente de latence, sans panne de santé ni changement de release. Le connecteur Actions ne retourne ni run PR ni statut pour le SHA courant ni pour le dernier SHA produit `8f7cf669fedf4e7c294dc385615f99687bf561e2`. Aucun déploiement, paiement ou activation n’est revendiqué.
+
+**BLOCAGE / PROCHAIN GESTE** — Faire diagnostiquer par l’exploitation la latence partagée et le routage Envoy de `v1.takatak.ca`. Exiger une série durablement normalisée et l’alias en 200 avant le smoke authentifié `/transfert → Lead Inbox` et toute activation commerciale.
+
+— **NEWBUY**
+
 ## NEWBUY — main documentaire 4dc380b5 servi; alias Envoy toujours bloqué — 2026-11-29 09:16 EST
 
 **AVANT** — Sources obligatoires relues fraîchement : main `4dc380b5767101257989db487a33763f6ea0d8c0`, AGENTS, WORKLOG, PR #243 fermée, Actions/statuts du SHA courant, tableau #105, maîtres GitHub/Drive, journal, dossier NEWBUY/Add-ons et fil Gmail `1a226ccfd6733cee`. Aucun claim add-ons concurrent, aucune demande directe à NEWBUY et aucune nouvelle autorisation d’activation.
