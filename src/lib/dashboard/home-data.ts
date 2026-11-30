@@ -1,6 +1,8 @@
+import { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/db/prisma";
-import { clientWhere, resolveDataScope } from "@/lib/security/data-scope";
+import { clientWhere, resolveDataScope, socialAnalyticsWhere } from "@/lib/security/data-scope";
 import type { TenantAccess } from "@/lib/security/tenant-access";
+import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { getServerAccessContext } from "@/lib/security/access-context";
 
 export type DashboardHomeSource = "database" | "mock" | "unavailable";
@@ -39,7 +41,7 @@ export interface PerformanceSlice {
 
 export interface TopPageRow {
   path: string;
-  sessions: number;
+  pageviews: number;
   changePct: number | null;
 }
 
@@ -210,24 +212,17 @@ export async function getDashboardHomeData(options: {
 }): Promise<DashboardHomeData> {
   const range = resolveDashboardRange(options.from, options.to);
   const prev = previousRange(range);
-  const [{ displayEmail, profileDetails, activeClientName }, scope] =
-    await Promise.all([
-      options.access
-        ? Promise.resolve({
-            displayEmail: null as string | null,
-            profileDetails: null,
-            activeClientName: null as string | null,
-          })
-        : getServerAccessContext(),
-      resolveDataScope(options.access),
-    ]);
+  const context = options.access ? null : await getServerAccessContext();
+  const access = options.access ?? context?.access;
+  const scope = await resolveDataScope(access);
+  const { displayEmail, profileDetails, activeClientName } = context ?? {};
 
   const welcomeName = viewerName({
     displayName: profileDetails?.displayName ?? null,
     firstName: profileDetails?.firstName ?? null,
     lastName: profileDetails?.lastName ?? null,
-    email: profileDetails?.email ?? displayEmail,
-    clientName: activeClientName,
+    email: profileDetails?.email ?? displayEmail ?? null,
+    clientName: activeClientName ?? null,
   });
 
   if (scope.kind === "unavailable") {
@@ -251,8 +246,59 @@ export async function getDashboardHomeData(options: {
     };
   }
 
+  const websiteTraffic = emptyKpi("Website Traffic", "Website analytics is not connected.");
+  const topPages: TopPageRow[] = [];
+  if (access?.mode === "client_scoped" && hasEffectivePermission(access, "view_reports")) {
+    const currentPeriod = dateWhere(range);
+    const previousPeriod = dateWhere(prev);
+    const pageviews = Prisma.sql`
+      FROM analytics_events
+      WHERE "clientId" = ${access.activeClientId}::uuid AND "type" = 'pageview'
+        AND "occurredAt" BETWEEN ${previousPeriod.gte} AND ${currentPeriod.lte}`;
+    try {
+      const [daily, pages] = await Promise.all([
+        prisma.$queryRaw<Array<{ day: string; count: bigint }>>`
+          SELECT to_char("occurredAt", 'YYYY-MM-DD') AS day, count(*) AS count
+          ${pageviews}
+          GROUP BY 1 ORDER BY 1`,
+        prisma.$queryRaw<Array<{ path: string; current: bigint; previous: bigint }>>`
+          SELECT "path",
+                 count(*) FILTER (WHERE "occurredAt" >= ${currentPeriod.gte}) AS "current",
+                 count(*) FILTER (WHERE "occurredAt" < ${currentPeriod.gte}) AS "previous"
+          ${pageviews}
+          GROUP BY "path"
+          HAVING count(*) FILTER (WHERE "occurredAt" >= ${currentPeriod.gte}) > 0
+          ORDER BY "current" DESC, "path" ASC LIMIT 5`,
+      ]);
+      const current = daily.filter((row) => row.day >= range.from);
+      const previous = daily.filter((row) => row.day < range.from);
+      if (current.length > 0) {
+        const counts = current.map((row) => Number(row.count));
+        websiteTraffic.value = counts.reduce((sum, count) => sum + count, 0);
+        websiteTraffic.series = counts;
+        websiteTraffic.available = true;
+      }
+      if (previous.length > 0) {
+        websiteTraffic.previous = previous.reduce((sum, row) => sum + Number(row.count), 0);
+      }
+      topPages.push(...pages.map((row) => ({
+        path: row.path,
+        pageviews: Number(row.current),
+        changePct: Number(row.previous) > 0 ? Math.round((Number(row.current) / Number(row.previous) - 1) * 100) : null,
+      })));
+    } catch {
+      websiteTraffic.hint = "Website analytics is temporarily unavailable.";
+      console.error("[dashboard-home] Website analytics unavailable");
+    }
+  }
+
   try {
     const where = clientWhere(scope);
+    const socialWhere = socialAnalyticsWhere(scope);
+    const listingWhere = {
+      ...where,
+      ...(scope.allowMockFallback ? {} : { provider: { not: "internal_demo" as const } }),
+    };
     const [
       currentSocial,
       previousSocial,
@@ -271,20 +317,22 @@ export async function getDashboardHomeData(options: {
       socialPosts,
     ] = await Promise.all([
       prisma.socialAnalyticsDaily.aggregate({
-        where: { ...where, date: dateWhere(range) },
+        where: { ...socialWhere, date: dateWhere(range) },
         _sum: { reach: true, engagement: true },
       }),
       prisma.socialAnalyticsDaily.aggregate({
-        where: { ...where, date: dateWhere(prev) },
+        where: { ...socialWhere, date: dateWhere(prev) },
         _sum: { reach: true, engagement: true },
       }),
       prisma.socialAnalyticsDaily.findMany({
-        where: { ...where, date: dateWhere(range) },
+        where: { ...socialWhere, date: dateWhere(range) },
         orderBy: { date: "asc" },
         select: { date: true, reach: true, engagement: true },
       }),
       prisma.domainAsset.findMany({
-        where,
+        where: scope.allowMockFallback
+          ? where
+          : { ...where, OR: [{ registrar: null }, { registrar: { not: "internal_demo" } }] },
         orderBy: { createdAt: "asc" },
         take: 3,
         select: { domainName: true, status: true },
@@ -312,12 +360,12 @@ export async function getDashboardHomeData(options: {
         where: { ...where, status: "won_internal", createdAt: dateWhere(prev) },
       }),
       prisma.listingReview.aggregate({
-        where: { ...where, rating: { not: null } },
+        where: { ...listingWhere, rating: { not: null } },
         _avg: { rating: true },
         _count: { _all: true },
       }),
       prisma.listingReview.findMany({
-        where,
+        where: listingWhere,
         orderBy: [{ reviewedAt: "desc" }, { createdAt: "desc" }],
         take: 4,
         select: {
@@ -331,7 +379,7 @@ export async function getDashboardHomeData(options: {
         },
       }),
       prisma.localListing.findMany({
-        where,
+        where: listingWhere,
         select: { provider: true, status: true, platformName: true },
       }),
       prisma.socialContentItem.findMany({
@@ -375,22 +423,14 @@ export async function getDashboardHomeData(options: {
       (listing) => listing.provider === "google_business" || listing.provider === "qmaps",
     );
 
-    const websiteStatus = connectionStatus(
-      domains.map((domain) => (domain.status === "tracked" ? "connected" : "not_connected")),
-    );
-    // Domain "tracked" is internal tracking, not a live website analytics connection.
-    // Only surface Connected when a domain is tracked AND we later have analytics.
-    // Until website analytics exists, keep this as not_connected even if a domain is listed.
-    const websiteConnected = false;
-
     const integrations: DashboardIntegrationRow[] = [
       {
         key: "website",
         label: "Website",
-        href: "/dashboard/web-hosting",
+        href: "/dashboard/growth/analytics",
         detail: domains[0]?.domainName ? `https://${domains[0].domainName}` : "No website connected",
         platforms: [],
-        status: websiteConnected ? "connected" : websiteStatus === "error" ? "error" : "not_connected",
+        status: websiteTraffic.available || websiteTraffic.previous !== null ? "connected" : "not_connected",
       },
       {
         key: "social",
@@ -470,14 +510,7 @@ export async function getDashboardHomeData(options: {
             : "Engagement appears after analytics sync.",
           available: hasSocialAnalytics,
         },
-        websiteTraffic: {
-          label: "Website Traffic",
-          value: null,
-          previous: null,
-          series: [],
-          hint: "Website analytics is not connected.",
-          available: false,
-        },
+        websiteTraffic,
         conversions: {
           label: "Conversions",
           value: conversionsAvailable ? conversionValue : null,
@@ -502,7 +535,7 @@ export async function getDashboardHomeData(options: {
       },
       integrations,
       performance: [
-        { key: "website", label: "Website", value: 0, color: "#3b82f6" },
+        { key: "website", label: "Website", value: websiteTraffic.value ?? 0, color: "#3b82f6" },
         {
           key: "social",
           label: "Social Media",
@@ -522,7 +555,7 @@ export async function getDashboardHomeData(options: {
           color: "#f97316",
         },
       ],
-      topPages: [],
+      topPages,
       topPosts,
       reviews: reviews.map((review) => ({
         id: review.id,

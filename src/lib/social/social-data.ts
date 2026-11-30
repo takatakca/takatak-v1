@@ -3,7 +3,7 @@
 
 import { analyticsHistoryCutoffForClient } from "@/lib/billing/social/entitlement-gates";
 import { getPrisma } from "@/lib/db/prisma";
-import { clientWhere, resolveDataScope } from "@/lib/security/data-scope";
+import { clientWhere, resolveDataScope, socialAnalyticsWhere } from "@/lib/security/data-scope";
 import { readPublicationReceipt } from "@/lib/social/publishing/publication-model";
 import type { TenantAccess } from "@/lib/security/tenant-access";
 import type {
@@ -311,12 +311,7 @@ export async function getSocialAnalyticsData(access?: TenantAccess): Promise<Sou
   const prisma = scope.kind === "db" ? getPrisma() : null;
   if (prisma && scope.kind === "db") {
     try {
-      // Sample rows (internal_mock) are for the local foundation demo only:
-      // a real workspace never sees invented numbers.
-      const analyticsWhere = {
-        ...clientWhere(scope),
-        ...(scope.allowMockFallback ? {} : { source: { not: "internal_mock" as const } }),
-      };
+      const analyticsWhere = socialAnalyticsWhere(scope);
       if (scope.clientIds?.length === 1) {
         try {
           const cutoff = await analyticsHistoryCutoffForClient(scope.clientIds[0]);
