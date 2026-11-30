@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -73,12 +74,14 @@ export function BlogConnectPage({
       ) : (
         <section className="rounded-2xl border border-[#d5e4e7] bg-[#f4f8f8] px-6 py-7">
           <h2 className="text-xl font-semibold text-slate-950">
-            {needsWebsite ? "Connect a web page first" : "Create the blog page"}
+            {needsWebsite
+              ? (fr ? "Branchez d’abord votre site web" : "Connect your website first")
+              : (fr ? "Créez la page du blogue" : "Create the blog page")}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
             {needsWebsite
-              ? "A blog page belongs to a verified website. Connect the website, then create its TAKATAK blog page."
-              : "TAKATAK will publish a blog page for the connected website."}
+              ? (fr ? "Vérifiez votre site avant de créer sa page de blogue TAKATAK." : "Verify your website before creating its TAKATAK blog page.")
+              : (fr ? "TAKATAK publiera une page de blogue pour le site branché." : "TAKATAK will publish a blog page for the connected website.")}
           </p>
           {!activeBrandId ? (
             <p className="mt-4 text-sm text-amber-800">
@@ -88,13 +91,20 @@ export function BlogConnectPage({
             <p className="mt-4 text-sm text-slate-600">
               {fr ? "Vous pouvez voir les connexions, mais pas les modifier." : "You can view connections, but you cannot change them."}
             </p>
+          ) : needsWebsite ? (
+            <Link
+              href="/dashboard/social/web"
+              className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-[#b8cdd1] px-5 text-sm font-semibold text-slate-950 transition hover:bg-[#aac1c6]"
+            >
+              {fr ? "Brancher mon site web" : "Connect my website"}
+            </Link>
           ) : (
             <button
               type="button"
               onClick={() => setOpen(true)}
               className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-[#b8cdd1] px-5 text-sm font-semibold text-slate-950 transition hover:bg-[#aac1c6]"
             >
-              {needsWebsite ? "Connect a blog" : "Create blog page"}
+              {fr ? "Créer la page du blogue" : "Create blog page"}
             </button>
           )}
         </section>
