@@ -21,9 +21,12 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const next = sanitizeNextPath((await searchParams).next);
 
   return (
+    // On phones the form comes first, the 10 % panel under it (owner, 2026-11-30); side by side on large screens.
     <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 px-4 py-16 lg:grid-cols-[1fr_1.1fr]">
-      <SignupPromoPanel />
-      <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+      <div className="order-2 lg:order-1">
+        <SignupPromoPanel />
+      </div>
+      <div className="order-1 rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)] lg:order-2">
         <h1 className="text-2xl font-bold text-foreground"><LocalText fr="Commencez avec TAKATAK" en="Start with TAKATAK" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           <LocalText

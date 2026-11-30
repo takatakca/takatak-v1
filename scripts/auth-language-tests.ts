@@ -77,8 +77,23 @@ check("sign-in error messages are shown in French, with the support reference ke
   assert.equal((read("src/components/auth/otp-form.tsx").match(/\{fr \? authMessageFr\(error\) : error\}/g) ?? []).length, 2);
 });
 
-check("an explicit ?lang= sets the server language on the sign-in pages", () => {
-  assert.match(read("src/proxy.ts"), /const LANGUAGE_FROM_ADDRESS = new Set\(\["\/", "\/login", "\/register", "\/otp"\]\)/);
+check("the sign-in pages are written in the site language on the server (French first)", () => {
+  assert.match(read("src/proxy.ts"), /serverLanguage\(request\.nextUrl\.searchParams\.get\("lang"\), request\.cookies\.get\(LANGUAGE_COOKIE\)\?\.value\)/);
+});
+
+check("on phones the sign-up form comes before the 10 % panel (owner, 2026-11-30)", () => {
+  const register = read("src/app/(website)/register/page.tsx");
+  assert.match(register, /<div className="order-2 lg:order-1">\s*<SignupPromoPanel \/>/);
+  assert.match(register, /className="order-1 rounded-2xl[^"]*lg:order-2"/);
+});
+
+check("a new account's dashboard opens in the language used on the site, French by default", () => {
+  const sync = read("src/lib/auth/profile-sync.ts");
+  assert.match(sync, /language: await siteLanguageForNewProfile\(\),/);
+  assert.match(sync, /return homeLanguage\(\(await cookies\(\)\)\.get\(LANGUAGE_COOKIE\)\?\.value\);/);
+  assert.match(sync, /\/\/ Outside a web request \(scripts, jobs\): French first\.\s*return 'fr';/);
+  // Only at creation: an existing account keeps the language chosen in Préférences.
+  assert.equal((sync.match(/siteLanguageForNewProfile\(\)/g) ?? []).length, 2);
 });
 
 console.log(`\n${passed} sign-in language checks passed`);

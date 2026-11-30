@@ -12,6 +12,7 @@ import {
 import {
   detectLanguage,
   isLanguage,
+  STORAGE_KEY,
   storeLanguage,
   translate,
   pick,
@@ -30,8 +31,9 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: Language }) {
-  // The homepage's explicit URL locale must match its server-rendered HTML.
-  const [lang, setLangState] = useState<Language>(initialLanguage ?? "en");
+  // The language the server wrote the page in (French unless the address or
+  // the visitor's earlier choice says English), so the first render matches.
+  const [lang, setLangState] = useState<Language>(initialLanguage ?? "fr");
 
   useEffect(() => {
     if (initialLanguage) return;
@@ -42,12 +44,22 @@ export function LanguageProvider({ children, initialLanguage }: { children: Reac
   useEffect(() => {
     if (!initialLanguage) return;
     setLangState(initialLanguage);
-    // The homepage gets its language from the address (?lang=fr): remember it, so the next pages open in it too.
     try {
       const fromUrl = new URL(window.location.href).searchParams.get("lang");
-      if (isLanguage(fromUrl)) storeLanguage(fromUrl);
+      // A language in the address (?lang=fr): remember it, so the next pages open in it too.
+      if (isLanguage(fromUrl)) {
+        storeLanguage(fromUrl);
+        return;
+      }
+      // A choice saved in this browser before the server could read it (no
+      // cookie yet): keep honouring it, and let the server know from now on.
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (isLanguage(stored)) {
+        storeLanguage(stored);
+        if (stored !== initialLanguage) setLangState(stored);
+      }
     } catch {
-      /* malformed URL: nothing to remember */
+      /* malformed URL or storage unavailable: keep the server's language */
     }
   }, [initialLanguage]);
 
@@ -59,8 +71,10 @@ export function LanguageProvider({ children, initialLanguage }: { children: Reac
     setLangState(next);
     storeLanguage(next);
     if (window.location.pathname === "/") {
+      // French lives at "/", English at "/?lang=en".
       const url = new URL(window.location.href);
-      url.searchParams.set("lang", next);
+      if (next === "en") url.searchParams.set("lang", "en");
+      else url.searchParams.delete("lang");
       window.history.replaceState(null, "", url);
     }
   }, []);

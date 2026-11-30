@@ -3,15 +3,16 @@ import type { Metadata } from "next";
 export type HomeLanguage = "en" | "fr";
 export const HOME_LANGUAGE_HEADER = "x-takatak-home-language";
 
+/** The site language: French unless English is asked for (owner's decision, 2026-11-30). */
 export function homeLanguage(value: unknown): HomeLanguage {
-  return value === "fr" ? "fr" : "en";
+  return value === "en" ? "en" : "fr";
 }
 
+/** Cookie that remembers the language a visitor chose, so the server writes it. */
+export const LANGUAGE_COOKIE = "takatak_lang";
+
 /**
- * The homepage language the address asks for (?lang=fr or ?lang=en), or null.
- * Only an explicit choice locks the homepage language; without one, visitors get
- * their saved or browser language after loading, as on every other page, while
- * the server-rendered HTML for crawlers stays the English x-default.
+ * The language the address asks for (?lang=fr or ?lang=en), or null.
  */
 export function requestedHomeLanguage(value: string | null): HomeLanguage | null {
   return value === "fr" || value === "en" ? value : null;
@@ -28,14 +29,24 @@ export const HOME_SEO = {
   },
 } as const;
 
+/**
+ * The language the server writes a page in (owner's decision, 2026-11-30:
+ * French first, before any JavaScript): the address's ?lang= first, then the
+ * language the visitor chose before (cookie), otherwise French.
+ */
+export function serverLanguage(query: string | null, cookie: string | null | undefined): HomeLanguage {
+  return requestedHomeLanguage(query) ?? requestedHomeLanguage(cookie ?? null) ?? "fr";
+}
+
+/** French at "/" (the default), English at "/?lang=en". */
 export function homeLanguageAlternates(origin: string) {
   const base = origin.replace(/\/+$/, "");
-  return { "en-CA": `${base}/`, "fr-CA": `${base}/?lang=fr`, "x-default": `${base}/` };
+  return { "fr-CA": `${base}/`, "en-CA": `${base}/?lang=en`, "x-default": `${base}/` };
 }
 
 export function homeMetadata(lang: HomeLanguage, origin: string): Metadata {
   const copy = HOME_SEO[lang];
-  const canonical = lang === "fr" ? "/?lang=fr" : "/";
+  const canonical = lang === "en" ? "/?lang=en" : "/";
   return {
     title: { absolute: copy.title },
     description: copy.description,

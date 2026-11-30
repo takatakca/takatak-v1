@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { httpsRedirectTarget } from "../src/lib/security/https-redirect";
 import { websiteStructuredData } from "../src/lib/website/structured-data";
-import { HOME_SEO, homeLanguage, homeMetadata, requestedHomeLanguage } from "../src/lib/website/home-seo";
+import { HOME_SEO, LANGUAGE_COOKIE, homeLanguage, homeMetadata, requestedHomeLanguage, serverLanguage } from "../src/lib/website/home-seo";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LanguageProvider, useLanguage } from "../src/lib/website/use-language";
@@ -110,14 +110,16 @@ check("homepage title fits search results (≤ 65 characters)", () => {
     assert.ok(copy.description.length >= 140 && copy.description.length <= 165, `${copy.description.length} characters`);
   }
   const layout = readFileSync(`${WEBSITE}/layout.tsx`, "utf8");
-  const fallback = layout.match(/default: "([^"]+)"/)?.[1];
-  assert.ok(fallback && fallback.length <= 65);
+  // The site's default title and description are the French ones (French first).
+  assert.match(layout, /default: HOME_SEO\.fr\.title,/);
+  assert.match(layout, /description: HOME_SEO\.fr\.description,/);
 });
 
 check("every indexable page declares its canonical URL", () => {
   for (const [route, file] of Object.entries(STATIC_PAGES)) {
     if (route === "/") {
-      assert.equal(homeMetadata("en", "https://takatak.ca").alternates?.canonical, "/");
+      assert.equal(homeMetadata("fr", "https://takatak.ca").alternates?.canonical, "/");
+      assert.equal(homeMetadata("en", "https://takatak.ca").alternates?.canonical, "/?lang=en");
       continue;
     }
     const source = readFileSync(`${WEBSITE}/${file}`, "utf8");
@@ -186,7 +188,7 @@ check("language URLs have reciprocal alternates, canonical and localized sharing
   for (const lang of ["en", "fr"] as const) {
     const metadata = homeMetadata(lang, "https://takatak.ca/");
     assert.deepEqual(metadata.alternates?.languages, {
-      "en-CA": "https://takatak.ca/", "fr-CA": "https://takatak.ca/?lang=fr", "x-default": "https://takatak.ca/",
+      "fr-CA": "https://takatak.ca/", "en-CA": "https://takatak.ca/?lang=en", "x-default": "https://takatak.ca/",
     });
     assert.equal(metadata.description, HOME_SEO[lang].description);
     assert.equal(metadata.openGraph?.description, metadata.description);
@@ -195,29 +197,42 @@ check("language URLs have reciprocal alternates, canonical and localized sharing
     const page = data["@graph"].find((node: { "@type": string }) => node["@type"] === "WebPage");
     assert.equal(page.inLanguage, `${lang}-CA`);
     assert.equal(page.description, metadata.description);
-    assert.equal(page.url, lang === "fr" ? "https://takatak.ca/?lang=fr" : "https://takatak.ca/");
+    assert.equal(page.url, lang === "en" ? "https://takatak.ca/?lang=en" : "https://takatak.ca/");
     assert.equal(page.about["@id"], "https://takatak.ca/#organization");
   }
-  assert.equal(homeLanguage(["fr", "en"]), "en");
-  assert.equal(homeLanguage("<script>"), "en");
+  assert.equal(homeLanguage(["fr", "en"]), "fr");
+  assert.equal(homeLanguage("<script>"), "fr");
+  assert.equal(homeLanguage(null), "fr", "French first");
+  assert.equal(homeLanguage("en"), "en");
 });
 
-check("only an explicit ?lang= locks the homepage language; otherwise the visitor's language applies", () => {
+check("the server writes every site page in French unless the address or the visitor's choice says English", () => {
   assert.equal(requestedHomeLanguage("fr"), "fr");
   assert.equal(requestedHomeLanguage("en"), "en");
   assert.equal(requestedHomeLanguage(null), null);
   assert.equal(requestedHomeLanguage("FR"), null);
   assert.equal(requestedHomeLanguage("<script>"), null);
+  assert.equal(serverLanguage(null, null), "fr", "no choice: French");
+  assert.equal(serverLanguage("en", null), "en", "?lang=en");
+  assert.equal(serverLanguage(null, "en"), "en", "the visitor chose English before");
+  assert.equal(serverLanguage("fr", "en"), "fr", "the address wins over the remembered choice");
+  assert.equal(serverLanguage("<script>", "<script>"), "fr");
   const proxy = readFileSync("src/proxy.ts", "utf8");
-  assert.match(proxy, /requestedHomeLanguage\(request\.nextUrl\.searchParams\.get\("lang"\)\)/);
-  assert.match(proxy, /const LANGUAGE_FROM_ADDRESS = new Set\(\["\/", "\/login", "\/register", "\/otp"\]\)/, "sign-in pages honour ?lang= on the server");
-  assert.match(proxy, /if \(requestedLanguage\) headers\.set\(HOME_LANGUAGE_HEADER, requestedLanguage\)/);
-  // Without a server language the provider starts in English (the HTML crawlers see) and then detects the visitor's.
+  assert.match(proxy, /serverLanguage\(request\.nextUrl\.searchParams\.get\("lang"\), request\.cookies\.get\(LANGUAGE_COOKIE\)\?\.value\)/);
+  assert.match(proxy, /return !pathname\.startsWith\("\/api\/"\) && pathname !== "\/api" && !pathname\.startsWith\("\/dashboard"\);/, "every site page, not the API or the dashboard");
+  assert.doesNotMatch(proxy, /LANGUAGE_FROM_ADDRESS/);
+  assert.match(readFileSync(`${WEBSITE}/layout.tsx`, "utf8"), /initialLanguage=\{homeLanguage\(homeLocale\)\}/);
+  // Without a server language the provider starts in French.
   function Probe() {
     const { lang } = useLanguage();
     return createElement("p", null, lang);
   }
-  assert.equal(renderToStaticMarkup(createElement(LanguageProvider, { children: createElement(Probe) })), "<p>en</p>");
+  assert.equal(renderToStaticMarkup(createElement(LanguageProvider, { children: createElement(Probe) })), "<p>fr</p>");
+  // A language chosen in the browser is remembered for the server (cookie), and the browser's own language no longer switches the site to English.
+  const i18n = readFileSync("src/lib/website/i18n.ts", "utf8");
+  assert.match(i18n, /document\.cookie = `takatak_lang=\$\{lang\}; Path=\/; Max-Age=31536000; SameSite=Lax\$\{secure\}`/);
+  assert.equal(LANGUAGE_COOKIE, "takatak_lang");
+  assert.doesNotMatch(i18n, /navigator\.language/);
 });
 
 check("French and English content render correctly before JavaScript runs", () => {

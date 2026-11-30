@@ -194,6 +194,15 @@ check("the domain search speaks French to French visitors, same prices", () => {
   assert.match(words, /const next = `\$\{\/\^\\s\*\/\.exec\(text\)/, "spacing around a word is kept");
 });
 
+check("a domain search that fails is tried again once by itself", () => {
+  const dac = read("src/components/website/domain/upmind-dac.tsx");
+  assert.match(dac, /useEffect\(\(\) => retryFailedSearchOnce\(hostRef\.current\), \[lang\]\);/);
+  assert.match(dac, /const SEARCH_FAILED = \/An error occurred while fetching the domain availability\\\.\|La disponibilité du domaine n’a pas pu être vérifiée\//);
+  assert.match(dac, /if \(retried \|\| !SEARCH_FAILED\.test\(root\.textContent \?\? ""\)\) return;/, "only after the error message");
+  assert.match(dac, /retried = true;\s*retryTimer = window\.setTimeout\(\(\) => button\.click\(\), RETRY_DELAY_MS\);/, "once, never in a loop");
+  assert.ok(frenchDacText("An error occurred while fetching the domain availability.")?.startsWith("La disponibilité du domaine n’a pas pu être vérifiée"), "the French message is the one watched");
+});
+
 check("the daily check flags a plan card text changed in the billing catalog", () => {
   const texts = Object.fromEntries(UPMIND_HOSTING_PLANS.map((plan) => [plan.id, UPMIND_PLAN_COPY[plan.id].source]));
   assert.ok(compareCardText(texts).every((row) => row.ok));

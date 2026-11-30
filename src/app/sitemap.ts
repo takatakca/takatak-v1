@@ -49,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
 
     {
-      url: `${baseUrl}/?lang=fr`,
+      url: `${baseUrl}/?lang=en`,
       alternates: { languages: homeLanguageAlternates(baseUrl) },
       changeFrequency: "weekly" as const,
       priority: 1,
