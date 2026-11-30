@@ -1,6 +1,8 @@
 import { WebsitesManager } from "@/components/web-hosting/websites-manager";
 import { normalizeSiteDomain } from "@/lib/analytics/parse";
 import { getPrisma } from "@/lib/db/prisma";
+import { monitoringWorkspaceEntitled, snapshotState } from "@/lib/monitoring/policy";
+import { getMonitoringDashboard } from "@/lib/monitoring/store";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
@@ -10,9 +12,12 @@ export const dynamic = "force-dynamic";
 
 export default async function WebsitesPage() {
   const { access } = await getServerAccessContext();
-  const [domains, hosting] = await Promise.all([
+  const [domains, hosting, monitoring] = await Promise.all([
     getDomainAssetsData(access),
     getHostingServicesData(access),
+    access.mode === "client_scoped" && hasEffectivePermission(access, "view_dashboard")
+      ? getMonitoringDashboard(access.activeClientId)
+      : null,
   ]);
   const liveDomains = domains.domains.filter((domain) => domain.registrar !== "internal_demo");
   const hosts = liveDomains.flatMap((domain) => normalizeSiteDomain(domain.domainName) ?? []);
@@ -57,6 +62,15 @@ export default async function WebsitesPage() {
     }
   }
 
+  const monitoringByDomain = access.mode === "client_scoped" && monitoring
+    ? Object.fromEntries(monitoring.rows.map((row) => [
+        row.id,
+        monitoringWorkspaceEntitled(access.activeClientId, row.billing, monitoring.now)
+          ? snapshotState(row.snapshot, monitoring.now)
+          : "inactive" as const,
+      ] as const))
+    : {};
+
   return (
     <WebsitesManager
       domains={liveDomains}
@@ -64,6 +78,8 @@ export default async function WebsitesPage() {
       sourceLabel={domains.sourceLabel}
       trafficByHost={trafficByHost}
       trafficUnavailable={trafficUnavailable}
+      monitoringByDomain={monitoringByDomain}
+      monitoringUnavailable={monitoring?.unavailable ?? false}
     />
   );
 }
