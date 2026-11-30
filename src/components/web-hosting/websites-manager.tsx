@@ -3,15 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Clock3,
   Eye,
   MoreHorizontal,
   Settings,
-  TrendingDown,
-  Users,
 } from "lucide-react";
-import { DonutChart, Sparkline } from "@/components/dashboard/home/charts";
-import { formatCompactNumber } from "@/components/dashboard/home/format";
 import {
   Field,
   PagePager,
@@ -32,7 +27,6 @@ import type { DomainSummary, HostingServiceSummary } from "@/lib/web-hosting/typ
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 const WEBSITE_TABS = ["Overview", "Edit Details", "SEO Settings", "Integrations", "Security"];
-const RANGES = ["7D", "30D", "3M", "6M", "1Y"] as const;
 
 type MonitoringState = ReturnType<typeof snapshotState> | "inactive";
 
@@ -51,6 +45,8 @@ export function WebsitesManager({
   sourceLabel,
   trafficByHost,
   trafficUnavailable,
+  topPages,
+  topSources,
   monitoringByDomain,
   monitoringUnavailable,
 }: {
@@ -59,6 +55,8 @@ export function WebsitesManager({
   sourceLabel: string;
   trafficByHost: Record<string, number>;
   trafficUnavailable: boolean;
+  topPages: Array<{ label: string; count: number }>;
+  topSources: Array<{ label: string | null; count: number }>;
   monitoringByDomain: Partial<Record<string, MonitoringState>>;
   monitoringUnavailable: boolean;
 }) {
@@ -69,7 +67,6 @@ export function WebsitesManager({
   const [pageSize, setPageSize] = useState(5);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState(WEBSITE_TABS[1]);
-  const [range, setRange] = useState<(typeof RANGES)[number]>("30D");
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -93,12 +90,14 @@ export function WebsitesManager({
   const selectedHosting = selected ? hostingForDomain(selected, hosting) : undefined;
   const selectedStatus = selected ? displayWebsiteStatus(selected, selectedHosting) : null;
 
-  const performance = [
-    { label: "Total Sessions", icon: Users, color: "#3b82f6" },
-    { label: "Page Views", icon: Eye, color: "#8b5cf6" },
-    { label: "Avg. Session Duration", icon: Clock3, color: "#22c55e" },
-    { label: "Bounce Rate", icon: TrendingDown, color: "#f97316" },
-  ];
+  const numberFormat = new Intl.NumberFormat(fr ? "fr-CA" : "en-CA");
+  const collectedHosts = Object.values(trafficByHost);
+  const totalPageviews = collectedHosts.length
+    ? collectedHosts.reduce((sum, count) => sum + count, 0)
+    : null;
+  const trafficMessage = trafficUnavailable
+    ? (fr ? "Les statistiques sont temporairement indisponibles." : "Analytics is temporarily unavailable.")
+    : (fr ? "Aucune page vue enregistrée sur cette période." : "No page views recorded for this period.");
 
   return (
     <div className={selected ? "lg:pr-[420px]" : undefined}>
@@ -184,7 +183,7 @@ export function WebsitesManager({
                             <span title={trafficUnavailable ? (fr ? "Statistiques indisponibles" : "Analytics unavailable") : undefined}>—</span>
                           ) : (
                             <span className="font-medium text-slate-800">
-                              {new Intl.NumberFormat(fr ? "fr-CA" : "en-CA").format(pageviews)} {fr ? "pages vues" : "page views"}
+                              {numberFormat.format(pageviews)} {fr ? "pages vues" : "page views"}
                             </span>
                           )}
                         </td>
@@ -256,55 +255,45 @@ export function WebsitesManager({
           />
         </article>
 
-        <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+        <article className="rounded-2xl bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-slate-900">{fr ? "Performance du site" : "Website Performance"}</h3>
-            <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
-              {RANGES.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setRange(item)}
-                  className={`rounded-md px-3 py-1.5 ${
-                    range === item ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              {fr ? "Trafic des sites sur 30 jours" : "Website traffic over 30 days"}
+            </h3>
+            <Link href="/dashboard/growth/analytics" className="text-sm font-medium text-blue-700 hover:underline">
+              {fr ? "Ouvrir les statistiques" : "Open analytics"}
+            </Link>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {performance.map((metric) => {
-              const Icon = metric.icon;
-              return (
-                <article key={metric.label} className="rounded-xl border border-slate-100 p-4">
-                  <div className="flex items-start justify-between">
-                    <p className="text-sm text-slate-500">{metric.label}</p>
-                    <Icon className="h-4 w-4 text-slate-300" />
-                  </div>
-                  <p className="mt-2 text-2xl font-semibold text-slate-900">—</p>
-                  <Sparkline values={[]} color={metric.color} />
-                  <p className="text-[11px] text-slate-400">{fr ? "Les statistiques du site ne sont pas branchées" : "Website analytics is not connected"}</p>
-                </article>
-              );
-            })}
+          {totalPageviews === null ? (
+            <p className="mt-3 text-sm text-slate-600">{trafficMessage}</p>
+          ) : (
+            <p className="mt-3 text-lg font-semibold text-slate-900">
+              {numberFormat.format(totalPageviews)} {fr ? "pages vues" : "page views"}
+            </p>
+          )}
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            {[
+              { title: fr ? "Pages les plus vues" : "Most viewed pages", rows: topPages },
+              { title: fr ? "Principales sources de trafic" : "Top traffic sources", rows: topSources },
+            ].map(({ title, rows }) => (
+              <section key={title}>
+                <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
+                {rows.length ? (
+                  <ul className="mt-2 divide-y divide-slate-100 text-sm text-slate-700">
+                    {rows.map((row) => (
+                      <li key={JSON.stringify(row.label)} className="flex items-start justify-between gap-3 py-2">
+                        <span className="min-w-0 break-all">{row.label ?? (fr ? "Accès direct ou source inconnue" : "Direct or unknown source")}</span>
+                        <span>{numberFormat.format(row.count)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-sm text-slate-600">{trafficMessage}</p>
+                )}
+              </section>
+            ))}
           </div>
         </article>
-
-        <section className="grid gap-4 xl:grid-cols-2">
-          <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-            <h3 className="text-sm font-semibold text-slate-900">{fr ? "Sources de trafic" : "Traffic Sources"}</h3>
-            <div className="mt-4 flex items-center gap-4">
-              <DonutChart slices={[]} totalLabel={formatCompactNumber(null)} />
-              <p className="text-sm text-slate-400">{fr ? "Les sources de trafic apparaissent une fois les statistiques branchées." : "Traffic sources appear when analytics is connected."}</p>
-            </div>
-          </article>
-          <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-            <h3 className="text-sm font-semibold text-slate-900">{fr ? "Pages principales" : "Top Pages"}</h3>
-            <p className="mt-4 text-sm text-slate-400">{fr ? "Les pages principales apparaissent une fois les statistiques branchées." : "Top pages appear when analytics is connected."}</p>
-          </article>
-        </section>
 
         <p className="text-[11px] text-slate-400">{sourceLabel}</p>
       </div>
