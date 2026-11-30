@@ -8,6 +8,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { getPrisma } from "@/lib/db/prisma";
+import type { Prisma } from "@prisma/client";
 
 export const PHONE2_SECRET_HEADER = "x-phone2-webhook-secret";
 
@@ -231,7 +232,7 @@ export async function storePhone2Event(
       provider: "internal",
       eventType: typeKey,
       status: "received",
-      payload,
+      payload: payload as Prisma.InputJsonValue,
     },
   });
   return { recorded: true, duplicate: false };
