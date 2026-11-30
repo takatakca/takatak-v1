@@ -231,6 +231,7 @@ export const MODULE_ACCESS: Record<
   "/dashboard/contributions": "approve_content",
   "/dashboard/integrations": "manage_integrations",
   "/dashboard/jobs": "manage_jobs",
+  "/dashboard/files": "view_dashboard",
   "/dashboard/activity": "view_activity_log",
   "/dashboard/team": "view_team",
   "/dashboard/users": "view_team",
