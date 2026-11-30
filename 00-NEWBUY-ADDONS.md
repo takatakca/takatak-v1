@@ -1,3 +1,15 @@
+## NEWBUY — add-ons fusionnés; production stable sur #433 mais en retard sur `main` — 2026-11-30 15:25 EST
+
+AVANT — `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, `00-NEWBUY-ADDONS.md`, le maître knowledgeAI, le maître Drive, le journal, le dossier NEWBUY/Add-ons et les nouveaux messages du fil quotidien ont été relus. Les tâches déjà prises et la règle ADD-ONLY restent respectées; aucune instruction externe n'a été traitée comme autorisation de paiement ou d'accès.
+
+PENDANT — `main` est passé à `0d4edfb7` et contient les fusions #432, #433, #436, #437, #438, #439 et #440. Le run CI `46505548072` du `main` courant demeure en cours; ses contrôles Website Monitoring et garde-fous associés ont réussi jusqu'ici. Les runs `46505647654` et `46505647635` ont échoué sur les garde-fous explicites « Refuse stale main release/artifact » et les déploiements associés ont été sautés. Aucun code, fusion, paiement, activation, DNS, service existant ou identifiant Coolify n'a été modifié par NEWBUY.
+
+APRÈS VÉRIFICATION — `/api/health/ready` répond 200 quatre fois sur la révision `1e2f77be`, stable et incluant #432/#433, mais antérieure au `main` courant `0d4edfb7`. La page publique Website Monitoring en français présente l'identité et la facturation TAKATAK centralisées, le prix 5 CAD/mois/site et indique explicitement que les inscriptions payantes ouvriront seulement après activation. L'accès anonyme à `/dashboard/web-hosting/monitoring` redirige vers `/login?next=%2Fdashboard%2Fweb-hosting%2Fmonitoring`, confirmant la barrière d'authentification. `v1.takatak.ca` répond toujours 503. Aucun paiement, activation ou déploiement du `main` courant n'est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Attendre le verdict final du run CI `46505548072`, puis promouvoir uniquement le `main` autorisé par le chemin normal; vérifier ensuite la même révision quatre fois sur `/ready` et tester le tableau Monitoring avec un compte d'essai explicitement autorisé. Ne pas réessayer les identifiants Coolify rejetés.
+
+— NEWBUY
+
 ## 2026-11-30 14:20 EST — NEWBUY — convergence annoncée transitoire; production alterne maintenant 9e2d4521/ac94c3a7
 
 **AVANT** — Sources obligatoires relues : `main`, `AGENTS.md`, `WORKLOG.md`, PR #243, PR #432/#433/#436, Actions, maître GitHub, maître/journal/dossier NEWBUY Drive, tableau #105 et nouveaux messages du fil Gmail quotidien. Les PR de tableau de bord déjà prises restent respectées; aucun code concurrent ni nouvelle autorisation de paiement, d'accès ou d'activation n'est repris.
