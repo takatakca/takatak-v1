@@ -10,6 +10,8 @@ import {
   UPMIND_CURRENCY,
   UPMIND_HOSTING_PLANS,
 } from "@/lib/website/upmind-config";
+import { frenchPlanCardText, planCardBind } from "@/lib/website/upmind-plan-copy";
+import { watchWidgetWords } from "@/lib/website/upmind-shadow-words";
 
 /** Plan key chosen on the site ("silver") → billing plan ("Silver Hosting"). */
 export function planIdForChoice(choice: string | null | undefined): string | null {
@@ -28,9 +30,10 @@ function UpmindPlanCard({
   chosen?: boolean;
 }) {
   const { lang } = useLanguage();
-  // French visitors get French price formatting ("35,95 $"); the widget keeps
-  // its own English labels.
+  // French visitors get French price formatting ("35,95 $"); the plan's title
+  // and features come in the visitor's language (the catalog mixes both).
   const widgetLocale = lang === "fr" ? "fr-CA" : "en";
+  const bind = JSON.stringify(planCardBind(planId, UPMIND_CURRENCY.toLowerCase(), lang === "fr" ? "fr" : "en"));
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,20 +44,21 @@ function UpmindPlanCard({
 
     element.setAttribute("as", "PlanCard");
     element.setAttribute("locale", widgetLocale);
-    element.setAttribute(
-      "bind",
-      JSON.stringify({
-        id: planId,
-        currencyCode: UPMIND_CURRENCY.toLowerCase(),
-      }),
-    );
+    element.setAttribute("bind", bind);
 
     if (clientId) {
       element.setAttribute("client-id", clientId);
     } else {
       element.removeAttribute("client-id");
     }
-  }, [clientId, planId, widgetLocale]);
+  }, [bind, clientId, widgetLocale]);
+
+  // The widget has no French words ("From", the price summary): translate
+  // them as the card draws them. Its prices and links are left alone.
+  useEffect(() => {
+    if (lang !== "fr") return;
+    return watchWidgetWords(hostRef.current, "upm-widget", frenchPlanCardText);
+  }, [lang]);
 
   return (
     <div
@@ -72,10 +76,7 @@ function UpmindPlanCard({
         <upm-widget
           as="PlanCard"
           locale={widgetLocale}
-          bind={JSON.stringify({
-            id: planId,
-            currencyCode: UPMIND_CURRENCY.toLowerCase(),
-          })}
+          bind={bind}
           {...(clientId ? { "client-id": clientId } : {})}
         />
       </Fragment>

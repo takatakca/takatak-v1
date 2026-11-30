@@ -4,6 +4,7 @@
 
 import { pricing } from "./pricing";
 import { UPMIND_HOSTING_PLANS } from "./upmind-config";
+import { UPMIND_PLAN_COPY } from "./upmind-plan-copy";
 
 /** Domain products of the billing catalog for the extensions the site sells. */
 export const UPMIND_DOMAIN_PRODUCTS = [
@@ -56,6 +57,28 @@ export function comparePrices(
       ...expected,
       catalogPrice,
       ok: catalogPrice !== null && Math.round(catalogPrice * 100) === Math.round(expected.sitePrice * 100),
+    };
+  });
+}
+
+export type CardTextFinding = { label: string; productId: string; ok: boolean };
+
+const sameText = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+
+/**
+ * The plan cards on /checkout show each plan's features in French and English,
+ * translated from the catalog's card text. When that text changes in the
+ * billing admin, the site translation must change too: a missing or different
+ * text is a finding.
+ */
+export function compareCardText(catalog: Record<string, string | null>): CardTextFinding[] {
+  return UPMIND_HOSTING_PLANS.map((plan) => {
+    const source = UPMIND_PLAN_COPY[plan.id]?.source;
+    const found = catalog[plan.id];
+    return {
+      label: plan.name,
+      productId: plan.id,
+      ok: typeof source === "string" && typeof found === "string" && sameText(source, found),
     };
   });
 }
