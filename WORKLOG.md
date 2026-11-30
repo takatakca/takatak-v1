@@ -678,3 +678,5 @@ Registre demandé par Irqc le 2026-10-31 ~03:12, gelé à aujourd'hui et livré.
 - Critères proof-of-done par magasin définis dans le registre.
 
 — TWILO
+
+2026-11-30 | Codex | codex/dashboard-live-data → PR #432 | CI relancée sur main actuel | Mode démo verrouillé, accueil filtré et accès aux photos Google Business | Vérifier la révision servie et les parcours authentifiés. Trafic web en PR #433.

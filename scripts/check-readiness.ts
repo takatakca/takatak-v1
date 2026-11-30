@@ -3,7 +3,6 @@ const bool = (v: string | undefined) => v !== undefined && v !== "";
 
 const supabase = bool(process.env.NEXT_PUBLIC_SUPABASE_URL) && bool(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 const database = bool(process.env.DATABASE_URL);
-const prodFoundationFlag = process.env.TAKATAK_FOUNDATION_MODE_ENABLED === "true";
 const seedOverride = process.env.ALLOW_FOUNDATION_SEED === "true";
 const healthDetails = process.env.HEALTH_DETAILS_ENABLED === "true";
 
@@ -11,7 +10,6 @@ console.log("TAKATAK V1 readiness (booleans only — never values)");
 console.log("---------------------------------------------------");
 console.log("Supabase auth configured:      ", supabase);
 console.log("Database configured:           ", database);
-console.log("Prod foundation override:      ", prodFoundationFlag, prodFoundationFlag ? " ⚠ unsafe for public production" : "");
 console.log("Foundation seed override:      ", seedOverride, seedOverride ? " ⚠ never on customer DB" : "");
 console.log("Health details exposed:        ", healthDetails);
 console.log("");

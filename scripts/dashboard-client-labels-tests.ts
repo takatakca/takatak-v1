@@ -117,7 +117,9 @@ for (const match of homeData.matchAll(/(?:label|detail): "([^"]+)"/g)) {
 }
 assert.equal(homeText("Total Reach", "fr"), "Portée totale");
 // Real workspaces never see sample (internal_mock) social analytics rows.
-assert.match(readFileSync(join(ROOT, "src/lib/social/social-data.ts"), "utf8"), /scope\.allowMockFallback \? \{\} : \{ source: \{ not: "internal_mock" as const \} \}/);
+assert.match(readFileSync(join(ROOT, "src/lib/security/data-scope.ts"), "utf8"), /scope\.allowMockFallback \? \{\} : \{ source: \{ not: "internal_mock" as const \} \}/);
+assert.match(readFileSync(join(ROOT, "src/lib/social/social-data.ts"), "utf8"), /const analyticsWhere = socialAnalyticsWhere\(scope\)/);
+assert.equal([...homeData.matchAll(/prisma\.socialAnalyticsDaily\.(?:aggregate|findMany)\(\{\s*where: \{ \.\.\.socialWhere,/g)].length, 3);
 // Seed report templates ("… Foundation") stay in the local demo.
 assert.match(readFileSync(join(ROOT, "src/lib/reports/reporting-data.ts"), "utf8"), /scope\.allowMockFallback \? all : all\.filter\(\(t\) => !isSeedTemplate\(t\)\)/);
 // One-click FR / EN switch: only "en" or "fr", only the caller's own profile.
