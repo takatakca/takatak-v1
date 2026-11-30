@@ -175,6 +175,13 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.match(planningView, /heatFromScore\(data\.bestTimes\.scores/);
 }
 
+// Growth plans: draft prices and the developer note are never shown to a client.
+{
+  const pricing = readFileSync(join(ROOT, "src/app/dashboard/growth/pricing/page.tsx"), "utf8");
+  assert.match(pricing, /if \(!exempt && !growthBillingEnabled\(\) && access\.mode !== "platform_admin" && active\.length === 0\) \{\s*return \(\s*<ModulePlaceholder/);
+  assert.ok(pricing.indexOf("<ModulePlaceholder") < pricing.indexOf("Prices are draft values"), "clients leave before the staff note");
+}
+
 // The "done by the team" box speaks the account's language only, never both at once.
 {
   assert.equal(inLanguage("Mise en service · Setup timeline", "fr"), "Mise en service");
