@@ -5,6 +5,7 @@ import "server-only";
 import { NextResponse } from 'next/server';
 import type { Actor } from './activity';
 import { getFoodHubAccess } from './access';
+import { FoodHubDatabaseUnavailableError } from './db';
 import { fail } from './http';
 import { can, type Permission } from './session';
 import type { Role } from './types';
@@ -31,6 +32,7 @@ export function withPerm<C = unknown>(perm: Permission, handler: (req: Request, 
       if (!can(access.actor.role, perm)) return fail(`Your role (${access.actor.role}) cannot do this.`, 403);
       return await handler(req, ctx, access.actor);
     } catch (error) {
+      if (error instanceof FoodHubDatabaseUnavailableError) return fail(error.message, 503);
       console.error('[food-hub] request error:', error instanceof Error ? error.message : error);
       return fail(error instanceof Error ? error.message : String(error), 500);
     }
