@@ -10,7 +10,7 @@ import { aiCreditsCheckoutEnabled } from "@/lib/billing/ai-credits/stripe";
 import { getPrisma } from "@/lib/db/prisma";
 import { AI_CREDIT_ACTIONS } from "@/lib/growth/ai-engine";
 
-import { TAKBOT_ENGINES, routeTakbotRequest, takbotEngine } from "./catalog";
+import { TAKBOT_ENGINES, pausedEngines, routeTakbotRequest, takbotEngine } from "./catalog";
 import { relayPrompt, type RelayResult, type RelayUsage } from "./relay";
 import { TRIAL_GRANT_PREFIX, readTrialConfig, routeForWorkspace, trialEngineKey, trialGrantKey } from "./trial";
 
@@ -41,8 +41,10 @@ export async function connectedEngines(now = Date.now()): Promise<Set<string>> {
   } catch {
     /* no database: environment keys only */
   }
+  const paused = pausedEngines();
   const keys = new Set(
     TAKBOT_ENGINES.filter((e) => {
+      if (paused.has(e.key)) return false;
       const entry = providerEntry(e.key);
       return saved.has(e.key) || Boolean(entry && process.env[entry.env]?.trim());
     }).map((e) => e.key),

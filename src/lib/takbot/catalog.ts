@@ -107,6 +107,21 @@ export const TAKBOT_ENGINES: readonly TakbotEngine[] = AI_PROVIDERS.filter((p) =
   };
 });
 
+/**
+ * Engines the operator has switched off with TAKBOT_PAUSED_ENGINES (comma-separated
+ * engine keys), for example a provider whose account is out of credit: its key stays
+ * saved, but no page, agent or automatic route offers it until it is removed from the
+ * list. Unknown keys are ignored.
+ */
+export function pausedEngines(env: Record<string, string | undefined> = process.env): Set<string> {
+  return new Set(
+    (env.TAKBOT_PAUSED_ENGINES ?? "")
+      .split(",")
+      .map((key) => key.trim().toLowerCase())
+      .filter((key) => TAKBOT_ENGINES.some((engine) => engine.key === key)),
+  );
+}
+
 export function takbotMode(key: string): TakbotModeDef | null {
   return TAKBOT_MODES.find((m) => m.key === key) ?? null;
 }
