@@ -75,8 +75,11 @@ assert.ok(isDue(new Date("2026-12-01T12:00:00Z"), new Date("2026-12-01T12:00:00Z
 assert.ok(!isDue(new Date("2026-12-01T12:00:00Z"), new Date("2026-12-01T11:59:00Z")));
 assert.ok(!isDue(null, new Date()));
 const runner = readFileSync("src/lib/reports/build-monthly.ts", "utf8");
-assert.ok(runner.indexOf("updateMany") < runner.indexOf("buildMonthlyReportFor(prisma, { clientId: schedule.clientId"), "a schedule is claimed before it runs (no double build)");
-assert.match(runner, /where: \{ id: schedule\.id, nextRunAt: schedule\.nextRunAt, status: "active_internal" \}/);
+const scheduled = runner.slice(runner.indexOf("export async function runDueMonthlySchedules"));
+assert.match(scheduled, /const where = \{ id: schedule\.id, nextRunAt: dueAt, status: "active_internal" as const \}/);
+assert.match(scheduled, /prisma\.\$transaction\(async \(tx\) => \{[\s\S]*tx\.reportSchedule\.updateMany[\s\S]*writeMonthlyReport\(tx[\s\S]*deliverInDashboard\(tx/);
+assert.match(scheduled, /nextRunAt: nextMonthlyRun\(dueAt\)/, "a delayed schedule catches up one due month at a time");
+assert.match(scheduled, /catch \{[\s\S]*data: \{ updatedAt: now \}/, "failure changes retry order and preserves the due month");
 assert.doesNotMatch(runner, /sendEmail|resend|nodemailer|fetch\(/i, "the automatic report sends no email");
 const cron = readFileSync("src/app/api/cron/monthly-reports/route.ts", "utf8");
 assert.ok(cron.indexOf("cronAuthorized(") < cron.indexOf("runDueMonthlySchedules("), "the cron route checks the secret first");
