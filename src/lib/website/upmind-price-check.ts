@@ -36,14 +36,19 @@ export function sitePriceExpectations(): PriceExpectation[] {
     months: 1,
     sitePrice: plan.amount,
   }));
-  return hosting;
+  const domains = UPMIND_DOMAIN_PRODUCTS.map((product) => ({
+    label: `Domain .${product.tld}`,
+    productId: product.id,
+    months: 12,
+    sitePrice: pricing.domain.byTld[product.tld],
+  }));
+  return [...hosting, ...domains];
 }
 
 export type DomainFromFinding = { sitePrice: number; lowestPrice: number | null; lowestTld: string | null; ok: boolean };
 
 /**
- * The site shows one "from" price for domains; each extension's own price comes
- * live from the billing catalog in the domain search. The "from" price must be
+ * The site shows one "from" price for domains in most places. It must be
  * the lowest yearly registration price among the extensions the site sells.
  */
 export function compareDomainFrom(catalog: Record<string, CatalogPrice[] | null>, sitePrice: number = pricing.domain.register.amount): DomainFromFinding {

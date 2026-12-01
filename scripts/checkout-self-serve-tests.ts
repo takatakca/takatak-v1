@@ -108,7 +108,7 @@ check("site hosting prices are the billing prices (monthly, CAD)", () => {
 
 check("the price comparison catches a different, missing or matching price", () => {
   const expectations = sitePriceExpectations();
-  assert.equal(expectations.length, pricing.hosting.length);
+  assert.equal(expectations.length, pricing.hosting.length + UPMIND_DOMAIN_PRODUCTS.length);
   const portfolio = expectations[0];
   const bronze = expectations[1];
   const findings = comparePrices([portfolio, bronze], {
@@ -126,13 +126,15 @@ check("the price comparison catches a different, missing or matching price", () 
 check("the domain \"from\" price is the lowest yearly price of the billing catalog", () => {
   const yearly = (price: number) => [{ months: 12, price }];
   const [ca, com, net, org] = UPMIND_DOMAIN_PRODUCTS.map((row) => row.id);
-  const catalog = { [ca]: yearly(25.51), [com]: yearly(30.31), [net]: yearly(30.44), [org]: yearly(26.88) };
-  const ok = compareDomainFrom(catalog, 25.51);
+  const catalog = { [ca]: yearly(26.39), [com]: yearly(33.73), [net]: yearly(31.73), [org]: yearly(32.3) };
+  const ok = compareDomainFrom(catalog, 26.39);
   assert.equal(ok.ok, true);
   assert.equal(ok.lowestTld, "ca");
   assert.equal(compareDomainFrom(catalog, 19.99).ok, false, "a lower site price than any real price is caught");
-  assert.equal(compareDomainFrom({ ...catalog, [org]: null }, 25.51).ok, false, "a missing extension is caught");
-  assert.equal(pricing.domain.register.amount, 25.51, "the site shows the catalog's lowest price (.ca)");
+  assert.equal(compareDomainFrom({ ...catalog, [org]: null }, 26.39).ok, false, "a missing extension is caught");
+  assert.equal(pricing.domain.register.amount, 26.39, "the site shows the catalog's lowest price (.ca)");
+  const perTld = sitePriceExpectations().filter((row) => row.label.startsWith("Domain ."));
+  assert.ok(comparePrices(perTld, catalog).every((row) => row.ok), "every extension has its own site price");
 });
 
 check("hosting plan cards speak French to French visitors, with every feature readable", () => {
