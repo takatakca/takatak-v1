@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { Download, FolderOpen } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/saas/empty-state";
@@ -5,25 +6,44 @@ import { accountSay } from "@/lib/dashboard/account-language";
 import { getPrisma } from "@/lib/db/prisma";
 import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { isUuid } from "@/lib/validation/common";
 
 export const dynamic = "force-dynamic";
 
-export default async function FilesPage() {
-  const access = await requireWorkspacePermission("view_dashboard", "/dashboard/files");
-  const [say, restriction] = await Promise.all([accountSay(), loadBrandRestriction(access)]);
+const PAGE_SIZE = 50;
+
+async function loadFiles(where: Prisma.LeadAttachmentWhereInput, before: string | string[] | undefined) {
   const prisma = getPrisma();
-  const files = prisma
-    ? await prisma.leadAttachment.findMany({
-        where: {
-          clientId: access.activeClientId,
-          status: "quarantined",
-          lead: { clientId: access.activeClientId, ...businessBrandIdFilter(restriction) },
-        },
-        select: { id: true, leadId: true, originalName: true, sizeBytes: true, createdAt: true },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: 50,
-      }).catch(() => null)
+  if (!prisma) return null;
+
+  const anchor = typeof before === "string" && isUuid(before)
+    ? await prisma.leadAttachment.findFirst({ where: { ...where, id: before }, select: { id: true, createdAt: true } })
     : null;
+  const rows = await prisma.leadAttachment.findMany({
+    where: anchor ? {
+      ...where,
+      OR: [
+        { createdAt: { lt: anchor.createdAt } },
+        { createdAt: anchor.createdAt, id: { lt: anchor.id } },
+      ],
+    } : where,
+    select: { id: true, leadId: true, originalName: true, sizeBytes: true, createdAt: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: PAGE_SIZE + 1,
+  });
+  const files = rows.slice(0, PAGE_SIZE);
+  return { files, older: rows.length > PAGE_SIZE ? files.at(-1)?.id : undefined };
+}
+
+export default async function FilesPage({ searchParams }: { searchParams: Promise<{ before?: string | string[] }> }) {
+  const access = await requireWorkspacePermission("view_dashboard", "/dashboard/files");
+  const [say, restriction, { before }] = await Promise.all([accountSay(), loadBrandRestriction(access), searchParams]);
+  const page = await loadFiles({
+    clientId: access.activeClientId,
+    status: "quarantined",
+    lead: { clientId: access.activeClientId, ...businessBrandIdFilter(restriction) },
+  }, before).catch(() => null);
+  const files = page?.files;
   const dateFormat = new Intl.DateTimeFormat(say("fr-CA · en-CA"), {
     dateStyle: "medium",
     timeZone: "America/Toronto",
@@ -35,7 +55,7 @@ export default async function FilesPage() {
       <header>
         <h1 className="text-2xl font-bold text-slate-950">{say("Fichiers · Files")}</h1>
         <p className="mt-1 text-sm text-slate-600">
-          {say("Les 50 pièces jointes les plus récentes reçues avec les demandes de votre site. · The 50 most recent files attached to your website requests.")}
+          {say("Les pièces jointes des demandes de cet espace. · Attachments from requests in this workspace.")}
         </p>
       </header>
       {files?.length ? (
@@ -65,11 +85,17 @@ export default async function FilesPage() {
       ) : (
         <EmptyState
           icon={FolderOpen}
-          title={files === null ? say("Fichiers indisponibles · Files unavailable") : say("Aucun fichier reçu · No files received")}
-          description={files === null
+          title={page === null ? say("Fichiers indisponibles · Files unavailable") : say("Aucune pièce jointe sur cette page · No attachments on this page")}
+          description={page === null
             ? say("Réessayez dans quelques instants. · Try again in a moment.")
-            : say("Les pièces jointes reçues avec vos demandes apparaîtront ici. · Attachments sent with your website requests will appear here.")}
+            : say("Les fichiers reçus ou ajoutés aux demandes apparaissent ici. · Files received with or added to requests appear here.")}
         />
+      )}
+      {(before || page?.older) && (
+        <nav aria-label={say("Parcourir les pièces jointes · Browse attachments")} className="flex flex-wrap gap-4 text-sm font-medium text-blue-700">
+          {before && <Link href="/dashboard/files" className="hover:underline">{say("Pièces jointes récentes · Recent attachments")}</Link>}
+          {page?.older && <Link href={`/dashboard/files?before=${page.older}`} className="hover:underline">{say("Pièces jointes plus anciennes · Older attachments")}</Link>}
+        </nav>
       )}
     </section>
   );
