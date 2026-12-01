@@ -17,6 +17,28 @@ const menu: MasterMenu = {
   updatedAt: new Date().toISOString(),
 };
 
+describe('Food Hub persistence', () => {
+  it('requires configured storage before acknowledging production work', async () => {
+    const { getRepo } = await import('../../src/lib/food-hub/repo');
+    const { background } = await import('../../src/lib/food-hub/webhook-utils');
+    const names = ['NODE_ENV', 'SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'FOODHUB_FORCE_MEMORY'];
+    const original = new Map(names.map((name) => [name, process.env[name]]));
+    try {
+      for (const name of names) delete process.env[name];
+      Object.assign(process.env, { NODE_ENV: 'production', FOODHUB_FORCE_MEMORY: 'true' });
+      expect(() => getRepo()).toThrow(/storage is temporarily unavailable/);
+      expect(() => background('unavailable storage', async () => {})).toThrow(/storage is temporarily unavailable/);
+      Object.assign(process.env, { NODE_ENV: 'development' });
+      expect(getRepo().mode).toBe('memory');
+    } finally {
+      for (const [name, value] of original) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    }
+  });
+});
+
 describe('Food Hub webhook security', () => {
   beforeEach(() => {
     process.env.UBER_CLIENT_SECRET = 'secret';
