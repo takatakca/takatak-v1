@@ -3,7 +3,6 @@ import { syncUpmindHostingForSession } from "@/lib/integrations/upmind/upmind-ho
 import {
   getDomainAssetsData,
   getHostingServicesData,
-  getProvisioningTimelineData,
 } from "@/lib/web-hosting/web-hosting-data";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +10,9 @@ export const dynamic = "force-dynamic";
 export default async function HostingPackagesPage() {
   await syncUpmindHostingForSession();
 
-  const [hosting, domains, steps] = await Promise.all([
+  const [hosting, domains] = await Promise.all([
     getHostingServicesData(),
     getDomainAssetsData(),
-    getProvisioningTimelineData(),
   ]);
 
   const liveHosting = hosting.hostingServices.filter(
@@ -33,7 +31,6 @@ export default async function HostingPackagesPage() {
       domains={domains.domains.filter(
         (domain) => domain.registrar !== "internal_demo",
       )}
-      activity={steps.steps}
       sourceLabel={sourceLabel}
     />
   );
