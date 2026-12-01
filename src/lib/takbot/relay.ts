@@ -64,6 +64,16 @@ function buildRequest(engine: TakbotEngine, mode: TakbotMode, apiKey: string, mo
       },
     };
   }
+  if (engine.relay === "responses" && engine.endpoint) {
+    return {
+      url: engine.endpoint,
+      init: {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, instructions: system, input: prompt, max_output_tokens: RELAY_MAX_OUTPUT_TOKENS }),
+      },
+    };
+  }
   if (engine.relay === "anthropic") {
     return {
       url: "https://api.anthropic.com/v1/messages",
@@ -101,6 +111,17 @@ export function readRelayText(engine: TakbotEngine, body: unknown): string {
       .join("")
       .trim();
   }
+  if (engine.relay === "responses") {
+    const b = body as { output_text?: unknown; output?: { type?: string; content?: { type?: string; text?: unknown }[] }[] };
+    if (typeof b?.output_text === "string" && b.output_text.trim()) return b.output_text.trim();
+    return (Array.isArray(b?.output) ? b.output : [])
+      .filter((item) => item?.type === "message" && Array.isArray(item.content))
+      .flatMap((item) => item.content as { type?: string; text?: unknown }[])
+      .filter((part) => part?.type === "output_text" && typeof part.text === "string")
+      .map((part) => part.text as string)
+      .join("")
+      .trim();
+  }
   if (engine.relay === "gemini") {
     const b = body as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] };
     const parts = b?.candidates?.[0]?.content?.parts;
@@ -123,6 +144,7 @@ export function readRelayUsage(engine: Pick<TakbotEngine, "relay">, body: unknow
   const details = object(usage.prompt_tokens_details);
   const completion = object(usage.completion_tokens_details);
   if (engine.relay === "anthropic") return { inputTokens: count(usage.input_tokens), outputTokens: count(usage.output_tokens), cachedInputTokens: count(usage.cache_read_input_tokens), cacheWriteTokens: count(usage.cache_creation_input_tokens), reasoningTokens: null };
+  if (engine.relay === "responses") return { inputTokens: count(usage.input_tokens), outputTokens: count(usage.output_tokens), cachedInputTokens: count(object(usage.input_tokens_details).cached_tokens), cacheWriteTokens: null, reasoningTokens: count(object(usage.output_tokens_details).reasoning_tokens) };
   if (engine.relay === "gemini") return { inputTokens: count(usage.promptTokenCount), outputTokens: count(usage.candidatesTokenCount), cachedInputTokens: count(usage.cachedContentTokenCount), cacheWriteTokens: null, reasoningTokens: count(usage.thoughtsTokenCount) };
   return { inputTokens: count(usage.prompt_tokens), outputTokens: count(usage.completion_tokens), cachedInputTokens: count(details.cached_tokens), cacheWriteTokens: null, reasoningTokens: count(completion.reasoning_tokens) };
 }
