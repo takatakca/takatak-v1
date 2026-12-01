@@ -11,10 +11,10 @@ import { AI_PROVIDER_CATALOG } from "@/lib/ai-providers/catalog";
 
 export type TakbotMode = "chat" | "write" | "research" | "image" | "voice" | "video";
 
-/** How the server talks to an engine. Only `openai_compat`, `anthropic` and
- *  `gemini` engines answer from the TAK-TAK page today; the others are routed
- *  through the AI Studio jobs and show as "studio" on the page. */
-export type RelayKind = "openai_compat" | "anthropic" | "gemini" | "studio";
+/** How the server talks to an engine. `openai_compat`, `responses`,
+ *  `anthropic` and `gemini` engines answer from the TAK-TAK page; the others
+ *  are routed through the AI Studio jobs and show as "studio" on the page. */
+export type RelayKind = "openai_compat" | "responses" | "anthropic" | "gemini" | "studio";
 
 export interface TakbotEngine {
   key: string;
@@ -24,7 +24,7 @@ export interface TakbotEngine {
   relay: RelayKind;
   /** Model sent by the relay (text engines only). Overridable per engine with TAKBOT_MODEL_<KEY>. */
   defaultModel?: string;
-  /** OpenAI-compatible chat completions endpoint. */
+  /** Chat completions endpoint (`openai_compat`) or Responses endpoint (`responses`). */
   endpoint?: string;
 }
 
@@ -63,7 +63,13 @@ const OPENAI_COMPAT: Record<string, { endpoint: string; model: string }> = {
   cerebras: { endpoint: "https://api.cerebras.ai/v1/chat/completions", model: "qwen-3.8-27b" },
   sambanova: { endpoint: "https://api.sambanova.ai/v1/chat/completions", model: "Meta-Llama-3.3-70B-Instruct" },
   deepinfra: { endpoint: "https://api.deepinfra.com/v1/openai/chat/completions", model: "deepseek-ai/DeepSeek-V4-Flash-0731" },
-  perplexity: { endpoint: "https://api.perplexity.ai/chat/completions", model: "sonar" },
+};
+
+// Engines that only answer on the OpenAI Responses format. Perplexity retired
+// /chat/completions for Sonar ("Sonar is now the Agent API", HTTP 403) and
+// takes provider-prefixed model ids on /v1/responses (checked live 2026-12-01).
+const RESPONSES_API: Record<string, { endpoint: string; model: string }> = {
+  perplexity: { endpoint: "https://api.perplexity.ai/v1/responses", model: "perplexity/sonar" },
 };
 
 const CAPABILITY_MODES: Record<string, TakbotMode[]> = {
@@ -77,6 +83,7 @@ const CAPABILITY_MODES: Record<string, TakbotMode[]> = {
 
 function relayFor(key: string): RelayKind {
   if (key in OPENAI_COMPAT) return "openai_compat";
+  if (key in RESPONSES_API) return "responses";
   if (key === "anthropic") return "anthropic";
   if (key === "gemini") return "gemini";
   return "studio";
@@ -88,7 +95,7 @@ export const TAKBOT_ENGINES: readonly TakbotEngine[] = AI_PROVIDERS.filter((p) =
 ).map((p) => {
   const modes = Array.from(new Set(p.capabilities.flatMap((c) => CAPABILITY_MODES[c] ?? [])));
   const relay = relayFor(p.key);
-  const compat = OPENAI_COMPAT[p.key];
+  const compat = OPENAI_COMPAT[p.key] ?? RESPONSES_API[p.key];
   return {
     key: p.key,
     name: p.name,
