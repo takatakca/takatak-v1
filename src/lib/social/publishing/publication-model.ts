@@ -61,6 +61,42 @@ export function isPublishablePlatform(platform: string): platform is Publication
   return publicationProviderForPlatform(platform) !== null;
 }
 
+/**
+ * Why a text-only draft can, or cannot, be published by TAKATAK on an account.
+ * - `ready`: this engine publishes text posts on it (Facebook Page with publishing access, Bluesky).
+ * - `not_built`: TAKATAK has no publishing adapter for this network yet (review and manual posting only).
+ * - `media_required`: the network refuses text-only posts (Instagram needs an image or a video).
+ * - `page_access_missing`: a Facebook account that is not a Page, or whose Page access lacks publishing.
+ * - `not_selected`: the account is not selected for TAKATAK on its connection.
+ */
+export type DraftDeliveryReason = "ready" | "not_built" | "media_required" | "page_access_missing" | "not_selected";
+
+/**
+ * Shared answer for Studio, AI Studio and Social screens. Pure: it reads stored
+ * account facts only and makes no provider call. The worker still re-checks the
+ * post, its approval, the token and the granted scopes before every dispatch.
+ */
+export function textDraftDeliveryReadiness(account: {
+  platform: string;
+  accountType: string | null;
+  accessStatus: string | null;
+  metadata: unknown;
+}): { ready: boolean; reason: DraftDeliveryReason } {
+  if (!isPublishablePlatform(account.platform)) return { ready: false, reason: "not_built" };
+  if (account.platform === "instagram") return { ready: false, reason: "media_required" };
+  if (account.accessStatus !== "selected") return { ready: false, reason: "not_selected" };
+  if (account.platform === "facebook") {
+    const canPublish =
+      account.metadata && typeof account.metadata === "object" && !Array.isArray(account.metadata)
+        ? (account.metadata as Record<string, unknown>).canPublish
+        : undefined;
+    if (account.accountType !== "facebook_page" || canPublish === false) {
+      return { ready: false, reason: "page_access_missing" };
+    }
+  }
+  return { ready: true, reason: "ready" };
+}
+
 /** Caption limit enforced before dispatch, per platform. */
 export function publicationCaptionLimit(platform: PublicationPlatform): number {
   return platform === "instagram" ? INSTAGRAM_CAPTION_LIMIT : FACEBOOK_FEED_MESSAGE_LIMIT;

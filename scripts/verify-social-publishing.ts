@@ -66,6 +66,8 @@ import {
   encryptSocialTokenPayload,
 } from "../src/lib/social/security/social-crypto";
 import { accountPublishReady, chooseHandoffAccount } from "../src/lib/ai/handoff";
+import { textDraftDeliveryReadiness } from "../src/lib/social/publishing/publication-model";
+import { studioDeliveryAccounts } from "../src/lib/studio/delivery";
 import { assessTokenHealth, describeConnectionCapabilities } from "../src/lib/social/connections/capability-profile";
 import { groupPlanningPosts } from "../src/lib/social/planning/planning-types";
 import {
@@ -947,6 +949,52 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
     assert.deepEqual(chooseHandoffAccount(accounts, "missing", null), { ok: false, reason: "account_unavailable" });
     const none = chooseHandoffAccount([], null, null);
     assert.deepEqual(none, { ok: true, account: null });
+  });
+
+  await check("one delivery rule for Studio, AI Studio and the engine: text drafts on each network", () => {
+    const page = { platform: "facebook", accountType: "facebook_page", accessStatus: "selected", metadata: { canPublish: true } };
+    assert.deepEqual(textDraftDeliveryReadiness(page), { ready: true, reason: "ready" });
+    assert.deepEqual(textDraftDeliveryReadiness({ ...page, metadata: { canPublish: false } }), { ready: false, reason: "page_access_missing" });
+    assert.deepEqual(textDraftDeliveryReadiness({ ...page, accountType: "facebook_profile" }), { ready: false, reason: "page_access_missing" });
+    assert.deepEqual(textDraftDeliveryReadiness({ ...page, accessStatus: "available" }), { ready: false, reason: "not_selected" });
+    assert.deepEqual(textDraftDeliveryReadiness({ platform: "bluesky", accountType: null, accessStatus: "selected", metadata: null }), { ready: true, reason: "ready" });
+    assert.deepEqual(textDraftDeliveryReadiness({ platform: "instagram", accountType: "business", accessStatus: "selected", metadata: null }), { ready: false, reason: "media_required" });
+    for (const platform of ["tiktok", "youtube", "linkedin", "threads", "pinterest", "x", "google_business"]) {
+      assert.deepEqual(textDraftDeliveryReadiness({ platform, accountType: null, accessStatus: "selected", metadata: null }), { ready: false, reason: "not_built" }, platform);
+    }
+    // Every platform the engine refuses is refused here too, so Studio never promises more than the worker does.
+    for (const platform of ["facebook", "instagram", "bluesky", "tiktok", "youtube", "threads"]) {
+      const verdict = textDraftDeliveryReadiness({ platform, accountType: "facebook_page", accessStatus: "selected", metadata: null });
+      if (verdict.ready) assert.ok(isPublishablePlatform(platform), platform);
+    }
+    // AI Studio now treats a selected Bluesky account as publish-ready (engine next step 4).
+    assert.equal(accountPublishReady({ platform: "bluesky", accountType: null, accessStatus: "selected", metadata: null }), true);
+  });
+
+  await check("Studio account list: publish-ready first, verdict per account, no account metadata sent to the browser", () => {
+    const rows = [
+      { id: "tt", platform: "tiktok", displayName: "TikTok", businessBrandId: "b1", accountType: null, accessStatus: "selected", metadata: { token: "never-sent" } },
+      { id: "fb", platform: "facebook", displayName: "Page", businessBrandId: "b1", accountType: "facebook_page", accessStatus: "selected", metadata: { canPublish: true } },
+      { id: "ig", platform: "instagram", displayName: "IG", businessBrandId: "b1", accountType: "business", accessStatus: "selected", metadata: null },
+      { id: "bs", platform: "bluesky", displayName: "Sky", businessBrandId: null, accountType: null, accessStatus: "selected", metadata: null },
+    ];
+    const list = studioDeliveryAccounts(rows);
+    assert.deepEqual(list.map((a) => a.id), ["fb", "bs", "tt", "ig"]);
+    assert.deepEqual(list.map((a) => a.delivery.reason), ["ready", "ready", "not_built", "media_required"]);
+    for (const account of list) {
+      assert.deepEqual(Object.keys(account).sort(), ["businessBrandId", "delivery", "displayName", "id", "platform"]);
+    }
+    assert.equal(JSON.stringify(list).includes("never-sent"), false);
+    assert.deepEqual(studioDeliveryAccounts([]), []);
+  });
+
+  await check("Studio routes use the shared delivery rule and never claim a publication", () => {
+    const projects = readFileSync("src/app/api/studio/projects/route.ts", "utf8");
+    const handoff = readFileSync("src/app/api/studio/handoff/route.ts", "utf8");
+    assert.match(projects, /\.then\(studioDeliveryAccounts\)/, "the account list goes through studioDeliveryAccounts");
+    assert.match(handoff, /textDraftDeliveryReadiness\(account\)/, "the handoff answer uses the engine's own rule");
+    assert.match(handoff, /publishing:false/, "a handoff is never reported as a publication");
+    assert.match(handoff, /where:\{id:raw\.accountId as string,clientId\}/, "the verdict read is scoped to the workspace");
   });
 
   await check("capability profile reports honest states per provider", () => {

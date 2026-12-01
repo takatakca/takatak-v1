@@ -2,6 +2,7 @@
 // Uses SocialPost, Approval, and SavedAiOutput.metadata. No new table.
 
 import type { Prisma, PrismaClient, SocialPlatform } from "@prisma/client";
+import { textDraftDeliveryReadiness } from "@/lib/social/publishing/publication-model";
 
 export type HandoffCode = "sent" | "already" | "refused" | "unavailable" | "denied" | "account_unavailable";
 
@@ -10,24 +11,19 @@ export type HandoffAccountOption = {
   platform: string;
   status: string;
   businessBrandId: string | null;
-  /** True when the connected account can publish through TAKATAK today (Facebook Page with publishing access). */
+  /** True when TAKATAK can publish a text draft on the account today (`textDraftDeliveryReadiness`: Facebook Page with publishing access, Bluesky). */
   publishReady: boolean;
   updatedAt: Date;
 };
 
+/** Same rule as Studio and the publishing engine: can TAKATAK publish this text draft on the account? */
 export function accountPublishReady(account: {
   platform: string;
   accountType: string | null;
   accessStatus: string | null;
   metadata: unknown;
 }): boolean {
-  if (account.platform !== "facebook" || account.accountType !== "facebook_page") return false;
-  if (account.accessStatus !== "selected") return false;
-  const metadata =
-    account.metadata && typeof account.metadata === "object" && !Array.isArray(account.metadata)
-      ? (account.metadata as Record<string, unknown>)
-      : {};
-  return metadata.canPublish !== false;
+  return textDraftDeliveryReadiness(account).ready;
 }
 
 /**
