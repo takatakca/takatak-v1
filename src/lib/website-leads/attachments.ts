@@ -8,6 +8,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
 import type { Prisma } from "@prisma/client";
+import type { BrandRestriction } from "@/lib/security/brand-access-policy";
 
 import {
   MAX_ATTACHMENT_BYTES,
@@ -144,13 +145,17 @@ export type AttachmentResult =
 export async function recordLeadAttachment(
   db: AttachmentDb,
   storage: AttachmentStorage,
-  input: { clientId: string; leadId: string; fileName: string; bytes: Uint8Array; now?: Date },
+  input: { clientId: string; leadId: string; fileName: string; bytes: Uint8Array; now?: Date; brandRestriction?: BrandRestriction },
 ): Promise<AttachmentResult> {
   const check = checkAttachment(input.fileName, input.bytes);
   if (!check.ok) return check;
 
   const lead = await db.lead.findFirst({
-    where: { id: input.leadId, clientId: input.clientId },
+    where: {
+      id: input.leadId,
+      clientId: input.clientId,
+      ...(input.brandRestriction ? { businessBrandId: { in: [...input.brandRestriction] } } : {}),
+    },
     select: { id: true },
   });
   if (!lead) return { ok: false, reason: "lead_not_found" };
