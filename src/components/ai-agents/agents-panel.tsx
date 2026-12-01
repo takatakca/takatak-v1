@@ -1,3 +1,7 @@
+"use client";
+
+import { useWord } from "@/components/dashboard/use-word";
+import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import Link from "next/link";
 
 import { cancelAgentRunAction, decideAgentRunAction, saveAgentSettingAction } from "@/app/dashboard/growth/ai-engine/actions";
@@ -102,6 +106,8 @@ export function AgentsPanel({
   canApprove: boolean;
   gatewayConfigured: boolean;
 }) {
+  const w = useWord();
+  const lang = useDashboardLanguage();
   const awaiting = runs.filter((r) => r.status === "awaiting_approval");
   return (
     <div className="space-y-6">
@@ -109,7 +115,7 @@ export function AgentsPanel({
         <Card>
           <CardHeader
             title={`À approuver · Waiting for your approval (${awaiting.length})`}
-            subtitle="Rien n’est publié ni dépensé avant votre approbation · Nothing is published or spent until you approve it."
+            subtitle={w("Rien n’est publié ni dépensé avant votre approbation · Nothing is published or spent until you approve it.")}
           />
           <CardBody className="space-y-3">
             {awaiting.map((r) => (
@@ -124,12 +130,12 @@ export function AgentsPanel({
                     <form action={decideAgentRunAction}>
                       <input type="hidden" name="runId" value={r.id} />
                       <input type="hidden" name="decision" value="approve" />
-                      <button className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">Approuver · Approve</button>
+                      <button className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">{w("Approuver · Approve")}</button>
                     </form>
                     <form action={decideAgentRunAction}>
                       <input type="hidden" name="runId" value={r.id} />
                       <input type="hidden" name="decision" value="reject" />
-                      <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-300">Refuser · Reject</button>
+                      <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-300">{w("Refuser · Reject")}</button>
                     </form>
                   </div>
                 ) : null}
@@ -141,8 +147,8 @@ export function AgentsPanel({
 
       <Card>
         <CardHeader
-          title="Vos agents IA · Your AI agents"
-          subtitle="Activez les agents voulus ; ils travaillent sur les moteurs TAK-TAK et vous demandent l’approbation avant de publier · Turn on the agents you want; they run on the TAK-TAK engines and ask before publishing."
+          title={w("Vos agents IA · Your AI agents")}
+          subtitle={w("Activez les agents voulus ; ils travaillent sur les moteurs TAK-TAK et vous demandent l’approbation avant de publier · Turn on the agents you want; they run on the TAK-TAK engines and ask before publishing.")}
         />
         <CardBody className="grid gap-3 lg:grid-cols-2">
           {settings.map((s) => {
@@ -152,22 +158,22 @@ export function AgentsPanel({
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900">{s.name}</p>
                   <div className="flex items-center gap-1.5">
-                    {s.enabled && scheduleLabel(s) ? <Badge tone="accent">{scheduleLabel(s)}</Badge> : null}
-                    <Badge tone={s.enabled ? "success" : "muted"}>{s.enabled ? "Actif · On" : "Inactif · Off"}</Badge>
+                    {s.enabled && scheduleLabel(s) ? <Badge tone="accent">{w(scheduleLabel(s) ?? "")}</Badge> : null}
+                    <Badge tone={s.enabled ? "success" : "muted"}>{s.enabled ? w("Actif · On") : w("Inactif · Off")}</Badge>
                   </div>
                 </div>
                 <div className="space-y-0.5 text-xs leading-5">
-                  {AGENT_FR[s.key] ? <p className="text-slate-700">{AGENT_FR[s.key]}</p> : null}
-                  <p className="text-slate-500">{s.mission}</p>
+                  {/* One language: the French description for a French account, the mission otherwise. */}
+                  {lang === "fr" && AGENT_FR[s.key] ? <p className="text-slate-700">{AGENT_FR[s.key]}</p> : <p className="text-slate-500">{s.mission}</p>}
                 </div>
                 {!gatewayConfigured && isNativeAgent(s.key) ? (
-                  <p className="text-[11px] font-medium text-emerald-700">Fonctionne sur les moteurs TAK-TAK · Runs on the TAK-TAK engines</p>
+                  <p className="text-[11px] font-medium text-emerald-700">{w("Fonctionne sur les moteurs TAK-TAK · Runs on the TAK-TAK engines")}</p>
                 ) : null}
                 {elsewhere ? (
                   <p className="text-[11px] text-slate-600">
-                    {elsewhere.text}{" "}
+                    {w(elsewhere.text)}{" "}
                     <Link href={elsewhere.href} className="font-semibold text-indigo-700 hover:underline">
-                      {elsewhere.cta} →
+                      {w(elsewhere.cta)} →
                     </Link>
                   </p>
                 ) : null}
@@ -176,31 +182,31 @@ export function AgentsPanel({
                     <input type="hidden" name="agentKey" value={s.key} />
                     <div className="flex flex-wrap gap-4 text-xs text-slate-700">
                       <label className="flex items-center gap-1.5">
-                        <input type="checkbox" name="enabled" defaultChecked={s.enabled} /> Activé · Enabled
+                        <input type="checkbox" name="enabled" defaultChecked={s.enabled} />{" "}{w("Activé · Enabled")}
                       </label>
                       <label
                         className="flex items-center gap-1.5"
-                        title={s.approvalLocked ? "Cet agent peut dépenser : l’approbation est toujours requise · This agent can spend money, so approval is always required." : undefined}
+                        title={s.approvalLocked ? w("Cet agent peut dépenser : l’approbation est toujours requise · This agent can spend money, so approval is always required.") : undefined}
                       >
                         <input type="checkbox" name="requireApproval" defaultChecked={s.requireApproval} disabled={s.approvalLocked} />
-                        Me demander avant de publier · Ask me first{s.approvalLocked ? " (toujours · always)" : ""}
+                        {w("Me demander avant de publier · Ask me first")}{s.approvalLocked ? w(" (toujours · always)") : ""}
                       </label>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
-                      <span>Pilote automatique · Autopilot :</span>
+                      <span>{w("Pilote automatique · Autopilot :")}</span>
                       <select name="schedule" defaultValue={s.schedule} className="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-                        <option value="off">Sur demande · Manual only</option>
-                        <option value="daily">Chaque jour · Every day</option>
-                        <option value="weekly">Chaque semaine · Every week</option>
+                        <option value="off">{w("Sur demande · Manual only")}</option>
+                        <option value="daily">{w("Chaque jour · Every day")}</option>
+                        <option value="weekly">{w("Chaque semaine · Every week")}</option>
                       </select>
-                      <select name="scheduleWeekday" defaultValue={String(s.scheduleWeekday ?? 1)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs" aria-label="Jour (hebdomadaire) · Day (weekly)">
+                      <select name="scheduleWeekday" defaultValue={String(s.scheduleWeekday ?? 1)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs" aria-label={w("Jour (hebdomadaire) · Day (weekly)")}>
                         {DAYS.map((d, i) => (
                           <option key={d} value={i}>
                             {d}
                           </option>
                         ))}
                       </select>
-                      <select name="scheduleHour" defaultValue={String(s.scheduleHour)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs" aria-label="Heure · Hour">
+                      <select name="scheduleHour" defaultValue={String(s.scheduleHour)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs" aria-label={w("Heure · Hour")}>
                         {Array.from({ length: 24 }, (_, h) => (
                           <option key={h} value={h}>
                             {String(h).padStart(2, "0")} h
@@ -213,10 +219,10 @@ export function AgentsPanel({
                       rows={2}
                       maxLength={2000}
                       defaultValue={s.instructions ?? ""}
-                      placeholder="Consignes permanentes : ton, offres, sujets à éviter… · Standing instructions: tone, offers, things to avoid…"
+                      placeholder={w("Consignes permanentes : ton, offres, sujets à éviter… · Standing instructions: tone, offers, things to avoid…")}
                       className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
                     />
-                    <button className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300">Enregistrer · Save</button>
+                    <button className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300">{w("Enregistrer · Save")}</button>
                   </form>
                 ) : null}
                 {canRun && !elsewhere ? <RunRequestForm agentKey={s.key} disabled={!s.enabled} /> : null}
@@ -227,24 +233,24 @@ export function AgentsPanel({
       </Card>
 
       <Card>
-        <CardHeader title="Tâches récentes des agents · Recent agent runs" />
+        <CardHeader title={w("Tâches récentes des agents · Recent agent runs")} />
         <CardBody className="p-0">
           {runs.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-slate-500">Aucune tâche pour l’instant · No runs yet.</p>
+            <p className="px-5 py-6 text-sm text-slate-500">{w("Aucune tâche pour l’instant · No runs yet.")}</p>
           ) : (
             <ul className="divide-y divide-slate-100 text-xs">
               {runs.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5">
                   <span className="font-semibold text-slate-900">{r.agentName}</span>
-                  <Badge tone={STATUS_LABEL[r.status].tone}>{STATUS_LABEL[r.status].label}</Badge>
+                  <Badge tone={STATUS_LABEL[r.status].tone}>{w(STATUS_LABEL[r.status].label)}</Badge>
                   {r.summary ? <span className="max-w-md truncate text-slate-600">{r.summary}</span> : r.brief ? <span className="max-w-md truncate text-slate-400">« {r.brief} »</span> : null}
-                  {r.error ? <span className="text-rose-700">{runError(r.error)}</span> : null}
-                  {r.creditsDebited ? <span className="text-slate-500">{r.creditsDebited} crédit{r.creditsDebited > 1 ? "s" : ""}</span> : null}
+                  {r.error ? <span className="text-rose-700">{w(runError(r.error))}</span> : null}
+                  {r.creditsDebited ? <span className="text-slate-500">{r.creditsDebited}{" "}{w("crédit")}{r.creditsDebited > 1 ? "s" : ""}</span> : null}
                   <span className="ml-auto text-slate-400">{when(r.createdAt)}</span>
                   {canRun && (r.status === "queued" || r.status === "approved") ? (
                     <form action={cancelAgentRunAction}>
                       <input type="hidden" name="runId" value={r.id} />
-                      <button className="text-slate-400 hover:text-rose-600">Annuler · Cancel</button>
+                      <button className="text-slate-400 hover:text-rose-600">{w("Annuler · Cancel")}</button>
                     </form>
                   ) : null}
                 </li>

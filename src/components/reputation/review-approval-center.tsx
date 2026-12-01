@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -203,13 +204,14 @@ function sourceConfirmed(run: ReviewApprovalRun) {
   return !!run.publishedAt && Number.isFinite(Date.parse(run.publishedAt));
 }
 function Timestamp({ value }: { value: string }) {
+  const w = useWord();
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? (
     <time dateTime={date.toISOString()}>
       {date.toISOString().slice(0, 16).replace("T", " ")} UTC
     </time>
   ) : (
-    <span>Horodatage indisponible</span>
+    <span>{w("Horodatage indisponible · Timestamp unavailable")}</span>
   );
 }
 
@@ -232,6 +234,7 @@ function ReviewOperationForm({
   onPending: (pending: boolean) => void;
   onResult: (result: OperationState) => void;
 }) {
+  const w = useWord();
   const [, action, actionPending] = useActionState(
     async (_previous: OperationState, form: FormData): Promise<OperationState> => {
       try {
@@ -278,12 +281,12 @@ function ReviewOperationForm({
         />
       )}
       <p className="text-xs font-semibold text-blue-900">
-        {generation ? "Créer le brouillon avec l’IA" : "Publier le texte approuvé"}
+        {generation ? w("Créer le brouillon avec l’IA") : w("Publier le texte approuvé")}
       </p>
       <p className="text-xs leading-6 text-slate-600">
         {generation
           ? `La mise en file est gratuite. Tarif de génération : ${GENERATION_CREDITS} crédit${GENERATION_CREDITS === 1 ? "" : "s"}. Relisez le brouillon avant de l’approuver; cette action ne publie rien.`
-          : "La publication utilise uniquement la réponse approuvée et enregistrée. Aucun crédit IA supplémentaire. La confirmation de la source est vérifiée séparément."}
+          : w("La publication utilise uniquement la réponse approuvée et enregistrée. Aucun crédit IA supplémentaire. La confirmation de la source est vérifiée séparément.")}
       </p>
       <button
         type="submit"
@@ -297,15 +300,15 @@ function ReviewOperationForm({
         )}
         {operation.pending || actionPending
           ? generation
-            ? "Génération…"
-            : "Publication…"
+            ? w("Génération…")
+            : w("Publication… · Publishing…")
           : operation.result.ok === true
             ? generation
-              ? "Brouillon généré"
-              : "Source confirmée"
+              ? w("Brouillon généré")
+              : w("Source confirmée")
             : generation
               ? `Générer · ${GENERATION_CREDITS} crédit${GENERATION_CREDITS === 1 ? "" : "s"}`
-              : "Publier la réponse approuvée"}
+              : w("Publier la réponse approuvée")}
       </button>
       {operation.result.ok === true && (
         <p role="status" className="text-xs leading-6 text-blue-900">
@@ -367,11 +370,12 @@ function ReviewEditor({
   onOperationPending: (kind: OperationKind, pending: boolean) => void;
   onOperationResult: (kind: OperationKind, result: OperationState) => void;
 }) {
+  const w = useWord();
   const statusKey = effectiveStatus(run, session);
   const status = STATUS[statusKey] ?? {
-    label: "État à vérifier",
+    label: w("État à vérifier"),
     tone: "neutral" as const,
-    detail: "Actualisez les traitements pour vérifier leur état.",
+    detail: w("Actualisez les traitements pour vérifier leur état."),
   };
   const dirty = session.text !== session.savedDraft;
   const remoteChanged =
@@ -458,14 +462,14 @@ function ReviewEditor({
     session.error || (actionState.ok === false ? actionState.error : null);
   return (
     <article
-      aria-label="Réponse sélectionnée"
+      aria-label={w("Réponse sélectionnée")}
       className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
     >
       <header className="border-b border-slate-100 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1565D8]">
-              Réponse sélectionnée
+              {w("Réponse sélectionnée")}
             </p>
             <h3 className="mt-2 break-words text-lg font-semibold text-slate-900">
               {run.author}
@@ -477,18 +481,18 @@ function ReviewEditor({
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge tone={status.tone}>{status.label}</Badge>
-            {confirmed && <Badge tone="success">Source confirmée</Badge>}
+            {confirmed && <Badge tone="success">{w("Source confirmée")}</Badge>}
           </div>
         </div>
         <p className="mt-3 text-[11px] leading-5 text-slate-500">
-          Demande du <Timestamp value={run.createdAt} />
+          {w("Demande du")}{" "}<Timestamp value={run.createdAt} />
         </p>
       </header>
 
       <div className="space-y-5 p-5 sm:p-6">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-600">
-            L’avis d’origine
+            {w("L’avis d’origine · The original review")}
           </p>
           <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
             {run.reviewText ||
@@ -555,18 +559,18 @@ function ReviewEditor({
               >
                 <PencilLine aria-hidden className="h-4 w-4 text-[#1565D8]" />
                 {!editable && (dirty || stale)
-                  ? "Votre texte local"
+                  ? w("Votre texte local")
                   : editable
-                    ? "Votre réponse"
-                    : "Texte du traitement"}
+                    ? w("Votre réponse")
+                    : w("Texte du traitement")}
               </label>
               {dirty ? (
                 <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900">
-                  Modifications non enregistrées
+                  {w("Modifications non enregistrées")}
                 </span>
               ) : session.savedDraft ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
-                  <Check aria-hidden className="h-3 w-3" /> Texte enregistré
+                  <Check aria-hidden className="h-3 w-3" />{" "}{w("Texte enregistré")}
                 </span>
               ) : null}
             </div>
@@ -581,8 +585,8 @@ function ReviewEditor({
               aria-describedby={"review-draft-help-" + run.id}
               placeholder={
                 editable
-                  ? "Ajustez la réponse avant de l’enregistrer…"
-                  : "Aucun texte de réponse valide n’est enregistré."
+                  ? w("Ajustez la réponse avant de l’enregistrer…")
+                  : w("Aucun texte de réponse valide n’est enregistré.")
               }
               className="mt-3 block min-h-48 w-full resize-y rounded-xl border border-blue-200 bg-blue-50/40 p-4 text-sm leading-7 text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-70"
             />
@@ -592,8 +596,8 @@ function ReviewEditor({
             >
               <p>
                 {editable
-                  ? "La modification manuelle ne génère pas de nouveau débit de crédits."
-                  : "Ce texte est conservé pour le suivi du traitement."}
+                  ? w("La modification manuelle ne génère pas de nouveau débit de crédits.")
+                  : w("Ce texte est conservé pour le suivi du traitement.")}
               </p>
               <p
                 className={
@@ -603,13 +607,13 @@ function ReviewEditor({
                 }
               >
                 {session.text.length.toLocaleString("fr-CA")} /{" "}
-                {maxLength.toLocaleString("fr-CA")} caractères
+                {maxLength.toLocaleString("fr-CA")}{" "}{w("caractères")}
               </p>
             </div>
             {editable && !canonical && (
               <p className="mt-2 text-xs leading-5 text-rose-700">
-                Saisissez une réponse valide de 1 à{" "}
-                {maxLength.toLocaleString("fr-CA")} caractères.
+                {w("Saisissez une réponse valide de 1 à")}{" "}
+                {maxLength.toLocaleString("fr-CA")}{" "}{w("caractères.")}
               </p>
             )}
           </div>
@@ -620,11 +624,10 @@ function ReviewEditor({
               className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-900"
             >
               <p className="font-semibold">
-                Vérifiez la version enregistrée avant de décider.
+                {w("Vérifiez la version enregistrée avant de décider.")}
               </p>
               <p>
-                Votre texte local est conservé. Actualisez la liste puis
-                rechargez la version actuelle pour reprendre.
+                {w("Votre texte local est conservé. Actualisez la liste puis rechargez la version actuelle pour reprendre.")}
               </p>
             </div>
           )}
@@ -646,7 +649,7 @@ function ReviewEditor({
                   className={button}
                 >
                   <Save aria-hidden className="h-4 w-4" />
-                  {pending ? "Traitement…" : "Enregistrer le brouillon"}
+                  {pending ? w("Traitement… · Processing…") : w("Enregistrer le brouillon")}
                 </button>
                 {(dirty || stale) && (
                   <button
@@ -657,18 +660,18 @@ function ReviewEditor({
                   >
                     <RefreshCw aria-hidden className="h-4 w-4" />
                     {dirty
-                      ? "Recharger et abandonner mes modifications"
-                      : "Charger la version actuelle"}
+                      ? w("Recharger et abandonner mes modifications")
+                      : w("Charger la version actuelle")}
                   </button>
                 )}
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs leading-6 text-slate-600">
                   {dirty
-                    ? "Enregistrez vos modifications avant d’approuver. Le texte local reste dans ce studio pendant vos déplacements entre les avis."
+                    ? w("Enregistrez vos modifications avant d’approuver. Le texte local reste dans ce studio pendant vos déplacements entre les avis.")
                     : run.source === "takatak"
-                      ? "La validation conserve ce texte pour le suivi interne. Elle n’envoie aucune réponse publique."
-                      : "L’approbation porte sur le texte enregistré. La publication sera confirmée séparément par la source."}
+                      ? w("La validation conserve ce texte pour le suivi interne. Elle n’envoie aucune réponse publique.")
+                      : w("L’approbation porte sur le texte enregistré. La publication sera confirmée séparément par la source.")}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
@@ -678,7 +681,7 @@ function ReviewEditor({
                     disabled={pending || approvalBlocked}
                     className={primary}
                   >
-                    <Check aria-hidden className="h-4 w-4" /> Approuver ce texte
+                    <Check aria-hidden className="h-4 w-4" />{" "}{w("Approuver ce texte · Approve this text")}
                   </button>
                   <button
                     type="submit"
@@ -687,7 +690,7 @@ function ReviewEditor({
                     disabled={pending || stale}
                     className={button}
                   >
-                    <X aria-hidden className="h-4 w-4" /> Refuser
+                    <X aria-hidden className="h-4 w-4" />{" "}{w("Refuser · Reject")}
                   </button>
                 </div>
               </div>
@@ -696,8 +699,7 @@ function ReviewEditor({
           {!editable && (dirty || stale) && (
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-6 text-slate-600">
               <p>
-                Ce traitement ne permet plus de modifier le texte. Votre version
-                locale reste visible ci-dessus.
+                {w("Ce traitement ne permet plus de modifier le texte. Votre version locale reste visible ci-dessus.")}
               </p>
               <button
                 type="button"
@@ -706,7 +708,7 @@ function ReviewEditor({
                 className={button + " mt-3"}
               >
                 <RefreshCw aria-hidden className="h-4 w-4" />
-                Charger la réponse enregistrée
+                {w("Charger la réponse enregistrée")}
               </button>
             </div>
           )}
@@ -731,28 +733,28 @@ function ReviewEditor({
         <div className="space-y-2 border-t border-slate-100 pt-4 text-xs leading-6 text-slate-600">
           <p>
             {confirmed
-              ? "Le texte de réponse a été confirmé auprès de la source."
+              ? w("Le texte de réponse a été confirmé auprès de la source.")
               : run.source === "takatak" &&
                   ["completed", "approved", "executing"].includes(statusKey)
                 ? statusKey === "completed"
-                  ? "Le suivi interne est terminé. Aucune publication publique n’est attendue pour ce traitement."
-                  : "Ce traitement concerne le suivi interne de l’équipe."
+                  ? w("Le suivi interne est terminé. Aucune publication publique n’est attendue pour ce traitement.")
+                  : w("Ce traitement concerne le suivi interne de l’équipe.")
                 : status.detail}
           </p>
           {confirmed && run.publishedAt && (
             <p className="inline-flex flex-wrap items-center gap-x-2 font-medium text-emerald-800">
               <ShieldCheck aria-hidden className="h-4 w-4" />
-              Réponse confirmée par la source :{" "}
+              {w("Réponse confirmée par la source :")}{" "}
               <Timestamp value={run.publishedAt} />
             </p>
           )}
           {run.decidedAt && (
             <p>
-              Décision enregistrée : <Timestamp value={run.decidedAt} />
+              {w("Décision enregistrée :")}{" "}<Timestamp value={run.decidedAt} />
             </p>
           )}
           <p className="tabular-nums">
-            Crédits déclarés par le traitement : {run.creditsDebited}
+            {w("Crédits déclarés par le traitement :")}{" "}{run.creditsDebited}
           </p>
           {run.error && (
             <p className="break-words text-rose-700">{run.error}</p>
@@ -782,6 +784,7 @@ export function ReviewApprovalCenter({
   publicationAction?: OperationAction;
   unavailable?: boolean;
 }) {
+  const w = useWord();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<StatusGroup>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -886,7 +889,7 @@ export function ReviewApprovalCenter({
 
   return (
     <Card className="overflow-hidden">
-      <section aria-label="Review approval center">
+      <section aria-label={w("Review approval center")}>
         <header className="relative overflow-hidden bg-[#060D1F] p-5 text-white sm:p-6">
           <div
             aria-hidden
@@ -895,14 +898,13 @@ export function ReviewApprovalCenter({
           <div className="relative flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#29C3FF]">
-                TAKATAK · Review
+                {w("TAKATAK · Review")}
               </p>
               <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
-                Studio de réponses IA
+                {w("Studio de réponses IA")}
               </h2>
               <p className="mt-2 text-xs leading-6 text-slate-300">
-                Un avis, une réponse, une décision. Ajustez le brouillon à votre
-                voix avant de l’approuver.
+                {w("Un avis, une réponse, une décision. Ajustez le brouillon à votre voix avant de l’approuver.")}
               </p>
             </div>
             <div className="hidden rounded-xl border border-white/15 bg-white/5 p-3 sm:block">
@@ -911,9 +913,9 @@ export function ReviewApprovalCenter({
           </div>
           <div className="relative mt-5 grid grid-cols-3 gap-2 sm:gap-3">
             {[
-              { label: "À approuver", value: awaiting },
-              { label: "En traitement", value: processing },
-              { label: "Confirmées par la source", value: confirmed },
+              { label: w("À approuver"), value: awaiting },
+              { label: w("En traitement · Processing"), value: processing },
+              { label: w("Confirmées par la source"), value: confirmed },
             ].map((item) => (
               <div
                 key={item.label}
@@ -933,9 +935,7 @@ export function ReviewApprovalCenter({
         <div className="space-y-5 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-2xl text-[11px] leading-6 text-slate-600">
-              Indicateurs des traitements chargés dans cet espace. L’approbation
-              et la confirmation de publication restent distinctes; les crédits
-              sont les montants déclarés par le service IA.
+              {w("Indicateurs des traitements chargés dans cet espace. L’approbation et la confirmation de publication restent distinctes; les crédits sont les montants déclarés par le service IA.")}
             </p>
             <button
               type="button"
@@ -944,7 +944,7 @@ export function ReviewApprovalCenter({
               className={button}
             >
               <RefreshCw aria-hidden className="h-4 w-4" />{" "}
-              {isRefreshing ? "Actualisation…" : "Actualiser"}
+              {isRefreshing ? w("Actualisation… · Refreshing…") : w("Actualiser · Refresh")}
             </button>
           </div>
           {unavailable ? (
@@ -952,21 +952,20 @@ export function ReviewApprovalCenter({
               role="alert"
               className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"
             >
-              Les traitements n’ont pas pu être chargés. Actualisez cette vue
-              avant de prendre une décision.
+              {w("Les traitements n’ont pas pu être chargés. Actualisez cette vue avant de prendre une décision.")}
             </p>
           ) : (
             <>
               {!canDecide && (
                 <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-6 text-slate-600">
                   {canManage
-                    ? "Votre rôle doit aussi permettre l’approbation du contenu pour modifier et décider dans cette vue."
-                    : "Accès en lecture : la gestion de réputation et l’approbation du contenu sont nécessaires pour modifier et décider."}
+                    ? w("Votre rôle doit aussi permettre l’approbation du contenu pour modifier et décider dans cette vue.")
+                    : w("Accès en lecture : la gestion de réputation et l’approbation du contenu sont nécessaires pour modifier et décider.")}
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-3">
                 <label className="relative w-full sm:max-w-sm">
-                  <span className="sr-only">Rechercher un traitement IA</span>
+                  <span className="sr-only">{w("Rechercher un traitement IA · Search an AI job")}</span>
                   <Search
                     aria-hidden
                     className="absolute left-3 top-3 h-4 w-4 text-slate-600"
@@ -974,12 +973,12 @@ export function ReviewApprovalCenter({
                   <input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Client, établissement, texte…"
+                    placeholder={w("Client, établissement, texte…")}
                     className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   />
                 </label>
                 <label>
-                  <span className="sr-only">État du traitement IA</span>
+                  <span className="sr-only">{w("État du traitement IA")}</span>
                   <select
                     value={group}
                     onChange={(event) =>
@@ -987,21 +986,20 @@ export function ReviewApprovalCenter({
                     }
                     className="max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   >
-                    <option value="all">Tous les états</option>
-                    <option value="approval">À approuver</option>
-                    <option value="processing">En traitement</option>
+                    <option value="all">{w("Tous les états")}</option>
+                    <option value="approval">{w("À approuver")}</option>
+                    <option value="processing">{w("En traitement · Processing")}</option>
                     <option value="finished">
-                      Terminés, refusés ou annulés
+                      {w("Terminés, refusés ou annulés")}
                     </option>
-                    <option value="failed">Échecs</option>
+                    <option value="failed">{w("Échecs")}</option>
                   </select>
                 </label>
                 <p
                   role="status"
                   className="text-xs tabular-nums text-slate-600"
                 >
-                  {shown.length} sur {runs.length} traitements correspondent aux
-                  filtres
+                  {shown.length} sur {runs.length}{" "}{w("traitements correspondent aux filtres")}
                 </p>
               </div>
               {unsaved > 0 && (
@@ -1009,17 +1007,16 @@ export function ReviewApprovalCenter({
                   <PencilLine aria-hidden className="h-3.5 w-3.5" />
                   {unsaved}{" "}
                   {unsaved > 1
-                    ? "réponses locales non enregistrées"
-                    : "réponse locale non enregistrée"}{" "}
-                  · conservées pendant votre navigation dans ce studio.
+                    ? w("réponses locales non enregistrées")
+                    : w("réponse locale non enregistrée")}{" "}
+                  {w("· conservées pendant votre navigation dans ce studio.")}
                 </p>
               )}
 
               {targetOutsideFilters && (
                 <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-6 text-blue-900">
                   <p role="status">
-                    Le traitement demandé est affiché directement. Vos filtres
-                    restent appliqués au reste de la file.
+                    {w("Le traitement demandé est affiché directement. Vos filtres restent appliqués au reste de la file.")}
                   </p>
                   <button
                     type="button"
@@ -1028,7 +1025,7 @@ export function ReviewApprovalCenter({
                     }
                     className="mt-2 min-h-10 rounded font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   >
-                    Revenir à la file filtrée
+                    {w("Revenir à la file filtrée")}
                   </button>
                 </div>
               )}
@@ -1036,22 +1033,22 @@ export function ReviewApprovalCenter({
               {selected && session ? (
                 <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(240px,310px)_minmax(0,1fr)]">
                   <aside
-                    aria-label="File des réponses"
+                    aria-label={w("File des réponses")}
                     className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70"
                   >
                     <div className="border-b border-slate-200 px-4 py-3">
                       <p className="text-xs font-semibold text-slate-900">
-                        Votre file de réponses
+                        {w("Votre file de réponses")}
                       </p>
                       <p className="mt-1 text-[11px] leading-5 text-slate-600">
-                        Les demandes à approuver apparaissent en premier.
+                        {w("Les demandes à approuver apparaissent en premier.")}
                       </p>
                     </div>
                     <div className="max-h-44 overflow-y-auto p-2 sm:max-h-72 xl:max-h-[720px]">
                       {queue.map((run) => {
                         const status = STATUS[
                           effectiveStatus(run, sessions[run.id])
-                        ] ?? { label: "État à vérifier" };
+                        ] ?? { label: w("État à vérifier") };
                         const dirty =
                           sessions[run.id] &&
                           sessions[run.id].text !== sessions[run.id].savedDraft;
@@ -1074,7 +1071,7 @@ export function ReviewApprovalCenter({
                               </span>
                               {sourceConfirmed(run) && (
                                 <ShieldCheck
-                                  aria-label="Source confirmée"
+                                  aria-label={w("Source confirmée")}
                                   className="h-4 w-4 shrink-0 text-emerald-700"
                                 />
                               )}
@@ -1088,7 +1085,7 @@ export function ReviewApprovalCenter({
                             </span>
                             {dirty && (
                               <span className="mt-1 block text-[10px] font-semibold text-amber-900">
-                                Texte local non enregistré
+                                {w("Texte local non enregistré")}
                               </span>
                             )}
                           </button>
@@ -1099,13 +1096,13 @@ export function ReviewApprovalCenter({
 
                   <div className="min-w-0 space-y-3">
                     <nav
-                      aria-label="Parcourir les réponses"
+                      aria-label={w("Parcourir les réponses")}
                       className="flex flex-wrap items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          aria-label="Réponse précédente"
+                          aria-label={w("Réponse précédente")}
                           disabled={selectedIndex <= 0}
                           onClick={() =>
                             selectRun(queue[selectedIndex - 1].id)
@@ -1119,7 +1116,7 @@ export function ReviewApprovalCenter({
                         </span>
                         <button
                           type="button"
-                          aria-label="Réponse suivante"
+                          aria-label={w("Réponse suivante")}
                           disabled={selectedIndex >= queue.length - 1}
                           onClick={() =>
                             selectRun(queue[selectedIndex + 1].id)
@@ -1137,8 +1134,7 @@ export function ReviewApprovalCenter({
                         }
                         className={button}
                       >
-                        <ArrowDown aria-hidden className="h-4 w-4" /> Prochaine
-                        à approuver
+                        <ArrowDown aria-hidden className="h-4 w-4" />{" "}{w("Prochaine à approuver")}
                       </button>
                     </nav>
                     <ReviewEditor
@@ -1242,17 +1238,17 @@ export function ReviewApprovalCenter({
                   />
                   <h3 className="mt-3 text-sm font-semibold text-slate-900">
                     {target.requested
-                      ? "Cette réponse n’est pas disponible dans cet espace"
+                      ? w("Cette réponse n’est pas disponible dans cet espace")
                       : runs.length
-                        ? "Aucun traitement ne correspond aux filtres"
-                        : "Aucun traitement de réponse enregistré"}
+                        ? w("Aucun traitement ne correspond aux filtres")
+                        : w("Aucun traitement de réponse enregistré")}
                   </h3>
                   <p className="mx-auto mt-2 max-w-lg text-xs leading-6 text-slate-600">
                     {target.requested
-                      ? "Le lien demandé ne correspond à aucun traitement chargé et autorisé. Actualisez la file ou revenez à tous les traitements; aucune autre réponse n’a été ouverte à sa place."
+                      ? w("Le lien demandé ne correspond à aucun traitement chargé et autorisé. Actualisez la file ou revenez à tous les traitements; aucune autre réponse n’a été ouverte à sa place.")
                       : runs.length
-                        ? "Essayez un autre texte ou affichez tous les états. Vos modifications locales sont conservées."
-                        : "Demandez un brouillon depuis un avis pris en charge pour suivre sa génération et son approbation ici."}
+                        ? w("Essayez un autre texte ou affichez tous les états. Vos modifications locales sont conservées.")
+                        : w("Demandez un brouillon depuis un avis pris en charge pour suivre sa génération et son approbation ici.")}
                   </p>
                   {(runs.length > 0 || target.requested) && (
                     <button
@@ -1266,8 +1262,8 @@ export function ReviewApprovalCenter({
                       className={button + " mt-4"}
                     >
                       {target.requested
-                        ? "Afficher tous les traitements"
-                        : "Réinitialiser les filtres"}
+                        ? w("Afficher tous les traitements")
+                        : w("Réinitialiser les filtres")}
                     </button>
                   )}
                 </div>
@@ -1278,7 +1274,7 @@ export function ReviewApprovalCenter({
             href="/dashboard/growth/ai-engine"
             className="inline-flex rounded text-xs font-semibold text-[#1565D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Consulter l’équipe IA et les traitements
+            {w("Consulter l’équipe IA et les traitements")}
           </Link>
         </div>
       </section>

@@ -1,11 +1,13 @@
 import { BrandForm } from "@/components/brands/brand-form";
 import { ModuleHeader } from "@/components/saas/module-header";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic =
   "force-dynamic";
 
 export default async function NewBrandPage() {
+  const say = await accountSay();
   await requireWorkspacePermission(
     "manage_brands",
     "/dashboard/brands/new",
@@ -14,8 +16,8 @@ export default async function NewBrandPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
-        title="Create brand"
-        description="This creates a real workspace-owned brand boundary for social accounts, content, campaigns, analytics, reports, services, and locations."
+        title={say("Create brand")}
+        description={say("This creates a real workspace-owned brand boundary for social accounts, content, campaigns, analytics, reports, services, and locations.")}
       />
 
       <BrandForm

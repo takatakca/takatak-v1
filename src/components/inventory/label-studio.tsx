@@ -1,4 +1,5 @@
 "use client";
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Download, Printer, Save, ScanLine } from "lucide-react";
@@ -50,6 +51,7 @@ export function LabelStudio({
   canManage: boolean;
   initialProductId: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [products, setProducts] = useState<LabelProduct[]>([]),
     [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
@@ -366,13 +368,13 @@ export function LabelStudio({
     <div className="space-y-5">
       <div className="flex flex-wrap justify-between gap-3">
         <Link href="/dashboard/inventory" className={button}>
-          <ArrowLeft size={16} /> Inventory
+          <ArrowLeft size={16} />{" "}{w("Inventory")}
         </Link>
         <Link href="/dashboard/inventory/labels/setup" className={button}>
           {fr ? "Installation et équipement de vente" : "Retail setup & equipment"}
         </Link>
         <Link href="/dashboard/inventory/quebec" className={button}>
-          Exigences de vente au Québec
+          {w("Exigences de vente au Québec")}
         </Link>
       </div>
       {error ? (
@@ -380,19 +382,19 @@ export function LabelStudio({
           {error}
         </p>
       ) : !loaded ? (
-        <p role="status">Loading products…</p>
+        <p role="status">{w("Loading products…")}</p>
       ) : !products.length ? (
         <p className="rounded-lg bg-blue-50 p-4">
           {fr ? "Ajoutez un produit dans l’inventaire, puis ouvrez son studio d’étiquettes." : "Add a product in Inventory, then open its label studio."}
         </p>
       ) : null}
-      {labelLoading ? <p role="status">Loading saved label…</p> : null}
+      {labelLoading ? <p role="status">{w("Loading saved label…")}</p> : null}
       {product && !error && !labelLoading ? (
         <>
           <label className="block max-w-xl text-sm font-medium text-slate-700">
             {fr ? "Produit" : "Product"}
             <select
-              aria-label="Label product"
+              aria-label={w("Label product")}
               className={input}
               value={id}
               onChange={(e) => selectProduct(e.target.value)}
@@ -406,14 +408,14 @@ export function LabelStudio({
           </label>
           <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
             <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-              <h2 className="font-bold text-slate-900">1. Fit the jar</h2>
+              <h2 className="font-bold text-slate-900">{w("1. Fit the jar")}</h2>
               <p className="text-xs leading-5 text-slate-500">
                 {fr ? "Mesurez le tour du pot et la hauteur de la partie droite. La largeur de l’étiquette est la circonférence moins un jeu de 2 mm. Le format de départ de 180 × 65 mm n’est qu’un exemple. La bande de joint vide est un espace blanc sur l’étiquette elle-même." : "Measure around the jar and the straight-sided label height. Label width is circumference minus a 2 mm gap. The starting 180 × 65 mm is an example. The blank seam strip is white space on the label itself."}
               </p>
               <label className="block text-sm text-slate-700">
                 {fr ? "Forme du pot" : "Jar shape"}
                 <select
-                  aria-label="Jar shape"
+                  aria-label={w("Jar shape")}
                   className={input}
                   value={config.jarShape}
                   onChange={(e) =>
@@ -425,7 +427,7 @@ export function LabelStudio({
                 >
                   <option value="round">{fr ? "Pot rond" : "Round jar"}</option>
                   <option value="hexagonal">
-                    Hexagonal jar — six flat faces
+                    {w("Hexagonal jar — six flat faces")}
                   </option>
                 </select>
               </label>
@@ -439,7 +441,7 @@ export function LabelStudio({
                       min="0"
                       max="150"
                       step="0.1"
-                      placeholder="Measure the flat glass face"
+                      placeholder={w("Measure the flat glass face")}
                       value={config.flatFaceWidthMm || ""}
                       onChange={(e) =>
                         change("flatFaceWidthMm", Number(e.target.value))
@@ -454,11 +456,9 @@ export function LabelStudio({
                       className="text-xs font-medium text-blue-900"
                       role="status"
                     >
-                      Barcode requires{" "}
-                      {scene.flatFaceFit.requiredWidthMm.toFixed(1)} mm;
-                      measured flat face:{" "}
-                      {scene.flatFaceFit.measuredWidthMm.toFixed(1)} mm. Centre
-                      it on that face during application.
+                      {w("Barcode requires")}{" "}
+                      {scene.flatFaceFit.requiredWidthMm.toFixed(1)}{" "}{w("mm; measured flat face:")}{" "}
+                      {scene.flatFaceFit.measuredWidthMm.toFixed(1)}{" "}{w("mm. Centre it on that face during application.")}
                     </p>
                   ) : null}
                 </div>
@@ -486,9 +486,9 @@ export function LabelStudio({
                 ))}
               </div>
               <label className="block text-sm text-slate-700">
-                PSE vérifiée (cm²)
+                {w("PSE vérifiée (cm²)")}
                 <input
-                  aria-label="PSE vérifiée (cm²)"
+                  aria-label={w("PSE vérifiée (cm²)")}
                   className={input}
                   type="number"
                   min="0"
@@ -500,31 +500,28 @@ export function LabelStudio({
                   }
                 />
                 <span className="text-xs">
-                  Surface principale d’exposition déterminée selon les règles du
-                  contenant; elle ne correspond pas automatiquement à toute la
-                  surface de l’étiquette. Une valeur inconnue conserve le statut
-                  d’épreuve.
+                  {w("Surface principale d’exposition déterminée selon les règles du contenant; elle ne correspond pas automatiquement à toute la surface de l’étiquette. Une valeur inconnue conserve le statut d’épreuve.")}
                 </span>
               </label>
               <label className="block text-sm text-slate-700">
                 {fr ? "Résolution de l’imprimante" : "Printer resolution"}
                 <select
-                  aria-label="Printer resolution"
+                  aria-label={w("Printer resolution")}
                   className={input}
                   value={config.dpi}
                   onChange={(e) =>
                     change("dpi", Number(e.target.value) as LabelConfig["dpi"])
                   }
                 >
-                  <option value="203">203 DPI (budget roll)</option>
-                  <option value="300">300 DPI</option>
-                  <option value="600">600 DPI (sheet laser/inkjet)</option>
+                  <option value="203">{w("203 DPI (budget roll)")}</option>
+                  <option value="300">{w("300 DPI")}</option>
+                  <option value="600">{w("600 DPI (sheet laser/inkjet)")}</option>
                 </select>
               </label>
               <label className="block text-sm text-slate-700">
                 {fr ? "Orientation du code-barres" : "Barcode orientation"}
                 <select
-                  aria-label="Barcode orientation"
+                  aria-label={w("Barcode orientation")}
                   className={input}
                   value={config.orientation}
                   onChange={(e) =>
@@ -535,10 +532,10 @@ export function LabelStudio({
                   }
                 >
                   <option value="ladder">
-                    Rotated ladder — narrow or round panels
+                    {w("Rotated ladder — narrow or round panels")}
                   </option>
                   <option value="fence">
-                    Horizontal fence — flatter panels
+                    {w("Horizontal fence — flatter panels")}
                   </option>
                 </select>
               </label>
@@ -551,15 +548,15 @@ export function LabelStudio({
                     change("theme", e.target.value as LabelConfig["theme"])
                   }
                 >
-                  <option value="mono">Black and white — lowest cost</option>
-                  <option value="blue">Blue accent — colour printer</option>
+                  <option value="mono">{w("Black and white — lowest cost")}</option>
+                  <option value="blue">{w("Blue accent — colour printer")}</option>
                   <option value="honey">
-                    Signature miel — ivoire, noir et or
+                    {w("Signature miel — ivoire, noir et or")}
                   </option>
                 </select>
               </label>
               <h2 className="pt-2 font-bold text-slate-900">
-                2. Packaging text
+                {w("2. Packaging text")}
               </h2>
               <button
                 className={button}
@@ -577,7 +574,7 @@ export function LabelStudio({
                   }))
                 }
               >
-                Use MIEL AISSA business details
+                {w("Use MIEL AISSA business details")}
               </button>
               {textField("brand", "Honey-shop brand")}
               {textField("nameFr", "French product name")}
@@ -609,7 +606,7 @@ export function LabelStudio({
                     )
                   }
                 >
-                  <option value="unreviewed">Not reviewed yet — draft</option>
+                  <option value="unreviewed">{w("Not reviewed yet — draft")}</option>
                   <option value="provided">{fr ? "Inclure le visuel approuvé" : "Include approved artwork"}</option>
                   <option value="exempt">{fr ? "L’exemption révisée s’applique" : "Reviewed exemption applies"}</option>
                 </select>
@@ -674,7 +671,7 @@ export function LabelStudio({
                 {fr ? "L’app n’invente pas de valeurs nutritives et ne décide pas des exemptions légales. Fournissez un visuel révisé ou inscrivez l’exemption qui s’applique à ce produit et à ce canal de vente." : "The app does not invent nutrition values or determine legal exemptions. Supply reviewed artwork or record the exemption that applies to this product and sales channel."}
               </p>
               <h2 className="pt-2 font-bold text-slate-900">
-                3. This print batch
+                {w("3. This print batch")}
               </h2>
               {textField("lot", "Lot / batch reference")}
               {textField("bestBefore", "Best-before text (if applicable)")}
@@ -683,7 +680,7 @@ export function LabelStudio({
                 disabled={!canManage || busy || !!layoutError}
                 onClick={() => void save()}
               >
-                <Save size={16} /> Save product layout
+                <Save size={16} />{" "}{w("Save product layout")}
               </button>
               {!canManage ? (
                 <p className="text-xs text-slate-500">
@@ -711,18 +708,18 @@ export function LabelStudio({
                     <LabelPreview scene={scene} />
                   </div>
                 ) : (
-                  <p className="text-sm text-white">Preparing artwork…</p>
+                  <p className="text-sm text-white">{w("Preparing artwork…")}</p>
                 )}
                 <p className="mt-3 text-xs leading-5 text-slate-300">
                   {fr ? "La bande grise montre la zone de joint vide ; elle s’imprime en blanc. Les barres et marges du code-barres gardent leur taille ; un long texte doit tenir avant l’export." : "Grey strip shows the blank seam area. It prints white. Barcode bars and white space keep their size; long text must fit before export."}
                 </p>
               </section>
               <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-                <h2 className="font-bold">4. Retail label checklist</h2>
+                <h2 className="font-bold">{w("4. Retail label checklist")}</h2>
                 <p className="text-sm text-slate-600">
                   {product.gtin
                     ? `Retail number: ${product.gtin.startsWith("0") ? product.gtin.slice(1) : product.gtin}`
-                    : "No retail number yet. This proof uses an internal Code 39 SKU."}{" "}
+                    : w("No retail number yet. This proof uses an internal Code 39 SKU.")}{" "}
                   <Link
                     className="text-blue-700 underline"
                     href="/dashboard/inventory"
@@ -736,7 +733,7 @@ export function LabelStudio({
                     checked={config.gs1Confirmed}
                     onChange={(e) => change("gs1Confirmed", e.target.checked)}
                   />{" "}
-                  This GS1 number is assigned to this product and business.
+                  {w("This GS1 number is assigned to this product and business.")}
                 </label>
                 <label className="flex gap-2 text-sm">
                   <input
@@ -744,8 +741,7 @@ export function LabelStudio({
                     checked={config.textReviewed}
                     onChange={(e) => change("textReviewed", e.target.checked)}
                   />{" "}
-                  I reviewed the packaging text, including required
-                  nutrition/grade/colour/origin information and languages.
+                  {w("I reviewed the packaging text, including required nutrition/grade/colour/origin information and languages.")}
                 </label>
                 {scene?.issues.length ? (
                   <ul className="list-disc space-y-1 pl-5 text-xs text-amber-800">
@@ -771,22 +767,22 @@ export function LabelStudio({
                 onChange={(next) => change("quebec", next)}
               />
               <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-                <h2 className="font-bold">5. Print your labels</h2>
+                <h2 className="font-bold">{w("5. Print your labels")}</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-sm">
                     {fr ? "Papier / sortie" : "Paper / output"}
                     <select
                       className={input}
-                      aria-label="Paper / output"
+                      aria-label={w("Paper / output")}
                       value={paper}
                       onChange={(e) => setPaper(e.target.value as LabelPaper)}
                     >
                       <option value="letter">
-                        Letter adhesive sheet (8.5 × 11 in)
+                        {w("Letter adhesive sheet (8.5 × 11 in)")}
                       </option>
                       <option value="a4">{fr ? "Feuille adhésive A4" : "A4 adhesive sheet"}</option>
                       <option value="roll">
-                        Custom roll — up to 104 mm print width
+                        {w("Custom roll — up to 104 mm print width")}
                       </option>
                     </select>
                   </label>
@@ -815,14 +811,14 @@ export function LabelStudio({
                     disabled={!scene || !!printError || busy}
                     onClick={() => void exportPdf()}
                   >
-                    <Download size={16} /> Download PDF
+                    <Download size={16} />{" "}{w("Download PDF")}
                   </button>
                   <button
                     className={button}
                     disabled={!scene || !!printError || busy}
                     onClick={() => void exportPdf(true)}
                   >
-                    <Printer size={16} /> Open print PDF
+                    <Printer size={16} />{" "}{w("Open print PDF")}
                   </button>
                   <button className={button} onClick={productSheet}>
                     {fr ? "CSV des produits du détaillant" : "Retailer product CSV"}
@@ -834,7 +830,7 @@ export function LabelStudio({
               </section>
               <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
                 <h2 className="flex items-center gap-2 font-bold">
-                  <ScanLine size={18} /> 6. Test the printed barcode
+                  <ScanLine size={18} />{" "}{w("6. Test the printed barcode")}
                 </h2>
                 <p className="text-xs leading-5 text-slate-500">
                   {fr ? "Branchez un lecteur USB en mode clavier, cliquez ci-dessous et lisez l’étiquette. Cela vérifie le numéro de produit lu, pas la qualité d’impression ni l’inscription chez le détaillant." : "Plug in a USB keyboard scanner, click below and scan the label. This checks the decoded product number, not print quality or retailer listing."}
@@ -852,9 +848,9 @@ export function LabelStudio({
                 >
                   <input
                     ref={scanInput}
-                    aria-label="Scan printed label"
+                    aria-label={w("Scan printed label")}
                     className={input}
-                    placeholder="Click here, then scan…"
+                    placeholder={w("Click here, then scan…")}
                     value={scan}
                     onChange={(e) => setScan(e.target.value)}
                     autoComplete="off"

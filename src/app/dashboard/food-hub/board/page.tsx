@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ago, api, Marketplace, ModeBanner, money, NotifyPanel, ReasonDialog, useCatalog, useMe, useNotify } from '../ui';
@@ -29,6 +30,7 @@ const COLUMNS: Array<{ key: string; title: string; statuses: string[]; filter?: 
 const ACTION_LABEL: Record<string, string> = { accept: 'Accept', ready: 'Mark ready', dispatch: 'Courier picked up', complete: 'Done', retry_pos: 'Send to Clover', print: 'Reprint', cancel: 'Cancel…', report_missing: 'Missing item…' };
 
 export default function LiveOrdersPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [orders, setOrders] = useState<Order[]>([]);
   const [mode, setMode] = useState<string>();
@@ -107,26 +109,26 @@ export default function LiveOrdersPage() {
       <div className="fh-head">
         <div>
           <h1>{fr ? "Tableau des commandes" : "Order Board"}</h1>
-          <div className="small">Uber Eats, DoorDash, SkipTheDishes and Too Good To Go in one place — last 24 hours, refreshes every 5 seconds.</div>
+          <div className="small">{w("Uber Eats, DoorDash, SkipTheDishes and Too Good To Go in one place — last 24 hours, refreshes every 5 seconds.")}</div>
         </div>
         <div className="fh-row">
-          <select value={location} onChange={(e) => setLocation(e.target.value)} aria-label="Location">
+          <select value={location} onChange={(e) => setLocation(e.target.value)} aria-label={w("Location")}>
             <option value="">{fr ? "Tous les emplacements" : "All locations"}</option>
             {activeLocations.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
           </select>
-          <span className="badge badge-blue">{orders.length} orders · {money(todayTotal)}</span>
-          <button className="btn-sm btn-light" onClick={() => setShowNotify(true)}>{notify.settings.sound ? '🔔 Alerts' : '🔕 Alerts'}</button>
-          <Link className="btn-sm btn-light button" href="/dashboard/food-hub/orders">Order history →</Link>
+          <span className="badge badge-blue">{orders.length}{" "}{w("orders ·")}{" "}{money(todayTotal)}</span>
+          <button className="btn-sm btn-light" onClick={() => setShowNotify(true)}>{notify.settings.sound ? w("🔔 Alerts") : w("🔕 Alerts")}</button>
+          <Link className="btn-sm btn-light button" href="/dashboard/food-hub/orders">{w("Order history →")}</Link>
         </div>
       </div>
       <ModeBanner mode={mode} />
-      {error && <div className="fh-banner warn">Could not load orders: {error}</div>}
+      {error && <div className="fh-banner warn">{w("Could not load orders:")}{" "}{error}</div>}
       {toast && <div className="fh-banner info">{toast}</div>}
       {showNotify && <NotifyPanel settings={notify.settings} update={notify.update} onClose={() => setShowNotify(false)} />}
       {reasonFor && (
         <ReasonDialog
           title={`${reasonFor.action === 'deny' ? 'Reject' : 'Cancel'} order #${reasonFor.order.displayId || reasonFor.order.externalOrderId.slice(0, 8)}`}
-          note={reasonFor.action === 'cancel' ? 'Uber Eats is told the reason and handles the customer refund.' : 'The reason is sent to the platform using its own matching code.'}
+          note={reasonFor.action === 'cancel' ? w("Uber Eats is told the reason and handles the customer refund.") : w("The reason is sent to the platform using its own matching code.")}
           onClose={() => setReasonFor(null)}
           onPick={(code, details) => { const r = reasonFor; setReasonFor(null); run(r.order, r.action, { reasonCode: code, reason: details }); }}
         />
@@ -147,12 +149,12 @@ export default function LiveOrdersPage() {
                     <span className="total">{money(o.total)}</span>
                   </div>
                   <div className="small" style={{ marginTop: 4 }}>
-                    {o.brandName || 'Unmapped brand'} · {o.locationCode ? locName(o.locationCode) : 'unmapped store'} · {o.fulfillment} · {ago(o.createdAt)}
+                    {o.brandName || 'Unmapped brand'} · {o.locationCode ? locName(o.locationCode) : w("unmapped store")} · {o.fulfillment} · {ago(o.createdAt)}
                     {o.customerName ? <><br />{o.customerName}</> : null}
-                    {waitingScheduled(o) && o.timeline?.scheduledFor ? <><br /><strong>⏰ For {hhmm(o.timeline.scheduledFor)}</strong> · kitchen ticket at {hhmm(o.timeline.fireAt!)}</> : null}
-                    {!waitingScheduled(o) && o.status === 'accepted' && o.timeline?.readyTarget ? <><br />Ready by {hhmm(o.timeline.readyTarget)}</> : null}
+                    {waitingScheduled(o) && o.timeline?.scheduledFor ? <><br /><strong>{w("⏰ For")}{" "}{hhmm(o.timeline.scheduledFor)}</strong>{" "}{w("· kitchen ticket at")}{" "}{hhmm(o.timeline.fireAt!)}</> : null}
+                    {!waitingScheduled(o) && o.status === 'accepted' && o.timeline?.readyTarget ? <><br />{w("Ready by")}{" "}{hhmm(o.timeline.readyTarget)}</> : null}
                     {o.timeline?.courier ? <><br /><span className={`cc-courier c-${o.timeline.courier.status}`}>🛵 {COURIER[o.timeline.courier.status] ?? o.timeline.courier.status}{o.timeline.courier.name ? ` · ${o.timeline.courier.name}` : ''}{o.timeline.courier.etaAt && ['assigned', 'arriving'].includes(o.timeline.courier.status) ? ` · ${hhmm(o.timeline.courier.etaAt)}` : ''}</span></> : null}
-                    {o.status === 'cancelled' && o.timeline?.cancelReason ? <><br />Cancelled{o.timeline.cancelledBy ? ` by ${o.timeline.cancelledBy}` : ''}: {o.timeline.cancelReason}</> : null}
+                    {o.status === 'cancelled' && o.timeline?.cancelReason ? <><br />{w("Cancelled")}{o.timeline.cancelledBy ? ` by ${o.timeline.cancelledBy}` : ''}: {o.timeline.cancelReason}</> : null}
                   </div>
                   <ul>
                     {o.lines.map((l, i) => (
@@ -163,15 +165,15 @@ export default function LiveOrdersPage() {
                       </li>
                     ))}
                   </ul>
-                  {o.notes && <div className="small">Note: {o.notes}</div>}
+                  {o.notes && <div className="small">{w("Note:")}{" "}{o.notes}</div>}
                   <div className="fh-row" style={{ marginTop: 6 }}>
                     {o.posOrderId ? <span className="badge badge-green">{fr ? "Dans Clover" : "In Clover"}</span> : o.posError ? <span className="badge badge-red" title={o.posError}>{fr ? "Clover : non envoyé" : "Clover: not sent"}</span> : o.status === 'cancelled' ? null : <span className="badge badge-yellow">{fr ? "Clover en attente" : "Clover pending"}</span>}
-                    {o.channelError && <span className="badge badge-yellow" title={o.channelError}>Platform not updated — hover for reason</span>}
+                    {o.channelError && <span className="badge badge-yellow" title={o.channelError}>{w("Platform not updated — hover for reason")}</span>}
                   </div>
                   {can('orders:act') && (
                     <div className="fh-actions">
                       {o.actions.includes('accept') && <button className="btn-sm btn-ok" disabled={!!busy} onClick={() => act(o, 'accept')}>{fr ? "Accepter" : "Accept"}</button>}
-                      {o.actions.includes('deny') && <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => act(o, 'deny')}>{o.channel === 'skip' ? 'Send to Skip tablet' : 'Reject'}</button>}
+                      {o.actions.includes('deny') && <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => act(o, 'deny')}>{o.channel === 'skip' ? w("Send to Skip tablet") : w("Reject")}</button>}
                       {o.actions.filter((a) => a !== 'accept' && a !== 'deny' && a !== 'report_missing').map((a) => (
                         <button key={a} className={`btn-sm ${a === 'ready' || a === 'dispatch' ? '' : 'btn-light'}`} disabled={!!busy} onClick={() => act(o, a)}>{ACTION_LABEL[a] ?? a}</button>
                       ))}

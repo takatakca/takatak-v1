@@ -55,7 +55,7 @@ export default async function GrowthHubPage() {
           <GrowthKpi fr={fr} label={say("Connecteurs · Connectors")} value={String(connectors.length)} hint={say("Du domaine aux paiements · Domains to payments")} />
           <GrowthKpi fr={fr} label={say("Clés posées · Keys set")} value={`${credentialed} / ${external.length}`} hint={say("Présence seulement · Presence only")} />
           <GrowthKpi fr={fr} label={say("Moteurs intégrés · Built-in engines")} value={String(builtIn)} hint={say("Sans clé externe · No third-party key")} />
-          <GrowthKpi fr={fr} label={say("Moteurs IA branchés · AI engines")} value={`${enginesConnected} / ${TAKBOT_ENGINES.length}`} hint="TAK-TAK" />
+          <GrowthKpi fr={fr} label={say("Moteurs IA branchés · AI engines")} value={`${enginesConnected} / ${TAKBOT_ENGINES.length}`} hint={say("TAK-TAK")} />
         </section>
       )}
 

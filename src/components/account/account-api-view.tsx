@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { BarChart3, Gem, SquareArrowOutUpRight, Zap } from "lucide-react";
 import Link from "next/link";
 
@@ -44,6 +45,7 @@ export function AccountApiView({
   billingHref: string;
   connectedPlatforms: string[];
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const platforms = connectedPlatforms.slice(0, 4);
 
@@ -54,11 +56,11 @@ export function AccountApiView({
           <h2 className="text-lg font-semibold text-[#1d1d1f]">
             {apiAccess
               ? `API access is included on ${planName}`
-              : "API access — Advanced & Custom plans"}
+              : w("API access — Advanced & Custom plans")}
           </h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
             {apiAccess
-              ? "This workspace can use the TAKATAK API when tokens are issued. No API credentials exist yet, so nothing can be called from Zapier, Looker Studio, or a custom app."
+              ? w("This workspace can use the TAKATAK API when tokens are issued. No API credentials exist yet, so nothing can be called from Zapier, Looker Studio, or a custom app.")
               : `Use the API to build custom tools against this workspace. It is included on Advanced and Custom. This workspace is on ${planName}.`}
           </p>
         </div>

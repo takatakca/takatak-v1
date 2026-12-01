@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
@@ -25,6 +26,7 @@ type InvitationFormProps = {
 export function InvitationForm({
   allowedRoles,
 }: InvitationFormProps) {
+  const w = useWord();
   const router = useRouter();
   const formReference = useRef<HTMLFormElement>(null);
   const submissionInProgress = useRef(false);
@@ -143,7 +145,7 @@ export function InvitationForm({
             htmlFor="invitation-email"
             className="mb-1.5 block text-xs font-semibold text-slate-700"
           >
-            Email address
+            {w("Email address")}
           </label>
 
           <div className="relative">
@@ -166,7 +168,7 @@ export function InvitationForm({
                 setErrorMessage(null);
                 setSuccessMessage(null);
               }}
-              placeholder="person@example.com"
+              placeholder={w("person@example.com")}
               className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-50"
             />
           </div>
@@ -177,7 +179,7 @@ export function InvitationForm({
             htmlFor="invitation-role"
             className="mb-1.5 block text-xs font-semibold text-slate-700"
           >
-            Workspace role
+            {w("Workspace role")}
           </label>
 
           <select
@@ -221,7 +223,7 @@ export function InvitationForm({
               />
             )}
 
-            {loading ? "Sending…" : "Send invitation"}
+            {loading ? w("Sending…") : w("Send invitation")}
           </button>
         </div>
       </div>

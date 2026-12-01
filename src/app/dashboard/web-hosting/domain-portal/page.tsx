@@ -50,7 +50,7 @@ export default async function DomainProviderPortalPage() {
             rel="noopener noreferrer"
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#1565D8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#104fab]"
           >
-            Open MochaHost Client Area <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            {say("Open MochaHost Client Area")}{" "}<ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
           <p className="mt-2 text-xs text-slate-500">
             {say("Ouvre le vrai site du fournisseur dans un nouvel onglet. Ce n’est pas une connexion unique ni une connexion MochaHost hébergée par TAKATAK. · Opens the real provider site in a new tab. This is not single sign-on or a TAKATAK-hosted MochaHost login.")}
@@ -68,7 +68,7 @@ export default async function DomainProviderPortalPage() {
             href="/dashboard/web-hosting/domains"
             className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-[#1565D8] hover:bg-slate-50"
           >
-            <Workflow className="h-4 w-4" aria-hidden="true" /> View TAKATAK domain records
+            <Workflow className="h-4 w-4" aria-hidden="true" />{" "}{say("View TAKATAK domain records")}
           </Link>
         </article>
       </section>
@@ -79,8 +79,7 @@ export default async function DomainProviderPortalPage() {
           <h2 className="font-semibold text-slate-900">{say("Domaines liés à cet espace TAKATAK · Domains linked to this TAKATAK workspace")}</h2>
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          {domainData.sourceLabel} Legacy MochaHost domains only appear once correctly linked to your account.
-          A recorded domain is not proof that TAKATAK controls its external DNS.
+          {domainData.sourceLabel}{" "}{say("Legacy MochaHost domains only appear once correctly linked to your account. A recorded domain is not proof that TAKATAK controls its external DNS.")}
         </p>
         <div className="mt-4 divide-y divide-slate-100">
           {domains.map((domain) => {
@@ -91,7 +90,7 @@ export default async function DomainProviderPortalPage() {
                 <div>
                   <p className="font-medium text-slate-900">{domain.domainName}</p>
                   <p className="text-xs text-slate-500">
-                    Registrar recorded: {domain.registrar || "Not confirmed"} · {recordCount} tracked DNS records
+                    {say("Registrar recorded:")}{" "}{domain.registrar || "Not confirmed"} · {recordCount}{" "}{say("tracked DNS records")}
                   </p>
                 </div>
                 {provider ? (
@@ -101,7 +100,7 @@ export default async function DomainProviderPortalPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-[#1565D8] hover:bg-blue-50"
                   >
-                    Provider login <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    {say("Provider login")}{" "}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 ) : (
                   <span className="text-xs text-slate-500">{say("Aucun lien de connexion vérifié au fournisseur · No verified provider login link")}</span>
@@ -116,7 +115,7 @@ export default async function DomainProviderPortalPage() {
           ) : null}
         </div>
         {mochaDomains.length ? (
-          <p className="mt-2 text-xs text-slate-500">{mochaDomains.length} domain(s) have MochaHost recorded as registrar; DNS authority still needs verification.</p>
+          <p className="mt-2 text-xs text-slate-500">{mochaDomains.length}{" "}{say("domain(s) have MochaHost recorded as registrar; DNS authority still needs verification.")}</p>
         ) : null}
       </section>
 

@@ -83,7 +83,7 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
       <GrowthHeader
         fr={fr}
         title={say("Forfaits et prix · Plans & Pricing")}
-        description="TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything."
+        description={say("TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything.")}
         badges={[exempt ? { label: say("Interne, non facturé · Internal, billing exempt"), tone: "success" } : canBuy ? { label: say("Paiement en ligne · Online checkout"), tone: "success" } : { label: say("Prix provisoires · Draft pricing"), tone: "warning" }]}
         actions={
           canBuy && active.length ? (
@@ -169,11 +169,11 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
 
       <HonestyNote>
         {exempt
-          ? "All TAKATAK Growth subscription features are included for this billing-exempt workspace. Metered third-party usage remains subject to its own cost policies."
+          ? say("All TAKATAK Growth subscription features are included for this billing-exempt workspace. Metered third-party usage remains subject to its own cost policies.")
           : canBuy
-          ? "Subscriptions are billed monthly in CAD by Stripe and can be canceled anytime from Manage billing."
-          : "Prices are draft values in src/lib/growth/plans.ts and src/lib/growth/ai-engine.ts for the owner to confirm. Nothing on this page charges a card until GROWTH_BILLING_ENABLED is turned on."}
-        {growthEntitlementsEnforced() ? " Features unlock with their plan." : " During the pilot every feature stays unlocked."}
+          ? say("Subscriptions are billed monthly in CAD by Stripe and can be canceled anytime from Manage billing.")
+          : say("Prices are draft values in src/lib/growth/plans.ts and src/lib/growth/ai-engine.ts for the owner to confirm. Nothing on this page charges a card until GROWTH_BILLING_ENABLED is turned on.")}
+        {growthEntitlementsEnforced() ? say(" Features unlock with their plan.") : say(" During the pilot every feature stays unlocked.")}
       </HonestyNote>
     </div>
   );

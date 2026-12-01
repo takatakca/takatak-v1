@@ -1,11 +1,13 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState } from "react";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{10,200}$/;
 
 function CopyButton({ value, label = "Copy" }: { value: string; label?: string }) {
+  const w = useWord();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -21,12 +23,13 @@ function CopyButton({ value, label = "Copy" }: { value: string; label?: string }
       }}
       className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
     >
-      {copied ? "Copied" : label}
+      {copied ? w("Copied") : label}
     </button>
   );
 }
 
 export function ReviewRequestBuilder() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [business, setBusiness] = useState("");
   const [placeId, setPlaceId] = useState("");
@@ -58,40 +61,40 @@ export function ReviewRequestBuilder() {
       <div className="grid gap-3 md:grid-cols-3">
         <label className="space-y-1 text-xs font-medium text-slate-700">
           {fr ? "Nom de l’entreprise" : "Business name"}
-          <input className={inputClass} value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="Garage Verdun" maxLength={80} />
+          <input className={inputClass} value={business} onChange={(e) => setBusiness(e.target.value)} placeholder={w("Garage Verdun")} maxLength={80} />
         </label>
         <label className="space-y-1 text-xs font-medium text-slate-700">
           {fr ? "Identifiant Google Place" : "Google Place ID"}
-          <input className={inputClass} value={placeId} onChange={(e) => setPlaceId(e.target.value)} placeholder="ChIJ…" maxLength={200} />
+          <input className={inputClass} value={placeId} onChange={(e) => setPlaceId(e.target.value)} placeholder={w("ChIJ…")} maxLength={200} />
         </label>
         <label className="space-y-1 text-xs font-medium text-slate-700">
           {fr ? "Prénom du client (facultatif)" : "Customer first name (optional)"}
-          <input className={inputClass} value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Marie" maxLength={40} />
+          <input className={inputClass} value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder={w("Marie")} maxLength={40} />
         </label>
       </div>
       <p className="text-[11px] text-slate-500">
-        Find a Place ID with Google&apos;s{" "}
+        {w("Find a Place ID with Google’s")}{" "}
         <a
           href="https://developers.google.com/maps/documentation/places/web-service/place-id"
           target="_blank"
           rel="noreferrer noopener"
           className="font-medium text-indigo-600 hover:text-indigo-800"
         >
-          Place ID Finder ↗
+          {w("Place ID Finder ↗")}
         </a>
-        . Nothing typed here is saved or sent anywhere.
+        {w(". Nothing typed here is saved or sent anywhere.")}
       </p>
 
       {trimmedPlaceId && !placeIdValid ? (
-        <p className="text-xs text-rose-700">That Place ID does not look right. It usually starts with “ChIJ”.</p>
+        <p className="text-xs text-rose-700">{w("That Place ID does not look right. It usually starts with “ChIJ”.")}</p>
       ) : null}
 
       {reviewUrl ? (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
           <span className="min-w-0 flex-1 truncate font-mono text-xs text-emerald-900">{reviewUrl}</span>
-          <CopyButton value={reviewUrl} label="Copy link" />
+          <CopyButton value={reviewUrl} label={w("Copy link")} />
           <a href={reviewUrl} target="_blank" rel="noreferrer noopener" className="text-xs font-medium text-emerald-800 hover:underline">
-            Test ↗
+            {w("Test ↗")}
           </a>
         </div>
       ) : null}
@@ -106,7 +109,7 @@ export function ReviewRequestBuilder() {
         </div>
         <div className="rounded-xl border border-slate-200 p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-slate-800">WhatsApp</p>
+            <p className="text-xs font-semibold text-slate-800">{w("WhatsApp")}</p>
             <div className="flex gap-2">
               <CopyButton value={templates.whatsapp} />
               <a

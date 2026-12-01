@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { actionLabel, estimateCadCents, formatCad, getAiUsageData, reasonLabel, starterPackRateLabel } from "@/lib/ai/usage";
 import { getAccountLanguage } from "@/lib/dashboard/account-language";
 import { takbotActionLabel, takbotModuleLabel } from "@/lib/takbot/catalog";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export const metadata = {
 };
 
 export default async function AiUsagePage() {
+  const say = await accountSay();
   const data = await getAiUsageData();
   const lang = await getAccountLanguage();
   const rate = starterPackRateLabel();
@@ -23,7 +25,7 @@ export default async function AiUsagePage() {
   return (
     <div className="space-y-5">
       <AiHeader
-        title="Utilisation et coût"
+        title={say("Utilisation et coût")}
         subtitle={`Solde de crédits de cet espace et coût estimé au tarif publié du forfait Starter (${rate}). Ceci n'est pas une facture.`}
         badges={[{ label: "Crédits" }]}
         actions={
@@ -38,22 +40,22 @@ export default async function AiUsagePage() {
       <AiSourceBanner source={data.source === "database" ? "database" : "unavailable"} label={data.label} />
 
       {data.source === "database" ? (
-        <section className="grid gap-3 sm:grid-cols-3" aria-label="Soldes">
+        <section className="grid gap-3 sm:grid-cols-3" aria-label={say("Soldes")}>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">Solde</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.balance} crédits</p>
+              <p className="text-xs font-medium text-slate-500">{say("Solde")}</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.balance}{" "}{say("crédits")}</p>
             </CardBody>
           </Card>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">Utilisés ce mois</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.spentThisMonth} crédits</p>
+              <p className="text-xs font-medium text-slate-500">{say("Utilisés ce mois")}</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.spentThisMonth}{" "}{say("crédits")}</p>
             </CardBody>
           </Card>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">Coût estimé</p>
+              <p className="text-xs font-medium text-slate-500">{say("Coût estimé")}</p>
               <p className="mt-1 text-2xl font-semibold text-slate-900">{formatCad(data.estimatedCadCents ?? 0, lang)}</p>
             </CardBody>
           </Card>
@@ -61,13 +63,13 @@ export default async function AiUsagePage() {
       ) : (
         <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
           {data.source === "selection_required"
-            ? "Sélectionnez un espace client pour voir son solde. Les tarifs ci-dessous sont le catalogue, pas une dépense."
-            : "Le solde de cet espace n'est pas disponible. Les tarifs ci-dessous restent le catalogue publié."}
+            ? say("Sélectionnez un espace client pour voir son solde. Les tarifs ci-dessous sont le catalogue, pas une dépense.")
+            : say("Le solde de cet espace n'est pas disponible. Les tarifs ci-dessous restent le catalogue publié.")}
         </p>
       )}
 
       <Card>
-        <CardHeader title="Mouvements récents" subtitle="Les 25 dernières écritures de cet espace." />
+        <CardHeader title={say("Mouvements récents")} subtitle={say("Les 25 dernières écritures de cet espace.")} />
         <CardBody className="space-y-2">
           {data.entries.length ? (
             data.entries.map((entry) => (
@@ -79,18 +81,18 @@ export default async function AiUsagePage() {
                   <p className="text-[11px] text-slate-400">{entry.createdAt}</p>
                 </div>
                 <p className="text-xs font-medium text-slate-700">
-                  {entry.delta > 0 ? `+${entry.delta}` : entry.delta} · solde {entry.balanceAfter}
+                  {entry.delta > 0 ? `+${entry.delta}` : entry.delta}{" "}{say("· solde")}{" "}{entry.balanceAfter}
                 </p>
               </div>
             ))
           ) : (
-            <p className="text-xs text-slate-500">Aucune écriture de crédit pour cet affichage.</p>
+            <p className="text-xs text-slate-500">{say("Aucune écriture de crédit pour cet affichage.")}</p>
           )}
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="Tarifs des actions" subtitle={`Estimation au forfait Starter (${rate}).`} />
+        <CardHeader title={say("Tarifs des actions")} subtitle={`Estimation au forfait Starter (${rate}).`} />
         <CardBody className="space-y-2">
           {data.actions.map((action) => (
             <div key={action.key} className="flex items-center justify-between gap-3 text-xs">
@@ -98,7 +100,7 @@ export default async function AiUsagePage() {
                 {takbotActionLabel(action, lang)} <span className="text-slate-400">· {takbotModuleLabel(action.module, lang)}</span>
               </span>
               <span className="font-medium text-slate-900">
-                {action.credits} crédit{action.credits > 1 ? "s" : ""} · {formatCad(estimateCadCents(action.credits), lang)}
+                {action.credits}{" "}{say("crédit")}{action.credits > 1 ? "s" : ""} · {formatCad(estimateCadCents(action.credits), lang)}
               </span>
             </div>
           ))}

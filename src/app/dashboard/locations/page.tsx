@@ -16,11 +16,13 @@ import {
 import { getLocationDirectoryData } from "@/lib/locations/location-data";
 import { resolveBrandSessionContextFromRequest } from "@/lib/security/brand-request";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic =
   "force-dynamic";
 
 export default async function LocationsPage() {
+  const say = await accountSay();
   const access =
     await requireWorkspacePermission(
       "manage_brands",
@@ -44,13 +46,13 @@ export default async function LocationsPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
-        title="Locations"
+        title={say("Locations")}
         description={
           data.source === "database"
             ? activeBrandName
               ? `Showing physical locations for ${activeBrandName} inside ${data.workspaceName}.`
               : `Manage physical business locations inside ${data.workspaceName}.`
-            : "Manage workspace-owned physical business locations."
+            : say("Manage workspace-owned physical business locations.")
         }
         actions={
           <Button href="/dashboard/locations/new">
@@ -64,8 +66,8 @@ export default async function LocationsPage() {
         .length > 0 ? (
         <Card>
           <CardHeader
-            title="Brand filter"
-            subtitle="Choose a brand to limit the location directory, or select All brands."
+            title={say("Brand filter")}
+            subtitle={say("Choose a brand to limit the location directory, or select All brands.")}
           />
 
           <CardBody>
@@ -88,7 +90,7 @@ export default async function LocationsPage() {
         <Card>
           <CardBody>
             <p className="text-sm font-medium text-slate-900">
-              Location data unavailable
+              {say("Location data unavailable")}
             </p>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -102,9 +104,9 @@ export default async function LocationsPage() {
           title={
             activeBrandName
               ? `No locations for ${activeBrandName}`
-              : "No business locations yet"
+              : say("No business locations yet")
           }
-          description="Create a physical location for one of the workspace brands."
+          description={say("Create a physical location for one of the workspace brands.")}
         />
       ) : (
         <LocationList

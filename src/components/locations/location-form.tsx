@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   useRef,
   useState,
@@ -73,6 +74,7 @@ export function LocationForm({
   brands: BrandOption[];
   initialValues: LocationFormValues;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
 
@@ -340,11 +342,11 @@ export function LocationForm({
               </p>
 
               <p className="mt-1 text-sm text-emerald-700">
-                The location for{" "}
+                {w("The location for")}{" "}
                 <span className="font-semibold">
                   {createdLocation.name}
                 </span>{" "}
-                is ready.
+                {w("is ready.")}
               </p>
             </div>
 
@@ -376,11 +378,11 @@ export function LocationForm({
       ) : null}
 
       <FormSection
-        title="Location identity"
-        description="Each physical location belongs to one brand and stays inside the active client workspace."
+        title={w("Location identity")}
+        description={w("Each physical location belongs to one brand and stays inside the active client workspace.")}
       >
         <SelectField
-          label="Brand"
+          label={w("Brand")}
           name="businessBrandId"
           required
           defaultValue={
@@ -410,7 +412,7 @@ export function LocationForm({
 
         <FormField
           ref={nameInputRef}
-          label="Location name"
+          label={w("Location name")}
           name="name"
           required
           maxLength={140}
@@ -418,11 +420,11 @@ export function LocationForm({
             initialValues.name
           }
           error={fieldErrors.name}
-          placeholder="Downtown branch"
+          placeholder={w("Downtown branch")}
         />
 
         <SelectField
-          label="Location status"
+          label={w("Location status")}
           name="status"
           required
           defaultValue={
@@ -443,7 +445,7 @@ export function LocationForm({
         </SelectField>
 
         <FormField
-          label="Phone"
+          label={w("Phone")}
           name="phone"
           type="tel"
           maxLength={40}
@@ -454,7 +456,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="Website"
+          label={w("Website")}
           name="website"
           type="url"
           maxLength={2048}
@@ -467,8 +469,8 @@ export function LocationForm({
 
         <CheckboxField
           name="isPrimary"
-          label="Primary location"
-          description="The primary location becomes the default branch for this brand. If this is the brand’s first location, it will become primary automatically."
+          label={w("Primary location")}
+          description={w("The primary location becomes the default branch for this brand. If this is the brand’s first location, it will become primary automatically.")}
           defaultChecked={
             initialValues.isPrimary
           }
@@ -476,11 +478,11 @@ export function LocationForm({
       </FormSection>
 
       <FormSection
-        title="Physical address"
-        description="This address will later support local listings, Google Business, citations, reviews, and location reports."
+        title={w("Physical address")}
+        description={w("This address will later support local listings, Google Business, citations, reviews, and location reports.")}
       >
         <FormField
-          label="Address line 1"
+          label={w("Address line 1")}
           name="addressLine1"
           required
           maxLength={180}
@@ -494,7 +496,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="Address line 2"
+          label={w("Address line 2")}
           name="addressLine2"
           maxLength={180}
           defaultValue={
@@ -507,7 +509,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="City"
+          label={w("City")}
           name="city"
           required
           maxLength={100}
@@ -518,7 +520,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="Province or region"
+          label={w("Province or region")}
           name="region"
           maxLength={100}
           defaultValue={
@@ -528,7 +530,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="Postal code"
+          label={w("Postal code")}
           name="postalCode"
           maxLength={30}
           defaultValue={
@@ -540,7 +542,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="Country"
+          label={w("Country")}
           name="country"
           required
           maxLength={100}
@@ -551,7 +553,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="Timezone"
+          label={w("Timezone")}
           name="timezone"
           required
           maxLength={100}
@@ -559,17 +561,17 @@ export function LocationForm({
             initialValues.timezone
           }
           error={fieldErrors.timezone}
-          hint="Used for location-specific publishing schedules and analytics."
+          hint={w("Used for location-specific publishing schedules and analytics.")}
           className="sm:col-span-2"
         />
       </FormSection>
 
       <FormSection
-        title="Map coordinates"
-        description="Coordinates are optional. When used, latitude and longitude must both be entered."
+        title={w("Map coordinates")}
+        description={w("Coordinates are optional. When used, latitude and longitude must both be entered.")}
       >
         <FormField
-          label="Latitude"
+          label={w("Latitude")}
           name="latitude"
           type="number"
           step="any"
@@ -583,7 +585,7 @@ export function LocationForm({
         />
 
         <FormField
-          label="Longitude"
+          label={w("Longitude")}
           name="longitude"
           type="number"
           step="any"
@@ -623,10 +625,10 @@ export function LocationForm({
           )}
 
           {loading
-            ? "Saving…"
+            ? w("Saving…")
             : mode === "create"
-              ? "Create location"
-              : "Save location"}
+              ? w("Create location")
+              : w("Save location")}
         </button>
       </div>
     </form>

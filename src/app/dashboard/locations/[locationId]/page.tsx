@@ -115,8 +115,8 @@ export default async function LocationDetailPage({
     return (
       <div className="space-y-5">
         <ModuleHeader
-          title="Location"
-          description="Location details could not be loaded."
+          title={say("Location")}
+          description={say("Location details could not be loaded.")}
         />
 
         <Card>
@@ -187,19 +187,19 @@ export default async function LocationDetailPage({
 
       <div className="grid gap-4 lg:grid-cols-3">
         <InfoCard
-          label="Brand"
+          label={say("Brand")}
           value={location.brandName}
           icon={Building2}
         />
 
         <InfoCard
-          label="Address"
+          label={say("Address")}
           value={formatAddress(location)}
           icon={MapPin}
         />
 
         <InfoCard
-          label="Coordinates"
+          label={say("Coordinates")}
           value={coordinateText}
           icon={Navigation}
         />
@@ -209,8 +209,8 @@ export default async function LocationDetailPage({
       "archived" ? (
         <Card>
           <CardHeader
-            title="Archived brand"
-            subtitle="This location currently belongs to an archived brand."
+            title={say("Archived brand")}
+            subtitle={say("This location currently belongs to an archived brand.")}
           />
 
           <CardBody>
