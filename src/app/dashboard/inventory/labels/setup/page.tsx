@@ -38,8 +38,8 @@ export default async function InventoryRetailSetupPage() {
   return (
     <div className="space-y-6">
       <ModuleHeader
-        title="From jar to checkout"
-        description="Your own TakaTak inventory and label system, with standard retail product identifiers."
+        title={say("From jar to checkout")}
+        description={say("Your own TakaTak inventory and label system, with standard retail product identifiers.")}
       />
       <Link
         href="/dashboard/inventory/labels"
@@ -49,20 +49,16 @@ export default async function InventoryRetailSetupPage() {
       </Link>
       <section className="space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-5">
         <h2 className="font-bold text-[#0B1B3D]">
-          Vendre au Québec : dossier des exigences
+          {say("Vendre au Québec : dossier des exigences")}
         </h2>
         <p className="text-sm leading-6 text-slate-700">
-          Permis selon les activités, salubrité, étiquette en français, poids
-          net, nutrition et traçabilité doivent être examinés avec les pièces de
-          l’entreprise. Le code-barres et l’admission en magasin ont leur propre
-          processus. Le studio permet de référencer ces vérifications par
-          produit.
+          {say("Permis selon les activités, salubrité, étiquette en français, poids net, nutrition et traçabilité doivent être examinés avec les pièces de l’entreprise. Le code-barres et l’admission en magasin ont leur propre processus. Le studio permet de référencer ces vérifications par produit.")}
         </p>
         <Link
           href="/dashboard/inventory/quebec"
           className="inline-block text-sm text-blue-700 underline"
         >
-          Ouvrir le dossier Québec et ses sources officielles
+          {say("Ouvrir le dossier Québec et ses sources officielles")}
         </Link>
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -124,10 +120,7 @@ export default async function InventoryRetailSetupPage() {
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-lg font-bold">{say("Liste d’équipement à petit prix · Low-cost equipment shortlist")}</h2>
         <p className="text-sm text-slate-600">
-          Prices checked October 20, 2026, in CAD before tax, shipping, labels
-          and replacement ink/toner. Recheck price, stock, Québec delivery and
-          return terms before buying. These are researched candidates, not
-          hardware tested with this app.
+          {say("Prices checked October 20, 2026, in CAD before tax, shipping, labels and replacement ink/toner. Recheck price, stock, Québec delivery and return terms before buying. These are researched candidates, not hardware tested with this app.")}
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -151,15 +144,13 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Aofa USB plug-and-play scanner variant
+                    {say("Aofa USB plug-and-play scanner variant")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$24.99</td>
                 <td className="p-3">{say("Plus bas prix vérifié d’un lecteur neuf · Lowest new scanner price verified")}</td>
                 <td className="p-3">
-                  Select the USB variant; the default Bluetooth version costs
-                  more. Marketplace shipment from China; verify keyboard mode,
-                  barcode support, returns and Québec delivery.
+                  {say("Select the USB variant; the default Bluetooth version costs more. Marketplace shipment from China; verify keyboard mode, barcode support, returns and Québec delivery.")}
                 </td>
               </tr>
               <tr>
@@ -170,7 +161,7 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    U20 USB/2.4 GHz 2D scanner
+                    {say("U20 USB/2.4 GHz 2D scanner")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$36.32</td>
@@ -187,7 +178,7 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Canon PIXMA TR4720
+                    {say("Canon PIXMA TR4720")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$79.99</td>
@@ -204,7 +195,7 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Brother HL-L2405W
+                    {say("Brother HL-L2405W")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$119.99</td>
@@ -221,7 +212,7 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    MUNBYN RW403B
+                    {say("MUNBYN RW403B")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$99.99</td>

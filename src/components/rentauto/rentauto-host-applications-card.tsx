@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
 
@@ -45,6 +46,7 @@ function dateTime(value: string): string {
 }
 
 export function RentautoHostApplicationsCard() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [applications, setApplications] = useState<HostApplication[]>([]);
   const [loading, setLoading] = useState(true);
@@ -134,8 +136,8 @@ export function RentautoHostApplicationsCard() {
   return (
     <Card>
       <CardHeader
-        title="Pending host applications"
-        subtitle="Approval grants the Rentauto host role only. Identity verification and payout readiness remain separate requirements."
+        title={w("Pending host applications")}
+        subtitle={w("Approval grants the Rentauto host role only. Identity verification and payout readiness remain separate requirements.")}
         action={
           <button
             type="button"
@@ -161,7 +163,7 @@ export function RentautoHostApplicationsCard() {
         {loading ? (
           <div className="flex min-h-24 items-center justify-center text-slate-500">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            <span className="ml-2 text-sm">Loading applications…</span>
+            <span className="ml-2 text-sm">{w("Loading applications…")}</span>
           </div>
         ) : applications.length === 0 ? (
           <p className="py-4 text-sm text-slate-500">
@@ -192,7 +194,7 @@ export function RentautoHostApplicationsCard() {
                       {application.profile.email || application.user_id}
                     </p>
                     <p className="mt-1 text-xs text-slate-400">
-                      Applied {dateTime(application.applied_at)}
+                      {w("Applied")}{" "}{dateTime(application.applied_at)}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Badge
@@ -201,7 +203,7 @@ export function RentautoHostApplicationsCard() {
                         ID {application.verificationStatus}
                       </Badge>
                       <Badge tone={payoutReady ? "success" : "warning"}>
-                        Payouts {payoutReady ? "ready" : "not ready"}
+                        {w("Payouts")}{" "}{payoutReady ? "ready" : w("not ready")}
                       </Badge>
                     </div>
                   </div>
@@ -218,7 +220,7 @@ export function RentautoHostApplicationsCard() {
                       ) : (
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                       )}
-                      Approve
+                      {w("Approve")}
                     </button>
                     <button
                       type="button"

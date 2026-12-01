@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from 'next/link';
 import { use, useCallback, useEffect, useState } from 'react';
 import { api, fmtTime, Marketplace, Modal, money, ReasonDialog, Section, STATUS_LABEL, useCatalog, useMe } from '../../ui';
@@ -35,6 +36,7 @@ function minutesBetween(a?: string, b?: string) {
 }
 
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { id } = use(params);
   const [order, setOrder] = useState<Order | null>(null);
@@ -77,7 +79,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
     run(action);
   }
 
-  if (!order) return <div><h1>{fr ? "Commande" : "Order"}</h1>{error ? <div className="fh-banner warn">{error}</div> : <p className="small">Loading…</p>}</div>;
+  if (!order) return <div><h1>{fr ? "Commande" : "Order"}</h1>{error ? <div className="fh-banner warn">{error}</div> : <p className="small">{w("Loading…")}</p>}</div>;
   const t = order.timeline ?? {};
   const steps: Array<[string, string | undefined, string?]> = [
     ['Placed', order.placedAt || order.createdAt],
@@ -96,45 +98,45 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
     <div>
       <div className="fh-head">
         <div>
-          <div className="small"><Link href="/dashboard/food-hub/orders" className="fh-link">← Order history</Link></div>
+          <div className="small"><Link href="/dashboard/food-hub/orders" className="fh-link">{w("← Order history")}</Link></div>
           <h1 className="fh-row" style={{ gap: 10 }}><Marketplace value={order.marketplace} /> #{order.displayId || order.externalOrderId.slice(0, 8)} <span className={`fh-chip st-${order.status}`}>{STATUS_LABEL[order.status] ?? order.status}</span></h1>
-          <div className="small">{order.brandName ?? 'Unmapped brand'} · {order.locationCode ? locName(order.locationCode) : `unmapped store ${order.channelStoreId}`} · {order.fulfillment} · placed {fmtTime(order.placedAt || order.createdAt, true)}</div>
+          <div className="small">{order.brandName ?? w("Unmapped brand")} · {order.locationCode ? locName(order.locationCode) : `unmapped store ${order.channelStoreId}`} · {order.fulfillment}{" "}{w("· placed")}{" "}{fmtTime(order.placedAt || order.createdAt, true)}</div>
         </div>
         <div className="fh-row">
           <Link className="button btn-light" href={`/dashboard/food-hub/orders/${order.id}/ticket`} target="_blank">{fr ? "Imprimer le billet" : "Print ticket"}</Link>
           {can('orders:act') && actions.map((a) => (
             <button key={a} disabled={busy} className={a === 'accept' ? 'btn-ok' : a === 'deny' || a === 'cancel' ? 'btn-danger' : a === 'ready' || a === 'dispatch' ? '' : 'btn-light'} onClick={() => act(a)}>
-              {a === 'deny' && order.channel === 'skip' ? 'Send to Skip tablet' : ACTION_LABEL[a] ?? a}
+              {a === 'deny' && order.channel === 'skip' ? w("Send to Skip tablet") : ACTION_LABEL[a] ?? a}
             </button>
           ))}
         </div>
       </div>
       {msg && <div className="fh-banner info">{msg}</div>}
       {error && <div className="fh-banner warn">{error}</div>}
-      {order.posError && !order.posOrderId && <div className="fh-banner warn">Clover did not receive this order: {order.posError}</div>}
-      {order.channelError && <div className="fh-banner warn">The platform was not updated: {order.channelError}</div>}
+      {order.posError && !order.posOrderId && <div className="fh-banner warn">{w("Clover did not receive this order:")}{" "}{order.posError}</div>}
+      {order.channelError && <div className="fh-banner warn">{w("The platform was not updated:")}{" "}{order.channelError}</div>}
       {['accepted', 'ready'].includes(order.status) && order.channel !== 'uber_eats' && order.channel !== 'tgtg' && (
-        <div className="small" style={{ marginBottom: 10 }}>To cancel this order after accepting it, use the {order.channel === 'doordash' ? 'DoorDash Merchant Portal or tablet' : 'Skip tablet or Skip restaurant support'} — those platforms do not allow it by API. Food Hub updates the order when the cancellation comes back.</div>
+        <div className="small" style={{ marginBottom: 10 }}>{w("To cancel this order after accepting it, use the")}{" "}{order.channel === 'doordash' ? w("DoorDash Merchant Portal or tablet") : w("Skip tablet or Skip restaurant support")}{" "}{w("— those platforms do not allow it by API. Food Hub updates the order when the cancellation comes back.")}</div>
       )}
       {missingOpen && <MissingDialog lines={order.lines} onClose={() => setMissingOpen(false)} onSend={(missing) => { setMissingOpen(false); run('report_missing', { missing }); }} />}
       {reasonFor && (
         <ReasonDialog
-          title={reasonFor === 'deny' ? 'Reject order' : 'Cancel order'}
-          note={reasonFor === 'cancel' ? 'Uber Eats is told the reason and handles the customer refund.' : 'The reason is sent to the platform using its own matching code.'}
+          title={reasonFor === 'deny' ? w("Reject order") : w("Cancel order")}
+          note={reasonFor === 'cancel' ? w("Uber Eats is told the reason and handles the customer refund.") : w("The reason is sent to the platform using its own matching code.")}
           onClose={() => setReasonFor(null)}
           onPick={(code, details) => { const a = reasonFor; setReasonFor(null); run(a, { reasonCode: code, reason: details }); }}
         />
       )}
 
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
-        <Section title="Items">
+        <Section title={w("Items")}>
           <table>
             <thead><tr><th>{fr ? "Qté" : "Qty"}</th><th>{fr ? "Article" : "Item"}</th><th style={{ textAlign: 'right' }}>{fr ? "Prix" : "Price"}</th></tr></thead>
             <tbody>
               {order.lines.map((l, i) => (
                 <tr key={i}>
                   <td>{l.quantity}×</td>
-                  <td><strong>{l.name}</strong>{!l.posItemRef && <span className="small"> · custom line in Clover</span>}
+                  <td><strong>{l.name}</strong>{!l.posItemRef && <span className="small">{" "}{w("· custom line in Clover")}</span>}
                     {l.modifiers.map((m, j) => <div key={j} className="small">+ {m.quantity > 1 ? `${m.quantity}× ` : ''}{m.name}{m.unitPrice ? ` (${money(m.unitPrice)})` : ''}</div>)}
                     {l.notes && <div className="small">“{l.notes}”</div>}
                   </td>
@@ -149,22 +151,22 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             <dt>{fr ? "Taxe" : "Tax"}</dt><dd>{money(order.tax)}</dd>
             {order.deliveryFee ? <><dt>{fr ? "Frais de livraison" : "Delivery fee"}</dt><dd>{money(order.deliveryFee)}</dd></> : null}
             {order.tip ? <><dt>{fr ? "Pourboire" : "Tip"}</dt><dd>{money(order.tip)}</dd></> : null}
-            <dt><strong>Total</strong></dt><dd><strong>{money(order.total)}</strong></dd>
+            <dt><strong>{w("Total")}</strong></dt><dd><strong>{money(order.total)}</strong></dd>
           </dl>
-          {order.notes && <p className="small"><strong>Customer note:</strong> {order.notes}</p>}
+          {order.notes && <p className="small"><strong>{w("Customer note:")}</strong> {order.notes}</p>}
         </Section>
 
         <div>
-          <Section title="Timeline" right={<span className="small">{accept !== null ? `accepted in ${accept} min` : ''}{prep !== null ? ` · prep ${prep} min` : ''}</span>}>
+          <Section title={w("Timeline")} right={<span className="small">{accept !== null ? `accepted in ${accept} min` : ''}{prep !== null ? ` · prep ${prep} min` : ''}</span>}>
             <ul className="fh-timeline">
               {steps.filter(([, at]) => at).map(([label, at, note]) => (
                 <li key={label}><span className="t">{fmtTime(at)}</span><span><strong>{label}</strong>{note ? <span className="small"> · {note}</span> : null}</span></li>
               ))}
-              {order.status !== 'cancelled' && order.status !== 'completed' && t.readyTarget && !t.readyAt && <li><span className="t">{fmtTime(t.readyTarget)}</span><span className="small">expected ready</span></li>}
+              {order.status !== 'cancelled' && order.status !== 'completed' && t.readyTarget && !t.readyAt && <li><span className="t">{fmtTime(t.readyTarget)}</span><span className="small">{w("expected ready")}</span></li>}
             </ul>
           </Section>
           {t.courier && (
-            <Section title="Courier" right={<span className="small">{t.courier.source.replace(':', ' · ')} · {fmtTime(t.courier.updatedAt)}</span>}>
+            <Section title={w("Courier")} right={<span className="small">{t.courier.source.replace(':', ' · ')} · {fmtTime(t.courier.updatedAt)}</span>}>
               <dl className="fh-kv">
                 <dt>{fr ? "Statut" : "Status"}</dt><dd><strong>🛵 {COURIER[t.courier.status] ?? t.courier.status}</strong></dd>
                 {t.courier.name && <><dt>{fr ? "Nom" : "Name"}</dt><dd>{t.courier.name}</dd></>}
@@ -175,17 +177,17 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             </Section>
           )}
           {(t.missingItems?.length ?? 0) > 0 && (
-            <Section title="Reported missing">
+            <Section title={w("Reported missing")}>
               <ul className="small">{t.missingItems!.map((m, i) => <li key={i}>{m.quantity}× {m.name} — {fmtTime(m.at)}</li>)}</ul>
             </Section>
           )}
-          <Section title="Details">
+          <Section title={w("Details")}>
             <dl className="fh-kv">
               <dt>{fr ? "Client" : "Customer"}</dt><dd>{order.customerName || '—'}</dd>
               <dt>{fr ? "Identifiant de commande de la plateforme" : "Platform order id"}</dt><dd className="fh-mono">{order.externalOrderId}</dd>
               <dt>{fr ? "Identifiant de magasin de la plateforme" : "Platform store id"}</dt><dd className="fh-mono">{order.channelStoreId}</dd>
               <dt>{fr ? "Commande Clover" : "Clover order"}</dt><dd className="fh-mono">{order.posOrderId || '—'}</dd>
-              <dt>{fr ? "Paiement Clover" : "Clover payment"}</dt><dd>{t.posPaymentId ? <span className="badge badge-green">Recorded ({MARKET_TENDER[order.channel] ?? order.channel} tender)</span> : t.posPaymentError ? <span className="badge badge-red" title={t.posPaymentError}>{fr ? "Non enregistré" : "Not recorded"}</span> : '—'}</dd>
+              <dt>{fr ? "Paiement Clover" : "Clover payment"}</dt><dd>{t.posPaymentId ? <span className="badge badge-green">{w(`Noté (paiement ${MARKET_TENDER[order.channel] ?? order.channel}) · Recorded (${MARKET_TENDER[order.channel] ?? order.channel} tender)`)}</span> : t.posPaymentError ? <span className="badge badge-red" title={t.posPaymentError}>{fr ? "Non enregistré" : "Not recorded"}</span> : '—'}</dd>
               <dt>{fr ? "Prêt pour le client à" : "Customer ready-by"}</dt><dd>{order.readyBy ? fmtTime(order.readyBy, true) : '—'}</dd>
               <dt>{fr ? "Dernière mise à jour" : "Last update"}</dt><dd>{fmtTime(order.updatedAt, true)}</dd>
             </dl>
@@ -193,11 +195,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       </div>
 
-      <Section title="Event log" right={<button className="btn-sm btn-light" onClick={() => setShowRaw(!showRaw)}>{showRaw ? 'Hide details' : 'Show details'}</button>}>
+      <Section title={w("Event log")} right={<button className="btn-sm btn-light" onClick={() => setShowRaw(!showRaw)}>{showRaw ? 'Hide details' : 'Show details'}</button>}>
         <ul className="fh-timeline">
           {events.map((e, i) => (
             <li key={i}><span className="t">{new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
-              <span><strong>{EVENT_LABEL[e.type] ?? e.type}</strong> <span className="small">{e.detail?.message || e.detail?.error || e.detail?.reason || e.detail?.hint || e.detail?.posOrderId || e.detail?.state || e.detail?.status || ''}{e.detail?.by ? ` · ${e.detail.by}` : e.detail?.auto ? ' · automatic' : ''}</span>
+              <span><strong>{EVENT_LABEL[e.type] ?? e.type}</strong> <span className="small">{e.detail?.message || e.detail?.error || e.detail?.reason || e.detail?.hint || e.detail?.posOrderId || e.detail?.state || e.detail?.status || ''}{e.detail?.by ? ` · ${e.detail.by}` : e.detail?.auto ? w(" · automatic") : ''}</span>
                 {showRaw && <pre className="small" style={{ marginTop: 4 }}>{JSON.stringify(e.detail, null, 2)}</pre>}
               </span>
             </li>
@@ -210,20 +212,21 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 }
 
 function MissingDialog({ lines, onSend, onClose }: { lines: Order['lines']; onSend: (m: Array<{ line: number; quantity: number }>) => void; onClose: () => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [qty, setQty] = useState<Record<number, number>>({});
   const picked = Object.entries(qty).filter(([, q]) => q > 0).map(([line, quantity]) => ({ line: Number(line), quantity }));
   return (
-    <Modal title="Report a missing item to SkipTheDishes" onClose={onClose}>
+    <Modal title={w("Report a missing item to SkipTheDishes")} onClose={onClose}>
       <p className="small">{fr ? "Skip retire l’article de la commande et ajuste ce que paie le client. Utilisez-le quand un article manque après l’acceptation de la commande." : "Skip removes the item from the order and adjusts what the customer pays. Use it when an item ran out after the order was accepted."}</p>
       <table>
         <tbody>
           {lines.map((l, i) => (
             <tr key={i}>
-              <td>{l.quantity}× {l.name}{!l.externalId && <div className="small">no Skip item id — use the tablet</div>}</td>
+              <td>{l.quantity}× {l.name}{!l.externalId && <div className="small">{w("no Skip item id — use the tablet")}</div>}</td>
               <td style={{ width: 120 }}>
                 <select value={qty[i] ?? 0} disabled={!l.externalId} onChange={(e) => setQty({ ...qty, [i]: Number(e.target.value) })} aria-label={`Missing quantity of ${l.name}`}>
-                  {Array.from({ length: Math.round(l.quantity) + 1 }, (_, n) => <option key={n} value={n}>{n === 0 ? 'none missing' : `${n} missing`}</option>)}
+                  {Array.from({ length: Math.round(l.quantity) + 1 }, (_, n) => <option key={n} value={n}>{n === 0 ? w("none missing") : `${n} missing`}</option>)}
                 </select>
               </td>
             </tr>

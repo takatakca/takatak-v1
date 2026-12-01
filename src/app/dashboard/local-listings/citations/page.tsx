@@ -14,7 +14,7 @@ export default async function CitationsPage() {
   return (
     <div className="space-y-5">
       <LocalListingsHeader
-        title="Citations"
+        title={say("Citations")}
         subtitle={say("Le nom, l’adresse et le téléphone de votre entreprise dans chaque annuaire, vérifiés par l’équipe TAKATAK. · Your business name, address and phone on each directory, checked by the TAKATAK team.")}
       />
       <section className="rounded-xl border border-blue-200 bg-blue-50 p-4" aria-label={say("Outil d’audit des citations · Citation audit tool")}>

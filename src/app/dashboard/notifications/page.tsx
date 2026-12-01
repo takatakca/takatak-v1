@@ -33,7 +33,7 @@ export default async function NotificationsPage() {
   if (!prisma) {
     return (
       <div className="space-y-5">
-        <h1 className="text-xl font-semibold text-slate-900">Notifications</h1>
+        <h1 className="text-xl font-semibold text-slate-900">{say("Notifications")}</h1>
         <EmptyState
           icon={Bell}
           title={say("Notifications indisponibles · Notifications are unavailable")}
@@ -53,13 +53,13 @@ export default async function NotificationsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Notifications</h1>
+          <h1 className="text-xl font-semibold text-slate-900">{say("Notifications")}</h1>
           <p className="text-sm text-slate-500">
             {say("Nouvelles demandes du site, commandes, approbations et événements de cet espace · New website requests, orders, approvals and system events for this workspace.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge tone={unread ? "warning" : "neutral"}>{unread} non lue{unread > 1 ? "s" : ""} · unread</Badge>
+          <Badge tone={unread ? "warning" : "neutral"}>{unread}{" "}{say("non lue")}{unread > 1 ? "s" : ""}{" "}{say("· unread")}</Badge>
           {unread ? <MarkReadButton label={say("Tout marquer comme lu · Mark all as read")} /> : null}
         </div>
       </div>

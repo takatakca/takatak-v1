@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -26,6 +27,7 @@ export function InvitationRevokeButton({
   invitationId,
   email,
 }: InvitationRevokeButtonProps) {
+  const w = useWord();
   const router = useRouter();
   const requestInProgress = useRef(false);
 
@@ -167,8 +169,8 @@ export function InvitationRevokeButton({
         )}
 
         {loading
-          ? "Revoking…"
-          : "Revoke"}
+          ? w("Revoking…")
+          : w("Revoke")}
       </button>
 
       {errorMessage ? (
@@ -182,7 +184,7 @@ export function InvitationRevokeButton({
 
       <ConfirmationDialog
         open={dialogOpen}
-        title="Revoke invitation?"
+        title={w("Revoke invitation?")}
         description={`You are about to revoke the pending invitation for ${email}. The current invitation link will immediately stop working, but the invitation record will remain available until it is deleted.`}
         loading={loading}
         proceedLabel="Proceed with revocation"

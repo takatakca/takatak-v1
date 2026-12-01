@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useId, useRef, useSyncExternalStore } from "react";
 import { Columns3, Inbox, LayoutGrid, List, Menu } from "lucide-react";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -87,6 +88,7 @@ export function ReviewLayoutPicker({
   layout: ReviewLayout;
   onChange: (layout: ReviewLayout) => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const groupId = useId();
   const disclosure = useRef<HTMLDetailsElement>(null);
@@ -103,12 +105,12 @@ export function ReviewLayoutPicker({
       }}
     >
       <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
-        <Menu aria-hidden className="h-4 w-4" /> Layout: {selected.label}
+        <Menu aria-hidden className="h-4 w-4" />{" "}{w("Layout:")}{" "}{selected.label}
       </summary>
       <fieldset className="absolute right-0 top-full z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] space-y-1 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
-        <legend className="sr-only">Review layout</legend>
+        <legend className="sr-only">{w("Review layout")}</legend>
         <p className="px-2 pb-2 text-xs font-semibold text-slate-900">
-          Choose your review workspace
+          {w("Choose your review workspace")}
         </p>
         {REVIEW_LAYOUTS.map(({ id, label, description, icon: Icon }) => (
           <label

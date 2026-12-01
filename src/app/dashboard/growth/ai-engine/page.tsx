@@ -138,7 +138,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
                       <span className="text-slate-700">{action ? `${takbotActionLabel(action, "fr")} · ${action.label}` : e.actionKey ?? e.reason}</span>
                       {e.note ? <span className="text-slate-400">· {e.note}</span> : null}
                       <span className="ml-auto text-slate-400">
-                        {e.createdAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })} · solde {e.balanceAfter}
+                        {e.createdAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })}{" "}{say("· solde")}{" "}{e.balanceAfter}
                       </span>
                     </li>
                   );
@@ -193,7 +193,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
           </ol>
           {showSetupDetails ? (
             <p className="font-mono text-[10px] text-slate-400">
-              {say("Passerelle externe : · External gateway :")}{" "}{status.gateway.configured ? say("configurée · configured") : `non utilisée (TAK-TAK intégré) · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`} · moteurs TAK-TAK branchés {enginesConnected}/{TAKBOT_ENGINES.length}
+              {say("Passerelle externe : · External gateway :")}{" "}{status.gateway.configured ? say("configurée · configured") : `non utilisée (TAK-TAK intégré) · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`}{" "}{say("· moteurs TAK-TAK branchés")}{" "}{enginesConnected}/{TAKBOT_ENGINES.length}
             </p>
           ) : null}
         </CardBody>
@@ -258,8 +258,8 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Action</th>
-                  <th className="px-4 py-2 font-medium">Module</th>
+                  <th className="px-4 py-2 font-medium">{say("Action")}</th>
+                  <th className="px-4 py-2 font-medium">{say("Module")}</th>
                   <th className="px-4 py-2 text-right font-medium">{fr ? "Crédits" : "Credits"}</th>
                 </tr>
               </thead>
@@ -315,7 +315,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
 
       <p className="text-xs leading-5 text-slate-500">
         {bi("Cette page ne lance aucune tâche IA. Le prix d’une tâche vient toujours du tableau ci-dessus, et une tâche qui échoue chez le moteur est remboursée · This page runs no AI task; the price always comes from the table above, and a task the engine fails is refunded.", fr)}
-        {showSetupDetails ? " La passerelle externe, si elle est configurée, débite par POST /api/ai/credits/debit (jeton TAKATAK_AI_GATEWAY_TOKEN)." : ""}
+        {showSetupDetails ? say(" La passerelle externe, si elle est configurée, débite par POST /api/ai/credits/debit (jeton TAKATAK_AI_GATEWAY_TOKEN).") : ""}
       </p>
     </div>
   );

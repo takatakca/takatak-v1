@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
@@ -26,6 +27,7 @@ export function MemberStatusButton({
   currentStatus,
   memberName,
 }: MemberStatusButtonProps) {
+  const w = useWord();
   const router = useRouter();
   const requestInProgress = useRef(false);
 
@@ -139,10 +141,10 @@ export function MemberStatusButton({
         )}
 
         {loading
-          ? "Updating…"
+          ? w("Updating…")
           : isSuspending
-            ? "Suspend access"
-            : "Reactivate access"}
+            ? w("Suspend access")
+            : w("Reactivate access")}
       </button>
 
       {errorMessage ? (

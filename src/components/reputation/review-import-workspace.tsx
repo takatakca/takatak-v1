@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState, useState, useRef, type FormEvent } from "react";
 import { Upload, Mail, ClipboardList } from "lucide-react";
 import { importReviewedReviewsAction } from "@/app/dashboard/growth/reviews/import-actions";
@@ -27,6 +28,7 @@ function CommitImport({
 }: {
   preview: Extract<ReviewImportResult, { ok: true }>;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [state, action, pending] = useActionState(importReviewedReviewsAction, {
     ok: null,
@@ -62,16 +64,14 @@ function CommitImport({
         className="rounded-lg bg-[#1565D8] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
       >
         {pending
-          ? "Saving…"
+          ? w("Saving…")
           : state.ok === true
-            ? "Import saved"
+            ? w("Import saved")
             : `Save ${preview.rows.length} reviewed record${preview.rows.length === 1 ? "" : "s"}`}
       </button>
       {state.ok === true && (
         <p role="status" className="text-sm text-emerald-800">
-          {state.created} saved · {state.skipped} already present. Records
-          appear in the inbox as operator imports, excluded from verified-source
-          rating averages. No public reply was sent.
+          {state.created}{" "}{w("saved ·")}{" "}{state.skipped}{" "}{w("already present. Records appear in the inbox as operator imports, excluded from verified-source rating averages. No public reply was sent.")}
         </p>
       )}
       {state.ok === false && (
@@ -88,6 +88,7 @@ export function ReviewImportWorkspace({
 }: {
   locations: ImportLocations;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const fileReadVersion = useRef(0);
   const [mode, setMode] = useState<"manual" | "email" | "csv">("manual");
@@ -131,21 +132,21 @@ export function ReviewImportWorkspace({
   }
   return (
     <Card>
-      <section aria-label="Review import workspace">
+      <section aria-label={w("Review import workspace")}>
         <CardHeader
-          title="Bring your reviews into TAKATAK"
-          subtitle="Review an email notification, record a source review, or import an authorized CSV export."
+          title={w("Bring your reviews into TAKATAK")}
+          subtitle={w("Review an email notification, record a source review, or import an authorized CSV export.")}
         />
         <CardBody>
           <div
             role="group"
-            aria-label="Import method"
+            aria-label={w("Import method")}
             className="flex flex-wrap gap-2"
           >
             {[
-              { id: "manual", label: "Add a review", icon: ClipboardList },
-              { id: "email", label: "From an email", icon: Mail },
-              { id: "csv", label: "CSV import", icon: Upload },
+              { id: "manual", label: w("Add a review"), icon: ClipboardList },
+              { id: "email", label: w("From an email"), icon: Mail },
+              { id: "csv", label: w("CSV import"), icon: Upload },
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -166,8 +167,8 @@ export function ReviewImportWorkspace({
           </div>
           <p className="mt-4 text-xs leading-6 text-slate-500">
             {mode === "email"
-              ? "Copy only the review fields from a notification you are authorized to use. Do not paste an entire email, mailbox, password or private conversation. This records the review; it does not connect your mailbox."
-              : "Imports are operator records, not a live API connection. They retain their source and cannot publish replies automatically."}
+              ? w("Copy only the review fields from a notification you are authorized to use. Do not paste an entire email, mailbox, password or private conversation. This records the review; it does not connect your mailbox.")
+              : w("Imports are operator records, not a live API connection. They retain their source and cannot publish replies automatically.")}
           </p>
           {!locations.length ? (
             <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -183,7 +184,7 @@ export function ReviewImportWorkspace({
                 <label className="block text-xs font-medium text-slate-700">
                   {fr ? "Fiche d’entreprise de destination" : "Destination business listing"}
                   <select name="listingId" required className={inputClass}>
-                    <option value="">Choose a listing…</option>
+                    <option value="">{w("Choose a listing…")}</option>
                     {locations.map((listing) => (
                       <option key={listing.id} value={listing.id}>
                         {listing.name}
@@ -264,7 +265,7 @@ export function ReviewImportWorkspace({
                           required
                           maxLength={256}
                           className={inputClass}
-                          placeholder="Stable ID from the source or your export"
+                          placeholder={w("Stable ID from the source or your export")}
                         />
                       </label>
                       <label className="text-xs font-medium text-slate-700">
@@ -340,7 +341,7 @@ export function ReviewImportWorkspace({
               {preview?.ok && (
                 <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <h3 className="text-sm font-semibold text-slate-900">
-                    Review before saving · {preview.rows.length}{" "}
+                    {w("Review before saving ·")}{" "}{preview.rows.length}{" "}
                     {preview.rows.length === 1 ? "record" : "records"}
                   </h3>
                   <ul className="mt-3 max-h-72 space-y-3 overflow-y-auto">
@@ -353,7 +354,7 @@ export function ReviewImportWorkspace({
                           {reviewSource(row.source)?.name} ·{" "}
                           {row.author || "Customer"} ·{" "}
                           {row.rating === null
-                            ? "Not star-rated"
+                            ? w("Not star-rated")
                             : `${row.rating}/5`}
                         </p>
                         <p className="mt-1 text-slate-500">

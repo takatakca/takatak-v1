@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState } from "react";
 import {
   auditCitations, exportCitationAuditCsv, parseCitationCsv,
@@ -33,6 +34,7 @@ export function CitationAuditWorkbench({
   profiles: CitationReferenceProfile[];
   savedEvidence: SavedCitationEvidence[];
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const fieldName = (field: (typeof FIELDS)[number]) => (fr ? FIELD_NAMES_FR[field] : FIELD_NAMES[field]);
   const [reference, setReference] = useState<BusinessNap>(EMPTY);
@@ -161,7 +163,7 @@ export function CitationAuditWorkbench({
           {fr ? "Ou collez un CSV" : "Or paste CSV"}
           <textarea className="mt-1 min-h-36 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs text-slate-900"
             spellCheck={false} value={csv} onChange={event => { setCsv(event.target.value); setEvidenceMode("csv"); }}
-            placeholder={"directory,name,address,phone,website,listing_url\nExample Directory,My Business,123 Main St,+1 514 555 0100,https://example.ca,https://directory.example/my-business"}
+            placeholder={w("directory,name,address,phone,website,listing_url\nExample Directory,My Business,123 Main St,+1 514 555 0100,https://example.ca,https://directory.example/my-business")}
           />
         </label>
         {(fileError || (evidenceMode === "csv" && parsed.error)) && <p role="alert" className="mt-2 text-sm text-red-700">{fileError || parsed.error}</p>}

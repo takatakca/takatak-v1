@@ -4,17 +4,19 @@ import { WebHostingEmptyState } from "@/components/web-hosting/web-hosting-empty
 import { WebHostingHeader } from "@/components/web-hosting/web-hosting-header";
 import { WebSourceBanner } from "@/components/web-hosting/source-banner";
 import { getSslCertificatesData } from "@/lib/web-hosting/web-hosting-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function SslPage() {
+  const say = await accountSay();
   const context = await getHostingReadContext();
   const data = await getSslCertificatesData(...context);
   return (
     <div className="space-y-5">
       <WebHostingHeader
         title="SSL"
-        subtitle="The SSL certificates that secure your websites, and their renewal dates."
+        subtitle={say("The SSL certificates that secure your websites, and their renewal dates.")}
       />
       <WebSourceBanner source={data.source} label={data.sourceLabel} />
       {data.certificates.length ? (
@@ -22,7 +24,7 @@ export default async function SslPage() {
           {data.certificates.map((c) => <SslCertificateCard key={c.id} cert={c} />)}
         </div>
       ) : (
-        <WebHostingEmptyState title="No SSL certificates tracked" description="SSL tracking rows appear here." />
+        <WebHostingEmptyState title={say("No SSL certificates tracked")} description={say("SSL tracking rows appear here.")} />
       )}
     </div>
   );

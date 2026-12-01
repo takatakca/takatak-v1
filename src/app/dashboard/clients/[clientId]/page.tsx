@@ -80,8 +80,8 @@ export default async function ClientDetailPage({
     return (
       <div className="space-y-5">
         <ModuleHeader
-          title="Client workspace"
-          description="Workspace details could not be loaded."
+          title={say("Client workspace")}
+          description={say("Workspace details could not be loaded.")}
         />
 
         <Card>
@@ -122,19 +122,19 @@ export default async function ClientDetailPage({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
-          label="Brands"
+          label={say("Brands")}
           value={client.brandCount}
           icon={Building2}
         />
 
         <StatCard
-          label="Locations"
+          label={say("Locations")}
           value={client.locationCount}
           icon={MapPin}
         />
 
         <StatCard
-          label="Members"
+          label={say("Members")}
           value={client.memberCount}
           icon={Users}
         />
@@ -163,8 +163,8 @@ export default async function ClientDetailPage({
         <div className="space-y-5">
           <Card>
             <CardHeader
-              title="Workspace state"
-              subtitle="Paused and archived workspaces cannot be selected by members."
+              title={say("Workspace state")}
+              subtitle={say("Paused and archived workspaces cannot be selected by members.")}
             />
 
             <CardBody className="space-y-3">
@@ -211,8 +211,8 @@ export default async function ClientDetailPage({
 
           <Card>
             <CardHeader
-              title="Workspace owners"
-              subtitle="Owner membership changes remain in Team administration."
+              title={say("Workspace owners")}
+              subtitle={say("Owner membership changes remain in Team administration.")}
             />
 
             <CardBody className="space-y-3">

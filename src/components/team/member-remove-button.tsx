@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -26,6 +27,7 @@ export function MemberRemoveButton({
   membershipId,
   memberName,
 }: MemberRemoveButtonProps) {
+  const w = useWord();
   const router = useRouter();
   const requestInProgress = useRef(false);
 
@@ -158,8 +160,8 @@ export function MemberRemoveButton({
         )}
 
         {loading
-          ? "Removing…"
-          : "Remove from workspace"}
+          ? w("Removing…")
+          : w("Remove from workspace")}
       </button>
 
       {errorMessage ? (
@@ -173,7 +175,7 @@ export function MemberRemoveButton({
 
       <ConfirmationDialog
         open={dialogOpen}
-        title="Remove workspace member?"
+        title={w("Remove workspace member?")}
         description={`You are about to remove ${memberName} from this workspace. Their TAKATAK account will remain active, and they will keep access to any other workspaces. Are you sure you want to proceed?`}
         loading={loading}
         proceedLabel="Proceed with removal"

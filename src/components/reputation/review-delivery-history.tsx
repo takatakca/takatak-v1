@@ -1,3 +1,6 @@
+"use client";
+
+import { useWord } from "@/components/dashboard/use-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import type { ReputationSnapshot } from "@/lib/reputation/service";
@@ -11,6 +14,7 @@ const CHANNELS = {
 } as const;
 
 function Timestamp({ value }: { value: Date | null }) {
+  const w = useWord();
   return value ? (
     <time dateTime={value.toISOString()}>
       {value.toLocaleString("en-CA", {
@@ -20,7 +24,7 @@ function Timestamp({ value }: { value: Date | null }) {
       })}
     </time>
   ) : (
-    <span aria-label="Not recorded">—</span>
+    <span aria-label={w("Not recorded")}>—</span>
   );
 }
 
@@ -32,45 +36,46 @@ export function ReviewDeliveryHistory({
   requests: ReputationSnapshot["requestHistory"];
   now?: Date;
 }) {
+  const w = useWord();
   return (
     <Card>
       <CardHeader
-        title="Review request activity"
-        subtitle="Latest 50 tracked requests in this workspace. Times shown in Eastern Time."
+        title={w("Review request activity")}
+        subtitle={w("Latest 50 tracked requests in this workspace. Times shown in Eastern Time.")}
       />
       <CardBody>
         <p className="mb-4 text-xs leading-5 text-slate-500">
-          « Accepté par le fournisseur » veut dire que l’API d’envoi a accepté la demande, pas que le client l’a reçue. Les liens partagés, textos et courriels envoyés hors de TAKATAK n’ont pas de reçu d’envoi automatique. · Provider accepted means the send API accepted a request. It does not confirm delivery to the customer. Shared links, SMS and email sent outside TAKATAK have no automatic sending receipt.
+          {w("« Accepté par le fournisseur » veut dire que l’API d’envoi a accepté la demande, pas que le client l’a reçue. Les liens partagés, textos et courriels envoyés hors de TAKATAK n’ont pas de reçu d’envoi automatique. · Provider accepted means the send API accepted a request. It does not confirm delivery to the customer. Shared links, SMS and email sent outside TAKATAK have no automatic sending receipt.")}
         </p>
         {!requests.length ? (
           <p className="py-4 text-sm text-slate-500">
-            Aucune demande suivie pour l’instant. Créez une demande ci-dessus pour suivre son activité. · No tracked requests yet. Create a request above to start following its activity.
+            {w("Aucune demande suivie pour l’instant. Créez une demande ci-dessus pour suivre son activité. · No tracked requests yet. Create a request above to start following its activity.")}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
               <caption className="sr-only">
-                Dernières demandes d’avis, résultats d’envoi des sources et heures d’engagement recueillies par TAKATAK · Latest review requests, source sending outcomes and first-party engagement timestamps
+                {w("Dernières demandes d’avis, résultats d’envoi des sources et heures d’engagement recueillies par TAKATAK · Latest review requests, source sending outcomes and first-party engagement timestamps")}
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th scope="col" className="pb-3 pr-4 font-medium">
-                    Page d’avis / destinataire · Review page / recipient
+                    {w("Page d’avis / destinataire · Review page / recipient")}
                   </th>
                   <th scope="col" className="pb-3 pr-4 font-medium">
-                    Canal · Channel
+                    {w("Canal · Channel")}
                   </th>
                   <th scope="col" className="pb-3 pr-4 font-medium">
-                    Résultat de l’envoi · Send outcome
+                    {w("Résultat de l’envoi · Send outcome")}
                   </th>
                   <th scope="col" className="pb-3 pr-4 font-medium">
-                    Activité des liens · Link activity
+                    {w("Activité des liens · Link activity")}
                   </th>
                   <th scope="col" className="pb-3 pr-4 font-medium">
-                    Créé / envoyé · Created / sent
+                    {w("Créé / envoyé · Created / sent")}
                   </th>
                   <th scope="col" className="pb-3 pr-4 font-medium">
-                    Ouvert / noté · Opened / rated
+                    {w("Ouvert / noté · Opened / rated")}
                   </th>
                 </tr>
               </thead>
@@ -109,12 +114,12 @@ export function ReviewDeliveryHistory({
                           }
                         >
                           {request.deliveryStatus === "sent"
-                            ? "Provider accepted"
+                            ? w("Provider accepted")
                             : request.deliveryStatus === "failed"
-                              ? "Send failed"
+                              ? w("Send failed")
                               : request.deliveryStatus
-                                ? "Unconfirmed outcome"
-                                : "No automatic send recorded"}
+                                ? w("Unconfirmed outcome")
+                                : w("No automatic send recorded")}
                         </Badge>
                       </td>
                       <td className="py-4 pr-4">
@@ -129,30 +134,30 @@ export function ReviewDeliveryHistory({
                             }
                           >
                             {request.status === "rated"
-                              ? "First-party rating recorded"
+                              ? w("First-party rating recorded")
                               : request.status === "opened"
-                                ? "Link opened"
-                                : "Not opened"}
+                                ? w("Link opened")
+                                : w("Not opened")}
                           </Badge>
                           {expired && (
-                            <Badge tone="warning">Lien expiré · Link expired</Badge>
+                            <Badge tone="warning">{w("Lien expiré · Link expired")}</Badge>
                           )}
                         </div>
                       </td>
                       <td className="py-4 pr-4 text-slate-600">
                         <p>
-                          Created: <Timestamp value={request.createdAt} />
+                          {w("Created:")}{" "}<Timestamp value={request.createdAt} />
                         </p>
                         <p className="mt-1">
-                          Sent: <Timestamp value={request.sentAt} />
+                          {w("Sent:")}{" "}<Timestamp value={request.sentAt} />
                         </p>
                       </td>
                       <td className="py-4 pr-4 text-slate-600">
                         <p>
-                          Opened: <Timestamp value={request.openedAt} />
+                          {w("Opened:")}{" "}<Timestamp value={request.openedAt} />
                         </p>
                         <p className="mt-1">
-                          Rated: <Timestamp value={request.ratedAt} />
+                          {w("Rated:")}{" "}<Timestamp value={request.ratedAt} />
                         </p>
                       </td>
                     </tr>
@@ -163,7 +168,7 @@ export function ReviewDeliveryHistory({
           </div>
         )}
         <p className="mt-4 text-[11px] leading-5 text-slate-500">
-          Une note recueillie par TAKATAK ne confirme pas qu’un avis a été publié sur Google ou ailleurs. Aucun message n’est renvoyé depuis ce journal. · A recorded first-party rating does not confirm that a review was published on Google or another provider. No message is resent from this activity log.
+          {w("Une note recueillie par TAKATAK ne confirme pas qu’un avis a été publié sur Google ou ailleurs. Aucun message n’est renvoyé depuis ce journal. · A recorded first-party rating does not confirm that a review was published on Google or another provider. No message is resent from this activity log.")}
         </p>
       </CardBody>
     </Card>

@@ -4,15 +4,17 @@ import { LeadsEmptyState } from "@/components/leads/leads-empty-state";
 import { LeadsHeader } from "@/components/leads/leads-header";
 import { LeadsSourceBanner } from "@/components/leads/source-banner";
 import { getLeadCampaignsData } from "@/lib/leads/leads-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function LeadCampaignsPage() {
+  const say = await accountSay();
   const data = await getLeadCampaignsData();
   return (
     <div className="space-y-5">
       <LeadsHeader
-        title="Lead Campaigns"
+        title={say("Lead Campaigns")}
         subtitle={<AccountText text="Les campagnes qui vous amènent des prospects, avec leur objectif, leurs dates et leurs résultats. · The campaigns that bring you leads, with their goal, dates and results." />}
       />
       <LeadsSourceBanner source={data.source} label={data.sourceLabel} />

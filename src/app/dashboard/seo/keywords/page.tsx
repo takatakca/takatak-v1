@@ -40,7 +40,7 @@ export default async function SeoKeywordsPage() {
                   <tr>
                     <th className="px-4 py-2 font-medium">{say("Requête · Query")}</th>
                     <th className="px-4 py-2 text-right font-medium">{say("Clics · Clicks")}</th>
-                    <th className="px-4 py-2 text-right font-medium">Impressions</th>
+                    <th className="px-4 py-2 text-right font-medium">{say("Impressions")}</th>
                     <th className="px-4 py-2 text-right font-medium">CTR</th>
                     <th className="px-4 py-2 text-right font-medium">{say("Position moyenne · Avg. position")}</th>
                   </tr>

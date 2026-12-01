@@ -12,7 +12,7 @@ export default async function LeadsPipelinePage() {
   return (
     <div className="space-y-5">
       <LeadsHeader
-        title="Pipeline"
+        title={say("Pipeline")}
         subtitle={say("Vos prospects par étape, de la nouvelle demande jusqu’à gagné ou perdu. Ouvrez un prospect pour voir sa demande complète. · Your leads by stage, from new request to won or lost. Open a lead for the full request.")}
       />
       <LeadsSourceBanner source={data.source} label={data.sourceLabel} />

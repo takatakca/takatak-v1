@@ -31,7 +31,7 @@ export default async function SeoExportsPage({searchParams}:{
    <h1 className="mt-2 text-2xl font-bold">{say("Exporter les données SEO de l’espace · Export workspace SEO data")}</h1>
    <p className="mt-2 text-sm text-blue-100">{say("Chaque collection s’exporte en pages successives de 200 fiches au plus. Téléchargez chaque page pour réunir toutes les données SEO actuelles ; votre identité TAKATAK et vos autres produits restent à part. · Each collection is exported in consecutive pages of up to 200 records. Download every page to gather the current SEO dataset; your TAKATAK identity and other products remain separate.")}</p>
   </header>
-  <nav className="flex flex-wrap gap-2" aria-label="SEO export collection">
+  <nav className="flex flex-wrap gap-2" aria-label={say("SEO export collection")}>
    {collections.map(item=><Link key={item} href={link(item)} className={"rounded-xl px-4 py-2 text-sm font-semibold "+(item===collection?"bg-blue-700 text-white":"border border-blue-200 text-blue-700 hover:bg-blue-50")}>{item}</Link>)}
   </nav>
   {!validOffset?<p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">{say("Position de page invalide. Revenez à la première page. · Invalid pagination offset. Return to the first page.")}</p>:null}

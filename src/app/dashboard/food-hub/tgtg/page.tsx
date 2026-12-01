@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Too Good To Go — daily Surprise Bag log (RC9).
 // TGTG has no public store API: bags are set in the TGTG Store app. Logging the day here puts TGTG
 // in sales, analytics, reports and payout reconciliation — without double counting when real TGTG
@@ -15,6 +16,7 @@ const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const PRICE_KEY = 'takatak.tgtg.price';
 
 export default function TgtgPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { activeLocations, locName } = useCatalog();
   const { me, can } = useMe();
@@ -64,49 +66,49 @@ export default function TgtgPage() {
       <div className="fh-head">
         <div>
           <h1>{fr ? "Sacs Too Good To Go" : "Too Good To Go bags"}</h1>
-          <div className="small" style={{ maxWidth: 820 }}>Too Good To Go has no public store API — bag quantities are set in the TGTG Store app. Enter each day’s bags here (takes 10 seconds at closing) and they count in sales, analytics, reports and payout checks. If TGTG orders already reach Food Hub through an integration, the log is not counted twice.</div>
+          <div className="small" style={{ maxWidth: 820 }}>{w("Too Good To Go has no public store API — bag quantities are set in the TGTG Store app. Enter each day’s bags here (takes 10 seconds at closing) and they count in sales, analytics, reports and payout checks. If TGTG orders already reach Food Hub through an integration, the log is not counted twice.")}</div>
         </div>
       </div>
       {err && <div className="fh-banner warn" role="alert">{err}</div>}
       {msg && <div className="fh-banner info" role="status">{msg}</div>}
 
       <div className="viz-stats">
-        <StatTile hero label="Bags sold — last 7 days" value={fmtInt(sold)} note={offered ? `${Math.round((sold / offered) * 100)}% of ${fmtInt(offered)} offered` : 'no day logged yet'} />
-        <StatTile label="TGTG sales — last 7 days" value={cad(sales)} note="customer price, before TGTG’s fee" />
-        <StatTile label="Unsold bags — last 7 days" value={fmtInt(Math.max(0, offered - sold))} note="food that was not rescued" />
+        <StatTile hero label={w("Bags sold — last 7 days")} value={fmtInt(sold)} note={offered ? `${Math.round((sold / offered) * 100)}% of ${fmtInt(offered)} offered` : w("no day logged yet")} />
+        <StatTile label={w("TGTG sales — last 7 days")} value={cad(sales)} note={w("customer price, before TGTG’s fee")} />
+        <StatTile label={w("Unsold bags — last 7 days")} value={fmtInt(Math.max(0, offered - sold))} note={w("food that was not rescued")} />
       </div>
 
       {can('orders:act') && (
-        <Section title="Log a day">
+        <Section title={w("Log a day")}>
           <div className="fin-plan">
-            <label>Date<input type="date" value={form.date} max={ymd(new Date())} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label>
-            <label>Location
+            <label>{w("Date")}<input type="date" value={form.date} max={ymd(new Date())} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label>
+            <label>{w("Location")}
               <select value={form.locationCode} onChange={(e) => setForm({ ...form, locationCode: e.target.value })}>
                 {mine.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
               </select>
             </label>
             <label>{fr ? "Sacs offerts" : "Bags offered"}<input type="number" min={0} step={1} value={form.bagsOffered} onChange={(e) => setForm({ ...form, bagsOffered: e.target.value })} /></label>
             <label>{fr ? "Sacs vendus (récupérés)" : "Bags sold (picked up)"}<input type="number" min={0} step={1} value={form.bagsSold} onChange={(e) => setForm({ ...form, bagsSold: e.target.value })} /></label>
-            <label>Price customers pay per bag ($)<input type="number" min={0} step={0.01} value={form.pricePerBag} onChange={(e) => setForm({ ...form, pricePerBag: e.target.value })} /></label>
-            <label>Note<input value={form.note} maxLength={200} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="optional" /></label>
+            <label>{w("Price customers pay per bag ($)")}<input type="number" min={0} step={0.01} value={form.pricePerBag} onChange={(e) => setForm({ ...form, pricePerBag: e.target.value })} /></label>
+            <label>{w("Note")}<input value={form.note} maxLength={200} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="optional" /></label>
           </div>
           <div className="fh-row" style={{ marginTop: 12 }}>
-            <button disabled={busy || !form.locationCode || form.bagsSold === ''} onClick={save}>{busy ? 'Saving…' : 'Save day'}</button>
-            {form.bagsSold !== '' && form.pricePerBag !== '' && <span className="small">= {cad(Number(form.bagsSold) * Number(form.pricePerBag))} in Too Good To Go sales</span>}
+            <button disabled={busy || !form.locationCode || form.bagsSold === ''} onClick={save}>{busy ? w("Saving…") : w("Save day")}</button>
+            {form.bagsSold !== '' && form.pricePerBag !== '' && <span className="small">= {cad(Number(form.bagsSold) * Number(form.pricePerBag))}{" "}{w("in Too Good To Go sales")}</span>}
           </div>
         </Section>
       )}
 
-      <Section title="Last 60 days" right={<button className="btn-sm btn-light" disabled={!days.length} onClick={() => downloadCsv('tgtg-bags', ['Date', 'Location', 'Offered', 'Sold', 'Price', 'Sales', 'Counted as sales', 'Note', 'By'], days.map((d) => [d.date, d.locationCode, d.bagsOffered, d.bagsSold, d.pricePerBag.toFixed(2), (d.bagsSold * d.pricePerBag).toFixed(2), d.feedOrders ? 'no — orders came by webhook' : d.bagsSold ? 'yes' : 'no', d.note ?? '', d.by]))}>{fr ? "Télécharger le CSV" : "Download CSV"}</button>}>
+      <Section title={w("Last 60 days")} right={<button className="btn-sm btn-light" disabled={!days.length} onClick={() => downloadCsv('tgtg-bags', ['Date', 'Location', 'Offered', 'Sold', 'Price', 'Sales', 'Counted as sales', 'Note', 'By'], days.map((d) => [d.date, d.locationCode, d.bagsOffered, d.bagsSold, d.pricePerBag.toFixed(2), (d.bagsSold * d.pricePerBag).toFixed(2), d.feedOrders ? 'no — orders came by webhook' : d.bagsSold ? 'yes' : 'no', d.note ?? '', d.by]))}>{fr ? "Télécharger le CSV" : "Download CSV"}</button>}>
         <div className="fh-table-wrap">
           <table className="fin-table">
-            <thead><tr><th>Date</th><th>{fr ? "Emplacement" : "Location"}</th><th className="num">{fr ? "Offert" : "Offered"}</th><th className="num">{fr ? "Vendu" : "Sold"}</th><th className="num">{fr ? "Prix" : "Price"}</th><th className="num">{fr ? "Ventes" : "Sales"}</th><th>{fr ? "Compté" : "Counted"}</th><th>Note</th><th>By</th></tr></thead>
+            <thead><tr><th>{w("Date")}</th><th>{fr ? "Emplacement" : "Location"}</th><th className="num">{fr ? "Offert" : "Offered"}</th><th className="num">{fr ? "Vendu" : "Sold"}</th><th className="num">{fr ? "Prix" : "Price"}</th><th className="num">{fr ? "Ventes" : "Sales"}</th><th>{fr ? "Compté" : "Counted"}</th><th>{w("Note")}</th><th>{w("By")}</th></tr></thead>
             <tbody>
               {days.map((d) => (
                 <tr key={d.id}>
                   <td>{d.date}</td><td className="small">{locName(d.locationCode)}</td>
                   <td className="num">{d.bagsOffered}</td><td className="num">{d.bagsSold}</td><td className="num">{cad(d.pricePerBag)}</td><td className="num">{cad(d.bagsSold * d.pricePerBag)}</td>
-                  <td>{d.feedOrders ? <span className="badge badge-blue">– Orders came by webhook</span> : d.bagsSold ? <span className="badge badge-green">✓ In sales</span> : <span className="small">nothing sold</span>}</td>
+                  <td>{d.feedOrders ? <span className="badge badge-blue">{w("– Orders came by webhook")}</span> : d.bagsSold ? <span className="badge badge-green">{w("✓ In sales")}</span> : <span className="small">{w("nothing sold")}</span>}</td>
                   <td className="small">{d.note ?? ''}</td><td className="small">{d.by}</td>
                 </tr>
               ))}

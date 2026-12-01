@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Copy, Loader2, Sparkles } from "lucide-react";
@@ -39,6 +40,7 @@ export function ContentGeneratorForm({
   /** Free TAK-TAK trial credits this workspace can still claim, or null. */
   trialCredits?: number | null;
 }) {
+  const w = useWord();
   const choices = kinds && kinds.length ? kinds : (Object.keys(GENERATION_KINDS) as GenerationKind[]);
   const [kind, setKind] = useState<GenerationKind>(choices[0]);
   const [platform, setPlatform] = useState<string>(PLATFORMS[0]);
@@ -68,11 +70,11 @@ export function ContentGeneratorForm({
         setTrialOpen(false);
         setError(null);
       } else {
-        setError({ message: "Les crédits d’essai ne sont pas disponibles pour le moment. · Trial credits are not available right now.", noCredits: true });
+        setError({ message: w("Les crédits d’essai ne sont pas disponibles pour le moment. · Trial credits are not available right now."), noCredits: true });
         setTrialOpen(false);
       }
     } catch {
-      setError({ message: "Vérifiez votre connexion. · Check your connection.", noCredits: false });
+      setError({ message: w("Vérifiez votre connexion. · Check your connection."), noCredits: false });
     } finally {
       setClaiming(false);
     }
@@ -81,7 +83,7 @@ export function ContentGeneratorForm({
   async function generate(event: React.FormEvent) {
     event.preventDefault();
     if (!goal.trim()) {
-      setError({ message: "Décrivez l’objectif ou l’offre. · Describe the goal or offer.", noCredits: false });
+      setError({ message: w("Décrivez l’objectif ou l’offre. · Describe the goal or offer."), noCredits: false });
       return;
     }
     setBusy(true);
@@ -111,7 +113,7 @@ export function ContentGeneratorForm({
         setResult({ title: body.title ?? "Brouillon · Draft", content: body.content });
       }
     } catch {
-      setError({ message: "Le brouillon n’a pas pu être créé ; vérifiez votre connexion. · Check your connection.", noCredits: false });
+      setError({ message: w("Le brouillon n’a pas pu être créé ; vérifiez votre connexion. · Check your connection."), noCredits: false });
     } finally {
       setBusy(false);
     }
@@ -144,7 +146,7 @@ export function ContentGeneratorForm({
           {trialOpen && trialCredits !== null && creditsPerDraft !== null && (balance ?? 0) < creditsPerDraft ? (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
               <span>
-                Essayez gratuitement : {trialCredits} crédits d’essai offerts à votre espace, une seule fois · Try it free: {trialCredits} trial credits for your workspace, once.
+                {w("Essayez gratuitement : · Try it free:")}{" "}{trialCredits}{" "}{w("crédits d’essai offerts à votre espace, une seule fois · Try it free:")}{" "}{trialCredits}{" "}{w("trial credits for your workspace, once.")}
               </span>
               <button
                 type="button"
@@ -152,14 +154,14 @@ export function ContentGeneratorForm({
                 disabled={claiming}
                 className="rounded-lg bg-sky-700 px-3 py-1.5 font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
               >
-                {claiming ? "…" : "Obtenir mes crédits · Get my credits"}
+                {claiming ? "…" : w("Obtenir mes crédits · Get my credits")}
               </button>
             </div>
           ) : null}
           <form onSubmit={generate} className="grid gap-3 sm:grid-cols-2">
             {choices.length > 1 ? (
               <label className="space-y-1 text-xs font-medium text-slate-600">
-                Contenu · Content
+                {w("Contenu · Content")}
                 <select value={kind} onChange={(e) => setKind(e.target.value as GenerationKind)} className={field}>
                   {choices.map((value) => (
                     <option key={value} value={value}>
@@ -170,15 +172,15 @@ export function ContentGeneratorForm({
               </label>
             ) : null}
             <label className="space-y-1 text-xs font-medium text-slate-600">
-              Plateforme · Platform
+              {w("Plateforme · Platform")}
               <select value={platform} onChange={(e) => setPlatform(e.target.value)} className={field}>
                 {PLATFORMS.map((item) => <option key={item} value={item}>{item}</option>)}
               </select>
             </label>
             <label className="space-y-1 text-xs font-medium text-slate-600">
-              Voix de marque · Brand voice
+              {w("Voix de marque · Brand voice")}
               <select value={brandVoiceId} onChange={(e) => setBrandVoiceId(e.target.value)} className={field}>
-                <option value="">Aucune · None</option>
+                <option value="">{w("Aucune · None")}</option>
                 {voices.map((voice) => (
                   <option key={voice.id} value={voice.id}>
                     {voice.name}{voice.brandName ? ` · ${voice.brandName}` : ""}
@@ -187,10 +189,10 @@ export function ContentGeneratorForm({
               </select>
             </label>
             <label className="space-y-1 text-xs font-medium text-slate-600">
-              Langue · Language
+              {w("Langue · Language")}
               <select value={language} onChange={(e) => setLanguage(e.target.value as "en" | "fr")} className={field}>
-                <option value="fr">Français</option>
-                <option value="en">English</option>
+                <option value="fr">{w("Français")}</option>
+                <option value="en">{w("English")}</option>
               </select>
             </label>
             <label className="space-y-1 text-xs font-medium text-slate-600 sm:col-span-2">
@@ -198,7 +200,7 @@ export function ContentGeneratorForm({
               <input value={goal} onChange={(e) => setGoal(e.target.value)} maxLength={500} placeholder={goalPlaceholder} className={field} />
             </label>
             <label className="space-y-1 text-xs font-medium text-slate-600 sm:col-span-2">
-              Contexte (facultatif) · Context (optional)
+              {w("Contexte (facultatif) · Context (optional)")}
               <textarea value={context} onChange={(e) => setContext(e.target.value)} rows={4} maxLength={2000} placeholder={contextPlaceholder} className={field} />
             </label>
             <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
@@ -208,17 +210,17 @@ export function ContentGeneratorForm({
                 className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
               >
                 {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                {busy ? "Création… · Generating…" : "Créer le brouillon · Generate draft"}
+                {busy ? w("Création… · Generating…") : w("Créer le brouillon · Generate draft")}
               </button>
               {creditsPerDraft !== null && balance !== null ? (
-                <span className="text-xs text-slate-500">Solde · Balance : {balance} crédit{balance > 1 ? "s" : ""}</span>
+                <span className="text-xs text-slate-500">{w("Solde · Balance :")}{" "}{balance}{" "}{w("crédit")}{balance > 1 ? "s" : ""}</span>
               ) : null}
               {error ? (
                 <p role="alert" className="text-xs text-rose-700">
                   {error.message}{" "}
                   {error.noCredits ? (
                     <Link href="/dashboard/growth/ai-engine" className="font-semibold underline">
-                      Moteur IA et crédits · AI Engine &amp; Credits
+                      {w("Moteur IA et crédits · AI Engine & Credits")}
                     </Link>
                   ) : null}
                 </p>
@@ -230,7 +232,7 @@ export function ContentGeneratorForm({
 
       {result ? (
         <Card>
-          <CardHeader title={result.title} subtitle="Gardé comme brouillon · généré par IA · à relire · Saved as a draft · AI generated · review before use" />
+          <CardHeader title={result.title} subtitle={w("Gardé comme brouillon · généré par IA · à relire · Saved as a draft · AI generated · review before use")} />
           <CardBody className="space-y-3">
             <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-800">{result.content}</p>
             <div className="flex flex-wrap items-center gap-3">
@@ -240,10 +242,10 @@ export function ContentGeneratorForm({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? "Copié · Copied" : "Copier · Copy"}
+                {copied ? w("Copié · Copied") : w("Copier · Copy")}
               </button>
               <Link href="/dashboard/ai-studio/saved" className="text-xs font-semibold text-emerald-700 hover:underline">
-                Voir les brouillons · View saved drafts
+                {w("Voir les brouillons · View saved drafts")}
               </Link>
             </div>
           </CardBody>

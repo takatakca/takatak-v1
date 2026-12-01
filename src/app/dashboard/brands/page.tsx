@@ -41,11 +41,11 @@ export default async function BrandsPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
-        title="Businesses / Brands"
+        title={say("Businesses / Brands")}
         description={
           data.source === "database"
             ? `Manage real brands inside ${data.workspaceName}. Every social account, post, campaign, location, and report will remain attached to one of these brands.`
-            : "Manage workspace-owned brands and their future social-media resources."
+            : say("Manage workspace-owned brands and their future social-media resources.")
         }
         actions={
           <Button href="/dashboard/brands/new">
@@ -59,8 +59,8 @@ export default async function BrandsPage() {
         .length > 0 ? (
         <Card>
           <CardHeader
-            title="Brand context"
-            subtitle="Choose which brand future social-media, analytics, and reporting screens should focus on."
+            title={say("Brand context")}
+            subtitle={say("Choose which brand future social-media, analytics, and reporting screens should focus on.")}
           />
 
           <CardBody>
@@ -87,7 +87,7 @@ export default async function BrandsPage() {
         <Card>
           <CardBody>
             <p className="text-sm font-medium text-slate-900">
-              Brand data unavailable
+              {say("Brand data unavailable")}
             </p>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -98,8 +98,8 @@ export default async function BrandsPage() {
       ) : data.brands.length === 0 ? (
         <EmptyState
           icon={Building2}
-          title="No brands in this workspace"
-          description="Create the first brand before connecting social accounts or adding physical locations."
+          title={say("No brands in this workspace")}
+          description={say("Create the first brand before connecting social accounts or adding physical locations.")}
         />
       ) : (
         <BrandList

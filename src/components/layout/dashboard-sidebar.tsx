@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -238,17 +239,18 @@ export function MobileSidebar({
   onClose: () => void;
   session: SessionSnapshot;
 }) {
+  const w = useWord();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
-      <button type="button" data-no-pending aria-label="Close menu" className="absolute inset-0 bg-slate-900/60" onClick={onClose} />
+      <button type="button" data-no-pending aria-label={w("Close menu")} className="absolute inset-0 bg-slate-900/60" onClick={onClose} />
       <div className="absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-xl">
         <SidebarFrame session={session} onNavigate={onClose} />
         <button
           type="button"
           data-no-pending
           onClick={onClose}
-          aria-label="Close sidebar"
+          aria-label={w("Close sidebar")}
           className="absolute right-3 top-4 rounded-md p-1.5 text-white/70 hover:bg-white/10"
         >
           <X className="h-5 w-5" />

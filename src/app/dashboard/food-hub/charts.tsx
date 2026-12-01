@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Small, dependency-free chart kit for Analytics.
 // Rules (dataviz skill): one hue per job (blue = the data, gray = the comparison period), thin marks
 // (bars <= 24px with a 4px rounded data-end, 2px lines), hairline solid grid, no dual axis,
@@ -71,6 +72,7 @@ export function ChartCard({ title, subtitle, legend, table, children, loading }:
   table: { columns: string[]; rows: Array<Array<string | number>>; filename: string };
   children: ReactNode;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [view, setView] = useState<'chart' | 'table'>('chart');
   return (
@@ -82,7 +84,7 @@ export function ChartCard({ title, subtitle, legend, table, children, loading }:
         </div>
         <div className="fh-row">
           {legend}
-          <div className="viz-switch" role="group" aria-label="View">
+          <div className="viz-switch" role="group" aria-label={w("View")}>
             <button className={view === 'chart' ? 'on' : ''} aria-pressed={view === 'chart'} onClick={() => setView('chart')}>{fr ? "Graphique" : "Chart"}</button>
             <button className={view === 'table' ? 'on' : ''} aria-pressed={view === 'table'} onClick={() => setView('table')}>{fr ? "Tableau" : "Table"}</button>
           </div>
@@ -240,6 +242,7 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /** Day-of-week x hour heatmap on the sequential blue ramp (light = few orders, dark = many). */
 export function Heatmap({ grid }: { grid: number[][] }) {
+  const w = useWord();
   const [tip, setTip] = useState<Tip>(null);
   const box = useRef<HTMLDivElement>(null);
   const max = Math.max(0, ...grid.flat());
@@ -251,7 +254,7 @@ export function Heatmap({ grid }: { grid: number[][] }) {
   const legend = useMemo(() => [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * max)), [max]);
   return (
     <div className="viz-wrap" ref={box}>
-      <div className="viz-heat" role="grid" aria-label="Orders by day and hour">
+      <div className="viz-heat" role="grid" aria-label={w("Orders by day and hour")}>
         <span />
         {Array.from({ length: 24 }, (_, h) => <span key={h} className="viz-heat-h">{h % 3 === 0 ? h : ''}</span>)}
         {grid.map((row, d) => (
@@ -267,7 +270,7 @@ export function Heatmap({ grid }: { grid: number[][] }) {
       <div className="viz-heat-legend small">
         <span>fewer</span>
         {legend.map((v, i) => <span key={i} className="viz-heat-swatch" style={{ background: color(v) }} title={`${v} orders`} />)}
-        <span>more (max {fmtInt(max)} orders in one hour slot)</span>
+        <span>{w("more (max")}{" "}{fmtInt(max)}{" "}{w("orders in one hour slot)")}</span>
       </div>
       <Tooltip tip={tip} />
     </div>
@@ -278,6 +281,7 @@ export function Heatmap({ grid }: { grid: number[][] }) {
 export function StatTile({ label, value, change, previous, upIsGood = true, hero, note }: {
   label: string; value: string; change?: number; previous?: string; upIsGood?: boolean; hero?: boolean; note?: string;
 }) {
+  const w = useWord();
   const dir = change === undefined || change === 0 ? 0 : change > 0 ? 1 : -1;
   const good = dir === 0 ? null : (dir > 0) === upIsGood;
   return (
@@ -286,7 +290,7 @@ export function StatTile({ label, value, change, previous, upIsGood = true, hero
       <div className="viz-stat-value">{value}</div>
       {change !== undefined && (
         <div className="viz-stat-delta" style={{ color: good === null ? VIZ.ink2 : good ? VIZ.good : VIZ.bad }}>
-          {dir > 0 ? '▲' : dir < 0 ? '▼' : '■'} {change > 0 ? '+' : ''}{change.toFixed(1)}% <span className="viz-stat-prev">vs {previous ?? 'previous period'}</span>
+          {dir > 0 ? '▲' : dir < 0 ? '▼' : '■'} {change > 0 ? '+' : ''}{change.toFixed(1)}% <span className="viz-stat-prev">vs {previous ?? w("previous period")}</span>
         </div>
       )}
       {note && <div className="viz-stat-prev">{note}</div>}
