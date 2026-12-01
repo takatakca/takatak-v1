@@ -8,6 +8,7 @@ import type Stripe from "stripe";
 import { grantCredits } from "@/lib/ai-credits/ledger";
 import { getAiCreditsStripe } from "@/lib/billing/ai-credits/stripe";
 import { getStripeSecretKey } from "@/lib/billing/social/stripe-env";
+import { getApplicationOrigin, isProductionAppRuntime, PRODUCTION_APP_ORIGIN } from "@/lib/config/app-origin";
 import { getPrisma } from "@/lib/db/prisma";
 
 import { billablePlan, creditsForInvoice, decidePlanCheckout, GROWTH_BILLING_DOMAIN, normalizeStripeStatus } from "./policy";
@@ -20,7 +21,17 @@ function requirePrisma() {
 
 /** Plan checkout stays off until the owner confirms prices (GROWTH_BILLING_ENABLED=true). */
 export function growthBillingEnabled(): boolean {
-  return process.env.GROWTH_BILLING_ENABLED === "true" && Boolean(getStripeSecretKey());
+  const key = getStripeSecretKey();
+  return process.env.GROWTH_BILLING_ENABLED === "true" && Boolean(key) &&
+    (!growthBillingRequiresLiveStripe() || /^(?:sk|rk)_live_[A-Za-z0-9]+$/.test(key));
+}
+
+export function growthBillingRequiresLiveStripe(): boolean {
+  return isProductionAppRuntime() && getApplicationOrigin() === PRODUCTION_APP_ORIGIN;
+}
+
+export function growthCheckoutEnabled(): boolean {
+  return growthBillingEnabled() && Boolean(growthWebhookSecret());
 }
 
 export function growthWebhookSecret(): string {
@@ -28,6 +39,7 @@ export function growthWebhookSecret(): string {
 }
 
 export async function startPlanCheckout(input: { clientId: string; planKey: string; origin: string }): Promise<string> {
+  if (!growthCheckoutEnabled()) throw new Error("growth_checkout_unavailable");
   if (isBillingExemptWorkspace(input.clientId)) throw new Error('billing_exempt_no_checkout_required');
   const plan = billablePlan(input.planKey);
   if (!plan) throw new Error("unknown_plan");
