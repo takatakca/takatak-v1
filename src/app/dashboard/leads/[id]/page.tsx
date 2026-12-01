@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Download, Paperclip } from "lucide-react";
 
 import { LeadOrderBillingForm } from "@/components/billing/lead-order-billing-form";
+import { LeadAttachmentUpload } from "@/components/leads/lead-attachment-upload";
+import { readWebsiteLeadsConfig } from "@/lib/website-leads/config";
 import { LeadActionsForm } from "@/components/leads/lead-actions-form";
 import { EmptyState } from "@/components/saas/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +13,7 @@ import { getLeadOrderBilling, type LeadOrderBillingState } from "@/lib/billing/i
 import { getLeadDetail } from "@/lib/leads/lead-detail";
 import { leadPriorityPair, leadStatusPair, leadToneForStatus } from "@/lib/leads/status";
 import { getServerAccessContext } from "@/lib/security/access-context";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { getPlatformAdminAccess } from "@/lib/security/platform-admin-access";
 import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
@@ -66,7 +69,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const say = await accountSay();
   const lang = await getAccountLanguage();
   const { id } = await params;
-  const lead = await getLeadDetail(id);
+  const { access } = await getServerAccessContext();
+  const restriction = access.mode === "client_scoped" ? await loadBrandRestriction(access) : null;
+  const lead = await getLeadDetail(id, access, restriction);
   if (lead === null) notFound();
 
   if (lead === "unavailable") {
@@ -75,8 +80,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     );
   }
 
-  const { access } = await getServerAccessContext();
   const canEdit = access.mode === "client_scoped" && hasEffectivePermission(access, "edit_content");
+  const config = readWebsiteLeadsConfig();
+  const canUpload = canEdit && config.enabled && Boolean(config.uploads);
   // Billing a won order is a platform owner/admin action, like the billing queue.
   const platform = await getPlatformAdminAccess();
   let billing: LeadOrderBillingState | null = null;
@@ -222,6 +228,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           <Card>
             <CardHeader title={say(`Pièces jointes (${lead.attachments.length}) · Attachments (${lead.attachments.length})`)} />
             <CardBody className="space-y-2">
+              {canUpload ? <LeadAttachmentUpload leadId={lead.id} /> : null}
               {lead.attachments.length ? (
                 lead.attachments.map((file) =>
                   file.status === "quarantined" ? (
@@ -253,7 +260,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
               )}
               {lead.attachments.length ? (
                 <p className="text-[11px] text-slate-400">
-                  {say("Les fichiers viennent du site public. Ouvrez-les avec prudence ; les liens expirent après une minute. · Files come from the public website. Open them with care; links expire after one minute.")}
+                  {say("Ouvrez les fichiers avec prudence. Les liens expirent après une minute. · Open files with care. Links expire after one minute.")}
                 </p>
               ) : null}
             </CardBody>
