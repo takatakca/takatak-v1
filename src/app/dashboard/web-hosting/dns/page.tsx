@@ -3,17 +3,23 @@ import Link from "next/link";
 import { DnsRecordList } from "@/components/web-hosting/dns-record-list";
 import { DnsCheckForm } from "@/components/web-hosting/dns-check-form";
 import { getPrisma } from "@/lib/db/prisma";
-import { getServerAccessContext } from "@/lib/security/access-context";
+import type { BrandRestriction } from "@/lib/security/brand-access-policy";
+import { businessBrandIdFilter } from "@/lib/security/member-brand-access";
+import { getHostingReadContext } from "@/lib/web-hosting/read-context";
 import { getDnsRecordsData } from "@/lib/web-hosting/web-hosting-data";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-async function workspaceDomains(clientId: string): Promise<string[]> {
+async function workspaceDomains(clientId: string, restriction: BrandRestriction): Promise<string[]> {
   const prisma = getPrisma();
   if (!prisma) return [];
   try {
-    const rows = await prisma.domainAsset.findMany({ where: { clientId }, select: { domainName: true }, take: 20 });
+    const rows = await prisma.domainAsset.findMany({ where: {
+      clientId,
+      ...businessBrandIdFilter(restriction),
+      OR: [{ registrar: null }, { registrar: { not: "internal_demo" } }],
+    }, select: { domainName: true }, orderBy: { domainName: "asc" }, take: 20 });
     return [...new Set(rows.map((row) => row.domainName.trim().toLowerCase()).filter(Boolean))];
   } catch {
     return [];
@@ -22,9 +28,9 @@ async function workspaceDomains(clientId: string): Promise<string[]> {
 
 export default async function DnsPage() {
   const say = await accountSay();
-  const { access } = await getServerAccessContext();
-  const suggestions = access.mode === "client_scoped" ? await workspaceDomains(access.activeClientId) : [];
-  const staffRecords = access.mode === "platform_admin" ? await getDnsRecordsData() : null;
+  const [access, restriction] = await getHostingReadContext();
+  const suggestions = access.mode === "client_scoped" ? await workspaceDomains(access.activeClientId, restriction) : [];
+  const staffRecords = access.mode === "platform_admin" ? await getDnsRecordsData(access, restriction) : null;
   return (
     <div className="space-y-5">
       <div>

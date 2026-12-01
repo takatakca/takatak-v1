@@ -1,3 +1,4 @@
+import { getHostingReadContext } from "@/lib/web-hosting/read-context";
 import { HostingEnvironmentView } from "@/components/web-hosting/hosting-environment-view";
 import { HostingEnvironmentsView } from "@/components/web-hosting/hosting-environments-view";
 import { getHostingServicesData, getSslCertificatesData } from "@/lib/web-hosting/web-hosting-data";
@@ -10,7 +11,8 @@ export default async function HostingEnvironmentsPage({
   searchParams: Promise<{ env?: string }>;
 }) {
   const params = await searchParams;
-  const [hosting, ssl] = await Promise.all([getHostingServicesData(), getSslCertificatesData()]);
+  const context = await getHostingReadContext();
+  const [hosting, ssl] = await Promise.all([getHostingServicesData(...context), getSslCertificatesData(...context)]);
   const services = hosting.hostingServices;
 
   if (params.env) {

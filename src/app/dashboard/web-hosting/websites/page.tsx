@@ -3,19 +3,18 @@ import { normalizeSiteDomain } from "@/lib/analytics/parse";
 import { getPrisma } from "@/lib/db/prisma";
 import { monitoringWorkspaceEntitled, snapshotState } from "@/lib/monitoring/policy";
 import { getMonitoringDashboard } from "@/lib/monitoring/store";
-import { getServerAccessContext } from "@/lib/security/access-context";
+import { getHostingReadContext } from "@/lib/web-hosting/read-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
-import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
+import { businessBrandIdFilter } from "@/lib/security/member-brand-access";
 import { getDomainAssetsData, getHostingServicesData } from "@/lib/web-hosting/web-hosting-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function WebsitesPage() {
-  const { access } = await getServerAccessContext();
-  const restriction = access.mode === "client_scoped" ? await loadBrandRestriction(access) : null;
+  const [access, restriction] = await getHostingReadContext();
   const [domains, hosting, monitoring] = await Promise.all([
-    getDomainAssetsData(access),
-    getHostingServicesData(access),
+    getDomainAssetsData(access, restriction),
+    getHostingServicesData(access, restriction),
     access.mode === "client_scoped" && hasEffectivePermission(access, "view_dashboard")
       ? getMonitoringDashboard(access.activeClientId, restriction)
       : null,

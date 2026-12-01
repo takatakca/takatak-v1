@@ -122,8 +122,12 @@ function countBy<T>(rows: T[], key: (row: T) => string): Record<string, number> 
   return out;
 }
 
+function brandWhere(restriction: BrandRestriction) {
+  return restriction === null ? {} : { businessBrandId: { in: [...restriction] } };
+}
+
 // ── Domains ──────────────────────────────────────────────────
-export async function getDomainAssetsData(access?: TenantAccess): Promise<SourceMeta & { domains: DomainSummary[] }> {
+export async function getDomainAssetsData(access?: TenantAccess, restriction: BrandRestriction = null): Promise<SourceMeta & { domains: DomainSummary[] }> {
   const scope = await resolveDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, domains: [] };
@@ -132,7 +136,7 @@ export async function getDomainAssetsData(access?: TenantAccess): Promise<Source
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.domainAsset.findMany({
-        where: clientWhere(scope),
+        where: { ...clientWhere(scope), ...brandWhere(restriction) },
         include: {
           businessBrand: {
             select: { name: true, website: true, category: true, timezone: true, imageUrl: true },
@@ -179,7 +183,7 @@ export async function getHostingServicesData(access?: TenantAccess, restriction:
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.hostingService.findMany({
-        where: { ...clientWhere(scope), ...(restriction === null ? {} : { businessBrandId: { in: [...restriction] } }) },
+        where: { ...clientWhere(scope), ...brandWhere(restriction) },
         include: { businessBrand: { select: { name: true } }, primaryDomain: { select: { domainName: true } } },
         orderBy: { createdAt: "asc" },
       });
@@ -217,7 +221,7 @@ export async function getHostingServicesData(access?: TenantAccess, restriction:
 }
 
 // ── DNS records ──────────────────────────────────────────────
-export async function getDnsRecordsData(access?: TenantAccess): Promise<SourceMeta & { records: DnsRecordSummary[] }> {
+export async function getDnsRecordsData(access?: TenantAccess, restriction: BrandRestriction = null): Promise<SourceMeta & { records: DnsRecordSummary[] }> {
   const scope = await resolveDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, records: [] };
@@ -226,7 +230,7 @@ export async function getDnsRecordsData(access?: TenantAccess): Promise<SourceMe
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.dnsRecord.findMany({
-        where: scope.clientIds ? { domainAsset: { clientId: { in: scope.clientIds } } } : undefined,
+        where: { domainAsset: { ...clientWhere(scope), ...brandWhere(restriction) } },
         include: { domainAsset: { select: { domainName: true } } },
         orderBy: [{ domainAssetId: "asc" }, { type: "asc" }],
       });
@@ -248,7 +252,7 @@ export async function getDnsRecordsData(access?: TenantAccess): Promise<SourceMe
 }
 
 // ── SSL certificates ─────────────────────────────────────────
-export async function getSslCertificatesData(access?: TenantAccess): Promise<SourceMeta & { certificates: SslCertificateSummary[] }> {
+export async function getSslCertificatesData(access?: TenantAccess, restriction: BrandRestriction = null): Promise<SourceMeta & { certificates: SslCertificateSummary[] }> {
   const scope = await resolveDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, certificates: [] };
@@ -257,7 +261,7 @@ export async function getSslCertificatesData(access?: TenantAccess): Promise<Sou
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.sslCertificate.findMany({
-        where: scope.clientIds ? { domainAsset: { clientId: { in: scope.clientIds } } } : undefined,
+        where: { domainAsset: { ...clientWhere(scope), ...brandWhere(restriction) } },
         include: { domainAsset: { select: { domainName: true } } },
         orderBy: { createdAt: "asc" },
       });
@@ -281,7 +285,7 @@ export async function getSslCertificatesData(access?: TenantAccess): Promise<Sou
 }
 
 // ── Provisioning timeline ────────────────────────────────────
-export async function getProvisioningTimelineData(access?: TenantAccess): Promise<SourceMeta & { steps: ProvisioningStepSummary[] }> {
+export async function getProvisioningTimelineData(access?: TenantAccess, restriction: BrandRestriction = null): Promise<SourceMeta & { steps: ProvisioningStepSummary[] }> {
   const scope = await resolveDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, steps: [] };
@@ -290,7 +294,7 @@ export async function getProvisioningTimelineData(access?: TenantAccess): Promis
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.provisioningStep.findMany({
-        where: clientWhere(scope),
+        where: { ...clientWhere(scope), ...brandWhere(restriction) },
         include: {
           hostingService: { select: { planName: true } },
           businessBrand: { select: { name: true } },
@@ -320,13 +324,13 @@ export async function getProvisioningTimelineData(access?: TenantAccess): Promis
 }
 
 // ── Overview ─────────────────────────────────────────────────
-export async function getWebHostingOverviewData(access?: TenantAccess): Promise<WebHostingOverviewData> {
+export async function getWebHostingOverviewData(access?: TenantAccess, restriction: BrandRestriction = null): Promise<WebHostingOverviewData> {
   const [domains, hosting, , ssl, steps] = await Promise.all([
-    getDomainAssetsData(access),
-    getHostingServicesData(access),
-    getDnsRecordsData(access),
-    getSslCertificatesData(access),
-    getProvisioningTimelineData(access),
+    getDomainAssetsData(access, restriction),
+    getHostingServicesData(access, restriction),
+    getDnsRecordsData(access, restriction),
+    getSslCertificatesData(access, restriction),
+    getProvisioningTimelineData(access, restriction),
   ]);
   const source = domains.source; // all share DB configuration state
   return {
