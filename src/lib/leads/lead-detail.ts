@@ -1,6 +1,8 @@
 // Full record for one lead, scoped exactly like the other lead pages.
 
 import { getPrisma } from "@/lib/db/prisma";
+import type { BrandRestriction } from "@/lib/security/brand-access-policy";
+import type { TenantAccess } from "@/lib/security/tenant-access";
 import { resolveDataScope } from "@/lib/security/data-scope";
 
 import { isLeadId } from "./lead-id";
@@ -57,15 +59,19 @@ async function loadAttachments(
   }
 }
 
-export async function getLeadDetail(id: string): Promise<LeadDetail | "unavailable" | null> {
+export async function getLeadDetail(id: string, access?: TenantAccess, restriction: BrandRestriction = null): Promise<LeadDetail | "unavailable" | null> {
   if (!isLeadId(id)) return null;
-  const scope = await resolveDataScope();
+  const scope = await resolveDataScope(access);
   if (scope.kind !== "db") return "unavailable";
   const prisma = getPrisma();
   if (!prisma) return "unavailable";
 
   const lead = await prisma.lead.findFirst({
-    where: { id, ...(scope.clientIds ? { clientId: { in: scope.clientIds } } : {}) },
+    where: {
+      id,
+      ...(scope.clientIds ? { clientId: { in: scope.clientIds } } : {}),
+      ...(restriction === null ? {} : { businessBrandId: { in: [...restriction] } }),
+    },
     include: {
       leadSource: { select: { name: true } },
       activities: {

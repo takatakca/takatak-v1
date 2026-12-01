@@ -131,6 +131,45 @@ async function main() {
     assert.equal(seenUrl, url);
     assert.equal(seenAuth, "Bearer k-test");
   }
+  // Perplexity answers only on its Agent API (Responses format) since Sonar left /chat/completions.
+  {
+    const perplexity = takbotEngine("perplexity");
+    assert.ok(perplexity, "perplexity is a TAK-TAK engine");
+    assert.equal(perplexity!.relay, "responses");
+    assert.equal(perplexity!.endpoint, "https://api.perplexity.ai/v1/responses");
+    assert.equal(perplexity!.defaultModel, "perplexity/sonar");
+    const research = routeTakbotRequest({ mode: "research", engine: "auto", connected: new Set(["perplexity", "gemini"]) });
+    assert.ok(research.ok && research.engine.key === "perplexity", "research still prefers Perplexity when its key is present");
+    let seenUrl = "";
+    let seenAuth = "";
+    let seenBody: Record<string, unknown> = {};
+    const run = await relayPrompt({ engine: perplexity!, mode: "research", apiKey: "k-test", prompt: "Capitale du Canada ?" }, async (u, init) => {
+      seenUrl = u;
+      seenAuth = (init.headers as Record<string, string>).Authorization;
+      seenBody = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({
+        output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: " Ottawa. ", annotations: [] }] }],
+        usage: { input_tokens: 42, output_tokens: 11, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } },
+      }), { status: 200 });
+    }, {});
+    assert.equal(seenUrl, "https://api.perplexity.ai/v1/responses");
+    assert.equal(seenAuth, "Bearer k-test");
+    assert.equal(seenBody.model, "perplexity/sonar");
+    assert.equal(seenBody.input, "Capitale du Canada ?");
+    assert.equal(typeof seenBody.instructions, "string");
+    assert.equal(seenBody.max_output_tokens, 1200);
+    assert.equal("messages" in seenBody, false, "no chat-completions body is sent to the Agent API");
+    assert.ok(run.ok, "perplexity relays the answer");
+    if (run.ok) {
+      assert.equal(run.text, "Ottawa.");
+      assert.equal(run.usage.inputTokens, 42);
+      assert.equal(run.usage.outputTokens, 11);
+    }
+    assert.equal(readRelayText(perplexity!, { output_text: " Direct " }), "Direct");
+    assert.equal(readRelayText(perplexity!, { output: [{ type: "reasoning", content: [{ type: "output_text", text: "hidden" }] }] }), "");
+    const denied = await relayPrompt({ engine: perplexity!, mode: "research", apiKey: "k", prompt: "x" }, async () => new Response("{}", { status: 403 }), {});
+    assert.deepEqual(denied, { ok: false, code: "auth" });
+  }
   // Media providers are key slots only: never offered as TAK-TAK chat engines.
   for (const key of ["luma", "bfl", "ideogram", "deepgram", "assemblyai", "mureka"]) assert.equal(takbotEngine(key), null, `${key} is not a chat engine`);
 

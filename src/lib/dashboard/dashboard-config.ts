@@ -240,7 +240,6 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/hosting/servers",
   "/dashboard/hosting/email",
   "/dashboard/web-hosting/backups",
   "/dashboard/web-hosting/pages",
@@ -563,13 +562,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     purpose: "WAF, SSL, and environment secrets.",
     status: "planned",
     functions: ["SSL status", "Firewall", "Env vars", "Incidents"],
-  },
-  "hosting-servers": {
-    title: "Serveurs · Servers",
-    purpose: "Les serveurs de vos hébergements, leur emplacement et leur état · Server inventory, location, and health for hosted environments.",
-    status: "not_connected",
-    functions: ["Server list", "Location", "Health", "Specifications"],
-    note: "Server telemetry appears after the hosting provider is connected.",
   },
   "hosting-email": {
     title: "Comptes courriel · Email Accounts",
