@@ -1,4 +1,5 @@
 - 2026-12-01 | Codex | codex/workspace-direct-file-library | PR | Direct private uploads, top-level folders and scoped sharing in Files | Verify exact CI and coordinate the additive migration and storage checks before production activation
+- 2026-12-01 | Codex | codex/production-dashboard-data-status | PR | Require persistent Food Hub storage in production and show Studio Organizer access without rollout wording | Verify CI and the configured production workspace
 - 2026-12-01 | Codex | codex/dashboard-action-labels | PR | Name the real PageSpeed analysis and review-link actions in French and English | Verify CI and review the labels on takatak.ca after rollout
 - 2026-12-01 | Codex | codex/growth-pricing-live-status | PR | Remove pilot pricing copy and require live Stripe plus subscription webhooks for new public Growth subscriptions | Verify CI and coordinate merge with the pricing translation from PR #454
 - 2026-12-01 | Codex | codex/production-scheduler-runner | PR | Share the production cron entry point between GitHub and a potential hosting scheduler | Verify CI and coordinate any hosting-side cutover with the operator
