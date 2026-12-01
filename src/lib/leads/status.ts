@@ -36,6 +36,30 @@ export const LEAD_PRIORITY_LABELS: Record<string, string> = {
   urgent: "Urgent",
 };
 
+/** French for the lead statuses and priorities above (same keys). */
+export const LEAD_STATUS_FR: Record<string, string> = {
+  new_internal: "Nouveau (interne)",
+  follow_up_planned: "Suivi prévu",
+  contacted_internal: "Contacté (interne)",
+  qualified_internal: "Qualifié (interne)",
+  proposal_planned: "Proposition prévue",
+  won_internal: "Gagné (interne)",
+  lost_internal: "Perdu (interne)",
+  archived: "Archivé",
+};
+
+export const LEAD_PRIORITY_FR: Record<string, string> = { low: "Basse", normal: "Normale", high: "Haute", urgent: "Urgente" };
+
+/** A lead status as a "français · English" pair (for say() or AccountText). */
+export function leadStatusPair(status: string): string {
+  return LEAD_STATUS_LABELS[status] ? `${LEAD_STATUS_FR[status]} · ${LEAD_STATUS_LABELS[status]}` : status;
+}
+
+/** A lead priority as a "français · English" pair (for say() or AccountText). */
+export function leadPriorityPair(priority: string): string {
+  return LEAD_PRIORITY_LABELS[priority] ? `${LEAD_PRIORITY_FR[priority]} · ${LEAD_PRIORITY_LABELS[priority]}` : priority;
+}
+
 export const PIPELINE_STAGE_STATUS_LABELS: Record<string, string> = {
   active_internal: "Active (internal only)",
   paused: "Paused",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   Eye,
   MapPin,
@@ -209,6 +210,7 @@ function DirectLoginConnectPage({
   instagramLinkedViaFacebook?: boolean;
   liveStats?: InstagramLiveStats | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -344,8 +346,7 @@ function DirectLoginConnectPage({
   if (resolutionIssue === "ambiguous") {
     return (
       <div className="rounded-[14px] border border-amber-200 bg-amber-50 px-5 py-6 text-sm text-amber-950">
-        Multiple {label} selections need attention. Open Manage connections
-        and confirm a single {label} account for this brand.
+        {w("Multiple")}{" "}{label}{" "}{w("selections need attention. Open Manage connections and confirm a single")}{" "}{label}{" "}{w("account for this brand.")}
       </div>
     );
   }
@@ -386,11 +387,10 @@ function DirectLoginConnectPage({
           <section className="flex flex-col gap-4 rounded-[14px] border border-slate-200 bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-[17px] font-semibold text-slate-950">
-                No {label} account connected
+                {w(`Aucun compte ${label} branché · No ${label} account connected`)}
               </h2>
               <p className="mt-1 text-sm leading-6 text-slate-600">
-                Your saved {label} history remains stored. Reconnect the
-                same account to restore only that account&apos;s analytics.
+                {w(`L’historique ${label} enregistré est conservé. Rebranchez le même compte pour retrouver seulement ses statistiques. · Your saved ${label} history remains stored. Reconnect the same account to restore only that account’s analytics.`)}
               </p>
             </div>
 
@@ -401,15 +401,14 @@ function DirectLoginConnectPage({
               )}
               className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] bg-[#2c1929] px-6 text-sm font-semibold text-[#ddff35] transition hover:bg-[#3b2237]"
             >
-              Reconnect {label}
+              {w("Reconnect")}{" "}{label}
             </Link>
           </section>
         ) : null}
 
         {isConnected && !liveStats ? (
           <p className="rounded-[14px] border border-slate-200 bg-white px-5 py-4 text-sm leading-6 text-slate-600">
-            This {label} account is connected to the brand. TAKATAK does not
-            import {label} statistics yet, so the figures below stay empty.
+            {w("This")}{" "}{label}{" "}{w("account is connected to the brand. TAKATAK does not import")}{" "}{label}{" "}{w("statistics yet, so the figures below stay empty.")}
           </p>
         ) : null}
 
@@ -526,10 +525,10 @@ function DirectLoginConnectPage({
                 className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#493546] bg-white px-5 text-[14px] font-medium text-[#342431] transition hover:bg-[#f8f8f8]"
               >
                 {metaThreadsNeedsInstagram
-                  ? "Connect Instagram from Facebook first"
+                  ? w("Connect Instagram from Facebook first")
                   : facebookNeedsPage
-                    ? "Select Facebook Page"
-                    : "Or connect Facebook first"}
+                    ? w("Select Facebook Page")
+                    : w("Or connect Facebook first")}
               </Link>
             )}
           </div>
@@ -539,7 +538,7 @@ function DirectLoginConnectPage({
       <section className="overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white">
         <div className="grid lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
           <EducationColumn
-            title="Audience"
+            title={w("Audience")}
             description={`TAKATAK does not import ${label} audience statistics yet.`}
             icon={MapPin}
             image="/social/summary/community-growth.webp"
@@ -548,8 +547,8 @@ function DirectLoginConnectPage({
           <EducationColumn
             title={
               network === "instagram"
-                ? "Posts and reels"
-                : "Posts and replies"
+                ? w("Posts and reels")
+                : w("Posts and replies")
             }
             description={`TAKATAK does not import ${label} post statistics yet.`}
             icon={Eye}
@@ -559,8 +558,8 @@ function DirectLoginConnectPage({
           <EducationColumn
             title={
               network === "instagram"
-                ? "Facebook-linked or independent"
-                : "Facebook-linked or independent"
+                ? w("Facebook-linked or independent")
+                : w("Facebook-linked or independent")
             }
             description={`Use ${label} linked to your Facebook Page, or sign in independently if it is not linked through Meta.`}
             icon={RefreshCw}
@@ -573,7 +572,7 @@ function DirectLoginConnectPage({
       <section className="relative min-h-[245px] overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white px-8 py-9">
         <div className="relative z-10 max-w-2xl">
           <h2 className="text-[21px] font-medium leading-7 text-[#30343a]">
-            Connect social networks
+            {w("Connect social networks")}
           </h2>
           <p className="mt-4 text-[15px] leading-6 text-[#68717a]">
             {fr ? "Branchez vos comptes une seule fois. TAKATAK affiche seulement les vraies données reçues de l’API officielle de chaque réseau." : "Connect your accounts once. TAKATAK shows only real data received from each network's official API."}
@@ -585,7 +584,7 @@ function DirectLoginConnectPage({
             )}
             className="mt-5 inline-flex h-12 items-center justify-center rounded-[10px] border border-[#493546] bg-white px-7 text-[15px] font-medium text-[#342431] transition hover:bg-[#f8f8f8]"
           >
-            Connect social networks
+            {w("Connect social networks")}
           </Link>
         </div>
       </section>

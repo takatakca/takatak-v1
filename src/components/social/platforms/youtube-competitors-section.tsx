@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ChevronDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Columns3, Download, ExternalLink, ListVideo, Plus, Search, Star, Trash2, X } from "lucide-react";
 import Link from "next/link";
@@ -65,6 +66,7 @@ export function YoutubeCompetitorsSection({
   billingHref: string;
   range: { start: string; end: string };
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<Response | null>(null);
@@ -97,11 +99,11 @@ export function YoutubeCompetitorsSection({
       const result = await response.json() as Response;
       if (!signal?.aborted) setData(response.ok ? result : { ok: false, message: result.message ?? "Competitors could not be loaded." });
     } catch {
-      if (!signal?.aborted) setData({ ok: false, message: "Competitor data could not be loaded. Try refreshing." });
+      if (!signal?.aborted) setData({ ok: false, message: w("Competitor data could not be loaded. Try refreshing.") });
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [locked, range.start, range.end]);
+  }, [locked, range.start, range.end, w]);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -183,7 +185,7 @@ export function YoutubeCompetitorsSection({
       <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-lg font-medium">{fr ? "Liste des concurrents" : "List of competitors"}</h3>
-          <span title="Public YouTube channel metrics and bounded recent-video samples.">ⓘ</span>
+          <span title={w("Public YouTube channel metrics and bounded recent-video samples.")}>ⓘ</span>
           {!locked && data?.ok ? <span className="ml-auto text-xs text-slate-500">{allRows.length} / {data.limit ?? "—"} allowed</span> : null}
         </div>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
@@ -191,7 +193,7 @@ export function YoutubeCompetitorsSection({
             <span className="sr-only">{fr ? "Rechercher des concurrents" : "Search competitors"}</span>
             <Search aria-hidden="true" size={18} className="pointer-events-none absolute left-3 top-3 text-slate-500" />
             <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }}
-              placeholder="Search" disabled={locked}
+              placeholder={w("Search")} disabled={locked}
               className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 disabled:bg-slate-50" />
           </label>
           <div className="relative">
@@ -199,7 +201,7 @@ export function YoutubeCompetitorsSection({
               onClick={() => filterOpen ? setFilterOpen(false) : openFilter()}
               aria-expanded={filterOpen}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:bg-slate-50 disabled:opacity-50">
-              {selectedRefs === null ? "All competitors" : selectedRefs.length + " selected"}
+              {selectedRefs === null ? w("All competitors") : selectedRefs.length + " selected"}
               <ChevronDown size={15} aria-hidden="true" />
             </button>
             {filterOpen ? <div className="absolute right-0 top-full z-20 mt-2 w-[min(360px,90vw)] rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
@@ -209,7 +211,7 @@ export function YoutubeCompetitorsSection({
                 <button type="button" onClick={() => { setSelectedRefs(draftRefs.length === allRows.length ? null : draftRefs); setFilterOpen(false); setPage(1); }}
                   className="rounded-lg bg-[#1565D8] px-3 py-2 text-sm font-semibold text-white">{fr ? "Appliquer" : "Apply"}</button>
               </div>
-              <input placeholder="Search competitors" aria-label="Search competitor filter"
+              <input placeholder={w("Search competitors")} aria-label={w("Search competitor filter")}
                 value={filterSearch} onChange={(event) => setFilterSearch(event.target.value)}
                 className="mt-3 w-full rounded-lg border border-slate-300 p-2 text-sm" />
               <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
@@ -226,7 +228,7 @@ export function YoutubeCompetitorsSection({
           <div className="relative">
             <button type="button" disabled={locked} aria-expanded={columnOpen} onClick={() => setColumnOpen((value) => !value)}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50 disabled:opacity-50">
-              <Columns3 size={17} /> Columns
+              <Columns3 size={17} />{" "}{w("Columns")}
             </button>
             {columnOpen && <div className="absolute right-0 top-full z-20 mt-2 w-44 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
               {COLUMNS.map((column) => <label key={column.key} className="flex cursor-pointer items-center gap-2 py-1 text-xs text-slate-800">
@@ -238,37 +240,37 @@ export function YoutubeCompetitorsSection({
           </div>
           <button type="button" disabled={!data?.ok || !filtered.length || locked} onClick={() => download(filtered, visibleColumns)}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50 disabled:opacity-50">
-            <Download size={17} /> Download CSV
+            <Download size={17} />{" "}{w("Download CSV")}
           </button>
           <button type="button" disabled={locked || !data?.ok} aria-expanded={videoList}
             onClick={() => setVideoList((value) => !value)}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50 disabled:opacity-50">
-            <ListVideo size={17} /> Video List (All)
+            <ListVideo size={17} />{" "}{w("Video List (All)")}
           </button>
           <button type="button" disabled={!canManage || locked || busy || (data?.limit !== undefined && allRows.length >= data.limit)}
             onClick={() => { setAddOpen((value) => !value); setActionError(null); }}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#1565D8] px-4 text-sm font-semibold text-white hover:bg-[#0E4BA7] disabled:opacity-50">
-            <Plus size={19} /> Add
+            <Plus size={19} />{" "}{w("Add")}
           </button>
         </div>
         {addOpen ? <form onSubmit={(event) => { event.preventDefault(); void performWrite("POST", { channel: input }); }}
           className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:flex-row sm:items-end">
-          <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">YouTube channel ID, URL or @handle
+          <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">{w("YouTube channel ID, URL or @handle")}
             <input value={input} onChange={(event) => setInput(event.target.value)} maxLength={220}
-              placeholder="@ExampleChannel" required
+              placeholder={w("@ExampleChannel")} required
               className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900" />
           </label>
           <button type="submit" disabled={busy || !input.trim()}
             className="h-11 rounded-lg bg-[#1565D8] px-5 text-sm font-semibold text-white disabled:opacity-50">
-            {busy ? "Saving…" : "Save competitor"}
+            {busy ? w("Saving…") : w("Save competitor")}
           </button>
-          <button type="button" onClick={() => setAddOpen(false)} aria-label="Close add competitor form"
+          <button type="button" onClick={() => setAddOpen(false)} aria-label={w("Close add competitor form")}
             className="rounded-lg p-2 text-slate-700"><X size={20} /></button>
         </form> : null}
         {actionError ? <p role="alert" className="text-sm text-rose-700">{actionError}</p> : null}
         {notice ? <p role="status" className="text-sm text-[#1565D8]">{notice}</p> : null}
         {data?.message ? <p role="alert" className="text-sm text-rose-700">{data.message}</p> : null}
-        {loading && !data?.ok ? <p role="status" className="py-12 text-center text-sm text-slate-500">Loading public YouTube competitor data…</p> : null}
+        {loading && !data?.ok ? <p role="status" className="py-12 text-center text-sm text-slate-500">{w("Loading public YouTube competitor data…")}</p> : null}
         {(!locked && data?.ok) ? <>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[930px] border-separate border-spacing-y-2 text-left text-sm">
@@ -307,7 +309,7 @@ export function YoutubeCompetitorsSection({
                       <div className="inline-flex items-center gap-1">
                         <button type="button" disabled={!canManage || busy} onClick={() => void performWrite("PATCH", { ref: row.ref, starred: !row.starred })}
                           aria-label={row.starred ? "Remove favorite " + row.name : "Favorite " + row.name}
-                          title={row.starred ? "Remove favorite" : "Add favorite"}
+                          title={row.starred ? w("Remove favorite") : w("Add favorite")}
                           className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 disabled:opacity-50">
                           <Star size={18} fill={row.starred ? "#1565D8" : "none"} />
                         </button>
@@ -335,26 +337,24 @@ export function YoutubeCompetitorsSection({
           {!rows.length ? <p className="py-12 text-center text-sm text-slate-500">{fr ? "Aucun concurrent ne correspond aux filtres. Ajoutez une chaîne ou modifiez les filtres." : "No competitors match the selected filters. Add a channel or update the filters."}</p> : null}
           <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4 text-sm text-slate-700">
             <label className="inline-flex items-center gap-2">
-              Items per page:
-              <select aria-label="Competitor rows per page" value={pageSize} onChange={(event) => {
+              {w("Items per page:")}
+              <select aria-label={w("Competitor rows per page")} value={pageSize} onChange={(event) => {
                 const value = event.target.value;
                 setPageSize(value === "all" ? "all" : Number(value) as Exclude<PageSize, "all">);
                 setPage(1);
               }} className="rounded-lg border border-slate-300 bg-white px-3 py-2">
-                {PAGE_OPTIONS.map((option) => <option key={option} value={option}>{option === "all" ? "All" : option}</option>)}
+                {PAGE_OPTIONS.map((option) => <option key={option} value={option}>{option === "all" ? w("All") : option}</option>)}
               </select>
             </label>
             <span aria-live="polite" className="whitespace-nowrap">{first}–{last} of {filtered.length}</span>
-            <button type="button" onClick={() => setPage(1)} disabled={activePage <= 1} aria-label="First page" className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronFirst size={19} /></button>
-            <button type="button" onClick={() => setPage(Math.max(1, activePage - 1))} disabled={activePage <= 1} aria-label="Previous page" className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronLeft size={19} /></button>
-            <button type="button" onClick={() => setPage(Math.min(totalPages, activePage + 1))} disabled={activePage >= totalPages} aria-label="Next page" className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronRight size={19} /></button>
-            <button type="button" onClick={() => setPage(totalPages)} disabled={activePage >= totalPages} aria-label="Last page" className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronLast size={19} /></button>
+            <button type="button" onClick={() => setPage(1)} disabled={activePage <= 1} aria-label={w("First page")} className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronFirst size={19} /></button>
+            <button type="button" onClick={() => setPage(Math.max(1, activePage - 1))} disabled={activePage <= 1} aria-label={w("Previous page")} className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronLeft size={19} /></button>
+            <button type="button" onClick={() => setPage(Math.min(totalPages, activePage + 1))} disabled={activePage >= totalPages} aria-label={w("Next page")} className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronRight size={19} /></button>
+            <button type="button" onClick={() => setPage(totalPages)} disabled={activePage >= totalPages} aria-label={w("Last page")} className="rounded-full bg-slate-100 p-2 disabled:opacity-40"><ChevronLast size={19} /></button>
           </div>
           <p className="text-xs leading-relaxed text-slate-500">
             {fr ? "Les vues publiques, les abonnés et le total de vidéos sont les chiffres actuels de la chaîne, pas des totaux de la période." : "Public video views, subscribers and video totals are current lifetime channel figures, not historical period-specific totals."}
-            Likes and average comments are calculated only for up to 20 recent publicly available videos per sampled channel published in the chosen period.
-            For quota protection, up to {data.sampledChannels ?? 0} channels are sampled per request; other values are shown as unavailable.
-            Competitor dislikes are private on YouTube.
+            {w("Likes and average comments are calculated only for up to 20 recent publicly available videos per sampled channel published in the chosen period. For quota protection, up to")}{" "}{data.sampledChannels ?? 0}{" "}{w("channels are sampled per request; other values are shown as unavailable. Competitor dislikes are private on YouTube.")}
           </p>
           {videoList ? <div className="rounded-xl border border-slate-200 p-4">
             <h4 className="mb-3 text-base font-semibold">{fr ? "Vidéos publiques récentes des concurrents choisis" : "Recent public videos from selected competitors"}</h4>

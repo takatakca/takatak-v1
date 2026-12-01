@@ -1,3 +1,5 @@
+import { AccountText } from "@/components/dashboard/account-text";
+import { AccountWord } from "@/components/dashboard/account-word";
 import { deliverReport } from "@/app/dashboard/reports/actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
@@ -19,15 +21,15 @@ export function ReportDraftCard({
           <div>
             <h3 className="text-sm font-semibold text-slate-900">{draft.title}</h3>
             <p className="text-[11px] text-slate-400">
-              {REPORT_TYPE_LABELS[draft.type] ?? draft.type} · {draft.clientName ?? "—"}{draft.brandName ? ` · ${draft.brandName}` : ""}
+              <AccountWord text={REPORT_TYPE_LABELS[draft.type] ?? draft.type} /> · {draft.clientName ?? "—"}{draft.brandName ? ` · ${draft.brandName}` : ""}
             </p>
           </div>
-          <Badge tone={reportToneForStatus(draft.status)}>{REPORT_STATUS_LABELS[draft.status] ?? draft.status}</Badge>
+          <Badge tone={reportToneForStatus(draft.status)}><AccountWord text={REPORT_STATUS_LABELS[draft.status] ?? draft.status} /></Badge>
         </div>
         {draft.summaryPreview ? <p className="text-xs leading-relaxed text-slate-600">{draft.summaryPreview}</p> : null}
         <p className="text-[11px] text-slate-400">
-          {draft.periodStart && draft.periodEnd ? `Period ${draft.periodStart} → ${draft.periodEnd} · ` : ""}
-          {draft.sectionCount} sections · {draft.metricCount} metrics
+          {draft.periodStart && draft.periodEnd ? <><AccountText text="Période · Period" /> {draft.periodStart} → {draft.periodEnd} · </> : null}
+          {draft.sectionCount} sections · {draft.metricCount} <AccountText text="indicateurs · metrics" />
         </p>
         {exportable ? (
           <div className="flex flex-wrap items-center gap-3">

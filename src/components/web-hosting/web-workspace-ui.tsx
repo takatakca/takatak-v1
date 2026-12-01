@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -76,11 +77,12 @@ export function StatusDot({
 }
 
 export function ReadOnlySwitch({ on }: { on: boolean }) {
+  const w = useWord();
   return (
     <span
       className={`relative inline-flex h-5 w-9 items-center rounded-full ${on ? "bg-blue-600" : "bg-slate-200"}`}
-      title="Read only until the domain provider is connected"
-      aria-label={on ? "On" : "Off"}
+      title={w("Read only until the domain provider is connected")}
+      aria-label={on ? w("On") : w("Off")}
     >
       <span
         className={`inline-block h-4 w-4 rounded-full bg-white shadow ${on ? "translate-x-4" : "translate-x-0.5"}`}
@@ -121,6 +123,7 @@ export function WorkspaceToolbar({
   exportRows?: Array<Record<string, string>>;
   exportName?: string;
 }) {
+  const w = useWord();
   function resetFilters() {
     onSearch("");
     if (statusOptions[0]) onStatus(statusOptions[0].value);
@@ -182,20 +185,20 @@ export function WorkspaceToolbar({
       <button
         type="button"
         onClick={resetFilters}
-        title="Réinitialiser les filtres · Reset filters"
+        title={w("Réinitialiser les filtres · Reset filters")}
         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
       >
         <Filter className="h-4 w-4" />
-        Réinitialiser · Reset
+        {w("Réinitialiser · Reset")}
       </button>
       <button
         type="button"
         onClick={exportCsv}
-        title="Exporter les lignes affichées (CSV) · Export the rows shown (CSV)"
+        title={w("Exporter les lignes affichées (CSV) · Export the rows shown (CSV)")}
         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
       >
         <Download className="h-4 w-4" />
-        Exporter · Export
+        {w("Exporter · Export")}
       </button>
       {addLabel && addHref ? (
         <Link
@@ -225,6 +228,7 @@ export function PagePager({
   onPageSize: (size: number) => void;
   noun: string;
 }) {
+  const w = useWord();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
@@ -232,7 +236,7 @@ export function PagePager({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm text-slate-500">
       <p>
-        {from} to {to} of {total} {noun}
+        {w(`${from} à ${to} sur ${total} ${noun.split(" · ")[0]} · ${from} to ${to} of ${total} ${noun.split(" · ").pop()}`)}
       </p>
       <div className="flex items-center gap-2">
         <button
@@ -240,7 +244,7 @@ export function PagePager({
           disabled={page <= 1}
           onClick={() => onPage(page - 1)}
           className="-m-1 rounded-md p-2 text-slate-500 disabled:text-slate-300"
-          aria-label="Previous page"
+          aria-label={w("Previous page")}
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -263,7 +267,7 @@ export function PagePager({
           disabled={page >= pages}
           onClick={() => onPage(page + 1)}
           className="-m-1 rounded-md p-2 text-slate-500 disabled:text-slate-300"
-          aria-label="Next page"
+          aria-label={w("Next page")}
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -274,7 +278,7 @@ export function PagePager({
         >
           {[5, 10, 20].map((size) => (
             <option key={size} value={size}>
-              {size} / page
+              {size} {w("/ page · / page")}
             </option>
           ))}
         </select>
@@ -307,6 +311,7 @@ export function SideDrawer({
   /** Changes are made by the TAKATAK team: the save button opens a ready-made request. */
   requestHref?: string;
 }) {
+  const w = useWord();
   return (
     <aside
       className={`fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-slate-200 bg-white shadow-2xl lg:top-[72px] ${
@@ -325,7 +330,7 @@ export function SideDrawer({
           type="button"
           onClick={onClose}
           className="-m-1 rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          aria-label="Close"
+          aria-label={w("Close")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -342,7 +347,7 @@ export function SideDrawer({
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
-            {tab}
+            {w(tab)}
           </button>
         ))}
       </div>
@@ -353,13 +358,13 @@ export function SideDrawer({
           onClick={onClose}
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600"
         >
-          Cancel
+          {w("Cancel")}
         </button>
         <Link
           href={requestHref}
           className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
-          Demander ces changements · Request these changes
+          {w("Demander ces changements · Request these changes")}
         </Link>
       </div>
     </aside>

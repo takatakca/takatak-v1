@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -21,6 +22,7 @@ export function WebConnectPage({
   accountName: string | null;
   resolutionIssue?: "ambiguous" | "missing" | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -29,7 +31,7 @@ export function WebConnectPage({
     <div className="space-y-6">
       <header>
         <p className="text-sm font-medium text-slate-500">{fr ? "Statistiques" : "Analytics"}</p>
-        <h1 className="mt-1 text-3xl font-semibold text-slate-950">Web</h1>
+        <h1 className="mt-1 text-3xl font-semibold text-slate-950">{w("Web")}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           {fr ? "Branchez un site public à cette marque. Une balise de vérification sur la page d’accueil confirme qu’il lui appartient." : "Connect a public website to this brand. A homepage verification tag confirms the site belongs here."}
         </p>

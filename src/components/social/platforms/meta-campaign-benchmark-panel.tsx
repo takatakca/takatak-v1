@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   summarizeMetaCampaignBenchmarks,
   type MetaCampaignBenchmarkInput,
@@ -31,12 +32,13 @@ export function MetaCampaignBenchmarkPanel({
   currency: string | null;
   locale: "fr" | "en";
 }) {
+  const w = useWord();
   const summary = summarizeMetaCampaignBenchmarks(campaigns, confirmed);
   const fr = locale === "fr";
   const currencyCode = currency && /^[A-Z]{3}$/.test(currency) ? currency : null;
   return (
     <section aria-labelledby="meta-campaign-benchmarks-title" className="rounded-xl border border-[#DCE7F7] bg-[#F8FBFF] p-5 sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">TAKATAK Creative Intelligence · {fr ? "fondation" : "foundation"}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">{w("TAKATAK Creative Intelligence ·")}{" "}{fr ? "fondation" : "foundation"}</p>
       <h3 id="meta-campaign-benchmarks-title" className="mt-2 text-lg font-semibold text-[#10213A]">
         {fr ? "Comparaison interne des campagnes (bêta)" : "Internal campaign comparison (beta)"}
       </h3>

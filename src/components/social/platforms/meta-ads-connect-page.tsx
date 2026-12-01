@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -62,6 +63,7 @@ export function MetaAdsConnectPage({
   currency?: string | null;
   choices?: Choice[];
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -197,7 +199,7 @@ export function MetaAdsConnectPage({
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-          Meta Ads
+          {w("Meta Ads")}
         </h1>
       </header>
 
@@ -244,7 +246,7 @@ export function MetaAdsConnectPage({
               }}
               className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#126df7] px-6 text-sm font-semibold text-white transition hover:bg-[#075fde] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Connecting…" : "Connect this ad account"}
+              {busy ? w("Connecting…") : w("Connect this ad account")}
             </button>
             <button
               type="button"
@@ -304,7 +306,7 @@ export function MetaAdsConnectPage({
               }}
               className="inline-flex h-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#126df7] px-7 text-[15px] font-semibold text-white transition hover:bg-[#075fde] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Opening Facebook…" : "Connect Meta Ads"}
+              {busy ? w("Opening Facebook…") : w("Connect Meta Ads")}
             </button>
           </div>
         </section>

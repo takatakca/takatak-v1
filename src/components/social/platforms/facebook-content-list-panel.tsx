@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useEffect, useState } from "react";
 
 import { displayDate } from "@/components/social/analytics/social-summary-tokens";
@@ -70,6 +71,7 @@ export function FacebookContentListPanel({
   compareEnabled?: boolean;
   liveMode: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [sort, setSort] = useState<
     "publishedAt_desc" | "publishedAt_asc" | "engagement_desc"
@@ -229,7 +231,7 @@ export function FacebookContentListPanel({
 
       {loading ? (
         <p className="py-8 text-center text-sm text-[#6b7280]" aria-live="polite">
-          Loading {contentType}s…
+          {w("Loading")}{" "}{contentType}s…
         </p>
       ) : null}
 
@@ -248,11 +250,10 @@ export function FacebookContentListPanel({
       {!loading && items.length === 0 && !error ? (
         <div className="flex min-h-[160px] flex-col items-center justify-center rounded-[10px] border border-dashed border-[#e1e4e7] bg-[#fafbfc] px-4 text-center">
           <p className="text-[15px] font-semibold text-[#30343a]">
-            No {contentType}s in this period
+            {w(`Aucun élément « ${contentType} » pendant cette période · No ${contentType}s in this period`)}
           </p>
           <p className="mt-1 max-w-md text-sm text-[#6b7280]">
-            Confirmed empty shows 0 in totals when the Page has no{" "}
-            {contentType}s. Unavailable metrics stay —.
+            {w(`Un vide confirmé compte 0 dans les totaux quand la page n’a aucun élément « ${contentType} ». Les mesures indisponibles restent —. · Confirmed empty shows 0 in totals when the Page has no ${contentType}s. Unavailable metrics stay —.`)}
           </p>
         </div>
       ) : null}
@@ -289,7 +290,7 @@ export function FacebookContentListPanel({
                     ) : null}
                   </div>
                   <p className="mt-1 line-clamp-2 text-sm text-[#505761]">
-                    {item.captionExcerpt ?? "No caption"}
+                    {item.captionExcerpt ?? w("No caption")}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#6b7280]">
                     {(

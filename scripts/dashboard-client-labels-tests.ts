@@ -10,6 +10,15 @@ import { MODULE_PLACEHOLDERS, NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } f
 import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src/lib/dashboard/nav-fr";
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
+import { AUDIT_CHECK_LABEL_FR, frenchAuditText } from "../src/lib/seo/site-audit-fr";
+import { SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
+import { SEO_TOOL_FR } from "../src/lib/seo/free-tools-fr";
+import { DASHBOARD_WORDS_FR, dashboardWord } from "../src/lib/dashboard/words-fr";
+import { LEAD_PRIORITY_FR, LEAD_PRIORITY_LABELS, LEAD_STATUS_FR, LEAD_STATUS_LABELS, leadStatusPair } from "../src/lib/leads/status";
+import * as reportStatus from "../src/lib/reports/status";
+import * as listingStatus from "../src/lib/local-listings/status";
+import * as leadStatus from "../src/lib/leads/status";
+import * as webStatus from "../src/lib/web-hosting/status";
 import { inLanguage } from "../src/components/dashboard/module-placeholder";
 import { GROWTH_FR, growthFr } from "../src/lib/growth/growth-fr";
 import { GROWTH_MODULES } from "../src/lib/growth/modules";
@@ -300,6 +309,87 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.ok(home.includes(`t(data.kpis.${kpi}.hint)`), `home: ${kpi} hint in the account's language`);
   }
   assert.ok(home.includes("t(data.kpis.avgRating.hint)") && home.includes("t(data.sourceLabel)"));
+}
+
+// SEO in the account's language: the site audit, the free tools and the provider pages.
+{
+  assert.equal(frenchAuditText("Responded with HTTP 200."), "Réponse HTTP 200.");
+  assert.equal(frenchAuditText("57 characters. Aim for 20–65."), "57 caractères. Visez 20 à 65.");
+  assert.equal(frenchAuditText("3 of 12 images have no alt attribute."), "3 image(s) sur 12 n’ont pas d’attribut alt.");
+  assert.equal(frenchAuditText("Could not resolve exemple.ca. Check the domain and DNS."), "Impossible de trouver exemple.ca. Vérifiez le domaine et le DNS.");
+  assert.equal(frenchAuditText("Unknown sentence."), "Unknown sentence.", "unknown text is kept");
+  const auditSource = readFileSync(join(ROOT, "src/lib/seo/site-audit.ts"), "utf8");
+  for (const match of auditSource.matchAll(/check\("([a-z0-9]+)", "/g)) {
+    assert.ok(AUDIT_CHECK_LABEL_FR[match[1]], `French name missing for the audit check "${match[1]}"`);
+  }
+  for (const tool of SEO_FREE_TOOLS) assert.ok(SEO_TOOL_FR[tool.id], `French missing for the free SEO tool "${tool.id}"`);
+  const tools = readFileSync(join(ROOT, "src/app/dashboard/seo/free-tools/tools-client.tsx"), "utf8");
+  assert.ok(tools.includes("{name(t)}") && tools.includes("{about(t)}"), "free tools: names and descriptions in the account's language");
+  const gated = readFileSync(join(ROOT, "src/components/growth/provider-gated-module.tsx"), "utf8");
+  assert.match(gated, /fr: boolean;/, "provider pages need the account's language");
+  for (const page of ["keywords", "backlinks"]) {
+    const source = readFileSync(join(ROOT, `src/app/dashboard/seo/${page}/page.tsx`), "utf8");
+    assert.match(source, /const fr = await growthReadsFrench\(access\);/);
+    for (const match of source.matchAll(/\{ name: "([^"]+)", detail: "([^"]+)" \}/g)) {
+      assert.equal(match[1].split(" · ").length, 2, `${page}: "${match[1]}" in French and English`);
+      assert.equal(match[2].split(" · ").length, 2, `${page}: feature detail in French and English`);
+    }
+  }
+  for (const file of ["src/components/growth/site-audit-form.tsx", "src/components/growth/pagespeed-form.tsx"]) {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    assert.match(source, /const fr = useDashboardLanguage\(\) === "fr";/, `${file}: account language`);
+    assert.doesNotMatch(source, /PAGESPEED_API_KEY/, `${file}: no setting names in front of a client`);
+  }
+}
+
+// Leads, local listings, reports and Rentauto in the account's language.
+{
+  for (const key of Object.keys(LEAD_STATUS_LABELS)) assert.ok(LEAD_STATUS_FR[key], `French missing for the lead status "${key}"`);
+  for (const key of Object.keys(LEAD_PRIORITY_LABELS)) assert.ok(LEAD_PRIORITY_FR[key], `French missing for the lead priority "${key}"`);
+  assert.equal(leadStatusPair("won_internal"), "Gagné (interne) · Won (internal only)");
+  // Every status/type label of these lists has its French (shown through <AccountWord>).
+  for (const mod of [reportStatus, listingStatus, leadStatus, webStatus] as Array<Record<string, unknown>>) {
+    for (const [name, value] of Object.entries(mod)) {
+      if (!name.endsWith("_LABELS") || /^LEAD_(STATUS|PRIORITY)_LABELS$/.test(name) || typeof value !== "object" || !value) continue;
+      for (const label of Object.values(value as Record<string, string>)) {
+        assert.ok(DASHBOARD_WORDS_FR[label], `French missing for the dashboard label "${label}" (${name})`);
+      }
+    }
+  }
+  assert.equal(dashboardWord("Draft", "fr"), "Brouillon");
+  // A component never ends up pasted inside a string ("$<AccountWord …").
+  for (const path of [...clientPages, ...sharedComponents]) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /\$<Account(Word|Text)/, `${relative(ROOT, path)}: component inside a template string`);
+  }
+  assert.equal(dashboardWord("Draft", "en"), "Draft");
+  for (const file of ["src/components/reports/report-draft-card.tsx", "src/components/local-listings/review-card.tsx", "src/components/leads/lead-source-card.tsx"]) {
+    assert.match(readFileSync(join(ROOT, file), "utf8"), /<AccountWord text=\{/, `${file}: labels in the account's language`);
+  }
+  const rentauto = readFileSync(join(ROOT, "src/app/dashboard/rentauto/page.tsx"), "utf8");
+  assert.match(rentauto, /const lang = await getAccountLanguage\(\);/);
+  assert.doesNotMatch(rentauto, /\{(money|when|dateRange|sentenceStatus)\([^{}]*[^g]\)\}/, "Rentauto: every date, amount and status gets the account's language");
+}
+
+// Web hosting and Social client screens: every fixed text given to w() is a pair or has its French.
+{
+  const FRENCH = /[àâçéèêëîïôûùüÿœæ«»]|\b(le|la|les|des|du|une|et|pour|avec|vos|votre|aucun|aucune|pas|est|sont|dans|sur|aux|ici|cette|ces)\b/i;
+  const missing: string[] = [];
+  for (const path of [...files(join(ROOT, "src/components/web-hosting")), ...files(join(ROOT, "src/components/social"))]) {
+    for (const match of readFileSync(path, "utf8").matchAll(/\bw\(("(?:[^"\\]|\\.)*")\)/g)) {
+      const text = JSON.parse(match[1]) as string;
+      if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || FRENCH.test(text)) continue;
+      missing.push(`${relative(ROOT, path)}: ${text}`);
+    }
+  }
+  assert.deepEqual(missing, [], `French missing for:\n${missing.join("\n")}`);
+  assert.equal(dashboardWord("Actif · Active", "fr"), "Actif");
+  assert.equal(dashboardWord("Close", "fr"), "Fermer");
+  assert.equal(dashboardWord("Close", "en"), "Close");
+  assert.equal(dashboardWord("No", "fr"), "Non", "Yes / No answers");
+  // styled-jsx blocks stay template literals (never w(...)).
+  for (const path of files(join(ROOT, "src/components"))) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /<style jsx[^>]*>\{w\(/, `${relative(ROOT, path)}: CSS inside w()`);
+  }
 }
 
 console.log(

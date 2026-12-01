@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Loader2, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -37,6 +38,7 @@ export function WebSiteConnectDialog({
   onClose: () => void;
   onConnected: (host: string) => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [siteUrl, setSiteUrl] = useState("");
   const [connection, setConnection] = useState<WebConnectionView | null>(null);
@@ -197,7 +199,7 @@ export function WebSiteConnectDialog({
           </div>
           <button
             type="button"
-            aria-label="Close website connection"
+            aria-label={w("Close website connection")}
             disabled={busy !== null}
             className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
             onClick={onClose}
@@ -220,8 +222,7 @@ export function WebSiteConnectDialog({
         ) : connection?.status === "connected" ? (
           <div className="mt-5 space-y-4">
             <p className="text-sm leading-6 text-slate-700">
-              <span className="font-medium">{connection.host}</span> is already
-              connected for this brand.
+              <span className="font-medium">{connection.host}</span>{" "}{w("is already connected for this brand.")}
             </p>
             <button
               type="button"
@@ -234,10 +235,8 @@ export function WebSiteConnectDialog({
         ) : connection?.status === "pending_verification" && connection.metaTag ? (
           <div className="mt-5 space-y-4">
             <p className="text-sm leading-6 text-slate-700">
-              Add this tag inside the <span className="font-medium">head</span> of{" "}
-              <span className="font-medium">{connection.siteUrl}</span>, publish
-              the homepage, then verify. You can remove the tag after verification
-              succeeds.
+              {w("Add this tag inside the")}{" "}<span className="font-medium">head</span> of{" "}
+              <span className="font-medium">{connection.siteUrl}</span>{w(", publish the homepage, then verify. You can remove the tag after verification succeeds.")}
             </p>
             <pre className="overflow-x-auto rounded-lg bg-slate-950 px-3 py-3 text-xs leading-5 text-slate-100">
               {connection.metaTag}
@@ -248,7 +247,7 @@ export function WebSiteConnectDialog({
                 onClick={() => void copyTag()}
                 className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-800 transition hover:bg-slate-50"
               >
-                {copied ? "Copied" : "Copy tag"}
+                {copied ? w("Copied") : w("Copy tag")}
               </button>
               <button
                 type="button"

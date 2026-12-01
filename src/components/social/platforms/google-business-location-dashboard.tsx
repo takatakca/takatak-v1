@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   ArrowDown,
   CalendarDays,
@@ -256,6 +257,7 @@ function ReviewStars({ rating }: { rating: number | null }) {
 }
 
 function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [query, setQuery] = useState('');
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -357,8 +359,8 @@ function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
               setQuery(event.target.value);
               setPage(0);
             }}
-            placeholder="Search"
-            aria-label="Search reviews"
+            placeholder={w("Search")}
+            aria-label={w("Search reviews")}
             className="h-10 w-full rounded-[8px] border border-[#E3E6EA] bg-white pl-9 pr-3 text-[14px] text-[#30343A] outline-none"
           />
         </label>
@@ -413,8 +415,8 @@ function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
           <thead>
             <tr className="border-b border-[#EEF0F2] text-[#8B939C]">
               {showUser ? <th className="px-3 py-3 font-medium">{fr ? "Utilisateur" : "User"}</th> : null}
-              {showMessage ? <th className="px-3 py-3 font-medium">Message</th> : null}
-              {showDate ? <th className="px-3 py-3 font-medium">Date</th> : null}
+              {showMessage ? <th className="px-3 py-3 font-medium">{w("Message")}</th> : null}
+              {showDate ? <th className="px-3 py-3 font-medium">{w("Date")}</th> : null}
               {showRating ? <th className="px-3 py-3 font-medium">{fr ? "Note en étoiles" : "Star rating"}</th> : null}
               {showReplied ? <th className="px-3 py-3 font-medium">{fr ? "Répondu" : "Replied"}</th> : null}
             </tr>
@@ -452,7 +454,7 @@ function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
                             }
                             className="mt-1 text-[13px] text-[#6B7280]"
                           >
-                            {expanded ? 'Less' : 'More'}
+                            {expanded ? w("Less") : w("More")}
                           </button>
                         ) : null}
                       </td>
@@ -471,7 +473,7 @@ function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
                       <td className="px-3 py-4">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="inline-flex h-6 items-center rounded-full bg-[#20242A] px-2.5 text-[12px] font-medium text-white">
-                            {item.replied ? 'Yes' : 'No'}
+                            {item.replied ? w("Yes") : w("No")}
                           </span>
                           {item.replied ? null : (
                             <span className="inline-flex h-8 items-center rounded-[8px] border border-[#E3E6EA] px-3 text-[13px] text-[#30343A]">
@@ -497,9 +499,9 @@ function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
 
       <div className="mt-4 flex flex-wrap items-center justify-end gap-3 text-[13px] text-[#505761]">
         <label className="inline-flex items-center gap-2">
-          Items per page:
+          {w("Items per page:")}
           <select
-            aria-label="Reviews per page"
+            aria-label={w("Reviews per page")}
             value={pageSize}
             onChange={(event) => {
               setPageSize(Number(event.target.value));
@@ -597,6 +599,7 @@ function MediaList({
   fileName: string;
   valueLabel: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [query, setQuery] = useState('');
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -652,8 +655,8 @@ function MediaList({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
-            aria-label="Search photos and videos"
+            placeholder={w("Search")}
+            aria-label={w("Search photos and videos")}
             className="h-10 w-full rounded-[8px] border border-[#E3E6EA] bg-white pl-9 pr-3 text-[14px] text-[#30343A] outline-none"
           />
         </label>
@@ -707,9 +710,9 @@ function MediaList({
           <table className="w-full text-left text-[13px] text-[#30343A]">
             <thead>
               <tr className="border-b border-[#EEF0F2] text-[#8B939C]">
-                {showDate ? <th className="py-3 pr-4 font-medium">Date</th> : null}
+                {showDate ? <th className="py-3 pr-4 font-medium">{w("Date")}</th> : null}
                 {showViews ? <th className="py-3 pr-4 font-medium">{valueLabel}</th> : null}
-                {showType ? <th className="py-3 font-medium">Type</th> : null}
+                {showType ? <th className="py-3 font-medium">{w("Type")}</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -739,6 +742,7 @@ export function GoogleBusinessLocationDashboard({
   accountName: string;
   profileImageUrl?: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [rangeDays, setRangeDays] = useState<number>(30);
   const [compareEnabled, setCompareEnabled] = useState(false);
@@ -989,7 +993,7 @@ export function GoogleBusinessLocationDashboard({
         style={{ backgroundColor: SUMMARY_PAGE_BG }}
       >
         <nav
-          aria-label="Google Business Profile analytics sections"
+          aria-label={w("Google Business Profile analytics sections")}
           className="flex min-w-0 gap-1 overflow-x-auto"
         >
           {SECTIONS.map(([key, label]) => {
@@ -1023,12 +1027,12 @@ export function GoogleBusinessLocationDashboard({
               <select
                 value={rangeDays}
                 onChange={(event) => setRangeDays(Number(event.target.value))}
-                aria-label="Select Google Business Profile date range"
+                aria-label={w("Select Google Business Profile date range")}
                 className="max-w-[105px] bg-transparent text-[#505761] outline-none"
               >
                 {RANGES.map((days) => (
                   <option key={days} value={days}>
-                    Last {days} days
+                    {w(`${days} derniers jours · Last ${days} days`)}
                   </option>
                 ))}
               </select>
@@ -1047,7 +1051,7 @@ export function GoogleBusinessLocationDashboard({
               }`}
             >
               <GitCompareArrows className="h-4 w-4 text-[#9AA1A9]" />
-              {compareEnabled ? 'Comparison on' : 'Create comparison view'}
+              {compareEnabled ? w("Comparison on") : w("Create comparison view")}
             </button>
           </label>
         </div>
@@ -1072,7 +1076,7 @@ export function GoogleBusinessLocationDashboard({
 
             <span
               className="absolute -bottom-[3px] -right-[5px] flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white bg-white"
-              aria-label="Google Business Profile"
+              aria-label={w("Google Business Profile")}
             >
               <SocialPlatformIcon
                 platform="google_business"
@@ -1105,7 +1109,7 @@ export function GoogleBusinessLocationDashboard({
       ) : analytics?.connected === false ? (
         <div className="rounded-[14px] border border-[#E8EAED] bg-white p-8 text-center text-sm text-[#6B7280]">
           {analytics.notice ??
-            'No connected Google Business Profile location is selected.'}
+            w("No connected Google Business Profile location is selected.")}
         </div>
       ) : (
         <>
@@ -1115,21 +1119,21 @@ export function GoogleBusinessLocationDashboard({
 
               <div className="flex flex-wrap gap-4 lg:w-[52%]">
                 <MetricCard
-                  label="Google Maps"
+                  label={w("Google Maps")}
                   value={maps}
                   color="#8994F2"
                   active={selectedMetric === 'maps'}
                   onClick={() => setSelectedMetric('maps')}
                 />
                 <MetricCard
-                  label="Google Search"
+                  label={w("Google Search")}
                   value={search}
                   color="#F0A4DF"
                   active={selectedMetric === 'search'}
                   onClick={() => setSelectedMetric('search')}
                 />
                 <MetricCard
-                  label="Total"
+                  label={w("Total")}
                   value={total}
                   color="#E9AA2D"
                   active={selectedMetric === 'total'}
@@ -1174,7 +1178,7 @@ export function GoogleBusinessLocationDashboard({
                     <PieChart className="h-4 w-4" />
                   )}
 
-                  {distributionView === 'chart' ? 'View table' : 'View chart'}
+                  {distributionView === 'chart' ? w("View table") : w("View chart")}
                 </button>
               </div>
 
@@ -1182,13 +1186,13 @@ export function GoogleBusinessLocationDashboard({
                 <div className="mt-8 space-y-6">
                   {[
                     {
-                      label: 'Google Maps',
+                      label: w("Google Maps"),
                       value: maps,
                       percent: mapsPercent,
                       color: '#8994F2',
                     },
                     {
-                      label: 'Google Search',
+                      label: w("Google Search"),
                       value: search,
                       percent: searchPercent,
                       color: '#F0A4DF',
@@ -1239,7 +1243,7 @@ export function GoogleBusinessLocationDashboard({
                         <>
                           {typeof maps === 'number' ? (
                             <tr className="border-b border-[#EEF0F2]">
-                              <td className="px-5 py-4">Google Maps</td>
+                              <td className="px-5 py-4">{w("Google Maps")}</td>
                               <td className="px-5 py-4 text-right">
                                 {maps.toLocaleString()}
                               </td>
@@ -1283,7 +1287,7 @@ export function GoogleBusinessLocationDashboard({
                       <th className="px-5 py-5 font-medium">{fr ? "Mot-clé" : "Keyword"}</th>
                       <th className="px-5 py-5 font-medium">
                         <span className="inline-flex items-center gap-2">
-                          Impressions
+                          {w("Impressions")}
                           <ArrowDown className="h-4 w-4" />
                         </span>
                       </th>
@@ -1325,7 +1329,7 @@ export function GoogleBusinessLocationDashboard({
 
               <div className="flex flex-wrap items-center justify-end gap-4 border-t border-[#E6EBEE] pt-4 text-sm text-[#20242A]">
                 <label className="flex items-center gap-3">
-                  <span>Items per page:</span>
+                  <span>{w("Items per page:")}</span>
 
                   <select
                     value={keywordPageSize}
@@ -1333,7 +1337,7 @@ export function GoogleBusinessLocationDashboard({
                       setKeywordPageSize(Number(event.target.value));
                       setKeywordPage(0);
                     }}
-                    aria-label="Keywords per page"
+                    aria-label={w("Keywords per page")}
                     className="h-12 rounded-[10px] border border-[#D7DBE0] bg-white px-4"
                   >
                     <option value={5}>5</option>
@@ -1348,7 +1352,7 @@ export function GoogleBusinessLocationDashboard({
 
                 <button
                   type="button"
-                  aria-label="First keywords page"
+                  aria-label={w("First keywords page")}
                   disabled={safeKeywordPage === 0}
                   onClick={() => setKeywordPage(0)}
                   className="flex h-12 w-12 items-center justify-center rounded-full bg-[#D5DCE0] text-[#52606A] disabled:cursor-not-allowed disabled:opacity-60"
@@ -1358,7 +1362,7 @@ export function GoogleBusinessLocationDashboard({
 
                 <button
                   type="button"
-                  aria-label="Previous keywords page"
+                  aria-label={w("Previous keywords page")}
                   disabled={safeKeywordPage === 0}
                   onClick={() =>
                     setKeywordPage((page) => Math.max(0, page - 1))
@@ -1370,7 +1374,7 @@ export function GoogleBusinessLocationDashboard({
 
                 <button
                   type="button"
-                  aria-label="Next keywords page"
+                  aria-label={w("Next keywords page")}
                   disabled={safeKeywordPage >= keywordPageCount - 1}
                   onClick={() =>
                     setKeywordPage((page) =>
@@ -1384,7 +1388,7 @@ export function GoogleBusinessLocationDashboard({
 
                 <button
                   type="button"
-                  aria-label="Last keywords page"
+                  aria-label={w("Last keywords page")}
                   disabled={safeKeywordPage >= keywordPageCount - 1}
                   onClick={() => setKeywordPage(keywordPageCount - 1)}
                   className="flex h-12 w-12 items-center justify-center rounded-full bg-[#D5DCE0] text-[#52606A] disabled:cursor-not-allowed disabled:opacity-60"
@@ -1400,28 +1404,28 @@ export function GoogleBusinessLocationDashboard({
               <h2 className="text-[19px] font-medium text-[#20242A]">{fr ? "Clics" : "Clicks"}</h2>
               <div className="flex flex-wrap gap-4 lg:w-[68%]">
                 <MetricCard
-                  label="Website"
+                  label={w("Website")}
                   value={totals?.website ?? null}
                   color="#8994F2"
                   active={clickMetric === 'website'}
                   onClick={() => setClickMetric('website')}
                 />
                 <MetricCard
-                  label="Phone"
+                  label={w("Phone")}
                   value={totals?.phone ?? null}
                   color="#8FCB8A"
                   active={clickMetric === 'phone'}
                   onClick={() => setClickMetric('phone')}
                 />
                 <MetricCard
-                  label="Directions"
+                  label={w("Directions")}
                   value={totals?.directions ?? null}
                   color="#F0A4DF"
                   active={clickMetric === 'directions'}
                   onClick={() => setClickMetric('directions')}
                 />
                 <MetricCard
-                  label="Total"
+                  label={w("Total")}
                   value={totals?.clicks ?? null}
                   color="#E9AA2D"
                   active={clickMetric === 'total'}
@@ -1467,7 +1471,7 @@ export function GoogleBusinessLocationDashboard({
                   {reviewTotal}
                 </strong>
                 <span className="mt-2 text-[14px] font-medium text-[#30343A]">
-                  Total
+                  {w("Total")}
                 </span>
               </div>
             </div>
@@ -1495,7 +1499,7 @@ export function GoogleBusinessLocationDashboard({
                 {mediaTotal}
               </strong>
               <span className="mt-2 text-[14px] font-medium text-[#30343A]">
-                Total
+                {w("Total")}
               </span>
             </div>
           </div>
@@ -1509,7 +1513,7 @@ export function GoogleBusinessLocationDashboard({
         </section>
         <MediaList
           items={mediaItems}
-          title="List of photos and videos"
+          title={w("List of photos and videos")}
           fileName="google-business-photos.csv"
           valueLabel="Views"
         />
@@ -1525,7 +1529,7 @@ export function GoogleBusinessLocationDashboard({
                 {postTotal}
               </strong>
               <span className="mt-2 text-[14px] font-medium text-[#30343A]">
-                Total
+                {w("Total")}
               </span>
             </div>
           </div>
@@ -1545,7 +1549,7 @@ export function GoogleBusinessLocationDashboard({
             type: item.type,
             summary: item.summary,
           }))}
-          title="List of posts"
+          title={w("List of posts")}
           fileName="google-business-posts.csv"
           valueLabel="Visits"
         />

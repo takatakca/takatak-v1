@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
@@ -71,6 +72,7 @@ export function HostingEnvironmentsView({
   certificates: SslCertificateSummary[];
   sourceLabel: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -113,7 +115,7 @@ export function HostingEnvironmentsView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-slate-400">Web & Domain &gt; Hosting Overview</p>
+          <p className="text-xs font-medium text-slate-400">{w("Web & Domain > Hosting Overview")}</p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{fr ? "Vue d’ensemble de l’hébergement" : "Hosting Overview"}</h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
             {fr ? "Surveillez sites, environnements, ressources, déploiements, sauvegardes et santé de l’infrastructure depuis un seul espace client sécurisé." : "Monitor websites, environments, resources, deployments, backups and infrastructure health from one client-safe workspace."}
@@ -121,19 +123,19 @@ export function HostingEnvironmentsView({
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/dashboard/web-hosting/security" className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-blue-300">
-            Vérifier la santé · Run health check
+            {w("Vérifier la santé · Run health check")}
           </Link>
           <Link href="/hosting" className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            Ajouter un hébergement · Add hosting
+            {w("Ajouter un hébergement · Add hosting")}
           </Link>
           <details className="relative">
             <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-blue-300 [&::-webkit-details-marker]:hidden">
-              Actions <ChevronDown className="h-4 w-4" />
+              {w("Actions")}{" "}<ChevronDown className="h-4 w-4" />
             </summary>
             <div className="absolute right-0 z-20 mt-1 w-64 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
               {HOSTING_ACTIONS.map((action) => (
                 <Link key={action.href} href={action.href} className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                  {action.label}
+                  {w(action.label)}
                 </Link>
               ))}
             </div>
@@ -142,28 +144,28 @@ export function HostingEnvironmentsView({
       </div>
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-6">
-        <Metric label="Hosted Websites" value={String(hosted)} hint={`${hosted} production`} />
-        <Metric label="Uptime" value="—" hint="Observed availability is not connected" />
+        <Metric label={w("Hosted Websites")} value={String(hosted)} hint={`${hosted} production`} />
+        <Metric label={w("Uptime")} value="—" hint={w("Observed availability is not connected")} />
         <Metric
-          label="Resource Alerts"
+          label={w("Resource Alerts")}
           value={String(alerts.length)}
-          hint={alerts.length ? `${alerts.length} tracked warning/error` : "No telemetry alerts"}
+          hint={alerts.length ? `${alerts.length} tracked warning/error` : w("No telemetry alerts")}
           tone={alerts.length ? "warn" : undefined}
         />
-        <Metric label="Backup Coverage" value="—" hint="Backups are not connected" />
+        <Metric label={w("Backup Coverage")} value="—" hint={w("Backups are not connected")} />
         <Metric
-          label="Open Incidents"
+          label={w("Open Incidents")}
           value={String(services.filter((service) => service.serverStatus === "error").length)}
-          hint="From server status only"
+          hint={w("From server status only")}
         />
-        <Metric label="Deployments" value="—" hint="Deploy history is not connected" />
+        <Metric label={w("Deployments")} value="—" hint={w("Deploy history is not connected")} />
       </section>
 
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search website or environment..."
+          placeholder={w("Search website or environment...")}
           className="h-9 min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm"
         />
         <select className="h-9 rounded-lg border border-slate-200 px-3 text-sm">
@@ -179,7 +181,7 @@ export function HostingEnvironmentsView({
         >
           <option value="all">{fr ? "Tous les statuts" : "All statuses"}</option>
           <option value="healthy">{fr ? "En bonne santé" : "Healthy"}</option>
-          <option value="attention">Attention</option>
+          <option value="attention">{w("Attention")}</option>
           <option value="alert">{fr ? "Alerte" : "Alert"}</option>
           <option value="staging">{fr ? "Préproduction" : "Staging"}</option>
         </select>
@@ -213,16 +215,16 @@ export function HostingEnvironmentsView({
               <thead>
                 <tr className="border-y border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                   <th className="px-5 py-2">{fr ? "Site Web" : "Website"}</th>
-                  <th className="px-3 py-2">Env</th>
+                  <th className="px-3 py-2">{w("Env")}</th>
                   <th className="px-3 py-2">{fr ? "Forfait" : "Plan"}</th>
                   <th className="px-3 py-2">{fr ? "Disponibilité" : "Uptime"}</th>
                   <th className="px-3 py-2">CPU</th>
-                  <th className="px-3 py-2">Mem</th>
+                  <th className="px-3 py-2">{w("Mem")}</th>
                   <th className="px-3 py-2">{fr ? "Stockage" : "Storage"}</th>
                   <th className="px-3 py-2">{fr ? "Déployer" : "Deploy"}</th>
                   <th className="px-3 py-2">{fr ? "Sauvegarde" : "Backup"}</th>
                   <th className="px-3 py-2">{fr ? "Statut" : "Status"}</th>
-                  <th className="px-3 py-2">Action</th>
+                  <th className="px-3 py-2">{w("Action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -246,7 +248,7 @@ export function HostingEnvironmentsView({
                         {service.primaryDomain ?? service.brandName ?? service.planName}
                       </td>
                       <td className="px-3 py-3 text-slate-600">
-                        {service.status === "pending_setup" ? "Staging" : "Prod"}
+                        {service.status === "pending_setup" ? w("Staging") : w("Prod")}
                       </td>
                       <td className="px-3 py-3 text-slate-600">{catalogName(service.planName)}</td>
                       <td className="px-3 py-3 text-slate-400">—</td>
@@ -257,7 +259,7 @@ export function HostingEnvironmentsView({
                       <td className="px-3 py-3 text-slate-400">—</td>
                       <td className="px-3 py-3">
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${status.className}`}>
-                          {status.label}
+                          {w(status.label)}
                         </span>
                       </td>
                       <td className="px-3 py-3">
@@ -266,7 +268,7 @@ export function HostingEnvironmentsView({
                           onClick={(event) => event.stopPropagation()}
                           className="text-sm font-medium text-blue-600"
                         >
-                          {status.label === "Alert" || status.label === "Attention" ? "Review" : "Manage"}
+                          {status.label === "Alert" || status.label === "Attention" ? w("Review") : w("Manage")}
                         </Link>
                       </td>
                     </tr>
@@ -289,42 +291,42 @@ export function HostingEnvironmentsView({
             <div>
               <p className="text-xs text-slate-400">{fr ? "Environnement choisi" : "Selected Environment"}</p>
               <p className="text-sm font-semibold text-slate-900">
-                {selected ? `${selected.primaryDomain ?? selected.planName} — Production` : "None"}
+                {selected ? `${selected.primaryDomain ?? selected.planName} — Production` : w("None")}
               </p>
             </div>
             {selectedStatus ? (
               <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${selectedStatus.className}`}>
-                {selectedStatus.label}
+                {w(selectedStatus.label)}
               </span>
             ) : null}
           </div>
           {selected ? (
             <>
               <dl className="mt-4 space-y-2 text-sm">
-                <Row label="Provider" value="TakaTak Managed" />
+                <Row label={w("Provider")} value="TakaTak Managed" />
                 <Row
-                  label="Region"
+                  label={w("Region")}
                   value={usageString(selected.usageSummary, ["dataCenter", "region", "location"]) ?? "—"}
                 />
-                <Row label="Runtime" value="—" />
-                <Row label="Database" value="—" />
-                <Row label="CDN / Cache" value="—" />
+                <Row label={w("Runtime")} value="—" />
+                <Row label={w("Database")} value="—" />
+                <Row label={w("CDN / Cache")} value="—" />
                 <Row
                   label="SSL"
                   value={
                     selectedSsl
-                      ? SSL_STATUS_LABELS[selectedSsl.status] ?? selectedSsl.status
+                      ? w(SSL_STATUS_LABELS[selectedSsl.status] ?? selectedSsl.status)
                       : "—"
                   }
                 />
-                <Row label="Last deploy" value="—" />
-                <Row label="Last backup" value="—" />
+                <Row label={w("Last deploy")} value="—" />
+                <Row label={w("Last backup")} value="—" />
               </dl>
               <div className="mt-4 space-y-3">
                 <Gauge label="CPU" value={usageNumber(selected.usageSummary, ["cpu"])} />
-                <Gauge label="Memory" value={usageNumber(selected.usageSummary, ["memory"])} />
+                <Gauge label={w("Memory")} value={usageNumber(selected.usageSummary, ["memory"])} />
                 <Gauge
-                  label="Storage"
+                  label={w("Storage")}
                   value={
                     usagePair(
                       selected.usageSummary,
@@ -345,7 +347,7 @@ export function HostingEnvironmentsView({
                   href="/dashboard/web-hosting/monitoring"
                   className="rounded-lg border border-slate-200 py-2 text-center text-sm font-medium text-slate-700 hover:border-blue-300"
                 >
-                  Journaux · View logs
+                  {w("Journaux · View logs")}
                 </Link>
               </div>
             </>
@@ -365,17 +367,17 @@ export function HostingEnvironmentsView({
         <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
           <h3 className="text-sm font-semibold text-slate-900">{fr ? "Fiabilité et opérations" : "Reliability & Operations"}</h3>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li className="flex justify-between"><span>Incidents</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
+            <li className="flex justify-between"><span>{w("Incidents")}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
             <li className="flex justify-between"><span>{fr ? "Sauvegardes" : "Backups"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
             <li className="flex justify-between"><span>{fr ? "Tests de restauration" : "Restore tests"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
             <li className="flex justify-between"><span>{fr ? "Déploiements" : "Deployments"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
           </ul>
           <div className="mt-4 flex gap-2">
             <Link href="/dashboard/web-hosting/monitoring" className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-blue-300">
-              Opérations · Open operations
+              {w("Opérations · Open operations")}
             </Link>
             <Link href="/dashboard/web-hosting/backups" className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-blue-300">
-              Sauvegardes · Restore tests
+              {w("Sauvegardes · Restore tests")}
             </Link>
           </div>
         </article>
@@ -387,18 +389,18 @@ export function HostingEnvironmentsView({
           </p>
           {alerts.length ? (
             <p className="mt-2 text-sm text-violet-900">
-              {alerts.length} environment{alerts.length === 1 ? "" : "s"} currently report a warning or error status.
+              {w(`${alerts.length} environnement(s) signalent en ce moment un avertissement ou une erreur. · ${alerts.length} environment${alerts.length === 1 ? "" : "s"} currently report a warning or error status.`)}
             </p>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/dashboard/web-hosting/security" className="rounded-lg bg-violet-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-800">
-              Correctifs à faire · Review actions
+              {w("Correctifs à faire · Review actions")}
             </Link>
             <Link href="/dashboard/support?demande=diagnostics" className="rounded-lg border border-violet-200 bg-white px-3 py-1.5 text-xs font-medium text-violet-800 hover:border-violet-400">
-              Diagnostic complet · Run diagnostics
+              {w("Diagnostic complet · Run diagnostics")}
             </Link>
             <button type="button" onClick={() => setAssistantOpen(false)} className="rounded-lg px-3 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-100">
-              Masquer · Dismiss
+              {w("Masquer · Dismiss")}
             </button>
           </div>
         </article>

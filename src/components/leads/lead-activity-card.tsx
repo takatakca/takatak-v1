@@ -1,3 +1,4 @@
+import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
 import { LEAD_ACTIVITY_STATUS_LABELS, LEAD_ACTIVITY_TYPE_LABELS, leadToneForStatus } from "@/lib/leads/status";
@@ -14,11 +15,11 @@ export function LeadActivityCard({ activity }: { activity: LeadActivitySummary }
               {activity.leadName ?? activity.campaignName ?? "Unlinked"}
             </p>
           </div>
-          <Badge tone={leadToneForStatus(activity.status)}>{LEAD_ACTIVITY_STATUS_LABELS[activity.status] ?? activity.status}</Badge>
+          <Badge tone={leadToneForStatus(activity.status)}><AccountWord text={LEAD_ACTIVITY_STATUS_LABELS[activity.status] ?? activity.status} /></Badge>
         </div>
         {activity.notePreview ? <p className="text-xs leading-relaxed text-slate-600">{activity.notePreview}</p> : null}
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-          <Badge tone="muted">{LEAD_ACTIVITY_TYPE_LABELS[activity.type] ?? activity.type}</Badge>
+          <Badge tone="muted"><AccountWord text={LEAD_ACTIVITY_TYPE_LABELS[activity.type] ?? activity.type} /></Badge>
           {activity.dueAt ? <span>Due {activity.dueAt}</span> : null}
           {activity.completedAt ? <span>Completed (internal) {activity.completedAt}</span> : null}
         </div>

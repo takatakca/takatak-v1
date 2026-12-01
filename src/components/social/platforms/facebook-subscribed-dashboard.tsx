@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import {
   CalendarDays,
@@ -768,6 +769,7 @@ export function FacebookSubscribedDashboard({
   /** Optional override for the main-period date label (e.g. sync-selected range). */
   rangeLabel?: { start: string; end: string } | null;
 } = {}) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [tab, setTab] = useState<FacebookTab>("overview");
   const [localRange, setLocalRange] = useState<number>(30);
@@ -881,7 +883,7 @@ export function FacebookSubscribedDashboard({
 
       <div className="lg:hidden">
         <label className="sr-only" htmlFor="facebook-mobile-tab">
-          Facebook section
+          {w("Facebook section")}
         </label>
         <select
           id="facebook-mobile-tab"

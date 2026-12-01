@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CircleAlert,
   Info,
@@ -474,6 +475,7 @@ export function ManageConnectionsModal({
   initialConnections: ManageConnectionsConnection[];
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const pathname = usePathname();
   const router = useRouter();
@@ -632,8 +634,8 @@ export function ManageConnectionsModal({
         tone: 'info',
         message:
           card.provider === 'meta'
-            ? 'Connect Facebook from the Facebook card.'
-            : 'This network is started from its primary connect card.',
+            ? w("Connect Facebook from the Facebook card.")
+            : w("This network is started from its primary connect card."),
       });
 
       return;
@@ -654,7 +656,7 @@ export function ManageConnectionsModal({
     if (!providerMeta) {
       setNotice({
         tone: 'error',
-        message: 'This provider is not available in the workspace registry.',
+        message: w("This provider is not available in the workspace registry."),
       });
 
       return;
@@ -688,11 +690,11 @@ export function ManageConnectionsModal({
           startDecision.reason === 'coming_soon'
             ? `${providerMeta.label} is coming soon.`
             : startDecision.reason === 'pending_authorization'
-              ? 'An authorization is already pending. Cancel it before starting again.'
+              ? w("An authorization is already pending. Cancel it before starting again.")
               : startDecision.reason === 'already_connected'
-                ? 'This provider is already connected.'
+                ? w("This provider is already connected.")
                 : startDecision.reason === 'already_authorized'
-                  ? 'This provider is already authorized.'
+                  ? w("This provider is already authorized.")
                   : `${providerMeta.label} cannot start authorization right now.`,
       });
 
@@ -702,7 +704,7 @@ export function ManageConnectionsModal({
     if (!activeBrandId) {
       setNotice({
         tone: 'error',
-        message: 'Select or create a brand before connecting a provider.',
+        message: w("Select or create a brand before connecting a provider."),
       });
 
       return;
@@ -711,7 +713,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -847,7 +849,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while starting the connection.',
+        message: w("A network error occurred while starting the connection."),
       });
     } finally {
       if (!redirected) {
@@ -863,7 +865,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -930,7 +932,7 @@ export function ManageConnectionsModal({
       setNotice({
         tone: 'error',
         message:
-          'A network error occurred while cancelling the pending authorization.',
+          w("A network error occurred while cancelling the pending authorization."),
       });
     } finally {
       setBusyConnectionId(null);
@@ -944,7 +946,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -1052,7 +1054,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while continuing authorization.',
+        message: w("A network error occurred while continuing authorization."),
       });
     } finally {
       if (!redirected) {
@@ -1070,7 +1072,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -1188,7 +1190,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while starting another account.',
+        message: w("A network error occurred while starting another account."),
       });
     } finally {
       if (!redirected) {
@@ -1206,7 +1208,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to change Facebook Pages.',
+        message: w("You do not have permission to change Facebook Pages."),
       });
       return;
     }
@@ -1218,7 +1220,7 @@ export function ManageConnectionsModal({
     if (connection.status !== 'connected') {
       setNotice({
         tone: 'info',
-        message: 'Select a Facebook Page to finish setup.',
+        message: w("Select a Facebook Page to finish setup."),
       });
       setPageSelectionConnectionId(connection.id);
       return;
@@ -1310,7 +1312,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while removing the Facebook Page.',
+        message: w("A network error occurred while removing the Facebook Page."),
       });
     } finally {
       setBusyConnectionId(null);
@@ -1321,7 +1323,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
       return;
     }
@@ -1409,7 +1411,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while connecting Instagram.',
+        message: w("A network error occurred while connecting Instagram."),
       });
     } finally {
       connectInFlightRef.current = false;
@@ -1425,7 +1427,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
       return;
     }
@@ -1516,7 +1518,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while disconnecting Instagram.',
+        message: w("A network error occurred while disconnecting Instagram."),
       });
     } finally {
       setBusyConnectionId(null);
@@ -1528,7 +1530,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
       return;
     }
@@ -1577,7 +1579,7 @@ export function ManageConnectionsModal({
       if (!authorizationUrl) {
         setNotice({
           tone: 'error',
-          message: 'Threads authorization could not be started.',
+          message: w("Threads authorization could not be started."),
         });
         return;
       }
@@ -1587,7 +1589,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while connecting Threads.',
+        message: w("A network error occurred while connecting Threads."),
       });
     } finally {
       if (!redirected) {
@@ -1605,7 +1607,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to manage social connections.',
+        message: w("You do not have permission to manage social connections."),
       });
       return;
     }
@@ -1691,7 +1693,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while disconnecting Threads.',
+        message: w("A network error occurred while disconnecting Threads."),
       });
     } finally {
       setBusyConnectionId(null);
@@ -1706,7 +1708,7 @@ export function ManageConnectionsModal({
     if (!canManage) {
       setNotice({
         tone: 'error',
-        message: 'You do not have permission to disconnect providers.',
+        message: w("You do not have permission to disconnect providers."),
       });
 
       return;
@@ -1716,7 +1718,7 @@ export function ManageConnectionsModal({
       setNotice({
         tone: 'info',
         message:
-          'Use Cancel pending authorization to abandon an unfinished connect without disconnecting a live account.',
+          w("Use Cancel pending authorization to abandon an unfinished connect without disconnecting a live account."),
       });
 
       return;
@@ -1785,7 +1787,7 @@ export function ManageConnectionsModal({
     } catch {
       setNotice({
         tone: 'error',
-        message: 'A network error occurred while disconnecting the provider.',
+        message: w("A network error occurred while disconnecting the provider."),
       });
     } finally {
       setBusyConnectionId(null);
@@ -1805,7 +1807,7 @@ export function ManageConnectionsModal({
     >
       <button
         type="button"
-        aria-label="Manage connections modal background"
+        aria-label={w("Manage connections modal background")}
         onClick={pulseModal}
         className="absolute inset-0 cursor-default"
       />
@@ -1822,8 +1824,8 @@ export function ManageConnectionsModal({
           aria-busy={isClosing}
           aria-label={
             isClosing
-              ? 'Closing manage connections'
-              : 'Close manage connections'
+              ? w("Closing manage connections")
+              : w("Close manage connections")
           }
           className="absolute right-2 top-2 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-[#2a1728] text-[#dfff32] shadow-lg transition hover:scale-105 disabled:cursor-wait disabled:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff32] sm:right-4 sm:top-4 sm:h-11 sm:w-11"
         >
@@ -1839,7 +1841,7 @@ export function ManageConnectionsModal({
             className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-white/95"
             role="status"
             aria-live="polite"
-            aria-label="Loading social connections"
+            aria-label={w("Loading social connections")}
           >
             <div className="flex flex-col items-center gap-3 text-[#2a1728]">
               <Loader2 className="h-9 w-9 animate-spin" />
@@ -2345,12 +2347,12 @@ export function ManageConnectionsModal({
                         <div className="min-w-0 flex-1 pr-6">
                           <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                             {card.accountPlatform === 'facebook'
-                              ? 'Page'
+                              ? w("Page")
                               : card.accountPlatform === 'web'
-                                ? 'Website'
+                                ? w("Website")
                                 : card.accountPlatform === 'blog'
-                                  ? 'Blog'
-                                  : 'Account'}
+                                  ? w("Blog")
+                                  : w("Account")}
                           </p>
                           <p className="truncate text-[14px] font-medium text-slate-950">
                             {connectedAccountLabel}
@@ -2391,26 +2393,26 @@ export function ManageConnectionsModal({
                           aria-label={
                             connection.provider === 'meta' &&
                             card.accountPlatform === 'facebook'
-                              ? 'Remove Facebook Page to pick another'
+                              ? w("Remove Facebook Page to pick another")
                               : connection.provider === 'meta' &&
                                   card.accountPlatform === 'instagram'
-                                ? 'Disconnect Instagram'
+                                ? w("Disconnect Instagram")
                                 : connection.provider === 'meta' &&
                                     card.accountPlatform === 'threads'
-                                  ? 'Disconnect Threads'
+                                  ? w("Disconnect Threads")
                                   : `Disconnect ${card.label}`
                           }
                           title={
                             connection.provider === 'meta' &&
                             card.accountPlatform === 'facebook'
-                              ? 'Remove Page to pick another'
+                              ? w("Remove Page to pick another")
                               : connection.provider === 'meta' &&
                                   card.accountPlatform === 'instagram'
-                                ? 'Disconnect Instagram'
+                                ? w("Disconnect Instagram")
                                 : connection.provider === 'meta' &&
                                     card.accountPlatform === 'threads'
-                                  ? 'Disconnect Threads'
-                                  : 'Disconnect'
+                                  ? w("Disconnect Threads")
+                                  : w("Disconnect")
                           }
                         >
                           {busyConnectionId === connection.id ? (
@@ -2576,7 +2578,7 @@ export function ManageConnectionsModal({
                       <div className="mt-2 flex flex-wrap items-center gap-3 px-1">
                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
                           <CircleAlert className="h-3.5 w-3.5" />
-                          {metaProjection?.manageLabel ?? 'Reconnect Facebook'}
+                          {metaProjection?.manageLabel ?? w("Reconnect Facebook")}
                         </span>
                         <button
                           type="button"
@@ -2642,11 +2644,11 @@ export function ManageConnectionsModal({
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : null}
                           {metaProjection?.state === 'refresh_failed'
-                            ? 'Try again'
+                            ? w("Try again")
                             : metaProjection?.state ===
                                 'reauthorization_pending'
-                              ? 'Continue on Facebook'
-                              : 'Reconnect Facebook'}
+                              ? w("Continue on Facebook")
+                              : w("Reconnect Facebook")}
                         </button>
                         {metaProjection?.state === 'reauthorization_pending' ? (
                           <button
@@ -2740,8 +2742,8 @@ export function ManageConnectionsModal({
                       <div className="mt-2 flex flex-wrap items-center gap-3 px-1">
                         <span className="text-xs font-medium text-slate-600">
                           {card.provider === 'web'
-                            ? 'Homepage verification pending'
-                            : 'Authorization pending'}
+                            ? w("Homepage verification pending")
+                            : w("Authorization pending")}
                         </span>
 
                         {canContinuePending ? (
@@ -2757,7 +2759,7 @@ export function ManageConnectionsModal({
                             busyCardKey === card.key ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : null}
-                            Continue
+                            {w("Continue")}
                           </button>
                         ) : null}
 
@@ -2774,8 +2776,8 @@ export function ManageConnectionsModal({
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : null}
                             {busyConnectionId === connection.id
-                              ? 'Cancelling…'
-                              : 'Cancel'}
+                              ? w("Cancelling…")
+                              : w("Cancel")}
                           </button>
                         ) : null}
                       </div>
@@ -2813,7 +2815,7 @@ export function ManageConnectionsModal({
                         busyCardKey === card.key ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : null}
-                        Add another account
+                        {w("Add another account")}
                       </button>
                     ) : null}
 
@@ -2832,7 +2834,7 @@ export function ManageConnectionsModal({
                         ) : (
                           <Unplug className="h-3.5 w-3.5" />
                         )}
-                        Disconnect provider
+                        {w("Disconnect provider")}
                       </button>
                     ) : null}
                   </article>
@@ -2886,7 +2888,7 @@ export function ManageConnectionsModal({
 
               <button
                 type="button"
-                aria-label="Close Bluesky connection"
+                aria-label={w("Close Bluesky connection")}
                 className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 onClick={() => {
                   setBlueskyConnectCard(null);
@@ -2990,7 +2992,7 @@ export function ManageConnectionsModal({
                   {busyCardKey === 'bluesky' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : null}
-                  Continue to Bluesky
+                  {w("Continue to Bluesky")}
                 </button>
               </div>
             </form>
@@ -3000,7 +3002,7 @@ export function ManageConnectionsModal({
 
       <ConfirmationDialog
         open={disconnectConfirmation !== null}
-        title="Disconnect provider?"
+        title={w("Disconnect provider?")}
         description={
           disconnectConfirmation
             ? `Disconnect ${disconnectConfirmation.provider} from ${disconnectConfirmation.brandName}? All imported accounts belonging to this provider will be disconnected.`
@@ -3031,10 +3033,10 @@ export function ManageConnectionsModal({
         open={accountConfirmation !== null}
         title={
           accountConfirmation?.type === 'facebook-page'
-            ? 'Remove Facebook Page?'
+            ? w("Remove Facebook Page?")
             : accountConfirmation?.type === 'instagram'
-              ? 'Disconnect Instagram?'
-              : 'Disconnect Threads?'
+              ? w("Disconnect Instagram?")
+              : w("Disconnect Threads?")
         }
         description={
           accountConfirmation?.type === 'facebook-page'

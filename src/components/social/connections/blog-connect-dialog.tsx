@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -39,6 +40,7 @@ export function BlogConnectDialog({
   onClose: () => void;
   onConnected: (host: string) => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [website, setWebsite] = useState<{ siteUrl: string; host: string } | null>(
     null,
@@ -148,7 +150,7 @@ export function BlogConnectDialog({
           </div>
           <button
             type="button"
-            aria-label="Close blog connection"
+            aria-label={w("Close blog connection")}
             disabled={busy}
             className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
             onClick={onClose}
@@ -171,9 +173,8 @@ export function BlogConnectDialog({
         ) : connection ? (
           <div className="mt-5 space-y-4">
             <p className="text-sm leading-6 text-slate-700">
-              The blog page for{" "}
-              <span className="font-medium">{connection.host}</span> is on
-              TAKATAK.
+              {w("The blog page for")}{" "}
+              <span className="font-medium">{connection.host}</span>{" "}{w("is on TAKATAK.")}
             </p>
             <a
               href={connection.blogUrl}
@@ -194,9 +195,8 @@ export function BlogConnectDialog({
         ) : website ? (
           <div className="mt-5 space-y-4">
             <p className="text-sm leading-6 text-slate-700">
-              Create the TAKATAK blog page for{" "}
-              <span className="font-medium">{website.siteUrl}</span>. It stays
-              linked to this verified website.
+              {w("Create the TAKATAK blog page for")}{" "}
+              <span className="font-medium">{website.siteUrl}</span>{w(". It stays linked to this verified website.")}
             </p>
             <button
               type="button"
@@ -204,7 +204,7 @@ export function BlogConnectDialog({
               onClick={() => void createBlogPage()}
               className="inline-flex h-11 items-center justify-center rounded-lg bg-[#b8cdd1] px-5 text-sm font-semibold text-slate-950 transition hover:bg-[#aac1c6] disabled:opacity-60"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create blog page"}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : w("Create blog page")}
             </button>
           </div>
         ) : (

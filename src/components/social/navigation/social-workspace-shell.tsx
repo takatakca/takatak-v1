@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { setDashboardLanguageAction } from '@/app/dashboard/language-actions';
 import { useDashboardLanguage } from '@/components/layout/dashboard-language';
 import {
@@ -382,6 +383,7 @@ function ConnectedPlatformIcons({ platforms }: { platforms: string[] }) {
 }
 
 function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand: () => void }) {
+  const w = useWord();
   const router = useRouter();
   const searchParams = useSearchParams();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -662,7 +664,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
       {open ? (
         <div
           role="listbox"
-          aria-label="Brands"
+          aria-label={w("Brands")}
           className="absolute right-0 top-[52px] z-50 w-[300px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.22)]"
         >
           {data.canManageBrands ? (
@@ -677,14 +679,14 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
               <span className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800">
                 <Plus className="h-5 w-5" strokeWidth={2} />
               </span>
-              Add brand
+              {w("Add brand")}
             </button>
           ) : null}
 
           <div className="max-h-80 overflow-y-auto py-1">
             {loadingBrands && brands.length === 0 ? (
               <p className="px-4 py-5 text-sm text-slate-500">
-                Loading brands…
+                {w("Loading brands…")}
               </p>
             ) : null}
 
@@ -731,7 +733,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
                   {selected ? (
                     <Check
                       className="h-4 w-4 shrink-0 text-slate-600"
-                      aria-label="Selected"
+                      aria-label={w("Selected")}
                     />
                   ) : (
                     <span className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -742,7 +744,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
 
             {brands.length === 0 && !loadingBrands ? (
               <p className="px-4 py-5 text-sm text-slate-500">
-                No brands are available in this workspace.
+                {w("No brands are available in this workspace.")}
               </p>
             ) : null}
           </div>
@@ -1041,6 +1043,7 @@ function ModuleDrawer({
   data: SocialShellData;
   onClose: () => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === 'fr';
   const pathname = usePathname();
 
@@ -1106,7 +1109,7 @@ function ModuleDrawer({
 
                   {item.label === 'Reporting' ? (
                     <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-medium text-emerald-700">
-                      New
+                      {w("New")}
                     </span>
                   ) : null}
                 </>
@@ -1274,7 +1277,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label="Notifications"
+              label={w("Notifications")}
               href="/dashboard/notifications"
               icon={Megaphone}
               active={pathname.startsWith('/dashboard/notifications')}
@@ -1299,13 +1302,13 @@ function ModuleDrawer({
               className="flex items-center gap-2.5 text-[14px] font-normal text-[#303030] transition hover:text-rose-600"
             >
               <LogOut className="h-5 w-5 text-red-500" strokeWidth={1.8} />
-              Logout
+              {w("Logout")}
             </button>
           </form>
 
           <p className="mt-5 text-[14px] font-medium text-[#7c8e98]">
             <Link href="/terms" className="hover:text-slate-700">
-              Legal terms
+              {w("Legal terms")}
             </Link>
           </p>
         </footer>
@@ -1325,6 +1328,7 @@ function SocialTopbar({
   onAddBrand: () => void;
   hideSidebar: boolean;
 }) {
+  const w = useWord();
   const pathname = usePathname();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1336,7 +1340,7 @@ function SocialTopbar({
           <button
             type="button"
             onClick={onOpenMobile}
-            aria-label="Open Social Media menu"
+            aria-label={w("Open Social Media menu")}
             className="mr-1 rounded-lg p-2 text-white hover:bg-white/10 lg:hidden"
           >
             <Menu className="h-5 w-5" />
@@ -1345,7 +1349,7 @@ function SocialTopbar({
 
         <Link
           href="/dashboard"
-          title="Back to TAKATAK Dashboard"
+          title={w("Back to TAKATAK Dashboard")}
           className="mr-5 flex h-full items-center px-2"
         >
           <TakatakMark />
@@ -1415,7 +1419,7 @@ function SocialTopbar({
               className="hidden h-10 items-center gap-2 rounded-lg bg-[#dfff32] px-4 text-sm font-semibold text-[#2a1728] transition hover:bg-[#d5f526] xl:flex"
             >
               <Gem className="h-4 w-4" />
-              Upgrade your plan
+              {w("Upgrade your plan")}
             </Link>
           ) : null}
 
@@ -1426,7 +1430,7 @@ function SocialTopbar({
             onClick={() => {
               setDrawerOpen(true);
             }}
-            aria-label="Open account menu"
+            aria-label={w("Open account menu")}
             className="flex h-10 w-10 items-center justify-center rounded-lg text-white transition hover:bg-white/10"
           >
             <Menu className="h-6 w-6" />
@@ -1516,6 +1520,7 @@ function SocialSidebarContent({
   onToggleCollapsed?: () => void;
   mobile?: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === 'fr';
   const pathname = usePathname();
   const router = useRouter();
@@ -1712,7 +1717,7 @@ function SocialSidebarContent({
             className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
           >
             <ArrowLeft className="h-5 w-5" />
-            Back to TAKATAK
+            {w("Back to TAKATAK")}
           </Link>
         )}
       </div>
@@ -1724,6 +1729,7 @@ export function SocialWorkspaceShell({
   children,
   data,
 }: SocialWorkspaceShellProps) {
+  const w = useWord();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -1854,7 +1860,7 @@ export function SocialWorkspaceShell({
         >
           <button
             type="button"
-            aria-label="Close Social Media menu"
+            aria-label={w("Close Social Media menu")}
             onClick={() => {
               setMobileOpen(false);
             }}
@@ -1867,7 +1873,7 @@ export function SocialWorkspaceShell({
 
               <button
                 type="button"
-                aria-label="Close Social Media menu"
+                aria-label={w("Close Social Media menu")}
                 onClick={() => {
                   setMobileOpen(false);
                 }}
@@ -1921,7 +1927,7 @@ export function SocialWorkspaceShell({
                   <p>{oauthNotice.message}</p>
                   <button
                     type="button"
-                    aria-label="Dismiss"
+                    aria-label={w("Dismiss")}
                     onClick={() => setOauthNotice(null)}
                     className="rounded p-1 opacity-70 hover:opacity-100"
                   >
@@ -1952,7 +1958,7 @@ export function SocialWorkspaceShell({
                 <p>{oauthNotice.message}</p>
                 <button
                   type="button"
-                  aria-label="Dismiss"
+                  aria-label={w("Dismiss")}
                   onClick={() => setOauthNotice(null)}
                   className="rounded p-1 opacity-70 hover:opacity-100"
                 >

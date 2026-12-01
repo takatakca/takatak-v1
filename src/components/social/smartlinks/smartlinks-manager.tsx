@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Check, Copy, ExternalLink, Link2, Loader2, Plus, Trash2 } from "lucide-react";
 
@@ -30,6 +31,7 @@ export function SmartLinksManager({
   origin: string;
   initialLinks: SmartLinkView[];
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [links, setLinks] = useState<SmartLinkView[]>(initialLinks);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -120,7 +122,7 @@ export function SmartLinksManager({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-900">
-            <Link2 className="h-5 w-5 text-blue-600" aria-hidden /> SmartLinks
+            <Link2 className="h-5 w-5 text-blue-600" aria-hidden />{" "}{w("SmartLinks")}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
             {fr

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { ClipboardList, Gem } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -56,6 +57,7 @@ export function MyTasksView({
   data: MyTasksPageData;
   tab: MyTasksTab;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
 
@@ -99,8 +101,7 @@ export function MyTasksView({
                   {fr ? "Besoin d’un forfait supérieur ?" : "Do you need a higher plan?"}
                 </p>
                 <p className="mt-0.5 text-sm text-slate-500">
-                  Post approvals are included on Advanced plans. This workspace
-                  is on {data.planName}.
+                  {w("Post approvals are included on Advanced plans. This workspace is on")}{" "}{data.planName}.
                 </p>
               </div>
             </div>
@@ -120,7 +121,7 @@ export function MyTasksView({
       <div className="px-5 sm:px-6">
         <nav
           className="mt-6 flex flex-wrap gap-7 border-b border-slate-200"
-          aria-label="Task status"
+          aria-label={w("Task status")}
         >
           {TABS.map((item) => {
             const active = tab === item.id;
@@ -165,6 +166,7 @@ export function MyTasksView({
 }
 
 function TaskRow({ task, canReview }: { task: MyTaskItem; canReview: boolean }) {
+  const w = useWord();
   return (
     <li className="rounded-xl border border-slate-200 bg-white px-4 py-3">
       <p className="text-xs font-medium text-slate-500">
@@ -178,7 +180,7 @@ function TaskRow({ task, canReview }: { task: MyTaskItem; canReview: boolean }) 
         <p className="mt-1 text-xs text-slate-500">“{task.comments}”</p>
       ) : null}
       <p className="mt-2 text-[11px] text-slate-400">
-        Requested {task.requestedAt}
+        {w("Requested")}{" "}{task.requestedAt}
         {task.scheduledAt ? ` · Scheduled ${task.scheduledAt.slice(0, 16).replace("T", " ")} UTC` : ""}
       </p>
       <PublicationActions

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CalendarDays,
   GitCompareArrows,
@@ -168,6 +169,7 @@ function CommunitySection({
   accountName: string;
   profileImageUrl: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const growthPoints = useMemo(
     () => dateSeries(data.followersSeries, start, end),
@@ -238,7 +240,7 @@ function CommunitySection({
               />
               <ColoredMetricCard
                 value={data.totalContent}
-                label="Total posts"
+                label={w("Total posts")}
                 color="#E9AA2C"
               />
             </div>
@@ -300,7 +302,7 @@ function CommunitySection({
               />
               <ColoredMetricCard
                 value={data.totalContent}
-                label="Total posts"
+                label={w("Total posts")}
                 color="#E9AA2C"
               />
             </div>
@@ -449,6 +451,7 @@ function AdvancedAccountContent({
 }: {
   view: Exclude<XAccountView, "general">;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const content = ADVANCED_ACCOUNT_CONTENT[view];
 
@@ -480,7 +483,7 @@ function AdvancedAccountContent({
           <select
             value={content.divideBy}
             onChange={() => undefined}
-            aria-label="Divide X account analytics"
+            aria-label={w("Divide X account analytics")}
             className="h-[58px] w-full rounded-[9px] border border-[#9EAFBC] bg-white px-4 text-[16px] text-[#81909D] outline-none"
           >
             <option value={content.divideBy}>
@@ -535,6 +538,7 @@ function AccountSection({
 }: {
   data: XCommunityData;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [accountView, setAccountView] =
     useState<XAccountView>("general");
@@ -552,7 +556,7 @@ function AccountSection({
       <section className="overflow-hidden rounded-[14px] border border-[#E8EAED] bg-white px-5 pb-2 pt-6 shadow-[0_2px_12px_rgba(31,41,55,0.04)] sm:px-7">
         <div
           role="tablist"
-          aria-label="X Account analytics"
+          aria-label={w("X Account analytics")}
           className="grid overflow-hidden rounded-[9px] bg-[#ECEFF1] sm:grid-cols-4"
         >
           {ACCOUNT_VIEWS.map((item) => {
@@ -595,10 +599,10 @@ function AccountSection({
                 <select
                   className="h-12 w-full rounded-[9px] border border-[#B7C0C9] bg-white px-3 text-sm text-[#87939E] outline-none"
                   defaultValue="general"
-                  aria-label="X account metric"
+                  aria-label={w("X account metric")}
                 >
                   <option value="general">
-                    General evolution
+                    {w("General evolution")}
                   </option>
                 </select>
               </label>
@@ -955,12 +959,13 @@ function PostsToolbar({
   onSearchChange: (value: string) => void;
   type: "posts" | "hashtags";
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
       <label className="relative min-w-0 flex-1">
         <span className="sr-only">
-          Search {type}
+          {w("Search")}{" "}{type}
         </span>
 
         <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -973,7 +978,7 @@ function PostsToolbar({
           onChange={(event) =>
             onSearchChange(event.target.value)
           }
-          placeholder="Search"
+          placeholder={w("Search")}
           className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
         />
       </label>
@@ -1011,6 +1016,7 @@ function EmptyPostsTable({
   type: "posts" | "hashtags";
   search: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const hasSearch = search.trim().length > 0;
 
@@ -1025,7 +1031,7 @@ function EmptyPostsTable({
       <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
         {hasSearch
           ? `No ${type} match “${search.trim()}”. Try a different search.`
-          : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+          : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
       </p>
     </div>
   );
@@ -1130,6 +1136,7 @@ function XPostsSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [postSearch, setPostSearch] = useState("");
   const [hashtagSearch, setHashtagSearch] = useState("");
@@ -1143,28 +1150,28 @@ function XPostsSection({
   const organicSummaryCards = [
     {
       value: null,
-      label: "Engagement",
+      label: w("Engagement"),
       color: "#8994F0",
       help: true,
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Interactions",
+      label: w("Interactions"),
       color: "#96D0A7",
     },
     {
       value: null,
-      label: "Avg. reach per post",
+      label: w("Avg. reach per post"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Views",
+      label: w("Views"),
       color: "#BA89B2",
     },
     {
       value: data.totalContent,
-      label: "Posts",
+      label: w("Posts"),
       color: "#E9AA2C",
     },
   ];
@@ -1172,27 +1179,27 @@ function XPostsSection({
   const organicInteractionCards = [
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Likes",
+      label: w("Likes"),
       color: "#96D0A7",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Comments",
+      label: w("Comments"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Saved",
+      label: w("Saved"),
       color: "#BA89B2",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Shares",
+      label: w("Shares"),
       color: "#AEB8F4",
     },
     {
       value: data.totalContent,
-      label: "Posts",
+      label: w("Posts"),
       color: "#E9AA2C",
     },
   ];
@@ -1205,7 +1212,7 @@ function XPostsSection({
 
       <div className="overflow-hidden rounded-[14px] border border-[#E8EAED] bg-white shadow-[0_2px_12px_rgba(31,41,55,0.04)]">
         <PublishedPostsChart
-          title="Organic Summary"
+          title={w("Organic Summary")}
           cards={organicSummaryCards}
           start={start}
           end={end}
@@ -1213,7 +1220,7 @@ function XPostsSection({
 
         <div className="border-t border-[#E8EAED]">
           <PublishedPostsChart
-            title="Organic Interactions"
+            title={w("Organic Interactions")}
             cards={organicInteractionCards}
             start={start}
             end={end}
@@ -1224,29 +1231,29 @@ function XPostsSection({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <PostsMetricCard
               value={zeroWhenConfirmedEmpty}
-              label="Daily likes"
+              label={w("Daily likes")}
             />
             <PostsMetricCard
               value={null}
-              label="Likes per post"
+              label={w("Likes per post")}
             />
             <PostsMetricCard
               value={zeroWhenConfirmedEmpty}
-              label="Daily comments"
+              label={w("Daily comments")}
             />
             <PostsMetricCard
               value={null}
-              label="Comments per post"
+              label={w("Comments per post")}
             />
             <PostsMetricCard
               value={null}
-              label="Likes per comment"
+              label={w("Likes per comment")}
             />
           </div>
 
           <div className="mt-10 grid gap-10 lg:grid-cols-2">
-            <PostsChartPanel title="Types" />
-            <PostsChartPanel title="Views" />
+            <PostsChartPanel title={w("Types")} />
+            <PostsChartPanel title={w("Views")} />
           </div>
         </div>
 
@@ -1297,6 +1304,7 @@ function XRepliesSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [reelSearch, setReelSearch] = useState("");
 
@@ -1312,28 +1320,28 @@ function XRepliesSection({
   const organicSummaryCards = [
     {
       value: null,
-      label: "Engagement",
+      label: w("Engagement"),
       color: "#8994F0",
       help: true,
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Interactions",
+      label: w("Interactions"),
       color: "#96D0A7",
     },
     {
       value: null,
-      label: "Avg. reach per reel",
+      label: w("Avg. reach per reel"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Views",
+      label: w("Views"),
       color: "#BA89B2",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Replies",
+      label: w("Replies"),
       color: "#E9AA2C",
     },
   ];
@@ -1341,27 +1349,27 @@ function XRepliesSection({
   const organicInteractionCards = [
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Likes",
+      label: w("Likes"),
       color: "#96D0A7",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Comments",
+      label: w("Comments"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Saved",
+      label: w("Saved"),
       color: "#BA89B2",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Shares",
+      label: w("Shares"),
       color: "#AEB8F4",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Replies",
+      label: w("Replies"),
       color: "#E9AA2C",
     },
   ];
@@ -1371,12 +1379,12 @@ function XRepliesSection({
   return (
     <div className="space-y-5">
       <h1 className="text-[23px] font-medium text-[#20242A]">
-        Replies published in period
+        {w("Replies published in period")}
       </h1>
 
       <div className="overflow-hidden rounded-[14px] border border-[#E8EAED] bg-white shadow-[0_2px_12px_rgba(31,41,55,0.04)]">
         <PublishedPostsChart
-          title="Organic Summary"
+          title={w("Organic Summary")}
           cards={organicSummaryCards}
           start={start}
           end={end}
@@ -1384,7 +1392,7 @@ function XRepliesSection({
 
         <div className="border-t border-[#E8EAED]">
           <PublishedPostsChart
-            title="Organic Interactions"
+            title={w("Organic Interactions")}
             cards={organicInteractionCards}
             start={start}
             end={end}
@@ -1393,13 +1401,13 @@ function XRepliesSection({
 
         <section className="border-t border-[#E8EAED] px-5 pb-0 pt-8 sm:px-7">
           <h2 className="mb-5 text-[20px] font-medium text-[#20242A]">
-            List of replies
+            {w("List of replies")}
           </h2>
 
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">
-                Search replies
+                {w("Search replies")}
               </span>
 
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1412,7 +1420,7 @@ function XRepliesSection({
                 onChange={(event) =>
                   setReelSearch(event.target.value)
                 }
-                placeholder="Search"
+                placeholder={w("Search")}
                 className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
               />
             </label>
@@ -1449,7 +1457,7 @@ function XRepliesSection({
             <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
               {hasSearch
                 ? `No replies match “${reelSearch.trim()}”. Try a different search.`
-                : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+                : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
             </p>
           </div>
         </section>
@@ -1471,6 +1479,7 @@ function XMentionsEvolution({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const emptyPoints = useMemo(
     () =>
@@ -1491,19 +1500,19 @@ function XMentionsEvolution({
         <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3 xl:max-w-[610px]">
           <PublishedMetricCard
             value={impressions}
-            label="Impressions"
+            label={w("Impressions")}
             color="#8994F0"
           />
 
           <PublishedMetricCard
             value={averageReach}
-            label="Avg. reach per story"
+            label={w("Avg. reach per story")}
             color="#96D0A7"
           />
 
           <PublishedMetricCard
             value={mentions}
-            label="Mentions"
+            label={w("Mentions")}
             color="#E9AA2C"
           />
         </div>
@@ -1530,6 +1539,7 @@ function XMentionsSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [storySearch, setStorySearch] = useState("");
 
@@ -1546,7 +1556,7 @@ function XMentionsSection({
   return (
     <div className="space-y-5">
       <h1 className="text-[23px] font-medium text-[#20242A]">
-        Mentions published in period
+        {w("Mentions published in period")}
       </h1>
 
       <div className="overflow-hidden rounded-[14px] border border-[#E8EAED] bg-white shadow-[0_2px_12px_rgba(31,41,55,0.04)]">
@@ -1560,13 +1570,13 @@ function XMentionsSection({
 
         <section className="border-t border-[#E8EAED] px-5 pb-0 pt-8 sm:px-7">
           <h2 className="mb-5 text-[20px] font-medium text-[#20242A]">
-            List of mentions
+            {w("List of mentions")}
           </h2>
 
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">
-                Search mentions
+                {w("Search mentions")}
               </span>
 
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1579,7 +1589,7 @@ function XMentionsSection({
                 onChange={(event) =>
                   setStorySearch(event.target.value)
                 }
-                placeholder="Search"
+                placeholder={w("Search")}
                 className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
               />
             </label>
@@ -1616,7 +1626,7 @@ function XMentionsSection({
             <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
               {hasSearch
                 ? `No mentions match “${storySearch.trim()}”. Try a different search.`
-                : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+                : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
             </p>
           </div>
         </section>
@@ -1634,6 +1644,7 @@ function XEngagementEvolution({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const emptyPoints = useMemo(
     () =>
@@ -1646,31 +1657,31 @@ function XEngagementEvolution({
 
   const cards = [
     {
-      label: "Engagement",
+      label: w("Engagement"),
       color: "#E9AA2C",
     },
     {
-      label: "Views",
+      label: w("Views"),
       color: "#8994F0",
     },
     {
-      label: "Likes",
+      label: w("Likes"),
       color: "#F0A0DB",
     },
     {
-      label: "Comments",
+      label: w("Comments"),
       color: "#96D0A7",
     },
     {
-      label: "Reposts",
+      label: w("Reposts"),
       color: "#BA89B2",
     },
     {
-      label: "Saved",
+      label: w("Saved"),
       color: "#AEB8F4",
     },
     {
-      label: "Shares",
+      label: w("Shares"),
       color: "#55AD70",
     },
   ];
@@ -1713,6 +1724,7 @@ function XEngagementSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [collabSearch, setCollabSearch] = useState("");
 
@@ -1730,7 +1742,7 @@ function XEngagementSection({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-[23px] font-medium text-[#20242A]">
-          Engagement published in period
+          {w("Engagement published in period")}
         </h1>
 
         <span className="rounded-full bg-[#DDF8ED] px-3 py-1 text-[11px] font-medium text-[#4E7B68]">
@@ -1747,13 +1759,13 @@ function XEngagementSection({
 
         <section className="border-t border-[#E8EAED] px-5 pb-0 pt-8 sm:px-7">
           <h2 className="mb-5 text-[20px] font-medium text-[#20242A]">
-            List of Engagement
+            {w("List of Engagement")}
           </h2>
 
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">
-                Search Engagement
+                {w("Search Engagement")}
               </span>
 
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1766,7 +1778,7 @@ function XEngagementSection({
                 onChange={(event) =>
                   setCollabSearch(event.target.value)
                 }
-                placeholder="Search"
+                placeholder={w("Search")}
                 className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
               />
             </label>
@@ -1791,7 +1803,7 @@ function XEngagementSection({
             <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
               {hasSearch
                 ? `No Engagement match “${collabSearch.trim()}”. Try a different search.`
-                : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+                : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
             </p>
           </div>
         </section>
@@ -1852,6 +1864,7 @@ function CompetitorsPostListIcon() {
 }
 
 function XCompetitorsSection() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [competitorSearch, setCompetitorSearch] = useState("");
 
@@ -1905,7 +1918,7 @@ function XCompetitorsSection() {
         <div className="mt-9 flex flex-col gap-3 2xl:flex-row 2xl:items-center">
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">
-              Search competitors
+              {w("Search competitors")}
             </span>
 
             <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1918,7 +1931,7 @@ function XCompetitorsSection() {
               onChange={(event) =>
                 setCompetitorSearch(event.target.value)
               }
-              placeholder="Search"
+              placeholder={w("Search")}
               className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
             />
           </label>
@@ -1927,7 +1940,7 @@ function XCompetitorsSection() {
             <button
               type="button"
               disabled
-              aria-label="Filter competitors"
+              aria-label={w("Filter competitors")}
               className="inline-flex h-[42px] min-w-[158px] cursor-not-allowed items-center justify-between gap-4 rounded-[9px] border border-[#E4E7EA] bg-white px-3 text-xs font-medium text-[#C1C6CA]"
             >
               {fr ? "Tous les concurrents" : "All competitors"}
@@ -1953,7 +1966,7 @@ function XCompetitorsSection() {
 
             <button
               type="button"
-              aria-label="Show all competitor posts"
+              aria-label={w("Show all competitor posts")}
               className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[9px] border border-[#D7DBE0] bg-white px-3 text-xs font-medium text-[#30343A] transition hover:bg-[#F8F9FA]"
             >
               <CompetitorsPostListIcon />
@@ -1985,7 +1998,7 @@ function XCompetitorsSection() {
           <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
             {hasSearch
               ? `No competitors match “${competitorSearch.trim()}”. Try a different search.`
-              : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+              : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
           </p>
         </div>
       </section>
@@ -2004,6 +2017,7 @@ export function XSubscribedDashboard({
   profileImageUrl?: string | null;
   isConnected: boolean;
 }) {
+  const w = useWord();
   const [tab, setTab] = useState<XTab>("community");
   const [range, setRange] = useState<number>(30);
   const [compareEnabled, setCompareEnabled] = useState(false);
@@ -2153,7 +2167,7 @@ export function XSubscribedDashboard({
 
       <div className="sticky top-[66px] z-20 flex flex-col gap-3 border-b border-[#E1E4E7] bg-[#FCFCFD]/95 pb-3 pt-3 backdrop-blur-sm lg:flex-row lg:items-end lg:justify-between">
         <nav
-          aria-label="X analytics sections"
+          aria-label={w("X analytics sections")}
           className="hidden min-w-0 flex-1 gap-1 overflow-x-auto lg:flex"
         >
           {TABS.map((item) => {
@@ -2190,7 +2204,7 @@ export function XSubscribedDashboard({
               <select
                 value={range}
                 onChange={(event) => setRange(Number(event.target.value))}
-                aria-label="Select X date range"
+                aria-label={w("Select X date range")}
                 className="max-w-[130px] bg-transparent text-[#505761] outline-none"
               >
                 {RANGES.map((days) => (
@@ -2226,7 +2240,7 @@ export function XSubscribedDashboard({
 
       <div className="lg:hidden">
         <label className="sr-only" htmlFor="x-mobile-tab">
-          X section
+          {w("X section")}
         </label>
         <select
           id="x-mobile-tab"
@@ -2255,7 +2269,7 @@ export function XSubscribedDashboard({
           id="x-community-heading"
           className="sr-only"
         >
-          X Community analytics
+          {w("X Community analytics")}
         </h2>
 
         <div className="rounded-[10px] border border-[#A8B4FF] bg-[#F0F1FF] px-4 py-3 text-[13px] leading-5 text-[#46516A]">
@@ -2280,7 +2294,7 @@ export function XSubscribedDashboard({
           id="x-account-heading"
           className="sr-only"
         >
-          X Account analytics
+          {w("X Account analytics")}
         </h2>
 
         <AccountSection data={data} />
@@ -2295,7 +2309,7 @@ export function XSubscribedDashboard({
           id="x-posts-heading"
           className="sr-only"
         >
-          X Posts analytics
+          {w("X Posts analytics")}
         </h2>
 
         <XPostsSection
@@ -2314,7 +2328,7 @@ export function XSubscribedDashboard({
           id="x-replies-heading"
           className="sr-only"
         >
-          X Replies analytics
+          {w("X Replies analytics")}
         </h2>
 
         <XRepliesSection
@@ -2333,7 +2347,7 @@ export function XSubscribedDashboard({
           id="x-mentions-heading"
           className="sr-only"
         >
-          X Mentions analytics
+          {w("X Mentions analytics")}
         </h2>
 
         <XMentionsSection
@@ -2352,7 +2366,7 @@ export function XSubscribedDashboard({
           id="x-engagement-heading"
           className="sr-only"
         >
-          X Engagement analytics
+          {w("X Engagement analytics")}
         </h2>
 
         <XEngagementSection
@@ -2371,7 +2385,7 @@ export function XSubscribedDashboard({
           id="x-competitors-heading"
           className="sr-only"
         >
-          X Competitors analytics
+          {w("X Competitors analytics")}
         </h2>
 
         <XCompetitorsSection />

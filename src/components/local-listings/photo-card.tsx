@@ -1,3 +1,4 @@
+import { AccountWord } from "@/components/dashboard/account-word";
 import { ImageOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
@@ -16,10 +17,10 @@ export function PhotoCard({ photo }: { photo: ListingPhotoSummary }) {
             <h3 className="text-sm font-semibold text-slate-900">{photo.title ?? "Untitled photo"}</h3>
             <p className="text-[11px] text-slate-400">{photo.listingName ?? "Unlinked"}</p>
           </div>
-          <Badge tone={localToneForStatus(photo.status)}>{PHOTO_STATUS_LABELS[photo.status] ?? photo.status}</Badge>
+          <Badge tone={localToneForStatus(photo.status)}><AccountWord text={PHOTO_STATUS_LABELS[photo.status] ?? photo.status} /></Badge>
         </div>
         <p className="text-[11px] text-slate-400">
-          <Badge tone="muted">{LISTING_SOURCE_LABELS[photo.source] ?? photo.source}</Badge>
+          <Badge tone="muted"><AccountWord text={LISTING_SOURCE_LABELS[photo.source] ?? photo.source} /></Badge>
           {" "}· {photo.imageUrl ?? "No image uploaded — internal placeholder"}
         </p>
       </CardBody>

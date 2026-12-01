@@ -68,7 +68,7 @@ export default async function ReportsOverviewPage({
         </p>
       ) : null}
 
-      <section aria-label="Report KPIs">
+      <section aria-label={say("Indicateurs des rapports · Report KPIs")}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {kpis.map((k) => <ReportKpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} />)}
         </div>
@@ -82,7 +82,7 @@ export default async function ReportsOverviewPage({
         </div>
       </section>
 
-      <section className="space-y-3" aria-label="Recent drafts">
+      <section className="space-y-3" aria-label={say("Brouillons récents · Recent drafts")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Rapports récents · Recent reports")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.drafts.map((d) => <ReportDraftCard key={d.id} draft={d} canExport={canExport} />)}

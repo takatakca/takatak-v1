@@ -1,3 +1,5 @@
+import { AccountText } from "@/components/dashboard/account-text";
+import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
 import { CITATION_STATUS_LABELS, LISTING_SOURCE_LABELS, NAP_STATUS_LABELS, localToneForStatus } from "@/lib/local-listings/status";
@@ -10,14 +12,14 @@ export function CitationCard({ citation }: { citation: ListingCitationSummary })
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">{citation.directoryName}</h3>
-            <p className="text-[11px] text-slate-400">{citation.listingName ?? "Unlinked"}</p>
+            <p className="text-[11px] text-slate-400">{citation.listingName ?? <AccountText text="Non liée · Unlinked" />}</p>
           </div>
-          <Badge tone={localToneForStatus(citation.status)}>{CITATION_STATUS_LABELS[citation.status] ?? citation.status}</Badge>
+          <Badge tone={localToneForStatus(citation.status)}><AccountWord text={CITATION_STATUS_LABELS[citation.status] ?? citation.status} /></Badge>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
           <span>NAP:</span>
-          <Badge tone={localToneForStatus(citation.napStatus)}>{NAP_STATUS_LABELS[citation.napStatus] ?? citation.napStatus}</Badge>
-          <Badge tone="muted">{LISTING_SOURCE_LABELS[citation.source] ?? citation.source}</Badge>
+          <Badge tone={localToneForStatus(citation.napStatus)}><AccountWord text={NAP_STATUS_LABELS[citation.napStatus] ?? citation.napStatus} /></Badge>
+          <Badge tone="muted"><AccountWord text={LISTING_SOURCE_LABELS[citation.source] ?? citation.source} /></Badge>
           <span>{citation.url ?? "No URL (internal tracking)"}</span>
           <span>· {citation.lastCheckedAt ? `Checked ${citation.lastCheckedAt}` : "Never checked"}</span>
         </div>

@@ -6,17 +6,19 @@ import { LocalListingsHeader } from "@/components/local-listings/local-listings-
 import { LocalSourceBanner } from "@/components/local-listings/source-banner";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getListingReviewsData } from "@/lib/local-listings/local-listings-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReviewsPage() {
+  const say = await accountSay();
   const data = await getListingReviewsData();
   return (
     <div className="space-y-5">
       <LocalListingsHeader
-        title="Reviews"
-        subtitle="A reply is posted on QMAPS only when that integration is configured and QMAPS accepts it. Google replies stay on Growth reviews."
-        badges={[{ label: "QMAPS reply" }, { label: "Sent only after acceptance" }]}
+        title={say("Avis · Reviews")}
+        subtitle={say("Une réponse n’est publiée sur QMAPS que si cette intégration est configurée et que QMAPS l’accepte. Les réponses Google restent dans les avis de Croissance. · A reply is posted on QMAPS only when that integration is configured and QMAPS accepts it. Google replies stay on Growth reviews.")}
+        badges={[{ label: say("Réponse QMAPS · QMAPS reply") }, { label: say("Envoyée seulement après acceptation · Sent only after acceptance") }]}
       />
       <Link
         href="/dashboard/growth/reviews"
@@ -39,7 +41,7 @@ export default async function ReviewsPage() {
           {data.reviews.map((r) => <ReviewCard key={r.id} review={r} />)}
         </div>
       ) : (
-        <LocalListingsEmptyState title="No reviews yet" description="Tracked reviews appear here." />
+        <LocalListingsEmptyState title={say("Aucun avis pour l’instant · No reviews yet")} description={say("Les avis suivis s’affichent ici. · Tracked reviews appear here.")} />
       )}
     </div>
   );

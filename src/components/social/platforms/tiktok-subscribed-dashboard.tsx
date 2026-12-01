@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CalendarDays,
   Check,
@@ -373,6 +374,7 @@ export function TikTokSubscribedDashboard({
   activeBrandId: string | null;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<TikTokTab>("community");
@@ -738,7 +740,7 @@ export function TikTokSubscribedDashboard({
       <div className="flex flex-col gap-4 bg-white pb-1 lg:flex-row lg:items-end lg:justify-between">
         <div
           role="tablist"
-          aria-label="TikTok analytics"
+          aria-label={w("TikTok analytics")}
           className="flex items-end gap-6"
         >
           {(
@@ -779,14 +781,14 @@ export function TikTokSubscribedDashboard({
                 <Check className="h-2.5 w-2.5" strokeWidth={3} />
               </span>
               <select
-                aria-label="TikTok date range"
+                aria-label={w("TikTok date range")}
                 value={rangeDays}
                 onChange={(event) => setRangeDays(Number(event.target.value))}
                 className="absolute inset-0 cursor-pointer opacity-0"
               >
                 {RANGES.map((days) => (
                   <option key={days} value={days}>
-                    {days === 365 ? "Last 12 months" : `Last ${days} days`}
+                    {days === 365 ? w("Last 12 months") : `Last ${days} days`}
                   </option>
                 ))}
               </select>
@@ -806,7 +808,7 @@ export function TikTokSubscribedDashboard({
               <GitCompareArrows className="h-4 w-4 text-[#98A2AB]" />
               {compareEnabled
                 ? `${periodLabel(previous.start)} - ${periodLabel(previous.end)}`
-                : "Create comparison view"}
+                : w("Create comparison view")}
               <ChevronDown className="h-3.5 w-3.5 text-[#98A2AB]" />
             </button>
           </div>
@@ -817,7 +819,7 @@ export function TikTokSubscribedDashboard({
         <div className="flex flex-col gap-3 rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
           <p>
             {fr ? "Reconnectez TikTok pour accorder les statistiques d’abonnés et la liste des vidéos." : "Reconnect TikTok to grant follower statistics and the video list."}
-            This page only shows numbers TikTok returns for this account.
+            {w("This page only shows numbers TikTok returns for this account.")}
           </p>
           <button
             type="button"
@@ -825,7 +827,7 @@ export function TikTokSubscribedDashboard({
             disabled={!canManage || !activeBrandId || reconnecting}
             className="inline-flex h-10 shrink-0 items-center justify-center rounded-[9px] bg-[#2C1929] px-4 text-sm font-semibold text-[#DDFF35] disabled:opacity-60"
           >
-            {reconnecting ? "Opening TikTok…" : "Reconnect TikTok"}
+            {reconnecting ? w("Opening TikTok…") : w("Reconnect TikTok")}
           </button>
         </div>
       ) : null}
@@ -880,7 +882,7 @@ export function TikTokSubscribedDashboard({
 
           <ChartBlock
             framed
-            title="Growth"
+            title={w("Growth")}
             seriesLabel={growthSeries.label}
             seriesColor={growthSeries.color}
             points={chartPoints(growthSeries.points)}
@@ -906,7 +908,7 @@ export function TikTokSubscribedDashboard({
 
           <ChartBlock
             framed
-            title="Balance of Followers"
+            title={w("Balance of Followers")}
             seriesLabel={balanceSeries.label}
             seriesColor={balanceSeries.color}
             points={chartPoints(balanceSeries.points)}
@@ -929,7 +931,7 @@ export function TikTokSubscribedDashboard({
 
           <ChartBlock
             framed
-            title="Views"
+            title={w("Views")}
             seriesLabel={viewsSeries.label}
             seriesColor={viewsSeries.color}
             points={chartPoints(viewsSeries.points)}
@@ -955,7 +957,7 @@ export function TikTokSubscribedDashboard({
 
           <ChartBlock
             framed
-            title="Interactions"
+            title={w("Interactions")}
               seriesLabel={interactionSeries.label}
               seriesColor={interactionSeries.color}
               points={chartPoints(interactionSeries.points)}
@@ -993,7 +995,7 @@ export function TikTokSubscribedDashboard({
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search"
+                  placeholder={w("Search")}
                   className="h-10 w-full rounded-[8px] border border-[#D5DCE3] bg-white pl-10 pr-3 text-[13px] outline-none placeholder:text-[#A0A8B0] focus:border-[#9AABBA]"
                 />
               </label>
@@ -1057,7 +1059,7 @@ export function TikTokSubscribedDashboard({
                     <th className="w-12 rounded-l-[6px] px-4 py-3 font-medium">
                       <input
                         type="checkbox"
-                        aria-label="Select posts on this page"
+                        aria-label={w("Select posts on this page")}
                         checked={allPageSelected}
                         onChange={(event) => togglePage(event.target.checked)}
                       />
@@ -1157,8 +1159,8 @@ export function TikTokSubscribedDashboard({
                         <td className="px-4 py-4">
                           <span className="sr-only">
                             {query.trim()
-                              ? "No TikTok videos match this search."
-                              : "No TikTok videos in this period."}
+                              ? w("No TikTok videos match this search.")
+                              : w("No TikTok videos in this period.")}
                           </span>
                         </td>
                         {visibleColumns.map((column) => (
@@ -1179,9 +1181,9 @@ export function TikTokSubscribedDashboard({
 
             <div className="mt-3 flex flex-wrap items-center justify-end gap-4 text-[13px] text-[#6B7280]">
               <label className="flex items-center gap-2">
-                Items per page:
+                {w("Items per page:")}
                 <select
-                  aria-label="Items per page"
+                  aria-label={w("Items per page")}
                   value={pageSize}
                   onChange={(event) => setPageSize(Number(event.target.value))}
                   className="h-8 rounded-[6px] border border-[#E1E4E8] bg-white px-2"
@@ -1199,7 +1201,7 @@ export function TikTokSubscribedDashboard({
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label="First page"
+                  aria-label={w("First page")}
                   disabled={safePage === 0}
                   onClick={() => setPage(0)}
                   className="rounded p-1 disabled:opacity-40"
@@ -1208,7 +1210,7 @@ export function TikTokSubscribedDashboard({
                 </button>
                 <button
                   type="button"
-                  aria-label="Previous page"
+                  aria-label={w("Previous page")}
                   disabled={safePage === 0}
                   onClick={() => setPage((current) => Math.max(0, current - 1))}
                   className="rounded p-1 disabled:opacity-40"
@@ -1217,7 +1219,7 @@ export function TikTokSubscribedDashboard({
                 </button>
                 <button
                   type="button"
-                  aria-label="Next page"
+                  aria-label={w("Next page")}
                   disabled={safePage >= pageCount - 1}
                   onClick={() =>
                     setPage((current) => Math.min(pageCount - 1, current + 1))
@@ -1228,7 +1230,7 @@ export function TikTokSubscribedDashboard({
                 </button>
                 <button
                   type="button"
-                  aria-label="Last page"
+                  aria-label={w("Last page")}
                   disabled={safePage >= pageCount - 1}
                   onClick={() => setPage(pageCount - 1)}
                   className="rounded p-1 disabled:opacity-40"

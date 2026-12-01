@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   Eye,
   MapPin,
@@ -115,6 +116,7 @@ export function YoutubeConnectPage({
   canCompare: boolean;
   billingHref: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -289,9 +291,9 @@ export function YoutubeConnectPage({
                 </span>
               )}
               <div>
-                <p className="text-sm font-medium text-slate-500">YouTube</p>
+                <p className="text-sm font-medium text-slate-500">{w("YouTube")}</p>
                 <h1 className="text-[28px] font-semibold leading-tight text-[#20242A]">
-                  {connectedLabel ?? "YouTube channel"}
+                  {connectedLabel ?? w("YouTube channel")}
                 </h1>
               </div>
             </header>
@@ -321,7 +323,7 @@ export function YoutubeConnectPage({
       <div className="space-y-7 px-1 pb-16 pt-2">
         <header>
           <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-            YouTube
+            {w("YouTube")}
           </h1>
         </header>
 
@@ -340,7 +342,7 @@ export function YoutubeConnectPage({
 
           <div className="mt-5 space-y-3">
             {channels === null ? (
-              <p className="text-sm text-slate-600">Loading channels…</p>
+              <p className="text-sm text-slate-600">{w("Loading channels…")}</p>
             ) : channels.length === 0 ? (
               <p className="text-sm text-slate-600">
                 {fr ? "Aucune chaîne YouTube trouvée sur ce compte Google." : "No YouTube channel was found on this Google account."}
@@ -392,7 +394,7 @@ export function YoutubeConnectPage({
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-          YouTube
+          {w("YouTube")}
         </h1>
       </header>
 
@@ -419,29 +421,29 @@ export function YoutubeConnectPage({
           }}
           className="inline-flex h-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#2c1929] px-7 text-[15px] font-semibold text-[#ddff35] transition hover:bg-[#3b2237] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? "Opening Google…" : "Connect YouTube"}
+          {busy ? w("Opening Google…") : w("Connect YouTube")}
         </button>
       </section>
 
       <section className="overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white">
         <div className="grid lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
           <EducationColumn
-            title="Get to know your audience"
-            description="See how your YouTube channel grows after it is connected."
+            title={w("Get to know your audience")}
+            description={w("See how your YouTube channel grows after it is connected.")}
             icon={MapPin}
             image="/social/summary/community-growth.webp"
             imageAlt="Audience growth preview"
           />
           <EducationColumn
-            title="Analyze videos"
-            description="Understand which videos drive views and watch time."
+            title={w("Analyze videos")}
+            description={w("Understand which videos drive views and watch time.")}
             icon={Eye}
             image="/social/summary/post-reach-bg.webp"
             imageAlt="Video performance preview"
           />
           <EducationColumn
-            title="One Google login"
-            description="YouTube uses your Google account. Business Profile will use the same Google app after Google approves access."
+            title={w("One Google login")}
+            description={w("YouTube uses your Google account. Business Profile will use the same Google app after Google approves access.")}
             icon={RefreshCw}
             image="/social/summary/ad-campaigns.webp"
             imageAlt="Connected networks preview"

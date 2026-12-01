@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { ChevronDown, Download, LayoutDashboard, Search, SearchX, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PinToDashboardButton } from "@/components/social/pins/pin-to-dashboard";
@@ -72,6 +73,7 @@ function VideoTrend({
   kind: "published" | "viewed";
   uploads: YoutubeVideoRow[];
 }) {
+  const w = useWord();
   const series = daily.map((point) => ({
     label: point.day,
     value: selected === "videos"
@@ -82,7 +84,7 @@ function VideoTrend({
     return (
       <div className="flex min-h-[230px] flex-col items-center justify-center gap-2 text-center text-slate-500">
         <SearchX className="h-8 w-8 text-slate-400" aria-hidden="true" />
-        <span className="text-sm">No verified {kind} video activity is available for this period.</span>
+        <span className="text-sm">{w(`Aucune activité vidéo vérifiée (${kind}) pour cette période. · No verified ${kind} video activity is available for this period.`)}</span>
       </div>
     );
   }
@@ -144,6 +146,7 @@ function VideoList({
   limited: boolean;
   showDashboardAction: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
   const [columns, setColumns] = useState<TableColumn[]>(TABLE_COLUMNS.map((column) => column.key));
@@ -164,14 +167,14 @@ function VideoList({
           <span className="sr-only">{fr ? "Rechercher des vidéos" : "Search videos"}</span>
           <input aria-label={"Search " + kind + " videos"} value={search} onChange={(event) => setSearch(event.target.value)}
             disabled={!loaded}
-            placeholder="Search videos"
+            placeholder={w("Search videos")}
             className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100" />
         </label>
         <div className="relative">
           <button type="button" onClick={() => setColumnsOpen((value) => !value)} disabled={!loaded}
             aria-expanded={columnsOpen}
             className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-            <SlidersHorizontal aria-hidden="true" size={16} /> Columns <ChevronDown aria-hidden="true" size={15} />
+            <SlidersHorizontal aria-hidden="true" size={16} />{" "}{w("Columns")}{" "}<ChevronDown aria-hidden="true" size={15} />
           </button>
           {columnsOpen && <fieldset className="absolute right-0 z-10 mt-2 w-44 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
             <legend className="sr-only">{fr ? "Colonnes visibles" : "Visible columns"}</legend>
@@ -187,7 +190,7 @@ function VideoList({
         <button type="button" onClick={() => downloadCsv(filtered, columns, kind)}
           disabled={!loaded || filtered.length === 0}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-          <Download aria-hidden="true" size={16} /> Download CSV
+          <Download aria-hidden="true" size={16} />{" "}{w("Download CSV")}
         </button>
         {showDashboardAction ? (
           <PinToDashboardButton
@@ -196,17 +199,17 @@ function VideoList({
           />
         ) : null}
       </div>
-      {loaded && limited ? <p className="mt-3 text-xs text-amber-800">This list is limited to the first 200 videos returned by YouTube. Searches and CSV exports apply only to the displayed rows.</p> : null}
+      {loaded && limited ? <p className="mt-3 text-xs text-amber-800">{w("This list is limited to the first 200 videos returned by YouTube. Searches and CSV exports apply only to the displayed rows.")}</p> : null}
       {!loaded || filtered.length === 0 ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 px-4 py-10 text-center">
           <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#F1F6FC]">
             <SearchX aria-hidden="true" className="h-14 w-14 text-slate-500" strokeWidth={1.4} />
           </div>
           <p className="text-xl font-medium text-slate-950">
-            {loaded ? "Oops! Nothing found, try another search" : "Connect and authorize YouTube to see videos"}
+            {loaded ? w("Oops! Nothing found, try another search") : w("Connect and authorize YouTube to see videos")}
           </p>
           <p className="max-w-xl text-sm text-slate-500">
-            {loaded ? "Use search to narrow the list, or choose a different date range to discover more videos." : "The list will display real YouTube videos when analytics become available."}
+            {loaded ? w("Use search to narrow the list, or choose a different date range to discover more videos.") : w("The list will display real YouTube videos when analytics become available.")}
           </p>
         </div>
       ) : (
@@ -242,7 +245,7 @@ function VideoList({
           </table>
         </div>
       )}
-      {loaded && filtered.length ? <p className="mt-3 text-xs text-slate-500">{filtered.length} video{filtered.length === 1 ? "" : "s"} shown for the selected period.</p> : null}
+      {loaded && filtered.length ? <p className="mt-3 text-xs text-slate-500">{filtered.length} video{filtered.length === 1 ? "" : "s"}{" "}{w("shown for the selected period.")}</p> : null}
     </div>
   );
 }
@@ -257,15 +260,16 @@ export function YoutubeVideoSectionView({
   locked: boolean;
   error: string | null;
 }) {
+  const w = useWord();
   const isPublished = kind === "published";
   const [selected, setSelected] = useState<Metric | "videos">("views");
   const totals: YoutubeVideoMetrics = data?.totals ?? { views: null, likes: null, dislikes: null, comments: null, shares: null };
-  const columns = isPublished ? [...METRICS, { key: "videos" as const, label: "Videos" }] : [...METRICS];
+  const columns = isPublished ? [...METRICS, { key: "videos" as const, label: w("Videos") }] : [...METRICS];
   return (
     <section id={isPublished ? "published-videos" : "viewed-videos"} className="scroll-mt-36 space-y-4"
       aria-labelledby={isPublished ? "youtube-published-heading" : "youtube-viewed-heading"}>
       <h2 id={isPublished ? "youtube-published-heading" : "youtube-viewed-heading"} className="text-2xl font-semibold">
-        {isPublished ? "Published videos" : "Viewed videos"}
+        {isPublished ? w("Published videos") : w("Viewed videos")}
       </h2>
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="mb-6 flex flex-wrap items-center justify-end gap-2">
@@ -283,8 +287,8 @@ export function YoutubeVideoSectionView({
         {!locked && data && data.periodAvailable ? <VideoTrend daily={data.daily} selected={selected} kind={kind} uploads={data.videos} /> :
           <div role="status" className="flex min-h-[230px] flex-col items-center justify-center gap-3 text-center text-sm text-slate-500">
             <SearchX aria-hidden="true" className="h-9 w-9 text-slate-400" />
-            <span>{locked ? "YouTube Analytics requires an active Social subscription." :
-              busy ? "Loading verified video activity…" :
+            <span>{locked ? w("YouTube Analytics requires an active Social subscription.") :
+              busy ? w("Loading verified video activity…") :
               error ?? (isPublished ? "No videos published in the selected period." : "No viewed-video analytics available for the selected period.")}</span>
           </div>}
       </div>

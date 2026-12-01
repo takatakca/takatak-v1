@@ -3,8 +3,10 @@
 // account, no order). Exits 1 on any difference so the workflow alerts the owner.
 import {
   compareCardText,
+  compareDomainFrom,
   comparePrices,
   sitePriceExpectations,
+  UPMIND_DOMAIN_PRODUCTS,
   type CatalogPrice,
 } from "../src/lib/website/upmind-price-check";
 
@@ -35,7 +37,7 @@ async function main() {
   const expectations = sitePriceExpectations();
   const catalog: Record<string, CatalogPrice[] | null> = {};
   const cardTexts: Record<string, string | null> = {};
-  for (const id of new Set(expectations.map((row) => row.productId))) {
+  for (const id of new Set([...expectations.map((row) => row.productId), ...UPMIND_DOMAIN_PRODUCTS.map((row) => row.id)])) {
     const product = await readCatalogProduct(id).catch(() => null);
     catalog[id] = product?.prices ?? null;
     cardTexts[id] = product?.cardText ?? null;
@@ -46,6 +48,9 @@ async function main() {
     const catalogText = row.catalogPrice === null ? "not found" : `CA$${row.catalogPrice.toFixed(2)}`;
     console.log(`${row.ok ? "ok  " : "DIFF"} ${row.label} (${term}): site CA$${row.sitePrice.toFixed(2)} · billing ${catalogText}`);
   }
+  const domainFrom = compareDomainFrom(catalog);
+  const lowestText = domainFrom.lowestPrice === null ? "not found" : `CA$${domainFrom.lowestPrice.toFixed(2)} (.${domainFrom.lowestTld})`;
+  console.log(`${domainFrom.ok ? "ok  " : "DIFF"} Domain "from" price (12 months): site CA$${domainFrom.sitePrice.toFixed(2)} · lowest billing ${lowestText}`);
   const cards = compareCardText(cardTexts);
   for (const row of cards) {
     console.log(`${row.ok ? "ok  " : "DIFF"} ${row.label} card text (features shown on /checkout)`);
@@ -57,7 +62,7 @@ async function main() {
         "Update the French and English features in src/lib/website/upmind-plan-copy.ts (and its `source`) so /checkout shows the new text.",
     );
   }
-  const wrong = findings.filter((row) => !row.ok);
+  const wrong = [...findings.filter((row) => !row.ok), ...(domainFrom.ok ? [] : [domainFrom])];
   if (wrong.length > 0) {
     console.error(
       `\n${wrong.length} price(s) differ between takatak.ca and the billing catalog. ` +

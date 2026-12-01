@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
-import { LEAD_PRIORITY_LABELS, LEAD_STATUS_LABELS, leadToneForStatus } from "@/lib/leads/status";
+import { AccountText } from "@/components/dashboard/account-text";
+import { leadPriorityPair, leadStatusPair, leadToneForStatus } from "@/lib/leads/status";
 import { isLeadId } from "@/lib/leads/lead-id";
 import type { LeadSummary } from "@/lib/leads/types";
 
@@ -25,11 +26,11 @@ export function LeadCard({ lead }: { lead: LeadSummary }) {
               {[lead.company, lead.email, lead.phone].filter(Boolean).join(" · ") || "No contact details"}
             </p>
           </div>
-          <Badge tone={leadToneForStatus(lead.status)}>{LEAD_STATUS_LABELS[lead.status] ?? lead.status}</Badge>
+          <Badge tone={leadToneForStatus(lead.status)}><AccountText text={leadStatusPair(lead.status)} /></Badge>
         </div>
         {lead.messagePreview ? <p className="text-xs leading-relaxed text-slate-600">{lead.messagePreview}</p> : null}
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-          <Badge tone={leadToneForStatus(lead.priority)}>{LEAD_PRIORITY_LABELS[lead.priority] ?? lead.priority}</Badge>
+          <Badge tone={leadToneForStatus(lead.priority)}><AccountText text={leadPriorityPair(lead.priority)} /></Badge>
           {lead.sourceName ? <span>Source: {lead.sourceName}</span> : null}
           {lead.campaignName ? <span>· {lead.campaignName}</span> : null}
           {lead.brandName ? <span>· {lead.brandName}</span> : null}
