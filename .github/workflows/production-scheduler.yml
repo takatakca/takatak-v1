@@ -11,7 +11,8 @@ name: TAKATAK production scheduler
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7 * * * *"
+    - cron: "22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -24,10 +25,12 @@ concurrency:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     env:
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       ORIGIN: https://takatak.ca
+      TRIGGER: ${{ github.event_name }}
+      TICK_SCHEDULE: ${{ github.event.schedule }}
     steps:
       - name: Call the scheduled routes
         run: |
@@ -58,8 +61,8 @@ jobs:
           call /api/cron/social-sync-jobs
           call /api/cron/growth-agents
           call /api/cron/studio-agent
-          # Hourly: the first tick of each hour.
-          if [ "$(date -u +%M)" -lt 15 ]; then
+          # Identify the hourly tick from its trigger even if the runner starts late.
+          if [ "$TRIGGER" = "workflow_dispatch" ] || [ "$TICK_SCHEDULE" = "7 * * * *" ]; then
             call /api/cron/growth-reviews-sync
             call /api/cron/monthly-reports
           fi
