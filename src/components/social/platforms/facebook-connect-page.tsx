@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   Eye,
   MapPin,
@@ -106,6 +107,7 @@ export function FacebookConnectPage({
     | null;
   resolutionIssue?: "ambiguous" | "missing" | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const subscribedPreview = searchParams.get("preview") === "subscribed";
@@ -216,7 +218,7 @@ export function FacebookConnectPage({
               }}
               className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] bg-[#2c1929] px-6 text-sm font-semibold text-[#ddff35] transition hover:bg-[#3b2237] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Opening Facebook…" : "Reconnect Facebook"}
+              {busy ? w("Opening Facebook…") : w("Reconnect Facebook")}
             </button>
           </section>
         ) : null}
@@ -229,7 +231,7 @@ export function FacebookConnectPage({
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-          Facebook
+          {w("Facebook")}
         </h1>
       </header>
 
@@ -240,8 +242,8 @@ export function FacebookConnectPage({
           </h2>
           <p className="mt-2 max-w-xl text-[15px] leading-6 text-[#505761]">
             {activeBrandName?.trim().toLowerCase() === "ahm verdun"
-              ? "Connect the official AHM Verdun Page and enable the Community feed for public posts that tag the association."
-              : "Discover how your community grows, what content gets the most reach and how you compare to your competitors."}
+              ? w("Connect the official AHM Verdun Page and enable the Community feed for public posts that tag the association.")
+              : w("Discover how your community grows, what content gets the most reach and how you compare to your competitors.")}
           </p>
           {error ? (
             <p className="mt-3 text-sm text-rose-700" role="alert">
@@ -258,29 +260,29 @@ export function FacebookConnectPage({
           }}
           className="inline-flex h-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#2c1929] px-7 text-[15px] font-semibold text-[#ddff35] transition hover:bg-[#3b2237] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? "Opening Facebook…" : "Connect Facebook"}
+          {busy ? w("Opening Facebook…") : w("Connect Facebook")}
         </button>
       </section>
 
       <section className="overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white">
         <div className="grid lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
           <EducationColumn
-            title="Get to know your audience"
-            description="See where your followers are and how your community evolves over time."
+            title={w("Get to know your audience")}
+            description={w("See where your followers are and how your community evolves over time.")}
             icon={MapPin}
             image="/social/summary/community-growth.webp"
             imageAlt="Audience growth preview"
           />
           <EducationColumn
-            title="Analyze the performance of your posts and reels"
-            description="Find which formats drive reach and engagement on your Facebook Page."
+            title={w("Analyze the performance of your posts and reels")}
+            description={w("Find which formats drive reach and engagement on your Facebook Page.")}
             icon={Eye}
             image="/social/summary/post-reach-bg.webp"
             imageAlt="Post performance preview"
           />
           <EducationColumn
-            title="Monitor your competitors"
-            description="Compare your Page growth against competitors from one place."
+            title={w("Monitor your competitors")}
+            description={w("Compare your Page growth against competitors from one place.")}
             icon={RefreshCw}
             image="/social/summary/ad-campaigns.webp"
             imageAlt="Competitor monitoring preview"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export function BlogConnectPage({
   needsWebsite?: boolean;
   resolutionIssue?: "ambiguous" | "missing" | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -34,7 +36,7 @@ export function BlogConnectPage({
     <div className="space-y-6">
       <header>
         <p className="text-sm font-medium text-slate-500">{fr ? "Statistiques" : "Analytics"}</p>
-        <h1 className="mt-1 text-3xl font-semibold text-slate-950">Blog</h1>
+        <h1 className="mt-1 text-3xl font-semibold text-slate-950">{w("Blog")}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           {fr ? "TAKATAK crée une page de blogue pour un site déjà branché à cette marque." : "TAKATAK creates a blog page for a website that is already connected to this brand."}
         </p>
@@ -55,7 +57,7 @@ export function BlogConnectPage({
             {fr ? "Page de blogue" : "Blog page"}
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-slate-950">
-            {accountName ?? "Blog"}
+            {accountName ?? w("Blog")}
           </h2>
           <a
             href={blogUrl}
@@ -67,7 +69,7 @@ export function BlogConnectPage({
           </a>
           {siteUrl ? (
             <p className="mt-4 text-sm leading-6 text-slate-600">
-              Linked website: {siteUrl}
+              {w("Linked website:")}{" "}{siteUrl}
             </p>
           ) : null}
         </section>

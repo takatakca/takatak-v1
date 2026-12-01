@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   BarChart3,
   BriefcaseBusiness,
@@ -226,6 +227,7 @@ function ChoiceCard({
 }
 
 export function SocialOnboardingModal() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const pathname = usePathname();
   const router = useRouter();
@@ -612,7 +614,7 @@ const forcePreview =
 
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c4cff]">
-                  TAKATAK Social
+                  {w("TAKATAK Social")}
                 </p>
 
                 <h1
@@ -632,7 +634,7 @@ const forcePreview =
               }}
               className="shrink-0 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:cursor-wait disabled:opacity-50"
             >
-              Skip
+              {w("Skip")}
             </button>
           </div>
 
@@ -825,7 +827,7 @@ const forcePreview =
                     <Link2 className="h-4 w-4" />
                   )}
 
-                  Connect social accounts
+                  {w("Connect social accounts")}
                 </button>
 
                 <button
@@ -889,7 +891,7 @@ const forcePreview =
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : null}
 
-              Continue
+              {w("Continue")}
 
               {!saving ? (
                 <ChevronRight className="h-4 w-4" />

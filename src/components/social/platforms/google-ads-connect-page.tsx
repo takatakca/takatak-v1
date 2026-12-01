@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -62,6 +63,7 @@ export function GoogleAdsConnectPage({
   currency?: string | null;
   choices?: Choice[];
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -197,7 +199,7 @@ export function GoogleAdsConnectPage({
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-          Google Ads
+          {w("Google Ads")}
         </h1>
       </header>
 
@@ -208,12 +210,12 @@ export function GoogleAdsConnectPage({
               {fr ? "Compte publicitaire" : "Ad account"}
             </p>
             <h2 className="mt-1 truncate text-[18px] font-semibold text-[#20242A]">
-              {connectedLabel ?? "Google Ads account"}
+              {connectedLabel ?? w("Google Ads account")}
             </h2>
             <p className="mt-1 text-sm leading-6 text-[#505761]">
               {currency
                 ? `Connected for this brand. Currency ${currency}.`
-                : "Connected for this brand."}
+                : w("Connected for this brand.")}
             </p>
           </div>
         </section>
@@ -262,7 +264,7 @@ export function GoogleAdsConnectPage({
               }}
               className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#4d8bf6] px-6 text-sm font-semibold text-white transition hover:bg-[#3c7de7] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Connecting…" : "Connect this ad account"}
+              {busy ? w("Connecting…") : w("Connect this ad account")}
             </button>
             <button
               type="button"
@@ -322,7 +324,7 @@ export function GoogleAdsConnectPage({
               }}
               className="inline-flex h-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#4d8bf6] px-7 text-[15px] font-semibold text-white transition hover:bg-[#3c7de7] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Opening Google…" : "Connect Google Ads"}
+              {busy ? w("Opening Google…") : w("Connect Google Ads")}
             </button>
           </div>
         </section>

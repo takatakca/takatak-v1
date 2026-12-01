@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { ChevronDown, Loader2, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
@@ -113,6 +114,7 @@ export function BrandSettingsAi({
   connectedPlatforms: string[];
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const voice = voices[0] ?? null;
@@ -229,7 +231,7 @@ export function BrandSettingsAi({
               disabled={!canManage}
               rows={7}
               maxLength={8000}
-              placeholder="Describe the brand voice, tone, and rules the assistant should follow for every platform."
+              placeholder={w("Describe the brand voice, tone, and rules the assistant should follow for every platform.")}
               className="mt-2 w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#4b8bf5] focus:ring-2 focus:ring-[#4b8bf5]/20 disabled:bg-slate-50"
             />
           </label>

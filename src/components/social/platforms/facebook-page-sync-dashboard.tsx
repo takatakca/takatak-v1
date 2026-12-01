@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -212,6 +213,7 @@ export function FacebookPageSyncDashboard({
   profileImageUrl: string | null;
   initialSyncStatus?: SyncStatus | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [sync, setSync] = useState<SyncPayload | null>(
@@ -727,7 +729,7 @@ export function FacebookPageSyncDashboard({
                 ? `Selected ${activeRange.start} → ${activeRange.end}`
                 : sync?.rangeStart && sync?.rangeEnd
                   ? `Synced ${sync.rangeStart} → ${sync.rangeEnd}`
-                  : "Waiting for synchronized data range"}
+                  : w("Waiting for synchronized data range")}
               {sync?.coverageEnd
                 ? ` · Data through ${sync.coverageEnd}`
                 : sync?.lastConfirmedDate
@@ -739,7 +741,7 @@ export function FacebookPageSyncDashboard({
                 : lastAttemptLabel
                   ? ` · Last attempt ${lastAttemptLabel}`
                   : null}
-              {sync?.partialData ? " · Partial / may be stale" : null}
+              {sync?.partialData ? w(" · Partial / may be stale") : null}
               {sync?.dataProvenance
                 ? ` · Provenance ${sync.dataProvenance}`
                 : null}
@@ -751,7 +753,7 @@ export function FacebookPageSyncDashboard({
             ) : null}
             {refreshingWithData ? (
               <p className="mt-1 text-xs text-[#6b7280]">
-                Refreshing — showing data from the last successful sync
+                {w("Refreshing — showing data from the last successful sync")}
                 {typeof sync?.operation?.attempts === "number" &&
                 typeof sync?.operation?.maxAttempts === "number"
                   ? ` · attempt ${sync.operation.attempts}/${sync.operation.maxAttempts}`
@@ -759,7 +761,7 @@ export function FacebookPageSyncDashboard({
               </p>
             ) : jobActive && sync?.operation ? (
               <p className="mt-1 text-xs text-[#6b7280]">
-                Job {sync.operation.jobStatus ?? "unknown"}
+                {w("Job")}{" "}{sync.operation.jobStatus ?? "unknown"}
                 {typeof sync.operation.attempts === "number" &&
                 typeof sync.operation.maxAttempts === "number"
                   ? ` · attempt ${sync.operation.attempts}/${sync.operation.maxAttempts}`
@@ -767,8 +769,8 @@ export function FacebookPageSyncDashboard({
                 {sync.operation.nextRetryAt
                   ? ` · next ${formatUpdatedAt(sync.operation.nextRetryAt)}`
                   : null}
-                {sync.operation.leaseActive ? " · lease active" : null}
-                {sync.operation.leaseExpired ? " · lease expired" : null}
+                {sync.operation.leaseActive ? w(" · lease active") : null}
+                {sync.operation.leaseExpired ? w(" · lease expired") : null}
                 {sync.operation.errorCategory
                   ? ` · ${sync.operation.errorCategory}`
                   : null}
@@ -795,7 +797,7 @@ export function FacebookPageSyncDashboard({
                 ) : (
                   <RefreshCw className="h-3.5 w-3.5" />
                 )}
-                Retry sync
+                {w("Retry sync")}
               </button>
               <button
                 type="button"
@@ -810,7 +812,7 @@ export function FacebookPageSyncDashboard({
                 ) : (
                   <RefreshCw className="h-3.5 w-3.5" />
                 )}
-                Reconnect Facebook
+                {w("Reconnect Facebook")}
               </button>
             </div>
           ) : null}
@@ -839,10 +841,10 @@ export function FacebookPageSyncDashboard({
                   <RefreshCw className="h-3.5 w-3.5" />
                 )}
                 {status === "degraded"
-                  ? "Resume sync"
+                  ? w("Resume sync")
                   : status === "idle"
-                    ? "Start sync"
-                    : "Retry sync"}
+                    ? w("Start sync")
+                    : w("Retry sync")}
               </button>
             )}
         </div>
@@ -850,7 +852,7 @@ export function FacebookPageSyncDashboard({
         {syncInProgress ? (
           <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#f4f5f7] px-4 py-3 text-sm text-[#505761]">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Synchronizing Page identity and engagement metrics…
+            {w("Synchronizing Page identity and engagement metrics…")}
           </div>
         ) : null}
 
@@ -858,8 +860,8 @@ export function FacebookPageSyncDashboard({
           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="status">
             {fr ? "La synchronisation Facebook n’est pas terminée. La tâche de fond est peut-être en retard ou indisponible." : "Facebook synchronization has not completed. The background worker may be delayed or unavailable."}
             {sync?.operation?.jobStatus === "queued" && sync.operation.attempts === 0
-              ? " The job is queued but has not started; check the Social sync worker schedule."
-              : " Check the worker status before retrying to avoid duplicate requests."}
+              ? w(" The job is queued but has not started; check the Social sync worker schedule.")
+              : w(" Check the worker status before retrying to avoid duplicate requests.")}
             <button
               type="button"
               onClick={() => { setSyncTimedOut(false); void loadStatus(); }}
@@ -885,14 +887,14 @@ export function FacebookPageSyncDashboard({
         {status === "action_required" ? (
           <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
             {sync?.lastErrorMessage ??
-              "Facebook authorization or Page access needs attention."}
+              w("Facebook authorization or Page access needs attention.")}
           </div>
         ) : null}
 
         {status === "failed" ? (
           <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
             {sync?.lastErrorMessage ??
-              "Facebook Page sync failed. You can retry."}
+              w("Facebook Page sync failed. You can retry.")}
           </div>
         ) : null}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useEffect, useRef, useState } from "react";
 
 import type { MetaAdCreativeReportRow } from "@/lib/social/analytics/meta-ad-creative-mapping";
@@ -24,6 +25,7 @@ function amount(value: number | null, currency?: string | null, isPercent = fals
 }
 
 export function MetaAdCreativeReportPanel({ start, end, locale }: { start: string; end: string; locale: "fr" | "en" }) {
+  const w = useWord();
   const fr = locale === "fr";
   const [report, setReport] = useState<CreativeReportResponse | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "loaded" | "error">("idle");
@@ -98,7 +100,7 @@ export function MetaAdCreativeReportPanel({ start, end, locale }: { start: strin
   return (
     <section className="rounded-xl border border-[#DCE7F7] bg-white p-5 sm:p-6" aria-labelledby="meta-ad-creatives-title">
       <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-        TAKATAK Creative Intelligence · {fr ? "aperçu par publicité" : "ad-level preview"}
+        {w("TAKATAK Creative Intelligence ·")}{" "}{fr ? "aperçu par publicité" : "ad-level preview"}
       </p>
       <h3 id="meta-ad-creatives-title" className="mt-2 text-lg font-semibold text-[#10213A]">
         {fr ? "Performances et créations publicitaires" : "Individual ad & creative metadata"}

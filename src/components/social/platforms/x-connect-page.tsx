@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   Eye,
   MapPin,
@@ -93,6 +94,7 @@ export function XConnectPage({
   profileImageUrl?: string | null;
   resolutionIssue?: "ambiguous" | "missing" | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [busy, setBusy] = useState(false);
@@ -233,7 +235,7 @@ export function XConnectPage({
               }}
               className="inline-flex h-[50px] items-center justify-center rounded-[10px] bg-black px-7 text-[15px] font-semibold text-white transition hover:bg-[#181818] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Opening X…" : "Connect X"}
+              {busy ? w("Opening X…") : w("Connect X")}
             </button>
           </div>
         </div>
@@ -242,22 +244,22 @@ export function XConnectPage({
       <section className="overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white">
         <div className="grid lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
           <EducationColumn
-            title="Audience"
-            description="TAKATAK does not import X audience statistics yet."
+            title={w("Audience")}
+            description={w("TAKATAK does not import X audience statistics yet.")}
             icon={MapPin}
             image="/social/summary/community-growth.webp"
             imageAlt="Audience growth preview"
           />
           <EducationColumn
-            title="Posts"
-            description="TAKATAK does not import X post statistics yet."
+            title={w("Posts")}
+            description={w("TAKATAK does not import X post statistics yet.")}
             icon={Eye}
             image="/social/summary/post-reach-bg.webp"
             imageAlt="Post performance preview"
           />
           <EducationColumn
-            title="Independent X login"
-            description="Connect an X account through OAuth 2.0. Facebook is not required."
+            title={w("Independent X login")}
+            description={w("Connect an X account through OAuth 2.0. Facebook is not required.")}
             icon={RefreshCw}
             image="/social/summary/ad-campaigns.webp"
             imageAlt="Connected networks preview"

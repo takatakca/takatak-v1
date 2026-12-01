@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import {
   CalendarDays,
@@ -1024,6 +1025,7 @@ function ScheduledPublishedPanel({
 
 /** Autolists and flows run on the real AI agents (Growth › AI Engine & Credits). */
 function AutomationPanel({ kind }: { kind: "autolists" | "flows" }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const items =
     kind === "autolists"
@@ -1043,7 +1045,7 @@ function AutomationPanel({ kind }: { kind: "autolists" | "flows" }) {
               : "Every draft waits for your approval, then goes out now or at the scheduled time, with the network's receipt.",
           },
           {
-            title: "Chat Concierge",
+            title: w("Chat Concierge"),
             text: fr ? "Répond aux messages du clavardage du site et crée les prospects." : "Answers website chat messages and creates leads.",
           },
           {

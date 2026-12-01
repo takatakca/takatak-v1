@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import {
   Columns3,
@@ -59,6 +60,7 @@ export function SocialSummaryPostsTab({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const LABELS = fr ? COLUMN_LABELS_FR : COLUMN_LABELS;
   const [query, setQuery] = useState("");
@@ -198,7 +200,7 @@ export function SocialSummaryPostsTab({
 
       <section className="space-y-4">
         <h2 className="text-[18px] font-semibold text-[#20242a]">
-          List of posts
+          {w("List of posts")}
         </h2>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">

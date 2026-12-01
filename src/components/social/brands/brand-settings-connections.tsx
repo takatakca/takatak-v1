@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Gem, Loader2, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -288,6 +289,7 @@ export function BrandSettingsConnections({
   providers: BrandSettingsProviderReadiness[];
   canManage: boolean;
 }) {
+  const w = useWord();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -588,7 +590,7 @@ export function BrandSettingsConnections({
                   )}
                   className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md px-3 text-[15px] font-medium ${card.backgroundClassName} ${card.textClassName}`}
                 >
-                  Select a Facebook page
+                  {w("Select a Facebook page")}
                 </a>
               ) : metaAdsNeedsChoice ||
                 googleAdsNeedsChoice ||
@@ -605,8 +607,8 @@ export function BrandSettingsConnections({
                   className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md px-3 text-[15px] font-medium ${card.backgroundClassName} ${card.textClassName}`}
                 >
                   {lookerStudioNeedsChoice
-                    ? "Choose a report"
-                    : "Choose an ad account"}
+                    ? w("Choose a report")
+                    : w("Choose an ad account")}
                 </a>
               ) : (
                 <button
@@ -616,7 +618,7 @@ export function BrandSettingsConnections({
                     card.planned || !meta?.implemented
                       ? `Demander le branchement de ${card.label} à l’équipe · Request a ${card.label} connection`
                       : !canManage
-                        ? "You can view connections, but you cannot change them."
+                        ? w("You can view connections, but you cannot change them.")
                         : card.actionLabel
                   }
                   onClick={() => void startConnect(card)}

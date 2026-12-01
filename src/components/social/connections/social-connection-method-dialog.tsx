@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { CircleAlert, Link2, Loader2, Unplug, X } from 'lucide-react';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
@@ -24,6 +25,7 @@ export function SocialConnectionMethodDialog({
   onDirect,
   onLinkedInstagram,
 }: SocialConnectionMethodDialogProps) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   if (!open) {
     return null;
@@ -52,21 +54,21 @@ export function SocialConnectionMethodDialog({
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#76506f]">
-              TAKATAK Social
+              {w("TAKATAK Social")}
             </p>
             <h2
               id="social-connection-method-title"
               className="mt-1 text-xl font-semibold text-slate-950"
             >
-              Connect {platformLabel}
+              {w("Connect")}{" "}{platformLabel}
             </h2>
             <p
               id="social-connection-method-description"
               className="mt-2 text-sm leading-6 text-slate-600"
             >
               {isInstagram
-                ? 'Choose how this Instagram account should be connected to this brand.'
-                : 'Threads uses its own secure authorization. Facebook and Instagram credentials are never reused.'}
+                ? w("Choose how this Instagram account should be connected to this brand.")
+                : w("Threads uses its own secure authorization. Facebook and Instagram credentials are never reused.")}
             </p>
           </div>
 
@@ -74,7 +76,7 @@ export function SocialConnectionMethodDialog({
             type="button"
             onClick={onClose}
             disabled={loading}
-            aria-label="Close connection options"
+            aria-label={w("Close connection options")}
             className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
           >
             <X aria-hidden="true" className="h-5 w-5" />
@@ -127,8 +129,8 @@ export function SocialConnectionMethodDialog({
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : null}
                     {isInstagram
-                      ? 'Use Instagram linked to Facebook'
-                      : 'Use Threads linked to Facebook'}
+                      ? w("Use Instagram linked to Facebook")
+                      : w("Use Threads linked to Facebook")}
                   </button>
                 </div>
               </div>
@@ -149,7 +151,7 @@ export function SocialConnectionMethodDialog({
 
               <div className="min-w-0 flex-1">
                 <h3 className="font-semibold text-slate-950">
-                  Connect {platformLabel} independently
+                  {w("Connect")}{" "}{platformLabel} independently
                 </h3>
                 <p className="mt-1 text-sm leading-5 text-slate-600">
                   {fr ? "Autorisez ce compte directement. Il ne dépend pas d’un branchement Facebook et utilise ses propres identifiants et jetons." : "Authorize this account directly. It does not depend on a Facebook connection and uses separate credentials and tokens."}
@@ -172,9 +174,7 @@ export function SocialConnectionMethodDialog({
                       className="mt-0.5 h-4 w-4 shrink-0"
                     />
                     <span>
-                      Direct {platformLabel} authorization is not configured for
-                      this TAKATAK environment. No external authorization page
-                      will be opened.
+                      {w("Direct")}{" "}{platformLabel}{" "}{w("authorization is not configured for this TAKATAK environment. No external authorization page will be opened.")}
                     </span>
                   </div>
                 ) : null}
@@ -188,7 +188,7 @@ export function SocialConnectionMethodDialog({
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : null}
-                  Continue with {platformLabel}
+                  {w("Continue with")}{" "}{platformLabel}
                 </button>
               </div>
             </div>

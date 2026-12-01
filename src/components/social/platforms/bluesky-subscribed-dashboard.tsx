@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CalendarDays,
   Check,
@@ -306,6 +307,7 @@ function PublishedPosts({
   onSummary: (metric: SummaryMetric) => void;
   onInteraction: (metric: InteractionMetric) => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [query, setQuery] = useState("");
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -362,7 +364,7 @@ function PublishedPosts({
   return (
     <>
       <ChartBlock
-        title="Summary"
+        title={w("Summary")}
         seriesLabel={summaryMetric === "posts" ? "Posts" : "Interactions"}
         seriesColor={SUMMARY_COLORS[summaryMetric]}
         points={summaryPoints}
@@ -387,7 +389,7 @@ function PublishedPosts({
       />
 
       <ChartBlock
-        title="Interactions"
+        title={w("Interactions")}
         seriesLabel={
           interactionMetric === "likes"
             ? "Likes"
@@ -470,8 +472,8 @@ function PublishedPosts({
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
-              aria-label="Search posts"
+              placeholder={w("Search")}
+              aria-label={w("Search posts")}
               className="h-10 w-full rounded-[8px] border border-[#E3E6EA] bg-white pl-9 pr-3 text-[14px] text-[#30343A] outline-none"
             />
           </label>
@@ -575,6 +577,7 @@ export function BlueskySubscribedDashboard({
   /** May add and remove competitors (manage_social_accounts). */
   canManage?: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [rangeDays, setRangeDays] = useState<number>(30);
   const [compareEnabled, setCompareEnabled] = useState(false);
@@ -666,7 +669,7 @@ export function BlueskySubscribedDashboard({
   return (
     <div className="space-y-5 bg-white pb-6 text-[#20242A]">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div role="tablist" aria-label="Bluesky analytics" className="flex items-end gap-6">
+        <div role="tablist" aria-label={w("Bluesky analytics")} className="flex items-end gap-6">
           {SECTIONS.map(([key, label]) => {
             const selected = section === key;
             return (
@@ -699,14 +702,14 @@ export function BlueskySubscribedDashboard({
                 <Check className="h-2.5 w-2.5" strokeWidth={3} />
               </span>
               <select
-                aria-label="Bluesky date range"
+                aria-label={w("Bluesky date range")}
                 value={rangeDays}
                 onChange={(event) => setRangeDays(Number(event.target.value))}
                 className="absolute inset-0 cursor-pointer opacity-0"
               >
                 {RANGES.map((days) => (
                   <option key={days} value={days}>
-                    {days === 365 ? "Last 12 months" : `Last ${days} days`}
+                    {days === 365 ? w("Last 12 months") : `Last ${days} days`}
                   </option>
                 ))}
               </select>
@@ -725,7 +728,7 @@ export function BlueskySubscribedDashboard({
               <GitCompareArrows className="h-4 w-4 text-[#98A2AB]" />
               {compareEnabled
                 ? `${periodLabel(previous.start)} - ${periodLabel(previous.end)}`
-                : "Create comparison view"}
+                : w("Create comparison view")}
               <ChevronDown className="h-3.5 w-3.5 text-[#98A2AB]" />
             </button>
           </div>
@@ -740,7 +743,7 @@ export function BlueskySubscribedDashboard({
           </p>
           <button
             type="button"
-            aria-label="Dismiss notice"
+            aria-label={w("Dismiss notice")}
             onClick={() => setNoticeOpen(false)}
             className="rounded p-1 text-[#6477F3]"
           >
@@ -761,7 +764,7 @@ export function BlueskySubscribedDashboard({
         </div>
 
         <ChartBlock
-          title="Growth"
+          title={w("Growth")}
           seriesLabel={
             growthMetric === "following"
               ? "Following"
@@ -826,7 +829,7 @@ export function BlueskySubscribedDashboard({
         </div>
 
         <ChartBlock
-          title="Balance of Followers"
+          title={w("Balance of Followers")}
           seriesLabel={
             balanceMetric === "lost" ? "Lost" : balanceMetric === "posts" ? "Posts" : "Acquired"
           }
@@ -875,7 +878,7 @@ export function BlueskySubscribedDashboard({
                     : "text-[#8B939C]"
                 }`}
               >
-                {key === "acquired" ? "Acquired" : "Lost"}
+                {key === "acquired" ? w("Acquired") : w("Lost")}
               </button>
             ))}
           </div>

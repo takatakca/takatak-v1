@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from "react";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
@@ -73,6 +74,7 @@ const METRIC_TOOLTIPS: Record<string, string> = {
 };
 
 export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -243,7 +245,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
 
       {loading ? (
         <p className="text-sm text-[#6b7280]" aria-live="polite">
-          Loading competitor tracking…
+          {w("Loading competitor tracking…")}
         </p>
       ) : null}
 
@@ -279,8 +281,8 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
               {fr ? "La portée, les impressions, la démographie et les clics des concurrents ne sont pas disponibles chez Meta." : "Competitor reach, impressions, demographics, and clicks stay unsupported."}
             </li>
             <li>
-              Status: {capability?.status} · pages/search:{" "}
-              {capability?.pagesSearch} · public metadata:{" "}
+              {w("Status:")}{" "}{capability?.status}{" "}{w("· pages/search:")}{" "}
+              {capability?.pagesSearch}{" "}{w("· public metadata:")}{" "}
               {capability?.publicMetadata}
             </li>
           </ul>
@@ -312,7 +314,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
               <input
                 value={displayLabel}
                 onChange={(event) => setDisplayLabel(event.target.value)}
-                placeholder="Nickname"
+                placeholder={w("Nickname")}
                 className="h-11 rounded-[10px] border border-[#d7dbe0] px-3 text-sm text-[#30343a]"
               />
             </label>
@@ -322,7 +324,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
                 disabled={busyRef === "add" || !capabilityReady}
                 className="inline-flex h-11 items-center rounded-[10px] bg-[#20242A] px-4 text-sm font-semibold text-white disabled:opacity-60"
               >
-                {busyRef === "add" ? "Adding…" : "Add competitor"}
+                {busyRef === "add" ? w("Adding…") : w("Add competitor")}
               </button>
             </div>
           </form>
@@ -356,11 +358,11 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
                       className="px-4 py-3 font-semibold"
                       title={METRIC_TOOLTIPS.followerDelta}
                     >
-                      Δ followers
+                      {w("Δ followers")}
                     </th>
                     <th className="px-4 py-3 font-semibold">{fr ? "Instantané" : "Snapshot"}</th>
                     <th className="px-4 py-3 font-semibold">{fr ? "Statut" : "Status"}</th>
-                    <th className="px-4 py-3 font-semibold">Actions</th>
+                    <th className="px-4 py-3 font-semibold">{w("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -386,7 +388,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
                                 {label}
                               </p>
                               <p className="text-xs text-[#6b7280]">
-                                {row.category ?? "Category —"}
+                                {row.category ?? w("Category —")}
                               </p>
                             </div>
                           </div>
@@ -482,8 +484,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
                 {fr ? "Comparaison d’abonnés publics équivalente" : "Equivalent public follower comparison"}
               </h3>
               <p className="mt-1 text-sm text-[#6b7280]">
-                Selected Page vs competitors — confirmed public follower counts
-                only. Unsupported:{" "}
+                {w("Selected Page vs competitors — confirmed public follower counts only. Unsupported:")}{" "}
                 {benchmark.unsupportedComparisons.join(", ")}.
               </p>
               {!benchmark.rankingAllowed && benchmark.rankingNotice ? (
@@ -501,7 +502,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
                       {benchmark.selectedPage.label}
                     </p>
                     <p className="text-xs text-[#6b7280]">
-                      As of {benchmark.selectedPage.asOf ?? "—"}
+                      {w("As of")}{" "}{benchmark.selectedPage.asOf ?? "—"}
                     </p>
                   </div>
                   <p
@@ -527,13 +528,13 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
                       <div className="mb-2 flex items-center justify-between gap-3">
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-wide text-[#9aa1a9]">
-                            Competitor · {row.availability}
+                            {w("Competitor ·")}{" "}{row.availability}
                           </p>
                           <p className="font-semibold text-[#20242A]">
                             {row.label}
                           </p>
                           <p className="text-xs text-[#6b7280]">
-                            Snapshot {row.snapshotDate ?? "—"}
+                            {w("Snapshot")}{" "}{row.snapshotDate ?? "—"}
                           </p>
                         </div>
                         <p className="text-[18px] font-semibold text-[#20242A]">

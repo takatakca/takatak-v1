@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CalendarDays,
   Check,
@@ -181,6 +182,7 @@ function CampaignList({
   confirmed: boolean;
   loading: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [query, setQuery] = useState("");
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -234,8 +236,8 @@ function CampaignList({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
-            aria-label="Search campaigns"
+            placeholder={w("Search")}
+            aria-label={w("Search campaigns")}
             className="h-10 w-full rounded-[8px] border border-[#E3E6EA] bg-white pl-9 pr-3 text-[14px] text-[#30343A] outline-none"
           />
         </label>
@@ -433,6 +435,7 @@ export function MetaAdsSubscribedDashboard({
 }: {
   connectedLabel: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [section, setSection] = useState<MetaSection>("account");
   const [creativeLocale, setCreativeLocale] = useState<"fr" | "en">("fr");
@@ -629,7 +632,7 @@ export function MetaAdsSubscribedDashboard({
   return (
     <div className="space-y-4 bg-white text-[#20242A]">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div role="tablist" aria-label="Meta Ads" className="flex items-end gap-6">
+        <div role="tablist" aria-label={w("Meta Ads")} className="flex items-end gap-6">
           {(
             [
               ["account", "ACCOUNT"],
@@ -667,14 +670,14 @@ export function MetaAdsSubscribedDashboard({
                 <Check className="h-2.5 w-2.5" strokeWidth={3} />
               </span>
               <select
-                aria-label="Meta Ads date range"
+                aria-label={w("Meta Ads date range")}
                 value={rangeDays}
                 onChange={(event) => setRangeDays(Number(event.target.value))}
                 className="absolute inset-0 cursor-pointer opacity-0"
               >
                 {RANGES.map((days) => (
                   <option key={days} value={days}>
-                    {days === 365 ? "Last 12 months" : `Last ${days} days`}
+                    {days === 365 ? w("Last 12 months") : `Last ${days} days`}
                   </option>
                 ))}
               </select>
@@ -691,7 +694,7 @@ export function MetaAdsSubscribedDashboard({
               <GitCompareArrows className="h-4 w-4 text-[#98A2AB]" />
               {compareEnabled
                 ? `${periodLabel(previous.start)} - ${periodLabel(previous.end)}`
-                : "Create comparison view"}
+                : w("Create comparison view")}
               <ChevronDown className="h-3.5 w-3.5 text-[#98A2AB]" />
             </button>
           </div>
@@ -729,7 +732,7 @@ export function MetaAdsSubscribedDashboard({
         </div>
 
         <ChartBlock
-          title="Reach"
+          title={w("Reach")}
           seriesLabel={reachChart.label}
           seriesColor={reachChart.color}
           points={reachChart.points}
@@ -761,7 +764,7 @@ export function MetaAdsSubscribedDashboard({
           }
         />
         <ChartBlock
-          title="Results"
+          title={w("Results")}
           seriesLabel={resultsChart.label}
           seriesColor={resultsChart.color}
           points={resultsChart.points}
@@ -786,7 +789,7 @@ export function MetaAdsSubscribedDashboard({
           }
         />
         <ChartBlock
-          title="Performance"
+          title={w("Performance")}
           seriesLabel={performanceChart.label}
           seriesColor={performanceChart.color}
           points={performanceChart.points}
@@ -835,7 +838,7 @@ export function MetaAdsSubscribedDashboard({
         />
         {creativeIntelligenceEnabled ? (
           <>
-            <div role="group" aria-label="Creative Intelligence language" className="flex justify-end gap-2">
+            <div role="group" aria-label={w("Creative Intelligence language")} className="flex justify-end gap-2">
               {(["fr", "en"] as const).map((language) => (
                 <button key={language} type="button" onClick={() => setCreativeLocale(language)}
                   aria-pressed={creativeLocale === language}
@@ -854,7 +857,7 @@ export function MetaAdsSubscribedDashboard({
               <MetaAdCreativeReportPanel start={display.start} end={display.end} locale={creativeLocale} />
             ) : (
               <p className="rounded-lg bg-[#F8FAFC] p-4 text-sm text-[#64748B]">
-                Choose a 7-day or 30-day period to load the on-demand individual ad report.
+                {w("Choose a 7-day or 30-day period to load the on-demand individual ad report.")}
               </p>
             )}
           </>

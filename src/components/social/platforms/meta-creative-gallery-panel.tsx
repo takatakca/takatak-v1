@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Image from "next/image";
 
 import type { MetaAdCreativeReportRow } from "@/lib/social/analytics/meta-ad-creative-mapping";
@@ -12,6 +13,7 @@ export function MetaCreativeGalleryPanel({
   rows: readonly MetaAdCreativeReportRow[];
   locale: "fr" | "en";
 }) {
+  const w = useWord();
   const fr = locale === "fr";
   const eligible = rows.filter((ad) =>
     Boolean(ad.creativeId && (ad.creativeThumbnailUrl || ad.creativeTitle ||
@@ -60,7 +62,7 @@ export function MetaCreativeGalleryPanel({
                 {ad.creativeBody ? <p className="break-words text-xs leading-5 text-[#475569]">{ad.creativeBody}</p> : null}
                 <div className="flex flex-wrap gap-2 text-xs text-[#64748B]">
                   {ad.creativeType ? <span>{ad.creativeType}</span> : null}
-                  {ad.creativeVideoId ? <span>{fr ? "Vidéo" : "Video"} · ID {ad.creativeVideoId}</span> : null}
+                  {ad.creativeVideoId ? <span>{fr ? "Vidéo" : "Video"}{" "}{w("· ID")}{" "}{ad.creativeVideoId}</span> : null}
                   {ad.creativeCallToAction ? <span>{fr ? "Action" : "CTA"} · {ad.creativeCallToAction.replaceAll("_", " ")}</span> : null}
                 </div>
               </div>

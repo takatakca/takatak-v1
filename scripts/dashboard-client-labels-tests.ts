@@ -370,11 +370,11 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.doesNotMatch(rentauto, /\{(money|when|dateRange|sentenceStatus)\([^{}]*[^g]\)\}/, "Rentauto: every date, amount and status gets the account's language");
 }
 
-// Web hosting client screens: every fixed text given to w() is a pair or has its French.
+// Web hosting and Social client screens: every fixed text given to w() is a pair or has its French.
 {
-  const FRENCH = /[àâçéèêëîïôûùüÿœæ’«»]|\b(le|la|les|des|du|une|et|pour|avec|vos|votre|aucun|aucune|pas|est|sont|dans|sur|aux|ici|cette|ces)\b/i;
+  const FRENCH = /[àâçéèêëîïôûùüÿœæ«»]|\b(le|la|les|des|du|une|et|pour|avec|vos|votre|aucun|aucune|pas|est|sont|dans|sur|aux|ici|cette|ces)\b/i;
   const missing: string[] = [];
-  for (const path of files(join(ROOT, "src/components/web-hosting"))) {
+  for (const path of [...files(join(ROOT, "src/components/web-hosting")), ...files(join(ROOT, "src/components/social"))]) {
     for (const match of readFileSync(path, "utf8").matchAll(/\bw\(("(?:[^"\\]|\\.)*")\)/g)) {
       const text = JSON.parse(match[1]) as string;
       if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || FRENCH.test(text)) continue;
@@ -385,6 +385,11 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.equal(dashboardWord("Actif · Active", "fr"), "Actif");
   assert.equal(dashboardWord("Close", "fr"), "Fermer");
   assert.equal(dashboardWord("Close", "en"), "Close");
+  assert.equal(dashboardWord("No", "fr"), "Non", "Yes / No answers");
+  // styled-jsx blocks stay template literals (never w(...)).
+  for (const path of files(join(ROOT, "src/components"))) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /<style jsx[^>]*>\{w\(/, `${relative(ROOT, path)}: CSS inside w()`);
+  }
 }
 
 console.log(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -65,6 +66,7 @@ export function SocialSummaryAdsTab({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const LABELS = fr ? COLUMN_LABELS_FR : COLUMN_LABELS;
   const searchParams = useSearchParams();
@@ -263,7 +265,7 @@ export function SocialSummaryAdsTab({
 
         <div className="space-y-10">
           <AdMetricSection
-            title="Impressions"
+            title={w("Impressions")}
             total={impressionsTotal}
             cards={platformCards("impressions")}
             points={dailySeries("impressions")}
@@ -279,7 +281,7 @@ export function SocialSummaryAdsTab({
           />
 
           <AdMetricSection
-            title="Performance (CPM)"
+            title={w("Performance (CPM)")}
             total={cpmTotal}
             cards={platformCards("spendMinor", 1, {
               numerator: "spendMinor",
@@ -303,7 +305,7 @@ export function SocialSummaryAdsTab({
           />
 
           <AdMetricSection
-            title="Performance (CPC)"
+            title={w("Performance (CPC)")}
             total={cpcTotal}
             cards={platformCards("spendMinor", 1, {
               numerator: "spendMinor",

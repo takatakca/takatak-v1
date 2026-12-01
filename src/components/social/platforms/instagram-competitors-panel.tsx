@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -39,6 +40,7 @@ export function InstagramCompetitorsPanel({
   end: string;
   network?: "instagram" | "bluesky";
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const bluesky = network === "bluesky";
   const name = bluesky ? "Bluesky" : "Instagram";
@@ -167,7 +169,7 @@ export function InstagramCompetitorsPanel({
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             maxLength={80}
-            placeholder={bluesky ? "@compte.bsky.social" : fr ? "@compte_concurrent" : "@competitor_account"}
+            placeholder={bluesky ? w("@compte.bsky.social") : fr ? "@compte_concurrent" : "@competitor_account"}
             aria-label={fr ? `Nom d’utilisateur ${name} du concurrent` : `Competitor's ${name} username`}
             className="h-[42px] w-64 rounded-[9px] border border-[#9EAFBC] bg-white px-4 text-sm text-[#30343A] outline-none focus:border-[#6F7E89]"
           />
@@ -240,7 +242,7 @@ export function InstagramCompetitorsPanel({
             <thead className="bg-[#FAFAFA] text-xs text-[#5F6770]">
               <tr>
                 <th className="px-3 py-3 font-medium">{fr ? "Compte" : "Account"}</th>
-                <th className="px-3 py-3 font-medium">Date</th>
+                <th className="px-3 py-3 font-medium">{w("Date")}</th>
                 <th className="px-3 py-3 font-medium">{fr ? "Légende" : "Caption"}</th>
                 <th className="px-3 py-3 text-right font-medium">{fr ? "J’aime" : "Likes"}</th>
                 <th className="px-3 py-3 text-right font-medium">{fr ? "Commentaires" : "Comments"}</th>
@@ -281,7 +283,7 @@ export function InstagramCompetitorsPanel({
                 <th className="px-3 py-3 font-medium">{fr ? "Compte" : "Account"}</th>
                 <th className="px-3 py-3 text-right font-medium">{fr ? "Abonnés" : "Followers"}</th>
                 <th className="px-3 py-3 text-right font-medium">{fr ? "Publications de la période" : "Posts in period"}</th>
-                <th className="px-3 py-3 text-right font-medium">Interactions</th>
+                <th className="px-3 py-3 text-right font-medium">{w("Interactions")}</th>
                 <th className="px-3 py-3 text-right font-medium">{fr ? "Par publication" : "Per post"}</th>
                 <th className="px-3 py-3 text-right font-medium">{fr ? "Engagement" : "Engagement"}</th>
                 {canManage ? <th className="px-3 py-3" /> : null}
