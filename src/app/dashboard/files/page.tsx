@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { Download, FolderOpen } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/saas/empty-state";
+import { WorkspaceFileLibrary } from "@/components/workspace-files/library";
 import { accountSay } from "@/lib/dashboard/account-language";
 import { getPrisma } from "@/lib/db/prisma";
 import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
@@ -35,9 +36,10 @@ async function loadFiles(where: Prisma.LeadAttachmentWhereInput, before: string 
   return { files, older: rows.length > PAGE_SIZE ? files.at(-1)?.id : undefined };
 }
 
-export default async function FilesPage({ searchParams }: { searchParams: Promise<{ before?: string | string[] }> }) {
+export default async function FilesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const access = await requireWorkspacePermission("view_dashboard", "/dashboard/files");
-  const [say, restriction, { before }] = await Promise.all([accountSay(), loadBrandRestriction(access), searchParams]);
+  const [say, restriction, query] = await Promise.all([accountSay(), loadBrandRestriction(access), searchParams]);
+  const { before } = query;
   const page = await loadFiles({
     clientId: access.activeClientId,
     status: "quarantined",
@@ -54,10 +56,9 @@ export default async function FilesPage({ searchParams }: { searchParams: Promis
     <section className="space-y-5">
       <header>
         <h1 className="text-2xl font-bold text-slate-950">{say("Fichiers · Files")}</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {say("Les pièces jointes des demandes de cet espace. · Attachments from requests in this workspace.")}
-        </p>
       </header>
+      <WorkspaceFileLibrary access={access} restriction={restriction} query={query} />
+      <h2 className="text-lg font-semibold text-slate-950">{say("Pièces jointes des demandes · Request attachments")}</h2>
       {files?.length ? (
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {files.map((file) => (
