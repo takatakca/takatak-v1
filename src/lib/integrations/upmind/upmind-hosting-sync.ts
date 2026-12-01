@@ -1,9 +1,9 @@
 import "server-only";
-import type { HostingStatus, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 import { getPrisma } from "@/lib/db/prisma";
 import { listUpmindClientOrders } from "@/lib/integrations/upmind/upmind-customers";
-import { extractExpiry } from "@/lib/integrations/upmind/webhook-payload";
+import { extractExpiry, hostingStatusForUpmindRecord } from "@/lib/integrations/upmind/webhook-payload";
 import { getUpmindSessionCustomer } from "@/lib/web-hosting/upmind-session-customer";
 import { UPMIND_HOSTING_PLANS } from "@/lib/website/upmind-config";
 
@@ -85,37 +85,6 @@ export function extractHostingPlan(
   return null;
 }
 
-function statusFromRecord(
-  record: Record<string, unknown>,
-  hookCode?: string,
-): HostingStatus {
-  const text = [
-    record.status,
-    record.state,
-    record.provision_status,
-    hookCode,
-  ]
-    .filter((value) => typeof value === "string")
-    .join(" ")
-    .toLowerCase();
-
-  if (text.includes("cancel") || text.includes("refund")) {
-    return "cancelled";
-  }
-  if (text.includes("fail") || text.includes("error")) {
-    return "failed";
-  }
-  if (
-    text.includes("active") ||
-    text.includes("complete") ||
-    text.includes("paid") ||
-    text.includes("provision_result_success")
-  ) {
-    return "active_internal";
-  }
-  return "pending_setup";
-}
-
 export async function upsertHostingFromUpmindRecord(options: {
   clientId: string;
   record: Record<string, unknown>;
@@ -158,14 +127,14 @@ export async function upsertHostingFromUpmindRecord(options: {
     );
   });
 
-  const status = statusFromRecord(options.record, options.hookCode);
+  const status = hostingStatusForUpmindRecord(options.record, options.hookCode);
 
   if (existing) {
     await prisma.hostingService.update({
       where: { id: existing.id },
       data: {
         planName: plan.planName,
-        status,
+        ...(status ? { status } : {}),
         ...(renewalDate ? { renewalDate } : {}),
         metadata,
       },
@@ -177,7 +146,7 @@ export async function upsertHostingFromUpmindRecord(options: {
     data: {
       clientId: options.clientId,
       planName: plan.planName,
-      status,
+      status: status ?? "pending_setup",
       ...(renewalDate ? { renewalDate } : {}),
       metadata,
     },
