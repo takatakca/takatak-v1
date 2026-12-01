@@ -94,7 +94,7 @@ export function ReviewRequestBuilder() {
           <span className="min-w-0 flex-1 truncate font-mono text-xs text-emerald-900">{reviewUrl}</span>
           <CopyButton value={reviewUrl} label={w("Copy link")} />
           <a href={reviewUrl} target="_blank" rel="noreferrer noopener" className="text-xs font-medium text-emerald-800 hover:underline">
-            {w("Test ↗")}
+            {w("Open review link ↗")}
           </a>
         </div>
       ) : null}

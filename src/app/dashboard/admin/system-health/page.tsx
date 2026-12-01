@@ -41,8 +41,8 @@ export default async function AdminSystemHealthPage() {
         title={fr ? "Fournisseurs" : "Providers"}
         subtitle={
           fr
-            ? "Présence des variables seulement. Aucun fournisseur n’est affiché « branché » avant un vrai test réussi avec ses identifiants : lancez les tests en direct sur les pages des fournisseurs, sous Intégrations."
-            : "Env presence only. No provider shows Connected until a real credentialed test succeeds — run live tests on the provider pages under Integrations."
+            ? "Ce tableau indique les réglages présents. Vérifiez chaque connexion depuis Intégrations pour confirmer que le fournisseur répond."
+            : "This table shows which settings are present. Check each connection under Integrations to confirm the provider responds."
         }
         items={health.providers}
       />
