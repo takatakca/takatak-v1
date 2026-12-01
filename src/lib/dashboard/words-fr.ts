@@ -1508,7 +1508,7 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "Place ID Finder ↗": "Place ID Finder de Google ↗",
   ". Nothing typed here is saved or sent anywhere.": ". Rien de ce qui est tapé ici n’est enregistré ni envoyé.",
   "That Place ID does not look right. It usually starts with “ChIJ”.": "Ce Place ID ne semble pas valide. Il commence d’habitude par « ChIJ ».",
-  "Test ↗": "Tester ↗",
+  "Open review link ↗": "Ouvrir le lien d’avis ↗",
   Client: "Client",
   "cr)": "cr)",
   "Adjustment (+/−)": "Ajustement (+/−)",
