@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { foodHubDb, hasFoodHubDatabase } from './db';
+import { isProductionAppRuntime } from '@/lib/config/app-origin';
+import { FoodHubDatabaseUnavailableError, foodHubDb, hasFoodHubDatabase } from './db';
 import { nowIso } from './config';
 import type { ActivityEntry, ActivityKind, ChannelKey, ChannelStore, FoodHubJob, MasterMenu, NormalizedOrder, OrderEvent, OrderStatus, StoredOrder } from './types';
 
@@ -460,7 +461,12 @@ function supabaseRepo(): FoodHubRepo {
 
 let cached: FoodHubRepo | null = null;
 export function getRepo(): FoodHubRepo {
-  if (process.env.FOODHUB_FORCE_MEMORY === 'true' || !hasFoodHubDatabase()) return memoryRepo;
+  const production = isProductionAppRuntime();
+  if (!production && process.env.FOODHUB_FORCE_MEMORY === 'true') return memoryRepo;
+  if (!hasFoodHubDatabase()) {
+    if (production) throw new FoodHubDatabaseUnavailableError();
+    return memoryRepo;
+  }
   if (!cached) cached = supabaseRepo();
   return cached;
 }
