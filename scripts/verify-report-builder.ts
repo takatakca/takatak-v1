@@ -80,7 +80,8 @@ assert.match(runner, /where: \{ id: schedule\.id, nextRunAt: schedule\.nextRunAt
 assert.doesNotMatch(runner, /sendEmail|resend|nodemailer|fetch\(/i, "the automatic report sends no email");
 const cron = readFileSync("src/app/api/cron/monthly-reports/route.ts", "utf8");
 assert.ok(cron.indexOf("cronAuthorized(") < cron.indexOf("runDueMonthlySchedules("), "the cron route checks the secret first");
-assert.match(readFileSync(".github/workflows/production-scheduler.yml", "utf8"), /\/api\/cron\/monthly-reports/);
+assert.match(readFileSync(".github/workflows/production-scheduler.yml", "utf8"), /run-production-scheduler\.mjs/);
+assert.match(readFileSync("scripts/ops/run-production-scheduler.mjs", "utf8"), /\/api\/cron\/monthly-reports/);
 const scheduleAction = readFileSync("src/app/dashboard/reports/schedules/actions.ts", "utf8");
 assert.match(scheduleAction, /const clientId = access\.activeClientId/);
 assert.match(scheduleAction, /hasEffectivePermission\(access, "create_content"\)/);
