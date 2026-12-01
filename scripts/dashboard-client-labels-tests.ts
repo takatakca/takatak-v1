@@ -370,11 +370,11 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.doesNotMatch(rentauto, /\{(money|when|dateRange|sentenceStatus)\([^{}]*[^g]\)\}/, "Rentauto: every date, amount and status gets the account's language");
 }
 
-// Web hosting and Social client screens: every fixed text given to w() is a pair or has its French.
+// Web hosting, Social and Food Hub client screens: every fixed text given to w() is a pair or has its French.
 {
   const FRENCH = /[àâçéèêëîïôûùüÿœæ«»]|\b(le|la|les|des|du|une|et|pour|avec|vos|votre|aucun|aucune|pas|est|sont|dans|sur|aux|ici|cette|ces)\b/i;
   const missing: string[] = [];
-  for (const path of [...files(join(ROOT, "src/components/web-hosting")), ...files(join(ROOT, "src/components/social"))]) {
+  for (const path of [...files(join(ROOT, "src/components/web-hosting")), ...files(join(ROOT, "src/components/social")), ...files(join(ROOT, "src/app/dashboard/food-hub"))]) {
     for (const match of readFileSync(path, "utf8").matchAll(/\bw\(("(?:[^"\\]|\\.)*")\)/g)) {
       const text = JSON.parse(match[1]) as string;
       if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || FRENCH.test(text)) continue;

@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Shared pieces of the Payouts & Reconciliation pages (RC9).
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -19,9 +20,10 @@ const TABS: Array<[string, string]> = [
 ];
 
 export function FinanceTabs() {
+  const w = useWord();
   const path = usePathname();
   return (
-    <nav className="fh-tabs fin-tabs" aria-label="Payouts & reconciliation">
+    <nav className="fh-tabs fin-tabs" aria-label={w("Payouts & reconciliation")}>
       {TABS.map(([href, label]) => <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
     </nav>
   );
@@ -44,21 +46,22 @@ export function FinanceHead({ title, intro, right }: { title: string; intro: Rea
 
 /** Period + locations + platforms (no brand filter: payouts are per store, statements per platform). */
 export function FinanceFilters({ filters, set, locations, showLocations = true, extra }: { filters: Filters; set: (p: Partial<Filters>) => void; locations: CatalogLocation[]; showLocations?: boolean; extra?: ReactNode }) {
+  const w = useWord();
   const presets = (Object.keys(RANGE_LABELS) as RangePreset[]).filter((k) => k !== 'today');
   return (
     <div className="fh-filters">
-      <select value={filters.preset} onChange={(e) => set({ preset: e.target.value as RangePreset })} aria-label="Period">
+      <select value={filters.preset} onChange={(e) => set({ preset: e.target.value as RangePreset })} aria-label={w("Period")}>
         {presets.map((k) => <option key={k} value={k}>{RANGE_LABELS[k]}</option>)}
       </select>
       {filters.preset === 'custom' && (
         <>
-          <input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value, preset: 'custom' })} aria-label="From" />
+          <input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value, preset: 'custom' })} aria-label={w("From")} />
           <span className="small">to</span>
-          <input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value, preset: 'custom' })} aria-label="To" />
+          <input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value, preset: 'custom' })} aria-label={w("To")} />
         </>
       )}
-      {showLocations && <MultiPick label="Locations" options={locations.map((l) => [l.code, l.name])} value={filters.locations} onChange={(v) => set({ locations: v })} />}
-      <MultiPick label="Platforms" options={CHANNEL_OPTIONS} value={filters.channels} onChange={(v) => set({ channels: v })} />
+      {showLocations && <MultiPick label={w("Locations")} options={locations.map((l) => [l.code, l.name])} value={filters.locations} onChange={(v) => set({ locations: v })} />}
+      <MultiPick label={w("Platforms")} options={CHANNEL_OPTIONS} value={filters.channels} onChange={(v) => set({ channels: v })} />
       {extra}
     </div>
   );
