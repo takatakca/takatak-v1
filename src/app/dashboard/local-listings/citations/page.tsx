@@ -15,16 +15,16 @@ export default async function CitationsPage() {
     <div className="space-y-5">
       <LocalListingsHeader
         title="Citations"
-        subtitle="Your business name, address and phone on each directory, checked by the TAKATAK team."
+        subtitle={say("Le nom, l’adresse et le téléphone de votre entreprise dans chaque annuaire, vérifiés par l’équipe TAKATAK. · Your business name, address and phone on each directory, checked by the TAKATAK team.")}
       />
-      <section className="rounded-xl border border-blue-200 bg-blue-50 p-4" aria-label="Citation audit tool">
-        <h2 className="text-base font-semibold text-slate-900">Local Citation Audit</h2>
+      <section className="rounded-xl border border-blue-200 bg-blue-50 p-4" aria-label={say("Outil d’audit des citations · Citation audit tool")}>
+        <h2 className="text-base font-semibold text-slate-900">{say("Audit des citations locales · Local Citation Audit")}</h2>
         <p className="mt-1 text-sm text-slate-600">
           {say("Comparez vos informations d’entreprise à votre propre CSV de citations d’annuaires. Repérez les téléphones, adresses et sites qui ne concordent pas ; téléchargez un rapport de correction. Les annuaires externes ne sont ni parcourus ni modifiés. · Compare business details against your own CSV of directory citations. Identify mismatched phone numbers, addresses and websites; download a correction report. This does not scan or modify external directories.")}
         </p>
         <Link href="/dashboard/local-listings/citations/audit"
           className="mt-3 inline-flex rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
-          Audit supplied citations
+          {say("Auditer les citations fournies · Audit supplied citations")}
         </Link>
       </section>
       <LocalSourceBanner source={data.source} label={data.sourceLabel} />
@@ -33,7 +33,7 @@ export default async function CitationsPage() {
           {data.citations.map((c) => <CitationCard key={c.id} citation={c} />)}
         </div>
       ) : (
-        <LocalListingsEmptyState title="No citations yet" description="Directory citations appear here." />
+        <LocalListingsEmptyState title={say("Aucune citation pour l’instant · No citations yet")} description={say("Les citations d’annuaires s’affichent ici. · Directory citations appear here.")} />
       )}
     </div>
   );

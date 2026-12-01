@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { BarChart3, FileBarChart2, RefreshCw, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -114,6 +115,7 @@ export function LookerStudioConnectPage({
   reportUrl?: string | null;
   choices?: Choice[];
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -232,7 +234,7 @@ export function LookerStudioConnectPage({
       <div className="space-y-7 px-1 pt-2">
         <header>
           <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-            Looker Studio
+            {w("Looker Studio")}
           </h1>
         </header>
 
@@ -277,7 +279,7 @@ export function LookerStudioConnectPage({
             }}
             className="mt-5 inline-flex h-11 items-center justify-center rounded-[10px] bg-[#6C63FF] px-6 text-sm font-semibold text-white transition hover:bg-[#5b53e6] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? "Connecting…" : "Connect this report"}
+            {busy ? w("Connecting…") : w("Connect this report")}
           </button>
           {error ? (
             <p className="mt-3 text-sm text-rose-700" role="alert">
@@ -294,7 +296,7 @@ export function LookerStudioConnectPage({
       <div className="space-y-7 px-1 pt-2">
         <header>
           <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-            Looker Studio
+            {w("Looker Studio")}
           </h1>
         </header>
 
@@ -321,7 +323,7 @@ export function LookerStudioConnectPage({
             }}
             className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] bg-[#6C63FF] px-6 text-sm font-semibold text-white transition hover:bg-[#5b53e6] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? "Opening Google…" : "Reconnect Looker Studio"}
+            {busy ? w("Opening Google…") : w("Reconnect Looker Studio")}
           </button>
         </section>
 
@@ -340,7 +342,7 @@ export function LookerStudioConnectPage({
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-          Looker Studio
+          {w("Looker Studio")}
         </h1>
       </header>
 
@@ -369,7 +371,7 @@ export function LookerStudioConnectPage({
               }}
               className="inline-flex h-[50px] items-center justify-center rounded-[10px] bg-[#6C63FF] px-7 text-[15px] font-semibold text-white transition hover:bg-[#5b53e6] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Opening Google…" : "Connect Looker Studio"}
+              {busy ? w("Opening Google…") : w("Connect Looker Studio")}
             </button>
           </div>
         </div>
@@ -378,22 +380,22 @@ export function LookerStudioConnectPage({
       <section className="overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white">
         <div className="grid lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
           <EducationColumn
-            title="Know the report"
-            description="Import the Looker Studio report that belongs to this brand."
+            title={w("Know the report")}
+            description={w("Import the Looker Studio report that belongs to this brand.")}
             icon={FileBarChart2}
             image="/social/summary/community-growth.webp"
             imageAlt="Report preview"
           />
           <EducationColumn
-            title="Open it here"
-            description="View the connected report from this page after Google authorization."
+            title={w("Open it here")}
+            description={w("View the connected report from this page after Google authorization.")}
             icon={BarChart3}
             image="/social/summary/post-reach-bg.webp"
             imageAlt="Dashboard preview"
           />
           <EducationColumn
-            title="Independent Google login"
-            description="Connect Looker Studio on its own. YouTube, Business Profile, and Google Ads are not reused."
+            title={w("Independent Google login")}
+            description={w("Connect Looker Studio on its own. YouTube, Business Profile, and Google Ads are not reused.")}
             icon={RefreshCw}
             image="/social/summary/ad-campaigns.webp"
             imageAlt="Connected networks preview"

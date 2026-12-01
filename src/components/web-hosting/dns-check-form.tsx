@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState } from "react";
 import { CheckCircle2, Loader2, Search, TriangleAlert, XCircle } from "lucide-react";
 
@@ -15,18 +16,19 @@ const ICON = {
 } as const;
 
 export function DnsCheckForm({ suggestions }: { suggestions: string[] }) {
+  const w = useWord();
   const [state, action, pending] = useActionState(dnsCheckAction, initial);
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader
-          title="Vérifier un domaine · Check a domain"
-          subtitle="Lecture seule : ce que l’internet voit de votre domaine, pour le site et pour le courriel. Rien n’est modifié · Read only: what the internet sees of your domain, for the website and for email. Nothing is changed."
+          title={w("Vérifier un domaine · Check a domain")}
+          subtitle={w("Lecture seule : ce que l’internet voit de votre domaine, pour le site et pour le courriel. Rien n’est modifié · Read only: what the internet sees of your domain, for the website and for email. Nothing is changed.")}
         />
         <CardBody>
           <form action={action} className="flex flex-wrap items-end gap-3">
             <label className="min-w-[240px] flex-1 space-y-1 text-xs font-medium text-slate-600">
-              Domaine · Domain
+              {w("Domaine · Domain")}
               <input
                 name="domain"
                 required
@@ -44,7 +46,7 @@ export function DnsCheckForm({ suggestions }: { suggestions: string[] }) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-              {pending ? "Lecture… · Reading…" : "Vérifier · Check"}
+              {pending ? w("Lecture… · Reading…") : w("Vérifier · Check")}
             </button>
           </form>
           {state.ok === false ? <p role="alert" className="mt-3 text-xs text-rose-700">{state.error}</p> : null}
@@ -54,7 +56,7 @@ export function DnsCheckForm({ suggestions }: { suggestions: string[] }) {
       {state.ok ? (
         <>
           <Card>
-            <CardHeader title={state.report.domain} subtitle="Site web et courriel · Website and email" />
+            <CardHeader title={state.report.domain} subtitle={w("Site web et courriel · Website and email")} />
             <CardBody>
               <ul className="divide-y divide-slate-100">
                 {state.report.checks.map((check) => (
@@ -70,7 +72,7 @@ export function DnsCheckForm({ suggestions }: { suggestions: string[] }) {
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Enregistrements publics · Public records" />
+            <CardHeader title={w("Enregistrements publics · Public records")} />
             <CardBody>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">

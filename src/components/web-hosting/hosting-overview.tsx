@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -177,6 +178,7 @@ export function HostingOverview({
   domains: DomainSummary[];
   sourceLabel: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -277,35 +279,35 @@ export function HostingOverview({
     iconClass: string;
   }[] = [
     {
-      label: "Active Hosting Plans",
+      label: w("Active Hosting Plans"),
       value: formatCompactNumber(activePlans),
       color: "#8b5cf6",
       icon: Server,
       iconClass: "bg-violet-100 text-violet-600",
     },
     {
-      label: "Hosted Websites",
+      label: w("Hosted Websites"),
       value: formatCompactNumber(hostedWebsites),
       color: "#22c55e",
       icon: Globe,
       iconClass: "bg-emerald-100 text-emerald-600",
     },
     {
-      label: "Avg. Uptime",
+      label: w("Avg. Uptime"),
       value: "—",
       color: "#3b82f6",
       icon: Activity,
       iconClass: "bg-blue-100 text-blue-600",
     },
     {
-      label: "Storage Usage",
+      label: w("Storage Usage"),
       value: storage ? `${formatCompactNumber(storage.used)} / ${formatCompactNumber(storage.total)}` : "—",
       color: "#f97316",
       icon: HardDrive,
       iconClass: "bg-orange-100 text-orange-500",
     },
     {
-      label: "Monthly Visits",
+      label: w("Monthly Visits"),
       value: "—",
       color: "#14b8a6",
       icon: TrendingUp,
@@ -377,7 +379,7 @@ export function HostingOverview({
                     {fr ? "Recommandé" : "Recommended"}
                   </span>
                 ) : null}
-                <p className="pr-24 text-sm font-semibold text-slate-900">{plan.name} Hosting</p>
+                <p className="pr-24 text-sm font-semibold text-slate-900">{plan.name}{" "}{w("Hosting")}</p>
                 <p className="mt-2 text-[28px] font-semibold leading-none tracking-tight text-slate-900">
                   {priceLabel(plan.amount)}
                   <span className="text-sm font-medium text-slate-400">/mo</span>
@@ -395,7 +397,7 @@ export function HostingOverview({
                     href="/dashboard/billing"
                     className="mt-5 block w-full rounded-lg bg-blue-600 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700"
                   >
-                    Forfait actuel · Current plan
+                    {w("Forfait actuel · Current plan")}
                   </Link>
                 ) : (
                   <button
@@ -403,7 +405,7 @@ export function HostingOverview({
                     onClick={() => choosePlan(plan.key)}
                     className="mt-5 w-full rounded-lg border border-slate-200 bg-white py-2.5 text-sm font-medium text-slate-700 hover:border-blue-300 hover:text-blue-700"
                   >
-                    Choisir ce forfait · Choose plan
+                    {w("Choisir ce forfait · Choose plan")}
                   </button>
                 )}
               </article>
@@ -421,7 +423,7 @@ export function HostingOverview({
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search websites..."
+                placeholder={w("Search websites...")}
                 className="h-9 w-56 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400"
               />
             </label>
@@ -447,7 +449,7 @@ export function HostingOverview({
                 <th className="px-3 py-3">{fr ? "Utilisation des ressources" : "Resource Usage"}</th>
                 <th className="px-3 py-3">{fr ? "Statut" : "Status"}</th>
                 <th className="px-3 py-3">{fr ? "Date de renouvellement" : "Renewal Date"}</th>
-                <th className="px-3 py-3">Actions</th>
+                <th className="px-3 py-3">{w("Actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -460,7 +462,7 @@ export function HostingOverview({
                           <SiteMark domain={row.domain.domainName} imageUrl={row.domain.brandImageUrl} />
                           <div>
                             <p className="font-medium text-slate-800">{row.domain.domainName}</p>
-                            <p className="text-xs text-slate-400">{row.domain.brandName ?? "Unassigned brand"}</p>
+                            <p className="text-xs text-slate-400">{row.domain.brandName ?? w("Unassigned brand")}</p>
                           </div>
                         </div>
                       </td>
@@ -470,7 +472,7 @@ export function HostingOverview({
                         <UsageBar value={null} />
                       </td>
                       <td className="px-3 py-3">
-                        <StatusPill className="bg-slate-100 text-slate-500" label="Not Connected" />
+                        <StatusPill className="bg-slate-100 text-slate-500" label={w("Not Connected")} />
                       </td>
                       <td className="px-3 py-3 text-xs text-slate-400">—</td>
                       <td className="px-3 py-3 text-slate-300">
@@ -505,7 +507,7 @@ export function HostingOverview({
                           <p className="font-medium text-slate-800">
                             {service.primaryDomain ?? service.brandName ?? service.planName}
                           </p>
-                          <p className="text-xs text-slate-400">{service.brandName ?? "Unassigned brand"}</p>
+                          <p className="text-xs text-slate-400">{service.brandName ?? w("Unassigned brand")}</p>
                         </div>
                       </div>
                     </td>
@@ -541,7 +543,7 @@ export function HostingOverview({
                             setTab("Overview");
                           }}
                           className="-m-1 rounded-md p-2 hover:bg-white hover:text-slate-700"
-                          aria-label="Voir · View"
+                          aria-label={w("Voir · View")}
                         >
                           <Eye className="h-4 w-4" />
                         </button>
@@ -570,7 +572,7 @@ export function HostingOverview({
           <h3 className="text-sm font-semibold text-slate-900">{fr ? "Vue d’ensemble des ressources" : "Resource Usage Overview"}</h3>
           <div className="mt-4 flex items-center gap-4">
             <DonutChart
-              caption="Total Usage"
+              caption={w("Total Usage")}
               totalLabel={hasResourceTelemetry ? `${diskPct ?? cpu ?? memory ?? 0}%` : "—"}
               slices={
                 hasResourceTelemetry
@@ -587,8 +589,8 @@ export function HostingOverview({
               {[
                 { label: "CPU", color: "bg-blue-500", value: cpu },
                 { label: "RAM", color: "bg-emerald-500", value: memory },
-                { label: "Storage", color: "bg-violet-500", value: diskPct },
-                { label: "Bandwidth", color: "bg-orange-500", value: bandwidthPct },
+                { label: w("Storage"), color: "bg-violet-500", value: diskPct },
+                { label: w("Bandwidth"), color: "bg-orange-500", value: bandwidthPct },
               ].map((item) => (
                 <li key={item.label} className="flex items-center justify-between gap-6 text-slate-600">
                   <span className="flex items-center gap-2">
@@ -606,7 +608,7 @@ export function HostingOverview({
 
         <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
           <h3 className="text-sm font-semibold text-slate-900">{fr ? "Santé du serveur (disponibilité)" : "Server Health (Uptime)"}</h3>
-          <p className="mt-1 text-xs text-slate-400">Overall Uptime —</p>
+          <p className="mt-1 text-xs text-slate-400">{w("Overall Uptime —")}</p>
           <svg viewBox="0 0 320 140" className="mt-3 h-36 w-full" aria-hidden="true">
             <path d="M8 110 H312" fill="none" stroke="#eef0f3" strokeWidth="1" />
             <path d="M8 70 H312" fill="none" stroke="#eef0f3" strokeWidth="1" />
@@ -640,7 +642,7 @@ export function HostingOverview({
               <p>
                 <span className="text-xs text-slate-400">{fr ? "Marque" : "Brand"}</span>
                 <br />
-                {selected.brandName ?? "Unassigned"}
+                {selected.brandName ?? w("Unassigned")}
               </p>
               <p>
                 <span className="text-xs text-slate-400">{fr ? "Forfait" : "Plan"}</span>
@@ -659,34 +661,34 @@ export function HostingOverview({
             <div className="grid gap-6 xl:grid-cols-[1fr_220px]">
               <div className="space-y-4">
                 <TextField
-                  label="Subscription Name"
+                  label={w("Subscription Name")}
                   value={selectedCatalogPlan ? `${selectedCatalogPlan.name} Hosting` : selected.planName}
                 />
-                <SelectField label="Plan Type" value={selectedCatalogPlan?.name ?? selected.planName} />
-                <SelectField label="Linked Website" value={selected.primaryDomain ?? "—"} />
-                <SelectField label="Server Region" value={region ?? "—"} />
-                <SelectField label="Billing Cycle" value="Monthly" />
-                <TextField label="Renewal Date" value={formatDateLabel(selected.renewalDate)} />
+                <SelectField label={w("Plan Type")} value={selectedCatalogPlan?.name ?? selected.planName} />
+                <SelectField label={w("Linked Website")} value={selected.primaryDomain ?? "—"} />
+                <SelectField label={w("Server Region")} value={region ?? "—"} />
+                <SelectField label={w("Billing Cycle")} value="Monthly" />
+                <TextField label={w("Renewal Date")} value={formatDateLabel(selected.renewalDate)} />
                 <div className="grid grid-cols-2 gap-3">
                   <TextField
-                    label="Storage Limit"
+                    label={w("Storage Limit")}
                     value={diskPair ? `${formatCompactNumber(diskPair.total)}` : "—"}
                   />
                   <TextField
-                    label="Bandwidth Limit"
+                    label={w("Bandwidth Limit")}
                     value={bandwidthPair ? `${formatCompactNumber(bandwidthPair.total)}` : "—"}
                   />
                 </div>
                 <div className="divide-y divide-slate-100">
-                  <SwitchRow label="Enabled" on={selected.status === "active_internal"} />
-                  <SwitchRow label="Staging Environment" on={false} />
+                  <SwitchRow label={w("Enabled")} on={selected.status === "active_internal"} />
+                  <SwitchRow label={w("Staging Environment")} on={false} />
                 </div>
                 <label className="block text-xs font-medium text-slate-500">
-                  Notes
+                  {w("Notes")}
                   <textarea
                     readOnly
                     rows={3}
-                    placeholder="Add internal notes"
+                    placeholder={w("Add internal notes")}
                     className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800"
                   />
                   <span className="mt-1 block text-right text-[11px] text-slate-400">0/500</span>
@@ -712,7 +714,7 @@ export function HostingOverview({
                   href="/dashboard/billing"
                   className="mt-4 block w-full rounded-lg bg-blue-600 px-3 py-2 text-center text-sm font-medium text-white hover:bg-blue-700"
                 >
-                  Gérer l’abonnement · Manage subscription
+                  {w("Gérer l’abonnement · Manage subscription")}
                 </Link>
               </aside>
             </div>
@@ -720,25 +722,25 @@ export function HostingOverview({
 
           {tab === "Resources" ? (
             <div className="space-y-3 text-sm text-slate-600">
-              <p>Disponibilité et temps de réponse mesurés en continu · Uptime and response time, measured continuously.</p>
+              <p>{w("Disponibilité et temps de réponse mesurés en continu · Uptime and response time, measured continuously.")}</p>
               <Link href="/dashboard/web-hosting/monitoring" className="inline-flex font-semibold text-blue-700 hover:underline">
-                Ouvrir la surveillance · Open monitoring →
+                {w("Ouvrir la surveillance · Open monitoring →")}
               </Link>
             </div>
           ) : null}
           {tab === "Billing" ? (
             <div className="space-y-3 text-sm text-slate-600">
-              <p>Factures, moyen de paiement et renouvellements de votre compte · Invoices, payment method and renewals.</p>
+              <p>{w("Factures, moyen de paiement et renouvellements de votre compte · Invoices, payment method and renewals.")}</p>
               <Link href="/dashboard/billing" className="inline-flex font-semibold text-blue-700 hover:underline">
-                Ouvrir la facturation · Open billing →
+                {w("Ouvrir la facturation · Open billing →")}
               </Link>
             </div>
           ) : null}
           {tab === "Security" ? (
             <div className="space-y-3 text-sm text-slate-600">
-              <p>Vérifiez HTTPS, la redirection, les en-têtes de sécurité et le certificat du site · Check HTTPS, redirect, security headers and certificate.</p>
+              <p>{w("Vérifiez HTTPS, la redirection, les en-têtes de sécurité et le certificat du site · Check HTTPS, redirect, security headers and certificate.")}</p>
               <Link href="/dashboard/web-hosting/security" className="inline-flex font-semibold text-blue-700 hover:underline">
-                Lancer la vérification · Run the check →
+                {w("Lancer la vérification · Run the check →")}
               </Link>
             </div>
           ) : null}
@@ -763,6 +765,7 @@ function HostingDrawer({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[640px] flex-col border-l border-slate-200 bg-white shadow-2xl lg:top-[72px]">
@@ -775,7 +778,7 @@ function HostingDrawer({
           type="button"
           onClick={onClose}
           className="-m-1 rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          aria-label="Close"
+          aria-label={w("Close")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -790,7 +793,7 @@ function HostingDrawer({
               item === tab ? "border-blue-600 text-blue-600" : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
-            {item}
+            {w(item)}
           </button>
         ))}
       </div>
@@ -803,7 +806,7 @@ function HostingDrawer({
           href="/dashboard/support?demande=hosting-settings"
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
-          Demander ces changements · Request these changes
+          {w("Demander ces changements · Request these changes")}
         </Link>
       </div>
     </aside>

@@ -16,7 +16,11 @@ export interface PriceTier {
 
 export const pricing = {
   domain: {
-    register: { key: "domain-register", name: "Domain registration", amount: 19.99, cadence: "yearly" as Cadence },
+    // "From" price = the lowest yearly registration in the billing catalog where the
+    // visitor pays (.ca, CA$25.51 on 2026-12-01; .com 30.31, .net 30.44, .org 26.88).
+    // The domain search shows each extension's own price live. `npm run qa:upmind-prices`
+    // fails when this is not the catalog's lowest price.
+    register: { key: "domain-register", name: "Domain registration", amount: 25.51, cadence: "yearly" as Cadence },
     transfer: { key: "domain-transfer", name: "Domain transfer", amount: 19.99, cadence: "one-time" as Cadence },
   },
   // Same prices and features as the TAKATAK billing catalog where hosting is

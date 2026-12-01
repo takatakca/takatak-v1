@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -78,6 +79,7 @@ export function SocialSummaryChart({
   /** Growth hover lists every metric for that day. Other charts keep one row. */
   tooltipSeries?: ChartTooltipSeries[];
 }) {
+  const w = useWord();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [width, setWidth] = useState(720);
   const [active, setActive] = useState<ActivePoint | null>(null);
@@ -413,7 +415,7 @@ export function SocialSummaryChart({
                 {activePoint.value == null
                   ? "—"
                   : formatMetric(activePoint.point.value)}
-                {activePoint.value == null ? " (not synchronized)" : ""}
+                {activePoint.value == null ? w(" (not synchronized)") : ""}
               </span>
             </p>
           )}
@@ -421,11 +423,11 @@ export function SocialSummaryChart({
       ) : null}
 
       <table className="sr-only">
-        <caption>{seriesLabel} daily values</caption>
+        <caption>{seriesLabel}{" "}{w("daily values")}</caption>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Value</th>
+            <th>{w("Date")}</th>
+            <th>{w("Value")}</th>
           </tr>
         </thead>
         <tbody>

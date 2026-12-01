@@ -14,7 +14,7 @@ import {
 import { pricing } from "../src/lib/website/pricing";
 import { UPMIND_HOSTING_PLANS } from "../src/lib/website/upmind-config";
 import { planIdForChoice } from "../src/components/website/hosting/upmind-hosting-plans";
-import { compareCardText, comparePrices, sitePriceExpectations, UPMIND_DOMAIN_PRODUCTS } from "../src/lib/website/upmind-price-check";
+import { compareCardText, compareDomainFrom, comparePrices, sitePriceExpectations, UPMIND_DOMAIN_PRODUCTS } from "../src/lib/website/upmind-price-check";
 import { frenchPlanCardText, planCardBind, UPMIND_PLAN_COPY } from "../src/lib/website/upmind-plan-copy";
 import { DAC_PLACEHOLDERS_FR, frenchCadPrice, frenchDacText } from "../src/lib/website/upmind-dac-copy";
 
@@ -108,19 +108,31 @@ check("site hosting prices are the billing prices (monthly, CAD)", () => {
 
 check("the price comparison catches a different, missing or matching price", () => {
   const expectations = sitePriceExpectations();
-  assert.equal(expectations.length, pricing.hosting.length + UPMIND_DOMAIN_PRODUCTS.length);
+  assert.equal(expectations.length, pricing.hosting.length);
   const portfolio = expectations[0];
-  const ca = expectations.find((row) => row.label === "Domain .ca")!;
-  const findings = comparePrices([portfolio, ca], {
+  const bronze = expectations[1];
+  const findings = comparePrices([portfolio, bronze], {
     [portfolio.productId]: [{ months: 1, price: 18.99 }, { months: 12, price: 227.88 }],
-    [ca.productId]: [{ months: 12, price: 227.88 }],
+    [bronze.productId]: [{ months: 1, price: 227.88 }],
   });
   assert.equal(findings[0].ok, true);
   assert.equal(findings[1].ok, false);
   assert.equal(findings[1].catalogPrice, 227.88);
-  const missing = comparePrices([ca], { [ca.productId]: null });
+  const missing = comparePrices([portfolio], { [portfolio.productId]: null });
   assert.equal(missing[0].ok, false);
   assert.equal(missing[0].catalogPrice, null);
+});
+
+check("the domain \"from\" price is the lowest yearly price of the billing catalog", () => {
+  const yearly = (price: number) => [{ months: 12, price }];
+  const [ca, com, net, org] = UPMIND_DOMAIN_PRODUCTS.map((row) => row.id);
+  const catalog = { [ca]: yearly(25.51), [com]: yearly(30.31), [net]: yearly(30.44), [org]: yearly(26.88) };
+  const ok = compareDomainFrom(catalog, 25.51);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.lowestTld, "ca");
+  assert.equal(compareDomainFrom(catalog, 19.99).ok, false, "a lower site price than any real price is caught");
+  assert.equal(compareDomainFrom({ ...catalog, [org]: null }, 25.51).ok, false, "a missing extension is caught");
+  assert.equal(pricing.domain.register.amount, 25.51, "the site shows the catalog's lowest price (.ca)");
 });
 
 check("hosting plan cards speak French to French visitors, with every feature readable", () => {

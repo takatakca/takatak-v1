@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Check, Columns3, Download, Plus, Search, Video } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -81,6 +82,7 @@ export function TwitchCompetitorsPanel({
   end: string;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [rows, setRows] = useState<CompetitorRow[]>([]);
   const [query, setQuery] = useState("");
@@ -223,13 +225,13 @@ export function TwitchCompetitorsPanel({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
-            aria-label="Search competitors"
+            placeholder={w("Search")}
+            aria-label={w("Search competitors")}
             className="h-10 w-full rounded-[8px] border border-[#E3E6EA] bg-white pl-9 pr-3 text-[14px] outline-none"
           />
         </label>
         <select
-          aria-label="Competitor filter"
+          aria-label={w("Competitor filter")}
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           className="h-10 rounded-[8px] border border-[#E3E6EA] bg-white px-3 text-[13px] text-[#505761]"
@@ -318,8 +320,8 @@ export function TwitchCompetitorsPanel({
           <input
             value={login}
             onChange={(event) => setLogin(event.target.value)}
-            placeholder="Twitch username"
-            aria-label="Twitch username"
+            placeholder={w("Twitch username")}
+            aria-label={w("Twitch username")}
             className="h-10 min-w-0 flex-1 rounded-[8px] border border-[#E3E6EA] px-3 text-[14px] outline-none"
           />
           <button
@@ -327,7 +329,7 @@ export function TwitchCompetitorsPanel({
             disabled={busy || !login.trim()}
             className="h-10 rounded-[8px] bg-[#9146FF] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
           >
-            {busy ? "Adding…" : "Add competitor"}
+            {busy ? w("Adding…") : w("Add competitor")}
           </button>
         </form>
       ) : null}
@@ -348,7 +350,7 @@ export function TwitchCompetitorsPanel({
                 <tr className="border-b border-[#EEF0F2] text-[#8B939C]">
                   <th className="py-2 pr-4 font-medium">{fr ? "Canal" : "Channel"}</th>
                   <th className="py-2 pr-4 font-medium">{fr ? "Titre" : "Title"}</th>
-                  <th className="py-2 pr-4 font-medium">Date</th>
+                  <th className="py-2 pr-4 font-medium">{w("Date")}</th>
                   <th className="py-2 pr-4 font-medium">{fr ? "Vues" : "Views"}</th>
                   <th className="py-2 font-medium">{fr ? "Durée" : "Duration"}</th>
                 </tr>

@@ -1,3 +1,5 @@
+import { AccountText } from "@/components/dashboard/account-text";
+import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
 import { SCHEDULE_FREQUENCY_LABELS, SCHEDULE_STATUS_LABELS, reportToneForStatus } from "@/lib/reports/status";
@@ -12,15 +14,15 @@ export function ReportScheduleCard({ schedule }: { schedule: ReportScheduleSumma
             <h3 className="text-sm font-semibold text-slate-900">{schedule.name}</h3>
             <p className="text-[11px] text-slate-400">
               {schedule.clientName ?? "—"}{schedule.brandName ? ` · ${schedule.brandName}` : ""}
-              {schedule.templateName ? ` · Template: ${schedule.templateName}` : ""}
+              {schedule.templateName ? <> · <AccountText text="Modèle · Template" /> : {schedule.templateName}</> : null}
             </p>
           </div>
-          <Badge tone={reportToneForStatus(schedule.status)}>{SCHEDULE_STATUS_LABELS[schedule.status] ?? schedule.status}</Badge>
+          <Badge tone={reportToneForStatus(schedule.status)}><AccountWord text={SCHEDULE_STATUS_LABELS[schedule.status] ?? schedule.status} /></Badge>
         </div>
         <p className="text-xs text-slate-500">
-          {SCHEDULE_FREQUENCY_LABELS[schedule.frequency] ?? schedule.frequency}
-          {schedule.nextRunAt ? ` · Next run ${schedule.nextRunAt}` : " · No next run set"}
-          {schedule.lastRunAt ? ` · Last run ${schedule.lastRunAt}` : " · Never run"}
+          <AccountWord text={SCHEDULE_FREQUENCY_LABELS[schedule.frequency] ?? schedule.frequency} />
+          {" · "}{schedule.nextRunAt ? <><AccountText text="Prochain rapport le · Next run" /> {schedule.nextRunAt}</> : <AccountText text="Aucun prochain rapport prévu · No next run set" />}
+          {" · "}{schedule.lastRunAt ? <><AccountText text="Dernier rapport le · Last run" /> {schedule.lastRunAt}</> : <AccountText text="Jamais lancé · Never run" />}
         </p>
         {schedule.note ? <p className="text-[11px] text-slate-400">{schedule.note}</p> : null}
       </CardBody>

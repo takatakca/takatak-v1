@@ -3,16 +3,18 @@ import { LeadsEmptyState } from "@/components/leads/leads-empty-state";
 import { LeadsHeader } from "@/components/leads/leads-header";
 import { LeadsSourceBanner } from "@/components/leads/source-banner";
 import { getLeadSourcesData } from "@/lib/leads/leads-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function LeadSourcesPage() {
+  const say = await accountSay();
   const data = await getLeadSourcesData();
   return (
     <div className="space-y-5">
       <LeadsHeader
         title="Sources"
-        subtitle="Where your leads come from: website forms, orders, campaigns and the sources your team adds."
+        subtitle={say("D’où viennent vos prospects : formulaires du site, commandes, campagnes et sources ajoutées par votre équipe. · Where your leads come from: website forms, orders, campaigns and the sources your team adds.")}
       />
       <LeadsSourceBanner source={data.source} label={data.sourceLabel} />
       {data.sources.length ? (
@@ -20,7 +22,7 @@ export default async function LeadSourcesPage() {
           {data.sources.map((s) => <LeadSourceCard key={s.id} source={s} />)}
         </div>
       ) : (
-        <LeadsEmptyState title="No sources yet" description="Lead sources appear here." />
+        <LeadsEmptyState title={say("Aucune source pour l’instant · No sources yet")} description={say("Les sources des prospects s’affichent ici. · Lead sources appear here.")} />
       )}
     </div>
   );

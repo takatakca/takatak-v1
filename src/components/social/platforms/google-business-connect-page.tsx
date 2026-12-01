@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   BarChart3,
   Building2,
@@ -45,6 +46,7 @@ export function GoogleBusinessConnectPage({
   profileImageUrl?: string | null;
   resolutionIssue?: "ambiguous" | "missing" | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [busy, setBusy] = useState(false);
@@ -143,14 +145,14 @@ export function GoogleBusinessConnectPage({
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242a]">
-          Google Business Profile
+          {w("Google Business Profile")}
         </h1>
       </header>
 
       <section className="flex flex-col gap-6 rounded-[18px] border border-[#a8b4ff] bg-[#ebeaff] px-7 py-6 sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <div className="min-w-0">
           <h2 className="text-[21px] font-semibold leading-7 text-[#292d34]">
-            Connect a Google Business Profile
+            {w("Connect a Google Business Profile")}
           </h2>
           <p className="mt-2 max-w-xl text-[15px] leading-6 text-[#505761]">
             {fr ? "Connectez-vous avec Google pour brancher l’emplacement de cette marque. Cette autorisation est indépendante de YouTube." : "Sign in with Google to connect this brand’s business location. This authorization is independent from YouTube."}
@@ -177,29 +179,29 @@ export function GoogleBusinessConnectPage({
           className="inline-flex h-[50px] shrink-0 items-center justify-center rounded-[10px] bg-[#2c1929] px-7 text-[15px] font-semibold text-[#ddff35] transition hover:bg-[#3b2237] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {busy
-            ? "Opening Google…"
-            : "Connect Google Business Profile"}
+            ? w("Opening Google…")
+            : w("Connect Google Business Profile")}
         </button>
       </section>
 
       <section className="grid overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
         {[
           {
-            title: "Understand your visibility",
+            title: w("Understand your visibility"),
             description:
-              "Review how customers discover your location through Google Search and Maps.",
+              w("Review how customers discover your location through Google Search and Maps."),
             icon: MapPin,
           },
           {
-            title: "Measure customer actions",
+            title: w("Measure customer actions"),
             description:
-              "Track website visits, telephone calls and direction requests.",
+              w("Track website visits, telephone calls and direction requests."),
             icon: BarChart3,
           },
           {
-            title: "Manage location performance",
+            title: w("Manage location performance"),
             description:
-              "Keep Google Business Profile reporting separate from YouTube analytics.",
+              w("Keep Google Business Profile reporting separate from YouTube analytics."),
             icon: Building2,
           },
         ].map(({ title, description, icon: Icon }) => (

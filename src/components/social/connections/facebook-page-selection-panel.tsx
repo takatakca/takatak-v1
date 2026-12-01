@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Loader2, RefreshCw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -161,6 +162,7 @@ export function FacebookPageSelectionPanel({
   onClose: () => void;
   onConnected: (selection: FacebookPageConnectedSelection) => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [state, setState] = useState<PanelState>("loading");
   const [message, setMessage] = useState(
@@ -377,7 +379,7 @@ export function FacebookPageSelectionPanel({
             onClick={onClose}
             disabled={busy && state === "selecting"}
             className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
-            aria-label="Close page selection"
+            aria-label={w("Close page selection")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -387,7 +389,7 @@ export function FacebookPageSelectionPanel({
           {state === "loading" ? (
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Loading Pages from Facebook…
+              {w("Loading Pages from Facebook…")}
             </div>
           ) : null}
 
@@ -518,7 +520,7 @@ export function FacebookPageSelectionPanel({
               {state === "selecting" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : null}
-              Confirm Page
+              {w("Confirm Page")}
             </button>
           </div>
         </div>

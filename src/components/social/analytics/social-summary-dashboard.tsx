@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import { PinnedSocialSections } from "@/components/social/pins/pin-to-dashboard";
 import {
@@ -88,6 +89,7 @@ function EducationCard({
 }
 
 function NewUserView() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
 
@@ -148,7 +150,7 @@ function NewUserView() {
       <section className="relative min-h-[245px] overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white px-8 py-9">
         <div className="relative z-10 max-w-2xl">
           <h2 className="text-[21px] font-medium leading-7 text-[#30343a]">
-            Connect social networks
+            {w("Connect social networks")}
           </h2>
 
           <p className="mt-4 text-[15px] leading-6 text-[#68717a]">
@@ -162,7 +164,7 @@ function NewUserView() {
             )}
             className="mt-5 inline-flex h-12 items-center justify-center rounded-[10px] border border-[#493546] bg-white px-7 text-[15px] font-medium text-[#342431] transition hover:bg-[#f8f8f8]"
           >
-            Connect social networks
+            {w("Connect social networks")}
           </Link>
         </div>
 
@@ -205,6 +207,7 @@ function AccountSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const accountRows = data.accountDaily.filter(
     (row) => row.date >= start && row.date <= end,
@@ -339,7 +342,7 @@ function AccountSection({
         />
 
         <MetricSection
-          title="Impressions"
+          title={w("Impressions")}
           total={impressionsTotal}
           cards={impressionPlatforms.map((platform) => ({
             key: platform,
@@ -400,6 +403,7 @@ export function SocialSummaryDashboard({
 }: {
   data: SocialSummaryData;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [range, setRange] = useState<number>(30);
@@ -453,11 +457,11 @@ export function SocialSummaryDashboard({
         <BarChart3 className="mx-auto h-8 w-8 text-slate-300" />
 
         <h1 className="mt-3 text-lg font-semibold text-slate-950">
-          Choose an active brand
+          {w("Choose an active brand")}
         </h1>
 
         <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
-          Social analytics are isolated to the active workspace and brand.
+          {w("Social analytics are isolated to the active workspace and brand.")}
         </p>
       </div>
     );

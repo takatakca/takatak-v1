@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { ArrowUpRight, CalendarDays, ChevronDown, CircleAlert, Info, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -80,10 +81,11 @@ function dailySeries(metric: Metric, points: YoutubeGrowthDay[]): Array<{ label:
 }
 
 function TrendGraph({ series, metric }: { series: Array<{ label: string; value: number | null }>; metric: Metric | "gained" | "lost" | "uploads" }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const known = series.filter((point): point is { label: string; value: number } => point.value !== null);
   if (metric === "videos") {
-    return <p className="flex min-h-[230px] items-center justify-center text-center text-sm text-slate-500">Channel video count is a current total; a daily upload history is not available in this report.</p>;
+    return <p className="flex min-h-[230px] items-center justify-center text-center text-sm text-slate-500">{w("Channel video count is a current total; a daily upload history is not available in this report.")}</p>;
   }
   if (!known.length) {
     return <p className="flex min-h-[230px] items-center justify-center text-center text-sm text-slate-500">{fr ? "Aucune donnée YouTube vérifiée pour cette mesure et cette période." : "No verified YouTube data is available for this metric and period."}</p>;
@@ -190,6 +192,7 @@ export function YoutubeAnalyticsDashboard({
   profileImageUrl: string | null;
   connectedLabel: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [range, setRange] = useState(() => recentRange(30));
   const [draftStart, setDraftStart] = useState(() => recentRange(30).start);
@@ -223,11 +226,11 @@ export function YoutubeAnalyticsDashboard({
       const body = await response.json() as ReportResponse;
       if (!controller.signal.aborted) setData(response.ok ? body : { ok: false, message: body.message ?? "YouTube Analytics could not be loaded." });
     } catch {
-      if (!controller.signal.aborted) setData({ ok: false, message: "YouTube Analytics could not be loaded. Try refreshing." });
+      if (!controller.signal.aborted) setData({ ok: false, message: w("YouTube Analytics could not be loaded. Try refreshing.") });
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
-  }, [range.start, range.end, compare, canCompare]);
+  }, [range.start, range.end, compare, canCompare, w]);
   useEffect(() => {
     if (isLocked || !rangeIsAllowed) return;
     const controller = new AbortController();
@@ -258,7 +261,7 @@ export function YoutubeAnalyticsDashboard({
 
   return (
     <div className="space-y-7 px-1 pb-20 pt-3 text-slate-950">
-      <nav aria-label="YouTube analytics sections" className="sticky top-0 z-20 flex flex-col gap-4 border-b border-slate-200 bg-white/95 pb-4 pt-3 backdrop-blur lg:flex-row lg:items-center lg:justify-between">
+      <nav aria-label={w("YouTube analytics sections")} className="sticky top-0 z-20 flex flex-col gap-4 border-b border-slate-200 bg-white/95 pb-4 pt-3 backdrop-blur lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {SECTION_LINKS.map(({ id, title }) => (
             <a key={id} href={"#" + id} onClick={(event) => { event.preventDefault(); scrollToSection(id); }}
@@ -303,11 +306,11 @@ export function YoutubeAnalyticsDashboard({
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <label className="text-xs font-medium text-slate-600">From
+                <label className="text-xs font-medium text-slate-600">{w("From")}
                   <input type="date" value={draftStart} max={latest} onChange={(event) => setDraftStart(event.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm text-slate-950" />
                 </label>
-                <label className="text-xs font-medium text-slate-600">To
+                <label className="text-xs font-medium text-slate-600">{w("To")}
                   <input type="date" value={draftEnd} max={latest} onChange={(event) => setDraftEnd(event.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm text-slate-950" />
                 </label>
@@ -338,7 +341,7 @@ export function YoutubeAnalyticsDashboard({
             <span className="relative inline-flex items-center">
               <select value={compare ? "previous" : "none"} onChange={(event) => setCompare(event.target.value === "previous")}
                 disabled={!canCompare || isLocked}
-                title={!canCompare ? "Comparison is unavailable on this subscription plan" : undefined}
+                title={!canCompare ? w("Comparison is unavailable on this subscription plan") : undefined}
                 className="h-10 appearance-none rounded-lg border border-slate-300 bg-white px-3 pr-8 text-sm text-slate-900">
                 <option value="none">{fr ? "Aucune comparaison" : "No comparison"}</option>
                 {canCompare ? <option value="previous">{fr ? "Période précédente" : "Previous period"}</option> : null}
@@ -356,22 +359,22 @@ export function YoutubeAnalyticsDashboard({
             <p className="mt-1 text-sm text-slate-600">{fr ? "Choisissez un abonnement TAKATAK Social pour voir la performance et la croissance de la chaîne." : "Choose a TAKATAK Social subscription to view channel performance and growth."}</p>
           </div>
           <Link href={billingHref} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#1565D8] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0e4ba7]">
-            View subscriptions <ArrowUpRight size={16} />
+            {w("View subscriptions")}{" "}<ArrowUpRight size={16} />
           </Link>
         </div>
       ) : null}
 
       {showHelp ? <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-[#EFF6FF] p-4 text-sm text-slate-700">
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#1565D8]" aria-hidden="true" />
-        <p className="flex-1">YouTube reporting may be delayed by several days. Subscriber counts and channel totals come from YouTube; historical daily figures are shown only when the API returns them.</p>
-        <button type="button" aria-label="Dismiss reporting notice" onClick={() => setShowHelp(false)} className="rounded px-2 py-1 font-medium hover:bg-blue-100">×</button>
+        <p className="flex-1">{w("YouTube reporting may be delayed by several days. Subscriber counts and channel totals come from YouTube; historical daily figures are shown only when the API returns them.")}</p>
+        <button type="button" aria-label={w("Dismiss reporting notice")} onClick={() => setShowHelp(false)} className="rounded px-2 py-1 font-medium hover:bg-blue-100">×</button>
       </div> : null}
 
       {showViewsNote ? (
         <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
           <CircleAlert aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-          <p className="flex-1">YouTube reporting definitions and availability can change. Compare metrics using the same date range and data source; current lifetime channel totals are not historical period figures.</p>
-          <button type="button" aria-label="Dismiss views notice" onClick={() => setShowViewsNote(false)}
+          <p className="flex-1">{w("YouTube reporting definitions and availability can change. Compare metrics using the same date range and data source; current lifetime channel totals are not historical period figures.")}</p>
+          <button type="button" aria-label={w("Dismiss views notice")} onClick={() => setShowViewsNote(false)}
             className="rounded px-2 py-1 text-amber-900 hover:bg-amber-100">×</button>
         </div>
       ) : null}
@@ -385,10 +388,10 @@ export function YoutubeAnalyticsDashboard({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profileImageUrl} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover" />
               ) : null}
-              <span>{current?.channel.name ?? connectedLabel ?? "YouTube channel"}</span>
+              <span>{current?.channel.name ?? connectedLabel ?? w("YouTube channel")}</span>
             </span>
             {hasPaidPlan ? <button type="button" onClick={() => refresh((count) => count+1)} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-[#1565D8] hover:bg-blue-50 disabled:opacity-50">
-              <RefreshCw aria-hidden="true" size={15} /> Refresh
+              <RefreshCw aria-hidden="true" size={15} />{" "}{w("Refresh")}
             </button> : null}
           </div>
         </div>
@@ -397,7 +400,7 @@ export function YoutubeAnalyticsDashboard({
             <div>
               <h3 className="text-lg font-medium">{fr ? "Croissance" : "Growth"}</h3>
               <p className="mt-1 text-xs text-slate-500">
-                {metric === "subscribers" ? "Daily net subscriber change" : metric === "views" ? "Daily video views" : metric === "revenue" ? "Estimated daily revenue (CAD)" : "Current channel video count"}
+                {metric === "subscribers" ? w("Daily net subscriber change") : metric === "views" ? w("Daily video views") : metric === "revenue" ? w("Estimated daily revenue (CAD)") : w("Current channel video count")}
               </p>
             </div>
             {current ? <MetricCards snapshot={current} selected={metric} onSelect={setMetric} /> : null}
@@ -405,19 +408,19 @@ export function YoutubeAnalyticsDashboard({
           {isLocked ? (
             <div className="flex min-h-[230px] items-center justify-center text-center text-sm text-slate-500">{fr ? "Abonnez-vous à TAKATAK Social pour débloquer les vraies statistiques YouTube." : "Sign up for TAKATAK Social to unlock real YouTube Analytics."}</div>
           ) : busy && !current ? (
-            <div aria-live="polite" className="flex min-h-[230px] items-center justify-center text-sm text-slate-500">Loading verified YouTube Analytics…</div>
+            <div aria-live="polite" className="flex min-h-[230px] items-center justify-center text-sm text-slate-500">{w("Loading verified YouTube Analytics…")}</div>
           ) : data?.ok && current ? (
             <TrendGraph series={series} metric={metric} />
           ) : (
             <div role="status" className="flex min-h-[230px] flex-col items-center justify-center gap-2 text-center text-sm text-slate-500">
               <CircleAlert aria-hidden="true" size={20} />
-              <span>{data?.message ?? "YouTube Analytics has not loaded yet."}</span>
+              <span>{data?.message ?? w("YouTube Analytics has not loaded yet.")}</span>
             </div>
           )}
           {current ? <p className="mt-3 text-right text-xs text-slate-500">
-            {displayDate(current.range.start)} – {displayDate(current.range.end)} · Retrieved {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(current.retrievedAt))}
+            {displayDate(current.range.start)} – {displayDate(current.range.end)}{" "}{w("· Retrieved")}{" "}{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(current.retrievedAt))}
           </p> : null}
-          {data?.previous ? <p className="mt-3 text-xs text-slate-500">Previous period: {displayNumber(data.previous.totals.views)} views, {displayNumber(data.previous.totals.subscriberChange)} net subscribers.</p> : null}
+          {data?.previous ? <p className="mt-3 text-xs text-slate-500">{w("Previous period:")}{" "}{displayNumber(data.previous.totals.views)}{" "}{w("views,")}{" "}{displayNumber(data.previous.totals.subscriberChange)}{" "}{w("net subscribers.")}</p> : null}
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
           <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -425,9 +428,9 @@ export function YoutubeAnalyticsDashboard({
             {current ? (
               <div className="grid grid-cols-3 gap-2">
                 {([
-                  { key: "gained", title: "Gained", value: current.totals.gained },
-                  { key: "lost", title: "Lost", value: current.totals.lost },
-                  { key: "uploads", title: "Videos", value: data?.videos?.ok ? data.videos.report.published.count : null },
+                  { key: "gained", title: w("Gained"), value: current.totals.gained },
+                  { key: "lost", title: w("Lost"), value: current.totals.lost },
+                  { key: "uploads", title: w("Videos"), value: data?.videos?.ok ? data.videos.report.published.count : null },
                 ] as const).map((item) => (
                   <button type="button" key={item.key}
                     aria-pressed={balanceMetric === item.key}
@@ -447,11 +450,11 @@ export function YoutubeAnalyticsDashboard({
             <TrendGraph series={subscriberBalanceSeries} metric={balanceMetric} />
           ) : (
             <p className="flex min-h-[230px] items-center justify-center text-sm text-slate-500">
-              {data?.message ?? "Subscriber balance will load from YouTube."}
+              {data?.message ?? w("Subscriber balance will load from YouTube.")}
             </p>
           )}
           {data?.videos?.ok && data.videos.report.published.limited ? (
-            <p className="mt-2 text-xs text-amber-800">Upload totals are limited to the first 200 recent videos available through YouTube.</p>
+            <p className="mt-2 text-xs text-amber-800">{w("Upload totals are limited to the first 200 recent videos available through YouTube.")}</p>
           ) : null}
         </div>
       </section>

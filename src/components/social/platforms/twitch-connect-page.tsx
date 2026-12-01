@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   Eye,
   Radio,
@@ -93,6 +94,7 @@ export function TwitchConnectPage({
   profileImageUrl?: string | null;
   resolutionIssue?: "ambiguous" | "missing" | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [busy, setBusy] = useState(false);
@@ -176,7 +178,7 @@ export function TwitchConnectPage({
       <div className="space-y-7 px-1 pt-2">
         <header>
           <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-            Twitch
+            {w("Twitch")}
           </h1>
         </header>
 
@@ -213,7 +215,7 @@ export function TwitchConnectPage({
             }}
             className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] bg-[#9146FF] px-6 text-sm font-semibold text-white transition hover:bg-[#7d2cf0] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? "Opening Twitch…" : "Reconnect Twitch"}
+            {busy ? w("Opening Twitch…") : w("Reconnect Twitch")}
           </button>
         </section>
 
@@ -232,7 +234,7 @@ export function TwitchConnectPage({
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-          Twitch
+          {w("Twitch")}
         </h1>
       </header>
 
@@ -261,7 +263,7 @@ export function TwitchConnectPage({
               }}
               className="inline-flex h-[50px] items-center justify-center rounded-[10px] bg-[#9146FF] px-7 text-[15px] font-semibold text-white transition hover:bg-[#7d2cf0] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "Opening Twitch…" : "Connect Twitch"}
+              {busy ? w("Opening Twitch…") : w("Connect Twitch")}
             </button>
           </div>
         </div>
@@ -270,22 +272,22 @@ export function TwitchConnectPage({
       <section className="overflow-hidden rounded-[18px] border border-[#e1e4e7] bg-white">
         <div className="grid lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
           <EducationColumn
-            title="Know the channel"
-            description="Import the Twitch channel that belongs to this brand."
+            title={w("Know the channel")}
+            description={w("Import the Twitch channel that belongs to this brand.")}
             icon={Radio}
             image="/social/summary/community-growth.webp"
             imageAlt="Channel identity preview"
           />
           <EducationColumn
-            title="Audience access"
-            description="Read follower and subscription identity after the channel is connected."
+            title={w("Audience access")}
+            description={w("Read follower and subscription identity after the channel is connected.")}
             icon={Eye}
             image="/social/summary/post-reach-bg.webp"
             imageAlt="Audience preview"
           />
           <EducationColumn
-            title="Independent Twitch login"
-            description="Connect a Twitch channel through OAuth 2.0. Facebook is not required."
+            title={w("Independent Twitch login")}
+            description={w("Connect a Twitch channel through OAuth 2.0. Facebook is not required.")}
             icon={RefreshCw}
             image="/social/summary/ad-campaigns.webp"
             imageAlt="Connected networks preview"

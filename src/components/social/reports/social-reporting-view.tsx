@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   BarChart3,
   FileText,
@@ -60,6 +61,7 @@ export function SocialReportingView({
   billingHref: string;
   researchCredits: number;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const action =
     "inline-flex h-10 items-center justify-center rounded-md bg-[#2a1728] px-4 text-[13px] font-semibold text-white transition hover:bg-[#3b2438]";
@@ -97,7 +99,7 @@ export function SocialReportingView({
           </FeatureCard>
 
           <FeatureCard
-            title="TAKATAK Studio"
+            title={w("TAKATAK Studio")}
             description={
               fr
                 ? "Créez publications, campagnes et idées vidéo avec l’IA, dans la voix de votre marque, puis envoyez-les à vos réseaux."
@@ -156,7 +158,7 @@ export function SocialReportingView({
           </FeatureCard>
 
           <FeatureCard
-            title="Looker Studio"
+            title={w("Looker Studio")}
             description={
               fr
                 ? "Branchez un rapport Looker Studio pour cette marque et ouvrez-le depuis TAKATAK."

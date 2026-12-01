@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CalendarDays,
   GitCompareArrows,
@@ -470,6 +471,7 @@ function AdvancedAccountContent({
 }: {
   view: Exclude<ThreadsAccountView, "general">;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const content = ADVANCED_ACCOUNT_CONTENT[view];
 
@@ -501,7 +503,7 @@ function AdvancedAccountContent({
           <select
             value={content.divideBy}
             onChange={() => undefined}
-            aria-label="Divide Threads account analytics"
+            aria-label={w("Divide Threads account analytics")}
             className="h-[58px] w-full rounded-[9px] border border-[#9EAFBC] bg-white px-4 text-[16px] text-[#81909D] outline-none"
           >
             <option value={content.divideBy}>
@@ -556,6 +558,7 @@ function AccountSection({
 }: {
   data: ThreadsCommunityData;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [accountView, setAccountView] =
     useState<ThreadsAccountView>("general");
@@ -573,7 +576,7 @@ function AccountSection({
       <section className="overflow-hidden rounded-[14px] border border-[#E8EAED] bg-white px-5 pb-2 pt-6 shadow-[0_2px_12px_rgba(31,41,55,0.04)] sm:px-7">
         <div
           role="tablist"
-          aria-label="Threads Account analytics"
+          aria-label={w("Threads Account analytics")}
           className="grid overflow-hidden rounded-[9px] bg-[#ECEFF1] sm:grid-cols-4"
         >
           {ACCOUNT_VIEWS.map((item) => {
@@ -616,10 +619,10 @@ function AccountSection({
                 <select
                   className="h-12 w-full rounded-[9px] border border-[#B7C0C9] bg-white px-3 text-sm text-[#87939E] outline-none"
                   defaultValue="general"
-                  aria-label="Threads account metric"
+                  aria-label={w("Threads account metric")}
                 >
                   <option value="general">
-                    General evolution
+                    {w("General evolution")}
                   </option>
                 </select>
               </label>
@@ -976,12 +979,13 @@ function PostsToolbar({
   onSearchChange: (value: string) => void;
   type: "posts" | "hashtags";
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
       <label className="relative min-w-0 flex-1">
         <span className="sr-only">
-          Search {type}
+          {w("Search")}{" "}{type}
         </span>
 
         <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -994,7 +998,7 @@ function PostsToolbar({
           onChange={(event) =>
             onSearchChange(event.target.value)
           }
-          placeholder="Search"
+          placeholder={w("Search")}
           className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
         />
       </label>
@@ -1032,6 +1036,7 @@ function EmptyPostsTable({
   type: "posts" | "hashtags";
   search: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const hasSearch = search.trim().length > 0;
 
@@ -1046,7 +1051,7 @@ function EmptyPostsTable({
       <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
         {hasSearch
           ? `No ${type} match “${search.trim()}”. Try a different search.`
-          : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+          : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
       </p>
     </div>
   );
@@ -1151,6 +1156,7 @@ function ThreadsPostsSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [postSearch, setPostSearch] = useState("");
   const [hashtagSearch, setHashtagSearch] = useState("");
@@ -1164,28 +1170,28 @@ function ThreadsPostsSection({
   const organicSummaryCards = [
     {
       value: null,
-      label: "Engagement",
+      label: w("Engagement"),
       color: "#8994F0",
       help: true,
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Interactions",
+      label: w("Interactions"),
       color: "#96D0A7",
     },
     {
       value: null,
-      label: "Avg. reach per post",
+      label: w("Avg. reach per post"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Views",
+      label: w("Views"),
       color: "#BA89B2",
     },
     {
       value: data.totalContent,
-      label: "Posts",
+      label: w("Posts"),
       color: "#E9AA2C",
     },
   ];
@@ -1193,27 +1199,27 @@ function ThreadsPostsSection({
   const organicInteractionCards = [
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Likes",
+      label: w("Likes"),
       color: "#96D0A7",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Comments",
+      label: w("Comments"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Saved",
+      label: w("Saved"),
       color: "#BA89B2",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Shares",
+      label: w("Shares"),
       color: "#AEB8F4",
     },
     {
       value: data.totalContent,
-      label: "Posts",
+      label: w("Posts"),
       color: "#E9AA2C",
     },
   ];
@@ -1226,7 +1232,7 @@ function ThreadsPostsSection({
 
       <div className="overflow-hidden rounded-[14px] border border-[#E8EAED] bg-white shadow-[0_2px_12px_rgba(31,41,55,0.04)]">
         <PublishedPostsChart
-          title="Organic Summary"
+          title={w("Organic Summary")}
           cards={organicSummaryCards}
           start={start}
           end={end}
@@ -1234,7 +1240,7 @@ function ThreadsPostsSection({
 
         <div className="border-t border-[#E8EAED]">
           <PublishedPostsChart
-            title="Organic Interactions"
+            title={w("Organic Interactions")}
             cards={organicInteractionCards}
             start={start}
             end={end}
@@ -1245,29 +1251,29 @@ function ThreadsPostsSection({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <PostsMetricCard
               value={zeroWhenConfirmedEmpty}
-              label="Daily likes"
+              label={w("Daily likes")}
             />
             <PostsMetricCard
               value={null}
-              label="Likes per post"
+              label={w("Likes per post")}
             />
             <PostsMetricCard
               value={zeroWhenConfirmedEmpty}
-              label="Daily comments"
+              label={w("Daily comments")}
             />
             <PostsMetricCard
               value={null}
-              label="Comments per post"
+              label={w("Comments per post")}
             />
             <PostsMetricCard
               value={null}
-              label="Likes per comment"
+              label={w("Likes per comment")}
             />
           </div>
 
           <div className="mt-10 grid gap-10 lg:grid-cols-2">
-            <PostsChartPanel title="Types" />
-            <PostsChartPanel title="Views" />
+            <PostsChartPanel title={w("Types")} />
+            <PostsChartPanel title={w("Views")} />
           </div>
         </div>
 
@@ -1318,6 +1324,7 @@ function ThreadsReelsSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [reelSearch, setReelSearch] = useState("");
 
@@ -1333,28 +1340,28 @@ function ThreadsReelsSection({
   const organicSummaryCards = [
     {
       value: null,
-      label: "Engagement",
+      label: w("Engagement"),
       color: "#8994F0",
       help: true,
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Interactions",
+      label: w("Interactions"),
       color: "#96D0A7",
     },
     {
       value: null,
-      label: "Avg. reach per reel",
+      label: w("Avg. reach per reel"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Views",
+      label: w("Views"),
       color: "#BA89B2",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Reels",
+      label: w("Reels"),
       color: "#E9AA2C",
     },
   ];
@@ -1362,27 +1369,27 @@ function ThreadsReelsSection({
   const organicInteractionCards = [
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Likes",
+      label: w("Likes"),
       color: "#96D0A7",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Comments",
+      label: w("Comments"),
       color: "#F0A0DB",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Saved",
+      label: w("Saved"),
       color: "#BA89B2",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Shares",
+      label: w("Shares"),
       color: "#AEB8F4",
     },
     {
       value: zeroWhenConfirmedEmpty,
-      label: "Reels",
+      label: w("Reels"),
       color: "#E9AA2C",
     },
   ];
@@ -1397,7 +1404,7 @@ function ThreadsReelsSection({
 
       <div className="overflow-hidden rounded-[14px] border border-[#E8EAED] bg-white shadow-[0_2px_12px_rgba(31,41,55,0.04)]">
         <PublishedPostsChart
-          title="Organic Summary"
+          title={w("Organic Summary")}
           cards={organicSummaryCards}
           start={start}
           end={end}
@@ -1405,7 +1412,7 @@ function ThreadsReelsSection({
 
         <div className="border-t border-[#E8EAED]">
           <PublishedPostsChart
-            title="Organic Interactions"
+            title={w("Organic Interactions")}
             cards={organicInteractionCards}
             start={start}
             end={end}
@@ -1420,7 +1427,7 @@ function ThreadsReelsSection({
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">
-                Search reels
+                {w("Search reels")}
               </span>
 
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1433,7 +1440,7 @@ function ThreadsReelsSection({
                 onChange={(event) =>
                   setReelSearch(event.target.value)
                 }
-                placeholder="Search"
+                placeholder={w("Search")}
                 className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
               />
             </label>
@@ -1470,7 +1477,7 @@ function ThreadsReelsSection({
             <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
               {hasSearch
                 ? `No reels match “${reelSearch.trim()}”. Try a different search.`
-                : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+                : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
             </p>
           </div>
         </section>
@@ -1492,6 +1499,7 @@ function ThreadsStoriesEvolution({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const emptyPoints = useMemo(
     () =>
@@ -1512,19 +1520,19 @@ function ThreadsStoriesEvolution({
         <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3 xl:max-w-[610px]">
           <PublishedMetricCard
             value={impressions}
-            label="Impressions"
+            label={w("Impressions")}
             color="#8994F0"
           />
 
           <PublishedMetricCard
             value={averageReach}
-            label="Avg. reach per story"
+            label={w("Avg. reach per story")}
             color="#96D0A7"
           />
 
           <PublishedMetricCard
             value={stories}
-            label="Stories"
+            label={w("Stories")}
             color="#E9AA2C"
           />
         </div>
@@ -1551,6 +1559,7 @@ function ThreadsStoriesSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [storySearch, setStorySearch] = useState("");
 
@@ -1587,7 +1596,7 @@ function ThreadsStoriesSection({
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">
-                Search stories
+                {w("Search stories")}
               </span>
 
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1600,7 +1609,7 @@ function ThreadsStoriesSection({
                 onChange={(event) =>
                   setStorySearch(event.target.value)
                 }
-                placeholder="Search"
+                placeholder={w("Search")}
                 className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
               />
             </label>
@@ -1637,7 +1646,7 @@ function ThreadsStoriesSection({
             <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
               {hasSearch
                 ? `No stories match “${storySearch.trim()}”. Try a different search.`
-                : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+                : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
             </p>
           </div>
         </section>
@@ -1655,6 +1664,7 @@ function ThreadsCollabsEvolution({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const emptyPoints = useMemo(
     () =>
@@ -1667,31 +1677,31 @@ function ThreadsCollabsEvolution({
 
   const cards = [
     {
-      label: "Collabs",
+      label: w("Collabs"),
       color: "#E9AA2C",
     },
     {
-      label: "Views",
+      label: w("Views"),
       color: "#8994F0",
     },
     {
-      label: "Likes",
+      label: w("Likes"),
       color: "#F0A0DB",
     },
     {
-      label: "Comments",
+      label: w("Comments"),
       color: "#96D0A7",
     },
     {
-      label: "Reposts",
+      label: w("Reposts"),
       color: "#BA89B2",
     },
     {
-      label: "Saved",
+      label: w("Saved"),
       color: "#AEB8F4",
     },
     {
-      label: "Shares",
+      label: w("Shares"),
       color: "#55AD70",
     },
   ];
@@ -1734,6 +1744,7 @@ function ThreadsCollabsSection({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [collabSearch, setCollabSearch] = useState("");
 
@@ -1774,7 +1785,7 @@ function ThreadsCollabsSection({
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">
-                Search Collabs
+                {w("Search Collabs")}
               </span>
 
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1787,7 +1798,7 @@ function ThreadsCollabsSection({
                 onChange={(event) =>
                   setCollabSearch(event.target.value)
                 }
-                placeholder="Search"
+                placeholder={w("Search")}
                 className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
               />
             </label>
@@ -1812,7 +1823,7 @@ function ThreadsCollabsSection({
             <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
               {hasSearch
                 ? `No Collabs match “${collabSearch.trim()}”. Try a different search.`
-                : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+                : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
             </p>
           </div>
         </section>
@@ -1873,6 +1884,7 @@ function CompetitorsPostListIcon() {
 }
 
 function ThreadsCompetitorsSection() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [competitorSearch, setCompetitorSearch] = useState("");
 
@@ -1926,7 +1938,7 @@ function ThreadsCompetitorsSection() {
         <div className="mt-9 flex flex-col gap-3 2xl:flex-row 2xl:items-center">
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">
-              Search competitors
+              {w("Search competitors")}
             </span>
 
             <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#5D6670]">
@@ -1939,7 +1951,7 @@ function ThreadsCompetitorsSection() {
               onChange={(event) =>
                 setCompetitorSearch(event.target.value)
               }
-              placeholder="Search"
+              placeholder={w("Search")}
               className="h-[42px] w-full rounded-[9px] border border-[#9EAFBC] bg-white pl-11 pr-4 text-sm text-[#30343A] outline-none transition placeholder:text-[#91A0AC] focus:border-[#6F7E89] focus:ring-2 focus:ring-[#E7EBEF]"
             />
           </label>
@@ -1948,7 +1960,7 @@ function ThreadsCompetitorsSection() {
             <button
               type="button"
               disabled
-              aria-label="Filter competitors"
+              aria-label={w("Filter competitors")}
               className="inline-flex h-[42px] min-w-[158px] cursor-not-allowed items-center justify-between gap-4 rounded-[9px] border border-[#E4E7EA] bg-white px-3 text-xs font-medium text-[#C1C6CA]"
             >
               {fr ? "Tous les concurrents" : "All competitors"}
@@ -1974,7 +1986,7 @@ function ThreadsCompetitorsSection() {
 
             <button
               type="button"
-              aria-label="Show all competitor posts"
+              aria-label={w("Show all competitor posts")}
               className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[9px] border border-[#D7DBE0] bg-white px-3 text-xs font-medium text-[#30343A] transition hover:bg-[#F8F9FA]"
             >
               <CompetitorsPostListIcon />
@@ -2006,7 +2018,7 @@ function ThreadsCompetitorsSection() {
           <p className="mt-4 max-w-[760px] text-[14px] leading-6 text-[#91A0AC]">
             {hasSearch
               ? `No competitors match “${competitorSearch.trim()}”. Try a different search.`
-              : "You can use the filter tools to narrow down your search. Check if the current date range suits your needs."}
+              : w("You can use the filter tools to narrow down your search. Check if the current date range suits your needs.")}
           </p>
         </div>
       </section>
@@ -2028,6 +2040,7 @@ export function ThreadsSubscribedDashboard({
   /** The profile's numbers read live from Threads, when the connection allows it. */
   live?: InstagramLiveStats | null;
 }) {
+  const w = useWord();
   const [tab, setTab] = useState<ThreadsTab>("community");
   const [range, setRange] = useState<number>(30);
   const [compareEnabled, setCompareEnabled] = useState(false);
@@ -2183,7 +2196,7 @@ export function ThreadsSubscribedDashboard({
 
       <div className="sticky top-[66px] z-20 flex flex-col gap-3 border-b border-[#E1E4E7] bg-[#FCFCFD]/95 pb-3 pt-3 backdrop-blur-sm lg:flex-row lg:items-end lg:justify-between">
         <nav
-          aria-label="Threads analytics sections"
+          aria-label={w("Threads analytics sections")}
           className="hidden min-w-0 flex-1 gap-1 overflow-x-auto lg:flex"
         >
           {TABS.map((item) => {
@@ -2220,7 +2233,7 @@ export function ThreadsSubscribedDashboard({
               <select
                 value={range}
                 onChange={(event) => setRange(Number(event.target.value))}
-                aria-label="Select Threads date range"
+                aria-label={w("Select Threads date range")}
                 className="max-w-[130px] bg-transparent text-[#505761] outline-none"
               >
                 {RANGES.map((days) => (
@@ -2256,7 +2269,7 @@ export function ThreadsSubscribedDashboard({
 
       <div className="lg:hidden">
         <label className="sr-only" htmlFor="threads-mobile-tab">
-          Threads section
+          {w("Threads section")}
         </label>
         <select
           id="threads-mobile-tab"
@@ -2285,7 +2298,7 @@ export function ThreadsSubscribedDashboard({
           id="threads-community-heading"
           className="sr-only"
         >
-          Threads Community analytics
+          {w("Threads Community analytics")}
         </h2>
 
         {live ? (
@@ -2314,7 +2327,7 @@ export function ThreadsSubscribedDashboard({
           id="threads-account-heading"
           className="sr-only"
         >
-          Threads Account analytics
+          {w("Threads Account analytics")}
         </h2>
 
         {live ? <InstagramLiveAccountSection stats={live} network="threads" /> : <AccountSection data={data} />}
@@ -2329,7 +2342,7 @@ export function ThreadsSubscribedDashboard({
           id="threads-posts-heading"
           className="sr-only"
         >
-          Threads Posts analytics
+          {w("Threads Posts analytics")}
         </h2>
 
         {live ? (
@@ -2352,7 +2365,7 @@ export function ThreadsSubscribedDashboard({
           id="threads-reels-heading"
           className="sr-only"
         >
-          Threads Reels analytics
+          {w("Threads Reels analytics")}
         </h2>
 
         {live ? (
@@ -2375,7 +2388,7 @@ export function ThreadsSubscribedDashboard({
           id="threads-stories-heading"
           className="sr-only"
         >
-          Threads Stories analytics
+          {w("Threads Stories analytics")}
         </h2>
 
         <ThreadsStoriesSection
@@ -2394,7 +2407,7 @@ export function ThreadsSubscribedDashboard({
           id="threads-collabs-heading"
           className="sr-only"
         >
-          Threads Collabs analytics
+          {w("Threads Collabs analytics")}
         </h2>
 
         <ThreadsCollabsSection
@@ -2413,7 +2426,7 @@ export function ThreadsSubscribedDashboard({
           id="threads-competitors-heading"
           className="sr-only"
         >
-          Threads Competitors analytics
+          {w("Threads Competitors analytics")}
         </h2>
 
         <ThreadsCompetitorsSection />

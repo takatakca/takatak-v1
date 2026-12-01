@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState } from "react";
 
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -191,6 +192,7 @@ export function InstagramLiveMediaSection({
   end: string;
   network?: LiveNetwork;
 }) {
+  const w = useWord();
   const lang = useDashboardLanguage();
   const fr = lang === "fr";
   const [search, setSearch] = useState("");
@@ -253,7 +255,7 @@ export function InstagramLiveMediaSection({
             <Card value={fmt(summary.interactions, lang)} label={fr ? "Interactions" : "Interactions"} color="#96D0A7" />
             <Card value={fmt(summary.averageReach, lang)} label={fr ? "Portée moyenne" : "Avg. reach"} color="#F0A0DB" />
             <Card value={fmt(summary.views, lang)} label={fr ? "Vues" : "Views"} color="#BA89B2" />
-            <Card value={fmt(summary.count, lang)} label={kind === "reel" ? (videos ? (fr ? "Vidéos" : "Videos") : "Reels") : fr ? "Publications" : "Posts"} color="#E9AA2C" />
+            <Card value={fmt(summary.count, lang)} label={kind === "reel" ? (videos ? (fr ? "Vidéos" : "Videos") : w("Reels")) : fr ? "Publications" : "Posts"} color="#E9AA2C" />
           </div>
           <div className="mt-2 min-h-[270px]">
             <SocialSummaryChart points={points} seriesLabel={fr ? "Interactions" : "Interactions"} seriesColor="#C58AB5" showMarkers />
@@ -428,7 +430,7 @@ export function InstagramLiveMediaSection({
                 <tr>
                   <th className="px-3 py-3 font-medium">{fr ? "Mot-clic" : "Hashtag"}</th>
                   <th className="px-3 py-3 text-right font-medium">{fr ? "Publications" : "Posts"}</th>
-                  <th className="px-3 py-3 text-right font-medium">Interactions</th>
+                  <th className="px-3 py-3 text-right font-medium">{w("Interactions")}</th>
                 </tr>
               </thead>
               <tbody>

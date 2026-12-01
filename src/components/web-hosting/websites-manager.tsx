@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -60,6 +61,7 @@ export function WebsitesManager({
   monitoringByDomain: Partial<Record<string, MonitoringState>>;
   monitoringUnavailable: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -110,7 +112,7 @@ export function WebsitesManager({
                 setSearch(value);
                 setPage(1);
               }}
-              searchPlaceholder="Search websites..."
+              searchPlaceholder={w("Search websites...")}
               status={statusFilter}
               onStatus={(value) => {
                 setStatusFilter(value);
@@ -123,7 +125,7 @@ export function WebsitesManager({
                 { value: "planned", label: "Planned" },
                 { value: "not connected", label: "Not connected" },
               ]}
-              addLabel="Add Website"
+              addLabel={w("Add Website")}
               addHref="/dashboard/support?demande=website"
               exportName="takatak-sites-web"
               exportRows={filtered.map((domain) => ({
@@ -144,7 +146,7 @@ export function WebsitesManager({
                     <th className="px-3 pb-2 font-medium">{fr ? "Statut" : "Status"}</th>
                     <th className="px-3 pb-2 font-medium">{fr ? "Trafic (30 j)" : "Traffic (30D)"}</th>
                     <th className="px-3 pb-2 font-medium">{fr ? "Disponibilité" : "Uptime"}</th>
-                    <th className="px-3 pb-2 font-medium">Actions</th>
+                    <th className="px-3 pb-2 font-medium">{w("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -212,7 +214,7 @@ export function WebsitesManager({
                               rel="noreferrer"
                               onClick={(event) => event.stopPropagation()}
                               className="-m-1 rounded-md p-2 hover:bg-white hover:text-slate-700"
-                              aria-label="View website"
+                              aria-label={w("View website")}
                             >
                               <Eye className="h-4 w-4" />
                             </a>
@@ -224,7 +226,7 @@ export function WebsitesManager({
                                 setTab("Edit Details");
                               }}
                               className="-m-1 rounded-md p-2 hover:bg-white hover:text-slate-700"
-                              aria-label="Réglages · Settings"
+                              aria-label={w("Réglages · Settings")}
                             >
                               <Settings className="h-4 w-4" />
                             </button>
@@ -251,7 +253,7 @@ export function WebsitesManager({
               setPageSize(size);
               setPage(1);
             }}
-            noun="websites"
+            noun="sites · websites"
           />
         </article>
 
@@ -318,7 +320,7 @@ export function WebsitesManager({
               <p>
                 <span className="text-slate-400">{fr ? "Hébergement" : "Hosting"}</span>
                 <br />
-                {selectedHosting?.planName ?? "None"}
+                {selectedHosting?.planName ?? w("None")}
               </p>
               <p>
                 <span className="text-slate-400">{fr ? "Catégorie" : "Category"}</span>
@@ -330,26 +332,26 @@ export function WebsitesManager({
 
           {tab === "Edit Details" ? (
             <div className="space-y-4">
-              <Field label="Website Name">
+              <Field label={w("Website Name")}>
                 <TextInput value={selected.brandName ?? selected.domainName} />
               </Field>
-              <Field label="Website URL">
+              <Field label={w("Website URL")}>
                 <TextInput value={websiteUrl(selected)} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Category">
+                <Field label={w("Category")}>
                   <TextInput value={selected.brandCategory ?? "—"} />
                 </Field>
-                <Field label="Industry">
+                <Field label={w("Industry")}>
                   <TextInput value="—" />
                 </Field>
               </div>
-              <Field label="Description">
+              <Field label={w("Description")}>
                 <textarea
                   readOnly
                   rows={3}
                   value=""
-                  placeholder="Description is not stored on this record yet."
+                  placeholder={w("Description is not stored on this record yet.")}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
                 />
                 <p className="mt-1 text-right text-[11px] text-slate-400">0/160</p>
@@ -362,29 +364,29 @@ export function WebsitesManager({
                     href="/dashboard/support?demande=site-favicon"
                     className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-300"
                   >
-                    Changer l’icône · Change favicon
+                    {w("Changer l’icône · Change favicon")}
                   </Link>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Default Language">
+                <Field label={w("Default Language")}>
                   <TextInput value="—" />
                 </Field>
-                <Field label="Time Zone">
+                <Field label={w("Time Zone")}>
                   <TextInput value={selected.brandTimezone ?? "—"} />
                 </Field>
               </div>
-              <Field label="Google Analytics ID">
+              <Field label={w("Google Analytics ID")}>
                 <input
                   readOnly
-                  placeholder="G-XXXXXXXXXX"
+                  placeholder={w("G-XXXXXXXXXX")}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
                 />
               </Field>
-              <Field label="Google Search Console">
+              <Field label={w("Google Search Console")}>
                 <input
                   readOnly
-                  placeholder="Not connected"
+                  placeholder={w("Not connected")}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
                 />
               </Field>

@@ -36,13 +36,29 @@ export function sitePriceExpectations(): PriceExpectation[] {
     months: 1,
     sitePrice: plan.amount,
   }));
-  const domains = UPMIND_DOMAIN_PRODUCTS.map((product) => ({
-    label: `Domain .${product.tld}`,
-    productId: product.id,
-    months: 12,
-    sitePrice: pricing.domain.register.amount,
-  }));
-  return [...hosting, ...domains];
+  return hosting;
+}
+
+export type DomainFromFinding = { sitePrice: number; lowestPrice: number | null; lowestTld: string | null; ok: boolean };
+
+/**
+ * The site shows one "from" price for domains; each extension's own price comes
+ * live from the billing catalog in the domain search. The "from" price must be
+ * the lowest yearly registration price among the extensions the site sells.
+ */
+export function compareDomainFrom(catalog: Record<string, CatalogPrice[] | null>, sitePrice: number = pricing.domain.register.amount): DomainFromFinding {
+  let lowestPrice: number | null = null;
+  let lowestTld: string | null = null;
+  for (const product of UPMIND_DOMAIN_PRODUCTS) {
+    const yearly = catalog[product.id]?.find((row) => row.months === 12);
+    if (!yearly) return { sitePrice, lowestPrice: null, lowestTld: null, ok: false };
+    if (lowestPrice === null || yearly.price < lowestPrice) {
+      lowestPrice = yearly.price;
+      lowestTld = product.tld;
+    }
+  }
+  const ok = lowestPrice !== null && Math.round(lowestPrice * 100) === Math.round(sitePrice * 100);
+  return { sitePrice, lowestPrice, lowestTld, ok };
 }
 
 /** Cents-exact comparison; a missing catalog price is a mismatch. */

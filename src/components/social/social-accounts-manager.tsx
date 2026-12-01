@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -307,6 +308,7 @@ export function SocialAccountsManager({
   canManage: boolean;
   dataMessage?: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
 
@@ -405,7 +407,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "Select a brand before connecting a provider.",
+          w("Select a brand before connecting a provider."),
       });
 
       return;
@@ -415,7 +417,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "You do not have permission to manage social connections.",
+          w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -429,7 +431,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "This provider is not available in the workspace registry.",
+          w("This provider is not available in the workspace registry."),
       });
 
       return;
@@ -454,7 +456,7 @@ export function SocialAccountsManager({
             ? `${providerMeta.label} is coming soon.`
             : startDecision.reason ===
                 "pending_authorization"
-              ? "An authorization is already pending. Cancel it before starting again."
+              ? w("An authorization is already pending. Cancel it before starting again.")
               : `${providerMeta.label} cannot start authorization right now.`,
       });
 
@@ -539,7 +541,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "A network error occurred while starting the provider connection.",
+          w("A network error occurred while starting the provider connection."),
       });
     } finally {
       if (!redirected) {
@@ -556,7 +558,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "You do not have permission to manage social connections.",
+          w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -640,7 +642,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "A network error occurred while cancelling the pending authorization.",
+          w("A network error occurred while cancelling the pending authorization."),
       });
     } finally {
       setBusyConnectionId(null);
@@ -654,7 +656,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "You do not have permission to manage social connections.",
+          w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -754,7 +756,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "A network error occurred while continuing authorization.",
+          w("A network error occurred while continuing authorization."),
       });
     } finally {
       if (!redirected) {
@@ -772,7 +774,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "You do not have permission to manage social connections.",
+          w("You do not have permission to manage social connections."),
       });
       return;
     }
@@ -843,7 +845,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "A network error occurred while requesting Instagram publishing access.",
+          w("A network error occurred while requesting Instagram publishing access."),
       });
     } finally {
       if (!redirected) {
@@ -861,7 +863,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "You do not have permission to manage social connections.",
+          w("You do not have permission to manage social connections."),
       });
 
       return;
@@ -972,7 +974,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "A network error occurred while starting another account.",
+          w("A network error occurred while starting another account."),
       });
     } finally {
       if (!redirected) {
@@ -991,7 +993,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "You do not have permission to disconnect social providers.",
+          w("You do not have permission to disconnect social providers."),
       });
 
       return;
@@ -1004,7 +1006,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "info",
         message:
-          "Use Cancel pending to abandon an unfinished authorization without disconnecting a live account.",
+          w("Use Cancel pending to abandon an unfinished authorization without disconnecting a live account."),
       });
 
       return;
@@ -1089,7 +1091,7 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          "A network error occurred while disconnecting the provider.",
+          w("A network error occurred while disconnecting the provider."),
       });
     } finally {
       setBusyConnectionId(null);
@@ -1180,7 +1182,7 @@ export function SocialAccountsManager({
               className="mt-2 block min-w-64 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500"
             >
               <option value="">
-                All brands — select one to connect
+                {w("All brands — select one to connect")}
               </option>
 
               {brands.map(
@@ -1203,7 +1205,7 @@ export function SocialAccountsManager({
           <div className="text-sm text-slate-500">
             {selectedBrand ? (
               <>
-                Managing providers for{" "}
+                {w("Managing providers for")}{" "}
                 <span className="font-medium text-slate-900">
                   {
                     selectedBrand.name
@@ -1320,7 +1322,7 @@ export function SocialAccountsManager({
                           ? providerStateLabel(
                               provider.state,
                             )
-                          : "Coming soon"}
+                          : w("Coming soon")}
                     </Badge>
                   </div>
 
@@ -1354,7 +1356,7 @@ export function SocialAccountsManager({
 
                   <div className="mt-4 space-y-1 text-xs text-slate-500">
                     <p>
-                      Authorization:{" "}
+                      {w("Authorization:")}{" "}
                       <span className="font-medium text-slate-700">
                         {authorizationLabel(
                           provider.authorizationType,
@@ -1363,17 +1365,17 @@ export function SocialAccountsManager({
                     </p>
 
                     <p>
-                      App configuration:{" "}
+                      {w("App configuration:")}{" "}
                       <span className="font-medium text-slate-700">
                         {provider.configured
-                          ? "Detected"
-                          : "Not configured"}
+                          ? w("Detected")
+                          : w("Not configured")}
                       </span>
                     </p>
 
                     {connection ? (
                       <p>
-                        Imported accounts:{" "}
+                        {w("Imported accounts:")}{" "}
                         <span className="font-medium text-slate-700">
                           {
                             connection.accountCount
@@ -1405,7 +1407,7 @@ export function SocialAccountsManager({
                     )}
 
                     {busy
-                      ? "Checking…"
+                      ? w("Checking…")
                       : actionLabel}
                   </button>
 
@@ -1434,7 +1436,7 @@ export function SocialAccountsManager({
                         <X className="h-4 w-4" />
                       )}
 
-                      Cancel pending
+                      {w("Cancel pending")}
                     </button>
                   ) : null}
                 </article>
@@ -1528,8 +1530,8 @@ export function SocialAccountsManager({
                             }
                           >
                             {connection.hasCredential
-                              ? "Encrypted credential stored"
-                              : "No credential stored"}
+                              ? w("Encrypted credential stored")
+                              : w("No credential stored")}
                           </Badge>
                         </div>
 
@@ -1544,7 +1546,7 @@ export function SocialAccountsManager({
 
                         <div className="mt-3 grid gap-x-8 gap-y-2 text-xs text-slate-500 sm:grid-cols-2 lg:grid-cols-4">
                           <p>
-                            Accounts:{" "}
+                            {w("Accounts:")}{" "}
                             <span className="font-medium text-slate-700">
                               {
                                 connection.accountCount
@@ -1553,7 +1555,7 @@ export function SocialAccountsManager({
                           </p>
 
                           <p>
-                            Connected:{" "}
+                            {w("Connected:")}{" "}
                             <span className="font-medium text-slate-700">
                               {formatDate(
                                 connection.connectedAt,
@@ -1562,7 +1564,7 @@ export function SocialAccountsManager({
                           </p>
 
                           <p>
-                            Last validated:{" "}
+                            {w("Last validated:")}{" "}
                             <span className="font-medium text-slate-700">
                               {formatDate(
                                 connection.lastValidatedAt,
@@ -1571,7 +1573,7 @@ export function SocialAccountsManager({
                           </p>
 
                           <p>
-                            Last sync:{" "}
+                            {w("Last sync:")}{" "}
                             <span className="font-medium text-slate-700">
                               {formatDate(
                                 connection.lastSyncAt,
@@ -1613,7 +1615,7 @@ export function SocialAccountsManager({
                             {disconnecting ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
                             ) : null}
-                            Continue
+                            {w("Continue")}
                           </button>
 
                           <button
@@ -1635,8 +1637,8 @@ export function SocialAccountsManager({
                             )}
 
                             {disconnecting
-                              ? "Cancelling…"
-                              : "Cancel pending"}
+                              ? w("Cancelling…")
+                              : w("Cancel pending")}
                           </button>
                         </div>
                       ) : null}
@@ -1660,13 +1662,13 @@ export function SocialAccountsManager({
                               connection,
                             )
                           }
-                          title="Requests instagram_business_content_publish on this connection. The account stays connected."
+                          title={w("Requests instagram_business_content_publish on this connection. The account stays connected.")}
                           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-indigo-200 px-3.5 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {busyConnectionId === connection.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : null}
-                          Grant publishing
+                          {w("Grant publishing")}
                         </button>
                       ) : null}
 
@@ -1723,8 +1725,8 @@ export function SocialAccountsManager({
                           )}
 
                           {disconnecting
-                            ? "Disconnecting…"
-                            : "Disconnect"}
+                            ? w("Disconnecting…")
+                            : w("Disconnect")}
                         </button>
                       ) : null}
                     </div>

@@ -3,17 +3,20 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Download, Paperclip } from "lucide-react";
 
 import { LeadOrderBillingForm } from "@/components/billing/lead-order-billing-form";
+import { LeadAttachmentUpload } from "@/components/leads/lead-attachment-upload";
+import { readWebsiteLeadsConfig } from "@/lib/website-leads/config";
 import { LeadActionsForm } from "@/components/leads/lead-actions-form";
 import { EmptyState } from "@/components/saas/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getLeadOrderBilling, type LeadOrderBillingState } from "@/lib/billing/invoices/lead-order-service";
 import { getLeadDetail } from "@/lib/leads/lead-detail";
-import { LEAD_PRIORITY_LABELS, LEAD_STATUS_LABELS, leadToneForStatus } from "@/lib/leads/status";
+import { leadPriorityPair, leadStatusPair, leadToneForStatus } from "@/lib/leads/status";
 import { getServerAccessContext } from "@/lib/security/access-context";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { getPlatformAdminAccess } from "@/lib/security/platform-admin-access";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +26,14 @@ export const metadata = {
 };
 
 const KIND_LABELS: Record<string, string> = {
-  domain_request: "Domain request",
-  hosting_request: "Hosting request",
-  project_request: "Project request",
-  package_order: "Marketplace order",
+  domain_request: "Demande de domaine · Domain request",
+  hosting_request: "Demande d’hébergement · Hosting request",
+  project_request: "Demande de projet · Project request",
+  package_order: "Commande du catalogue · Marketplace order",
 };
 
-function when(date: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
+function when(date: Date, lang: "fr" | "en"): string {
+  return new Intl.DateTimeFormat(lang === "fr" ? "fr-CA" : "en-CA", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "America/Toronto",
@@ -38,7 +41,7 @@ function when(date: Date): string {
 }
 
 function money(cents: number, currency: string | null): string {
-  return new Intl.NumberFormat("en-CA", { style: "currency", currency: currency || "CAD" }).format(cents / 100);
+  return new Intl.NumberFormat("fr-CA", { style: "currency", currency: currency || "CAD" }).format(cents / 100);
 }
 
 const BILLING_STATUS_LABELS: Record<string, string> = {
@@ -64,18 +67,22 @@ function size(bytes: number): string {
 
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const say = await accountSay();
+  const lang = await getAccountLanguage();
   const { id } = await params;
-  const lead = await getLeadDetail(id);
+  const { access } = await getServerAccessContext();
+  const restriction = access.mode === "client_scoped" ? await loadBrandRestriction(access) : null;
+  const lead = await getLeadDetail(id, access, restriction);
   if (lead === null) notFound();
 
   if (lead === "unavailable") {
     return (
-      <EmptyState title="Lead unavailable" description="Sign in to a workspace with access to leads, or try again shortly." />
+      <EmptyState title={say("Prospect indisponible · Lead unavailable")} description={say("Connectez-vous à un espace qui a accès aux prospects, ou réessayez sous peu. · Sign in to a workspace with access to leads, or try again shortly.")} />
     );
   }
 
-  const { access } = await getServerAccessContext();
   const canEdit = access.mode === "client_scoped" && hasEffectivePermission(access, "edit_content");
+  const config = readWebsiteLeadsConfig();
+  const canUpload = canEdit && config.enabled && Boolean(config.uploads);
   // Billing a won order is a platform owner/admin action, like the billing queue.
   const platform = await getPlatformAdminAccess();
   let billing: LeadOrderBillingState | null = null;
@@ -88,37 +95,37 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   }
 
   const contact = [
-    lead.email ? { label: "Email", value: lead.email, href: `mailto:${lead.email}` } : null,
-    lead.phone ? { label: "Phone", value: lead.phone, href: `tel:${lead.phone.replace(/[^+\d]/g, "")}` } : null,
-    lead.company ? { label: "Company", value: lead.company, href: null } : null,
+    lead.email ? { label: say("Courriel · Email"), value: lead.email, href: `mailto:${lead.email}` } : null,
+    lead.phone ? { label: say("Téléphone · Phone"), value: lead.phone, href: `tel:${lead.phone.replace(/[^+\d]/g, "")}` } : null,
+    lead.company ? { label: say("Entreprise · Company"), value: lead.company, href: null } : null,
   ].filter((item): item is { label: string; value: string; href: string | null } => item !== null);
 
   return (
     <div className="space-y-5">
       <Link href="/dashboard/leads/inbox" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900">
-        <ArrowLeft size={14} /> Lead inbox
+        <ArrowLeft size={14} /> {say("Boîte des prospects · Lead inbox")}
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{lead.name ?? "Unnamed lead"}</h1>
+          <h1 className="text-xl font-semibold text-slate-900">{lead.name ?? say("Prospect sans nom · Unnamed lead")}</h1>
           <p className="text-sm text-slate-500">
-            {lead.website?.kind ? `${KIND_LABELS[lead.website.kind] ?? lead.website.kind} · ` : ""}
-            {lead.sourceName ?? "No source"} · {when(lead.createdAt)}
+            {lead.website?.kind ? `${say(KIND_LABELS[lead.website.kind] ?? lead.website.kind)} · ` : ""}
+            {lead.sourceName ?? say("Aucune source · No source")} · {when(lead.createdAt, lang)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={leadToneForStatus(lead.status)}>{LEAD_STATUS_LABELS[lead.status] ?? lead.status}</Badge>
-          <Badge tone={leadToneForStatus(lead.priority)}>{LEAD_PRIORITY_LABELS[lead.priority] ?? lead.priority}</Badge>
+          <Badge tone={leadToneForStatus(lead.status)}>{say(leadStatusPair(lead.status))}</Badge>
+          <Badge tone={leadToneForStatus(lead.priority)}>{say(leadPriorityPair(lead.priority))}</Badge>
           {lead.valueCents !== null ? <Badge tone="neutral">{money(lead.valueCents, lead.currency)}</Badge> : null}
-          {lead.followUpOn ? <Badge tone="neutral">Follow up {lead.followUpOn}</Badge> : null}
+          {lead.followUpOn ? <Badge tone="neutral">{say("Relancer le · Follow up")} {lead.followUpOn}</Badge> : null}
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>
-            <CardHeader title="Request" />
+            <CardHeader title={say("Demande · Request")} />
             <CardBody>
               {lead.message ? (
                 <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">{lead.message}</p>
@@ -130,7 +137,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
           {canEdit ? (
             <Card>
-              <CardHeader title="Update" subtitle="Changes are recorded in the history below." />
+              <CardHeader title={say("Mise à jour · Update")} subtitle={say("Les changements sont notés dans l’historique ci-dessous. · Changes are recorded in the history below.")} />
               <CardBody>
                 <LeadActionsForm
                   leadId={lead.id}
@@ -143,7 +150,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           ) : null}
 
           <Card>
-            <CardHeader title="History" />
+            <CardHeader title={say("Historique · History")} />
             <CardBody>
               {lead.activities.length ? (
                 <ol className="space-y-3">
@@ -151,7 +158,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                     <li key={item.id} className="border-l-2 border-slate-200 pl-3">
                       <p className="text-sm font-medium text-slate-800">{item.title}</p>
                       {item.note ? <p className="whitespace-pre-wrap break-words text-sm text-slate-600">{item.note}</p> : null}
-                      <p className="text-xs text-slate-400">{when(item.createdAt)}</p>
+                      <p className="text-xs text-slate-400">{when(item.createdAt, lang)}</p>
                     </li>
                   ))}
                 </ol>
@@ -193,7 +200,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           ) : null}
 
           <Card>
-            <CardHeader title="Contact" />
+            <CardHeader title={say("Coordonnées · Contact")} />
             <CardBody className="space-y-2 text-sm">
               {contact.length ? (
                 contact.map((item) => (
@@ -211,7 +218,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
               )}
               {lead.website?.sourcePage ? (
                 <p className="pt-1 text-xs text-slate-400">
-                  Sent from {lead.website.sourcePage}
+                  {say("Envoyé depuis · Sent from")} {lead.website.sourcePage}
                   {lead.website.language ? ` · ${lead.website.language.toUpperCase()}` : ""}
                 </p>
               ) : null}
@@ -219,8 +226,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           </Card>
 
           <Card>
-            <CardHeader title={`Attachments (${lead.attachments.length})`} />
+            <CardHeader title={say(`Pièces jointes (${lead.attachments.length}) · Attachments (${lead.attachments.length})`)} />
             <CardBody className="space-y-2">
+              {canUpload ? <LeadAttachmentUpload leadId={lead.id} /> : null}
               {lead.attachments.length ? (
                 lead.attachments.map((file) =>
                   file.status === "quarantined" ? (
@@ -252,7 +260,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
               )}
               {lead.attachments.length ? (
                 <p className="text-[11px] text-slate-400">
-                  Files come from the public website. Open them with care; links expire after one minute.
+                  {say("Ouvrez les fichiers avec prudence. Les liens expirent après une minute. · Open files with care. Links expire after one minute.")}
                 </p>
               ) : null}
             </CardBody>

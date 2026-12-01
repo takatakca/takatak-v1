@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -73,6 +74,7 @@ export function HostingAccountsOverview({
   domains: DomainSummary[];
   sourceLabel: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -148,8 +150,8 @@ export function HostingAccountsOverview({
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-5">
         <section className="grid grid-cols-2 gap-3 xl:grid-cols-3 2xl:grid-cols-6">
-          <Kpi icon={Server} iconClass="bg-blue-100 text-blue-600" label="Total Hosting Accounts" value={String(services.length)} />
-          <Kpi icon={Globe} iconClass="bg-blue-100 text-blue-600" label="Active Websites" value={String(activeWebsites)} />
+          <Kpi icon={Server} iconClass="bg-blue-100 text-blue-600" label={w("Total Hosting Accounts")} value={String(services.length)} />
+          <Kpi icon={Globe} iconClass="bg-blue-100 text-blue-600" label={w("Active Websites")} value={String(activeWebsites)} />
           <article className="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
             <p className="text-sm text-slate-500">{fr ? "Utilisation du disque" : "Disk Usage"}</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">
@@ -184,7 +186,7 @@ export function HostingAccountsOverview({
               />
             </div>
           </article>
-          <Kpi icon={Activity} iconClass="bg-emerald-100 text-emerald-600" label="Avg. Uptime" value="—" hint="Not connected" />
+          <Kpi icon={Activity} iconClass="bg-emerald-100 text-emerald-600" label={w("Avg. Uptime")} value="—" hint={w("Not connected")} />
           <article className="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
             <div className="flex items-start justify-between">
               <p className="text-sm text-slate-500">{fr ? "Demandes au soutien" : "Support Tickets"}</p>
@@ -228,16 +230,16 @@ export function HostingAccountsOverview({
               </p>
             )}
             <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-500">
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-blue-500" /> CPU Usage (%)</span>
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Memory Usage (%)</span>
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-violet-500" /> Disk I/O</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-blue-500" />{" "}{w("CPU Usage (%)")}</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />{" "}{w("Memory Usage (%)")}</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-violet-500" />{" "}{w("Disk I/O")}</span>
             </div>
           </article>
           <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
             <h3 className="text-sm font-semibold text-slate-900">{fr ? "Utilisation des ressources" : "Resource Usage"}</h3>
             <div className="mt-4 flex items-center gap-4">
               <DonutChart
-                caption="Total Used"
+                caption={w("Total Used")}
                 totalLabel={hasTelemetry ? `${diskPct ?? cpu ?? memory ?? 0}%` : "—"}
                 slices={
                   hasTelemetry
@@ -258,7 +260,7 @@ export function HostingAccountsOverview({
               </ul>
             </div>
             <Link href="/dashboard/web-hosting/environments" className="mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-blue-600">
-              View Full Resource Usage <ChevronRight className="h-4 w-4" />
+              {w("View Full Resource Usage")}{" "}<ChevronRight className="h-4 w-4" />
             </Link>
           </article>
         </section>
@@ -273,7 +275,7 @@ export function HostingAccountsOverview({
                   setSearch(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Search hosting accounts..."
+                placeholder={w("Search hosting accounts...")}
                 className="h-9 w-56 rounded-lg border border-slate-200 px-3 text-sm"
               />
               <select
@@ -315,7 +317,7 @@ export function HostingAccountsOverview({
                   <th className="px-3 py-3 font-medium">{fr ? "Bande passante" : "Bandwidth"}</th>
                   <th className="px-3 py-3 font-medium">{fr ? "Statut" : "Status"}</th>
                   <th className="px-3 py-3 font-medium">{fr ? "Date de renouvellement" : "Renewal Date"}</th>
-                  <th className="px-3 py-3 font-medium">Actions</th>
+                  <th className="px-3 py-3 font-medium">{w("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -339,7 +341,7 @@ export function HostingAccountsOverview({
                           <div>
                             <p className="font-medium text-slate-800">{service.brandName ?? service.planName}</p>
                             <p className="text-xs text-slate-400">
-                              {service.primaryDomain ?? "No domain"}
+                              {service.primaryDomain ?? w("No domain")}
                               {accountIp ? ` · ${accountIp}` : ""}
                             </p>
                           </div>
@@ -360,14 +362,14 @@ export function HostingAccountsOverview({
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-1 text-slate-400">
-                          <span title="cPanel is not connected" className="-m-1 rounded-md p-2 text-orange-400">
+                          <span title={w("cPanel is not connected")} className="-m-1 rounded-md p-2 text-orange-400">
                             <Monitor className="h-4 w-4" />
                           </span>
                           <Link
                             href="/dashboard/web-hosting/environments"
                             onClick={(event) => event.stopPropagation()}
                             className="-m-1 rounded-md p-2 hover:bg-white hover:text-slate-700"
-                            aria-label="Open environments"
+                            aria-label={w("Open environments")}
                           >
                             <Settings className="h-4 w-4" />
                           </Link>
@@ -381,7 +383,7 @@ export function HostingAccountsOverview({
           </div>
           <div className="flex items-center justify-between px-5 py-3 text-sm text-slate-500">
             <p>
-              Showing {(safePage - 1) * pageSize + (filtered.length ? 1 : 0)} to {Math.min(filtered.length, safePage * pageSize)} of {filtered.length} accounts
+              {w(`Comptes ${(safePage - 1) * pageSize + (filtered.length ? 1 : 0)} à ${Math.min(filtered.length, safePage * pageSize)} sur ${filtered.length} · Showing ${(safePage - 1) * pageSize + (filtered.length ? 1 : 0)} to ${Math.min(filtered.length, safePage * pageSize)} of ${filtered.length} accounts`)}
             </p>
             <div className="flex gap-1">
               {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
@@ -418,12 +420,12 @@ export function HostingAccountsOverview({
                 </span>
                 <div>
                   <p className="font-semibold text-slate-900">{selected.brandName ?? selected.planName}</p>
-                  <p className="text-xs text-slate-400">{catalogName(selected.planName)} Plan</p>
+                  <p className="text-xs text-slate-400">{catalogName(selected.planName)}{" "}{w("Plan")}</p>
                 </div>
               </div>
               <dl className="mt-4 space-y-3 text-sm">
                 <Detail
-                  label="Primary Domain"
+                  label={w("Primary Domain")}
                   value={
                     selected.primaryDomain ? (
                       <a href={`https://${selected.primaryDomain}`} className="inline-flex min-h-10 items-center gap-1 text-blue-600" target="_blank" rel="noreferrer">
@@ -435,7 +437,7 @@ export function HostingAccountsOverview({
                   }
                 />
                 <Detail
-                  label="IP Address"
+                  label={w("IP Address")}
                   value={
                     ip ? (
                       <span className="inline-flex items-center gap-1">
@@ -446,10 +448,10 @@ export function HostingAccountsOverview({
                     )
                   }
                 />
-                <Detail label="Data Center" value={dataCenter ?? "Not tracked"} />
-                <Detail label="Account Created" value={formatDateLabel(selected.createdAt)} />
+                <Detail label={w("Data Center")} value={dataCenter ?? "Not tracked"} />
+                <Detail label={w("Account Created")} value={formatDateLabel(selected.createdAt)} />
                 <Detail
-                  label="Renewal Date"
+                  label={w("Renewal Date")}
                   value={
                     selected.renewalDate
                       ? `${formatDateLabel(selected.renewalDate)}${renewalHint ? ` (${renewalHint})` : ""}`
@@ -457,7 +459,7 @@ export function HostingAccountsOverview({
                   }
                 />
                 <Detail
-                  label="Auto Renewal"
+                  label={w("Auto Renewal")}
                   value={
                     autoRenewTracked ? (
                       <span className={autoRenew ? "text-emerald-600" : "text-slate-500"}>{autoRenew ? "Enabled" : "Off"}</span>
@@ -478,7 +480,7 @@ export function HostingAccountsOverview({
                   href="/dashboard/web-hosting/hosting"
                   className="rounded-lg bg-blue-600 py-2 text-center text-sm font-medium text-white hover:bg-blue-700"
                 >
-                  Changer de forfait · Upgrade plan
+                  {w("Changer de forfait · Upgrade plan")}
                 </Link>
               </div>
               <Link
@@ -496,12 +498,12 @@ export function HostingAccountsOverview({
           <h3 className="text-sm font-semibold text-slate-900">{fr ? "Actions rapides" : "Quick Actions"}</h3>
           <ul className="mt-2">
             {[
-              { label: "Domain Provider Portal", href: "/dashboard/web-hosting/domain-portal", icon: Monitor },
-              { label: "File Manager", href: null, icon: HardDrive },
-              { label: "Backup Manager", href: "/dashboard/web-hosting/backups", icon: Database },
-              { label: "Email Accounts", href: "/dashboard/hosting/email", icon: Mail },
-              { label: "SSL Certificates", href: "/dashboard/web-hosting/ssl", icon: Globe },
-              { label: "DNS Management", href: "/dashboard/web-hosting/dns", icon: Workflow },
+              { label: w("Domain Provider Portal"), href: "/dashboard/web-hosting/domain-portal", icon: Monitor },
+              { label: w("File Manager"), href: null, icon: HardDrive },
+              { label: w("Backup Manager"), href: "/dashboard/web-hosting/backups", icon: Database },
+              { label: w("Email Accounts"), href: "/dashboard/hosting/email", icon: Mail },
+              { label: w("SSL Certificates"), href: "/dashboard/web-hosting/ssl", icon: Globe },
+              { label: w("DNS Management"), href: "/dashboard/web-hosting/dns", icon: Workflow },
             ].map((action) => {
               const Icon = action.icon;
               if (!action.href) {

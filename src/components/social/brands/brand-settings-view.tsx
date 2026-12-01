@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   Check,
   ChevronDown,
@@ -170,6 +171,7 @@ export function BrandSettingsView({
   canManageBrands: boolean;
   canManageSocial: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const pathname = usePathname();
@@ -286,7 +288,7 @@ export function BrandSettingsView({
               {brands.length === 0 ? "0" : activeIndex + 1} of {brands.length}
             </span>
             <span
-              title="Each brand keeps its own connected accounts, image, and engagement settings."
+              title={w("Each brand keeps its own connected accounts, image, and engagement settings.")}
               className="text-slate-400"
             >
               <CircleHelp className="h-3.5 w-3.5" />
@@ -299,7 +301,7 @@ export function BrandSettingsView({
               onClick={() => setAddOpen(true)}
               className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#f7fadf] px-4 text-sm font-medium text-[#1d1d1f] transition hover:bg-[#f1f5d0]"
             >
-              + Add brand
+              {w("+ Add brand")}
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#dfff32] text-[#1d1d1f]">
                 <Gem className="h-2.5 w-2.5" />
               </span>
@@ -311,7 +313,7 @@ export function BrandSettingsView({
           <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
             {fr ? "Aucune marque dans cet espace pour l’instant." : "No brands in this workspace yet."}
             {canManageBrands
-              ? " Add a brand to configure its name, image, and connections."
+              ? w(" Add a brand to configure its name, image, and connections.")
               : ""}
           </p>
         ) : viewAsTable ? (
@@ -336,7 +338,7 @@ export function BrandSettingsView({
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-medium text-slate-900">
-                  {activeBrand?.displayLabel ?? "Select a brand"}
+                  {activeBrand?.displayLabel ?? w("Select a brand")}
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-1">
                   {(activeBrand?.connectedPlatforms ?? []).map((platform) => (
@@ -407,7 +409,7 @@ export function BrandSettingsView({
             onClick={() => setViewAsTable((current) => !current)}
             className="mt-3 text-[13px] font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
           >
-            {viewAsTable ? "View as cards" : "View as table"}
+            {viewAsTable ? w("View as cards") : w("View as table")}
           </button>
         ) : null}
       </section>
@@ -438,7 +440,7 @@ export function BrandSettingsView({
       />
 
       <div className="mt-6 flex items-end justify-between border-b border-slate-300">
-        <nav className="-mb-px flex gap-7" aria-label="Brand configuration">
+        <nav className="-mb-px flex gap-7" aria-label={w("Brand configuration")}>
           {(
             [
               ["settings", "Brand settings"],
@@ -465,7 +467,7 @@ export function BrandSettingsView({
 
         <button
           type="button"
-          aria-label="Copy page link"
+          aria-label={w("Copy page link")}
           onClick={() => {
             void navigator.clipboard?.writeText(window.location.href);
           }}
@@ -589,6 +591,7 @@ function SettingsForm({
   images: BrandSettingsAccountImage[];
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const [brandName, setBrandName] = useState(name);
@@ -716,7 +719,7 @@ function SettingsForm({
 
           <section>
             <h2 className="text-lg font-semibold text-[#1d1d1f]">
-              Engagement
+              {w("Engagement")}
             </h2>
             <p className="mt-1 max-w-xl text-sm leading-6 text-slate-500">
               {fr ? "Vous pouvez choisir le ratio du calcul de l’engagement, pour voir combien d’interactions votre publication reçoit par 100 ou par 1000 comptes atteints." : "You can configure which ratio to use when calculating the engagement metric. This way you will be able to see how many interactions your publication has received, every 100 or 1000 accounts reached."}
@@ -724,7 +727,7 @@ function SettingsForm({
 
             <div ref={ratioRef} className="relative mt-4 max-w-md">
               <p className="text-[13px] font-medium text-slate-700">
-                Select how to display the engagement rate *
+                {w("Select how to display the engagement rate *")}
               </p>
               <button
                 type="button"
@@ -737,7 +740,7 @@ function SettingsForm({
                     : "border-slate-300"
                 }`}
               >
-                Ratio x {ratio}
+                {w("Ratio x")}{" "}{ratio}
                 <ChevronDown className="h-4 w-4 text-slate-400" />
               </button>
               {ratioOpen ? (
@@ -752,7 +755,7 @@ function SettingsForm({
                       }}
                       className="flex w-full items-center justify-between px-3 py-2.5 text-sm text-slate-800 hover:bg-slate-50"
                     >
-                      Ratio x {value}
+                      {w("Ratio x")}{" "}{value}
                       {ratio === value ? (
                         <Check className="h-4 w-4 text-slate-700" />
                       ) : (
@@ -792,9 +795,9 @@ function SettingsForm({
         </div>
 
         <section>
-          <h2 className="text-lg font-semibold text-[#1d1d1f]">Image</h2>
+          <h2 className="text-lg font-semibold text-[#1d1d1f]">{w("Image")}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Choose an image from your connected accounts:
+            {w("Choose an image from your connected accounts:")}
           </p>
           {images.length === 0 ? (
             <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-sm text-slate-500">

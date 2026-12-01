@@ -1,3 +1,6 @@
+"use client";
+
+import { useWord } from "@/components/dashboard/use-word";
 import { DataTable, type Column } from "@/components/saas/data-table";
 import { Badge } from "@/components/ui/badge";
 import { DNS_RECORD_STATUS_LABELS, WEB_SOURCE_LABELS, webToneForStatus } from "@/lib/web-hosting/status";
@@ -14,5 +17,6 @@ const columns: Column<DnsRecordSummary>[] = [
 ];
 
 export function DnsRecordList({ records }: { records: DnsRecordSummary[] }) {
-  return <DataTable columns={columns} rows={records} rowKey={(r) => r.id} caption="DNS records (internal tracking)" />;
+  const w = useWord();
+  return <DataTable columns={columns} rows={records} rowKey={(r) => r.id} caption={w("DNS records (internal tracking)")} />;
 }

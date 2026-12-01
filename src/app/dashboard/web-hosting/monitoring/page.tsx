@@ -11,7 +11,7 @@ import { MonitoringBillingButton } from "@/components/monitoring/billing-button"
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Website monitoring — TAKATAK" };
+export const metadata = { title: "Surveillance des sites · Website monitoring — TAKATAK" };
 const states = { up: "Online", down: "Outage confirmed", unknown: "Confirming status", stale: "Check overdue", awaiting_check: "Awaiting first check" };
 
 export default async function MonitoringPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {

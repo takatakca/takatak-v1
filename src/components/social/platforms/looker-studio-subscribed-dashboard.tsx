@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CalendarDays,
   Check,
@@ -246,6 +247,7 @@ function EmptySearch() {
 }
 
 function ReportList({ title }: { title: string }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [query, setQuery] = useState("");
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -274,7 +276,7 @@ function ReportList({ title }: { title: string }) {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
+            placeholder={w("Search")}
             aria-label={`Search ${title}`}
             className="h-10 w-full rounded-[8px] border border-[#E3E6EA] bg-white pl-9 pr-3 text-[14px] text-[#30343A] outline-none"
           />
@@ -333,6 +335,7 @@ export function LookerStudioSubscribedDashboard({
   connectedLabel: string | null;
   owner: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [rangeDays, setRangeDays] = useState<number>(30);
   const [compareEnabled, setCompareEnabled] = useState(false);
@@ -422,7 +425,7 @@ export function LookerStudioSubscribedDashboard({
   return (
     <div className="space-y-4 bg-white pb-10 text-[#20242A]">
       <div className="flex flex-col gap-4 bg-white pb-1 lg:flex-row lg:items-end lg:justify-between">
-        <div role="tablist" aria-label="Looker Studio analytics" className="flex items-end gap-6">
+        <div role="tablist" aria-label={w("Looker Studio analytics")} className="flex items-end gap-6">
           {(
             [
               ["overview", "OVERVIEW"],
@@ -462,14 +465,14 @@ export function LookerStudioSubscribedDashboard({
                 <Check className="h-2.5 w-2.5" strokeWidth={3} />
               </span>
               <select
-                aria-label="Looker Studio date range"
+                aria-label={w("Looker Studio date range")}
                 value={rangeDays}
                 onChange={(event) => setRangeDays(Number(event.target.value))}
                 className="absolute inset-0 cursor-pointer opacity-0"
               >
                 {RANGES.map((days) => (
                   <option key={days} value={days}>
-                    {days === 365 ? "Last 12 months" : `Last ${days} days`}
+                    {days === 365 ? w("Last 12 months") : `Last ${days} days`}
                   </option>
                 ))}
               </select>
@@ -489,7 +492,7 @@ export function LookerStudioSubscribedDashboard({
               <GitCompareArrows className="h-4 w-4 text-[#98A2AB]" />
               {compareEnabled
                 ? `${periodLabel(previous.start)} - ${periodLabel(previous.end)}`
-                : "Create comparison view"}
+                : w("Create comparison view")}
               <ChevronDown className="h-3.5 w-3.5 text-[#98A2AB]" />
             </button>
           </div>
@@ -503,7 +506,7 @@ export function LookerStudioSubscribedDashboard({
         </div>
 
         <ChartBlock
-          title="Activity"
+          title={w("Activity")}
           seriesLabel={growth.label}
           seriesColor={growth.color}
           points={growth.points}
@@ -538,7 +541,7 @@ export function LookerStudioSubscribedDashboard({
         />
 
         <ChartBlock
-          title="Balance"
+          title={w("Balance")}
           seriesLabel="Views"
           seriesColor={COLORS.balance}
           points={views.points}
@@ -555,9 +558,9 @@ export function LookerStudioSubscribedDashboard({
       </section>
 
       <section id="looker-audience" className="scroll-mt-[84px] space-y-4 pt-4">
-        <h2 className="text-[20px] font-medium text-[#20242A]">Audience</h2>
+        <h2 className="text-[20px] font-medium text-[#20242A]">{w("Audience")}</h2>
         <ChartBlock
-          title="Visitors"
+          title={w("Visitors")}
           seriesLabel={audience.label}
           seriesColor={audience.color}
           points={audience.points}
@@ -613,7 +616,7 @@ export function LookerStudioSubscribedDashboard({
                 className="inline-flex items-center gap-1.5 text-[13px] text-[#8B939C]"
               >
                 <Table2 className="h-3.5 w-3.5" />
-                {distributionTable ? "View legend" : "View table"}
+                {distributionTable ? w("View legend") : w("View table")}
               </button>
             </div>
             {distributionTable ? (
@@ -657,7 +660,7 @@ export function LookerStudioSubscribedDashboard({
             <table className="w-full text-[13px] text-[#30343A]">
               <thead>
                 <tr className="bg-[#F7F8F9] text-[#8B939C]">
-                  <th className="px-6 py-2.5 text-center font-medium">Date</th>
+                  <th className="px-6 py-2.5 text-center font-medium">{w("Date")}</th>
                   <th className="px-6 py-2.5 text-center font-medium">{fr ? "Visiteur" : "Visitor"}</th>
                 </tr>
               </thead>
@@ -671,9 +674,9 @@ export function LookerStudioSubscribedDashboard({
             </table>
             <div className="mt-auto flex items-center justify-end gap-3 px-4 py-3 text-[13px] text-[#505761]">
               <label className="inline-flex items-center gap-2">
-                Items per page:
+                {w("Items per page:")}
                 <select
-                  aria-label="Visitors per page"
+                  aria-label={w("Visitors per page")}
                   value={pageSize}
                   onChange={(event) => setPageSize(Number(event.target.value))}
                   className="h-8 rounded-[6px] border border-[#E3E6EA] bg-white px-2"
@@ -685,7 +688,7 @@ export function LookerStudioSubscribedDashboard({
                   ))}
                 </select>
               </label>
-              <span>0-0 of 0</span>
+              <span>{w("0-0 of 0")}</span>
               <div className="flex items-center gap-1">
                 {(
                   [
@@ -714,7 +717,7 @@ export function LookerStudioSubscribedDashboard({
       <section id="looker-reports" className="scroll-mt-[84px] space-y-4 pt-4">
         <h2 className="text-[20px] font-medium text-[#20242A]">{fr ? "Rapports" : "Reports"}</h2>
         <ChartBlock
-          title="Summary"
+          title={w("Summary")}
           seriesLabel={reportSeries.label}
           seriesColor={reportSeries.color}
           points={reportSeries.points}
@@ -746,8 +749,8 @@ export function LookerStudioSubscribedDashboard({
             </>
           }
         />
-        <ReportList title="List of pages" />
-        <ReportList title="List of reports" />
+        <ReportList title={w("List of pages")} />
+        <ReportList title={w("List of reports")} />
       </section>
     </div>
   );

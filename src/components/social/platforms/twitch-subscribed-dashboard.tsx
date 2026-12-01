@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   CalendarDays,
   Check,
@@ -320,6 +321,7 @@ function MediaList({
   confirmed: boolean;
   fileName: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [query, setQuery] = useState("");
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -369,7 +371,7 @@ function MediaList({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
+            placeholder={w("Search")}
             aria-label={`Search ${title}`}
             className="h-10 w-full rounded-[8px] border border-[#E3E6EA] bg-white pl-9 pr-3 text-[14px] text-[#30343A] outline-none"
           />
@@ -429,7 +431,7 @@ function MediaList({
             <thead>
               <tr className="border-b border-[#EEF0F2] text-[#8B939C]">
                 <th className="py-2 pr-4 font-medium">{fr ? "Titre" : "Title"}</th>
-                {showDate ? <th className="py-2 pr-4 font-medium">Date</th> : null}
+                {showDate ? <th className="py-2 pr-4 font-medium">{w("Date")}</th> : null}
                 {showViews ? <th className="py-2 pr-4 font-medium">{fr ? "Vues" : "Views"}</th> : null}
                 {showDuration ? <th className="py-2 font-medium">{fr ? "Durée" : "Duration"}</th> : null}
               </tr>
@@ -472,6 +474,7 @@ export function TwitchSubscribedDashboard({
   connectedLabel: string | null;
   profileImageUrl: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [rangeDays, setRangeDays] = useState<number>(30);
@@ -636,7 +639,7 @@ export function TwitchSubscribedDashboard({
     responseMatches ? (analytics?.streamViews ?? null) : null,
   );
   const durationSeries = {
-    label: "Duration",
+    label: w("Duration"),
     color: "#7BC98A",
     points: (points.length
       ? points
@@ -797,7 +800,7 @@ export function TwitchSubscribedDashboard({
   return (
     <div className="space-y-4 bg-white text-[#20242A]">
       <div className="flex flex-col gap-4 bg-white pb-1 lg:flex-row lg:items-end lg:justify-between">
-        <div role="tablist" aria-label="Twitch analytics" className="flex items-end gap-6">
+        <div role="tablist" aria-label={w("Twitch analytics")} className="flex items-end gap-6">
           {(
             [
               ["community", "COMMUNITY", true],
@@ -849,14 +852,14 @@ export function TwitchSubscribedDashboard({
                 <Check className="h-2.5 w-2.5" strokeWidth={3} />
               </span>
               <select
-                aria-label="Twitch date range"
+                aria-label={w("Twitch date range")}
                 value={rangeDays}
                 onChange={(event) => setRangeDays(Number(event.target.value))}
                 className="absolute inset-0 cursor-pointer opacity-0"
               >
                 {RANGES.map((days) => (
                   <option key={days} value={days}>
-                    {days === 365 ? "Last 12 months" : `Last ${days} days`}
+                    {days === 365 ? w("Last 12 months") : `Last ${days} days`}
                   </option>
                 ))}
               </select>
@@ -876,7 +879,7 @@ export function TwitchSubscribedDashboard({
               <GitCompareArrows className="h-4 w-4 text-[#98A2AB]" />
               {compareEnabled
                 ? `${periodLabel(previous.start)} - ${periodLabel(previous.end)}`
-                : "Create comparison view"}
+                : w("Create comparison view")}
               <ChevronDown className="h-3.5 w-3.5 text-[#98A2AB]" />
             </button>
           </div>
@@ -892,7 +895,7 @@ export function TwitchSubscribedDashboard({
             disabled={!canManage || !activeBrandId || reconnecting}
             className="inline-flex h-10 shrink-0 items-center justify-center rounded-[9px] bg-[#9146FF] px-4 text-sm font-semibold text-white disabled:opacity-60"
           >
-            {reconnecting ? "Opening Twitch…" : "Reconnect Twitch"}
+            {reconnecting ? w("Opening Twitch…") : w("Reconnect Twitch")}
           </button>
         </div>
       ) : null}
@@ -932,7 +935,7 @@ export function TwitchSubscribedDashboard({
         </div>
 
         <ChartBlock
-          title="Growth"
+          title={w("Growth")}
           seriesLabel={growthSeries.label}
           seriesColor={growthSeries.color}
           points={growthSeries.points}
@@ -968,7 +971,7 @@ export function TwitchSubscribedDashboard({
         />
 
         <ChartBlock
-          title="Balance of Followers"
+          title={w("Balance of Followers")}
           seriesLabel={balanceSeries.label}
           seriesColor={balanceSeries.color}
           points={balanceSeries.points}
@@ -989,7 +992,7 @@ export function TwitchSubscribedDashboard({
         <h2 className="text-[20px] font-medium text-[#20242A]">{fr ? "Abonnements" : "Subscriptions"}</h2>
 
         <ChartBlock
-          title="Subscribers"
+          title={w("Subscribers")}
           seriesLabel={subscriptionSeries.label}
           seriesColor={subscriptionSeries.color}
           points={subscriptionSeries.points}
@@ -1053,7 +1056,7 @@ export function TwitchSubscribedDashboard({
                 className="inline-flex items-center gap-1.5 text-[13px] text-[#8B939C]"
               >
                 <Table2 className="h-3.5 w-3.5" />
-                {distributionTable ? "View legend" : "View table"}
+                {distributionTable ? w("View legend") : w("View table")}
               </button>
             </div>
             {distributionTable ? (
@@ -1111,7 +1114,7 @@ export function TwitchSubscribedDashboard({
             <table className="w-full text-[13px] text-[#30343A]">
               <thead>
                 <tr className="bg-[#F7F8F9] text-[#8B939C]">
-                  <th className="px-6 py-2.5 text-center font-medium">Date</th>
+                  <th className="px-6 py-2.5 text-center font-medium">{w("Date")}</th>
                   <th className="px-6 py-2.5 text-center font-medium">{fr ? "Abonnement" : "Subscription"}</th>
                 </tr>
               </thead>
@@ -1136,9 +1139,9 @@ export function TwitchSubscribedDashboard({
             </table>
             <div className="mt-auto flex items-center justify-end gap-3 px-4 py-3 text-[13px] text-[#505761]">
               <label className="inline-flex items-center gap-2">
-                Items per page:
+                {w("Items per page:")}
                 <select
-                  aria-label="Subscribers per page"
+                  aria-label={w("Subscribers per page")}
                   value={subscriberPageSize}
                   onChange={(event) => {
                     setSubscriberPageSize(Number(event.target.value));
@@ -1198,9 +1201,9 @@ export function TwitchSubscribedDashboard({
       </section>
 
       <section id="twitch-streams" className="scroll-mt-[84px] space-y-4 pt-4">
-        <h2 className="text-[20px] font-medium text-[#20242A]">Streams</h2>
+        <h2 className="text-[20px] font-medium text-[#20242A]">{w("Streams")}</h2>
         <ChartBlock
-          title="Summary"
+          title={w("Summary")}
           seriesLabel={streamSeries.label}
           seriesColor={streamSeries.color}
           points={streamSeries.points}
@@ -1239,13 +1242,13 @@ export function TwitchSubscribedDashboard({
           }
         />
         <MediaList
-          title="List of videos"
+          title={w("List of videos")}
           rows={responseMatches ? (analytics?.videoList ?? []) : []}
           confirmed={!responseMatches || analytics?.videosConfirmed !== false}
           fileName={`twitch-videos-${display.start}-to-${display.end}.csv`}
         />
         <MediaList
-          title="List of clips"
+          title={w("List of clips")}
           rows={responseMatches ? (analytics?.clipList ?? []) : []}
           confirmed={!responseMatches || analytics?.clipsConfirmed !== false}
           fileName={`twitch-clips-${display.start}-to-${display.end}.csv`}
