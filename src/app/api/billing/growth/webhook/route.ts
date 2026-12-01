@@ -1,7 +1,7 @@
 import type Stripe from "stripe";
 
 import { getAiCreditsStripe } from "@/lib/billing/ai-credits/stripe";
-import { applyGrowthStripeEvent, growthWebhookSecret } from "@/lib/billing/growth/stripe";
+import { applyGrowthStripeEvent, growthBillingRequiresLiveStripe, growthWebhookSecret } from "@/lib/billing/growth/stripe";
 import { jsonResponse } from "@/lib/security/api-response";
 
 export const runtime = "nodejs";
@@ -23,6 +23,9 @@ export async function POST(request: Request) {
     event = getAiCreditsStripe().webhooks.constructEvent(rawBody, signature, secret);
   } catch {
     return jsonResponse({ ok: false, message: "Invalid Stripe signature." }, 400);
+  }
+  if (growthBillingRequiresLiveStripe() && !event.livemode) {
+    return jsonResponse({ ok: true, handled: false, reason: "non_live_event" }, 200);
   }
   try {
     const outcome = await applyGrowthStripeEvent(event);
