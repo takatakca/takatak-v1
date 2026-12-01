@@ -1,4 +1,5 @@
 import { withPerm, type AuthUser } from '../auth';
+import { FoodHubDatabaseUnavailableError } from '../db';
 import { fail } from '../http';
 import type { Permission } from '../session';
 
@@ -9,6 +10,7 @@ export function withFinance<C = unknown>(perm: Permission, handler: (req: Reques
     try {
       return await handler(req, ctx, actor);
     } catch (e) {
+      if (e instanceof FoodHubDatabaseUnavailableError) throw e;
       return fail(e instanceof Error ? e.message : String(e), 400);
     }
   });
