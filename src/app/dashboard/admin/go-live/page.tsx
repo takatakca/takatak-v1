@@ -37,7 +37,9 @@ export default async function GoLivePage() {
   const items = goLiveChecklist(process.env, facts);
   const percent = goLivePercent(items);
   const done = items.filter((item) => item.status === "done").length;
-  const counted = items.filter((item) => item.status !== "manual").length;
+  const manual = items.filter((item) => item.status === "manual").length;
+  const counted = items.length - manual;
+  const open = counted - done;
   const ownerTodo = items.filter((item) => item.who === "owner" && (item.status === "todo" || item.status === "partial")).length;
   const teamTodo = items.filter((item) => item.who === "team" && (item.status === "todo" || item.status === "partial")).length;
 
@@ -62,16 +64,16 @@ export default async function GoLivePage() {
         <CardBody className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{fr ? "Prêt pour la production" : "Ready for production"}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{fr ? "Score des points mesurables" : "Score for measurable items"}</p>
               <p className="text-4xl font-bold tracking-tight text-slate-900">{percent} %</p>
             </div>
             <p className="text-sm text-slate-600">
               {fr
-                ? `${done} points faits sur ${counted} · ${ownerTodo} pour vous · ${teamTodo} pour l’équipe TAKATAK`
-                : `${done} of ${counted} items done · ${ownerTodo} for you · ${teamTodo} for the TAKATAK team`}
+                ? `${done} sur ${counted} points mesurés terminés · ${open} incomplets (${ownerTodo} pour vous, ${teamTodo} pour l’équipe) · ${manual} à vérifier hors score`
+                : `${done} of ${counted} measured items done · ${open} open (${ownerTodo} for you, ${teamTodo} for the team) · ${manual} manual checks outside the score`}
             </p>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={fr ? "Prêt pour la production" : "Ready for production"}>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={fr ? "Score des points mesurables" : "Score for measurable items"}>
             <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${percent}%` }} />
           </div>
           <p className="text-xs text-slate-500">
