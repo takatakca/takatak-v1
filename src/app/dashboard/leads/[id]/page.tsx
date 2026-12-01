@@ -13,6 +13,7 @@ import { getLeadOrderBilling, type LeadOrderBillingState } from "@/lib/billing/i
 import { getLeadDetail } from "@/lib/leads/lead-detail";
 import { leadPriorityPair, leadStatusPair, leadToneForStatus } from "@/lib/leads/status";
 import { getServerAccessContext } from "@/lib/security/access-context";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { getPlatformAdminAccess } from "@/lib/security/platform-admin-access";
 import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
@@ -68,7 +69,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const say = await accountSay();
   const lang = await getAccountLanguage();
   const { id } = await params;
-  const lead = await getLeadDetail(id);
+  const { access } = await getServerAccessContext();
+  const restriction = access.mode === "client_scoped" ? await loadBrandRestriction(access) : null;
+  const lead = await getLeadDetail(id, access, restriction);
   if (lead === null) notFound();
 
   if (lead === "unavailable") {
@@ -77,7 +80,6 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     );
   }
 
-  const { access } = await getServerAccessContext();
   const canEdit = access.mode === "client_scoped" && hasEffectivePermission(access, "edit_content");
   const config = readWebsiteLeadsConfig();
   const canUpload = canEdit && config.enabled && Boolean(config.uploads);
