@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState } from "react";
 import { AccountText } from "@/components/dashboard/account-text";
 import { ArrowDown, CheckCircle2, Loader2, Route, TriangleAlert, XCircle } from "lucide-react";
@@ -16,18 +17,19 @@ const ICON = {
 } as const;
 
 export function RedirectCheckForm() {
+  const w = useWord();
   const [state, action, pending] = useActionState(redirectCheckAction, initial);
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader
-          title="Suivre un lien · Follow a link"
-          subtitle={<AccountText text="Chaque étape, son code et la page finale, comme un navigateur. Utile après un déménagement de site · Each step, its code and the final page, like a browser. Useful after moving a site." />}
+          title={w("Suivre un lien · Follow a link")}
+          subtitle={<AccountText text={w("Chaque étape, son code et la page finale, comme un navigateur. Utile après un déménagement de site · Each step, its code and the final page, like a browser. Useful after moving a site.")} />}
         />
         <CardBody>
           <form action={action} className="flex flex-wrap items-end gap-3">
             <label className="min-w-[240px] flex-1 space-y-1 text-xs font-medium text-slate-600">
-              Adresse · Address
+              {w("Adresse · Address")}
               <input
                 name="url"
                 required
@@ -40,7 +42,7 @@ export function RedirectCheckForm() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Route className="h-3.5 w-3.5" />}
-              {pending ? "Suivi… · Following…" : "Suivre · Follow"}
+              {pending ? w("Suivi… · Following…") : w("Suivre · Follow")}
             </button>
           </form>
           {state.ok === false ? <p role="alert" className="mt-3 text-xs text-rose-700">{state.error}</p> : null}
@@ -49,7 +51,7 @@ export function RedirectCheckForm() {
 
       {state.ok ? (
         <Card>
-          <CardHeader title="Résultat · Result" subtitle={state.report.finalUrl ? `Page finale · Final page : ${state.report.finalUrl}` : undefined} />
+          <CardHeader title={w("Résultat · Result")} subtitle={state.report.finalUrl ? `Page finale · Final page : ${state.report.finalUrl}` : undefined} />
           <CardBody className="space-y-4">
             <ol className="space-y-1">
               {state.report.hops.map((hop, index) => (

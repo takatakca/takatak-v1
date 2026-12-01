@@ -18,6 +18,7 @@ import { LEAD_PRIORITY_FR, LEAD_PRIORITY_LABELS, LEAD_STATUS_FR, LEAD_STATUS_LAB
 import * as reportStatus from "../src/lib/reports/status";
 import * as listingStatus from "../src/lib/local-listings/status";
 import * as leadStatus from "../src/lib/leads/status";
+import * as webStatus from "../src/lib/web-hosting/status";
 import { inLanguage } from "../src/components/dashboard/module-placeholder";
 import { GROWTH_FR, growthFr } from "../src/lib/growth/growth-fr";
 import { GROWTH_MODULES } from "../src/lib/growth/modules";
@@ -347,7 +348,7 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   for (const key of Object.keys(LEAD_PRIORITY_LABELS)) assert.ok(LEAD_PRIORITY_FR[key], `French missing for the lead priority "${key}"`);
   assert.equal(leadStatusPair("won_internal"), "Gagné (interne) · Won (internal only)");
   // Every status/type label of these lists has its French (shown through <AccountWord>).
-  for (const mod of [reportStatus, listingStatus, leadStatus] as Array<Record<string, unknown>>) {
+  for (const mod of [reportStatus, listingStatus, leadStatus, webStatus] as Array<Record<string, unknown>>) {
     for (const [name, value] of Object.entries(mod)) {
       if (!name.endsWith("_LABELS") || /^LEAD_(STATUS|PRIORITY)_LABELS$/.test(name) || typeof value !== "object" || !value) continue;
       for (const label of Object.values(value as Record<string, string>)) {
@@ -367,6 +368,23 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   const rentauto = readFileSync(join(ROOT, "src/app/dashboard/rentauto/page.tsx"), "utf8");
   assert.match(rentauto, /const lang = await getAccountLanguage\(\);/);
   assert.doesNotMatch(rentauto, /\{(money|when|dateRange|sentenceStatus)\([^{}]*[^g]\)\}/, "Rentauto: every date, amount and status gets the account's language");
+}
+
+// Web hosting client screens: every fixed text given to w() is a pair or has its French.
+{
+  const FRENCH = /[àâçéèêëîïôûùüÿœæ’«»]|\b(le|la|les|des|du|une|et|pour|avec|vos|votre|aucun|aucune|pas|est|sont|dans|sur|aux|ici|cette|ces)\b/i;
+  const missing: string[] = [];
+  for (const path of files(join(ROOT, "src/components/web-hosting"))) {
+    for (const match of readFileSync(path, "utf8").matchAll(/\bw\(("(?:[^"\\]|\\.)*")\)/g)) {
+      const text = JSON.parse(match[1]) as string;
+      if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || FRENCH.test(text)) continue;
+      missing.push(`${relative(ROOT, path)}: ${text}`);
+    }
+  }
+  assert.deepEqual(missing, [], `French missing for:\n${missing.join("\n")}`);
+  assert.equal(dashboardWord("Actif · Active", "fr"), "Actif");
+  assert.equal(dashboardWord("Close", "fr"), "Fermer");
+  assert.equal(dashboardWord("Close", "en"), "Close");
 }
 
 console.log(

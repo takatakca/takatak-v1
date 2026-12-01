@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState } from "react";
 import { CheckCircle2, Loader2, ShieldCheck, TriangleAlert, XCircle } from "lucide-react";
 
@@ -17,18 +18,19 @@ const ICON = {
 const STATUS_TEXT = { pass: "Bon · Good", warn: "À améliorer · Improve", fail: "À corriger · Fix" } as const;
 
 export function SecurityCheckForm({ suggestions }: { suggestions: string[] }) {
+  const w = useWord();
   const [state, action, pending] = useActionState(securityCheckAction, initial);
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader
-          title="Vérifier un site · Check a website"
-          subtitle="HTTPS, redirection, certificat et en-têtes de sécurité, vus de l’extérieur comme un visiteur. Rien n’est modifié ni enregistré · Seen from the outside like a visitor. Nothing is changed or stored."
+          title={w("Vérifier un site · Check a website")}
+          subtitle={w("HTTPS, redirection, certificat et en-têtes de sécurité, vus de l’extérieur comme un visiteur. Rien n’est modifié ni enregistré · Seen from the outside like a visitor. Nothing is changed or stored.")}
         />
         <CardBody>
           <form action={action} className="flex flex-wrap items-end gap-3">
             <label className="min-w-[240px] flex-1 space-y-1 text-xs font-medium text-slate-600">
-              Adresse du site · Website address
+              {w("Adresse du site · Website address")}
               <input
                 name="url"
                 required
@@ -46,7 +48,7 @@ export function SecurityCheckForm({ suggestions }: { suggestions: string[] }) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
-              {pending ? "Vérification… · Checking…" : "Vérifier · Check"}
+              {pending ? w("Vérification… · Checking…") : w("Vérifier · Check")}
             </button>
           </form>
           {state.ok === false ? <p role="alert" className="mt-3 text-xs text-rose-700">{state.error}</p> : null}
@@ -57,7 +59,7 @@ export function SecurityCheckForm({ suggestions }: { suggestions: string[] }) {
         <Card>
           <CardHeader
             title={`${state.report.host} — ${state.report.score} / 100`}
-            subtitle="Pointage pondéré : HTTPS et certificat comptent le plus · Weighted score: HTTPS and the certificate count most."
+            subtitle={w("Pointage pondéré : HTTPS et certificat comptent le plus · Weighted score: HTTPS and the certificate count most.")}
           />
           <CardBody>
             <ul className="divide-y divide-slate-100">

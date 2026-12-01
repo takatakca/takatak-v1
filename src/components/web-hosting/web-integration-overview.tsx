@@ -1,3 +1,6 @@
+"use client";
+
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -32,6 +35,7 @@ export function WebIntegrationOverview({
   data: WebHostingOverviewData;
   certificates: SslCertificateSummary[];
 }) {
+  const w = useWord();
   const activeWebsites = data.hostingServices.filter(
     (service) => service.status === "active_internal" || service.status === "pending_setup",
   ).length;
@@ -52,43 +56,43 @@ export function WebIntegrationOverview({
 
   const kpis = [
     {
-      label: "Total Domains",
+      label: w("Total Domains"),
       value: formatCompactNumber(data.kpis.domains),
       icon: Globe,
       iconClass: "bg-violet-100 text-violet-600",
-      hint: data.kpis.domains ? undefined : "No domains tracked yet",
+      hint: data.kpis.domains ? undefined : w("No domains tracked yet"),
     },
     {
-      label: "Active Websites",
+      label: w("Active Websites"),
       value: formatCompactNumber(activeWebsites),
       icon: Server,
       iconClass: "bg-blue-100 text-blue-600",
-      hint: activeWebsites ? undefined : "No hosted websites yet",
+      hint: activeWebsites ? undefined : w("No hosted websites yet"),
     },
     {
-      label: "SSL Certificates",
+      label: w("SSL Certificates"),
       value: formatCompactNumber(certificates.length),
       icon: ShieldCheck,
       iconClass: "bg-emerald-100 text-emerald-600",
       hint: certificates.length
         ? validSsl === certificates.length
-          ? "All certificates are valid"
+          ? w("All certificates are valid")
           : `${validSsl} valid`
-        : "No certificates yet",
+        : w("No certificates yet"),
     },
     {
-      label: "Avg. Uptime",
+      label: w("Avg. Uptime"),
       value: "—",
       icon: ArrowUp,
       iconClass: "bg-orange-100 text-orange-500",
-      hint: "Uptime monitoring is not connected",
+      hint: w("Uptime monitoring is not connected"),
     },
     {
-      label: "Total Traffic",
+      label: w("Total Traffic"),
       value: "—",
       icon: ArrowDown,
       iconClass: "bg-sky-100 text-sky-600",
-      hint: "Website analytics is not connected",
+      hint: w("Website analytics is not connected"),
     },
   ];
 
@@ -96,9 +100,9 @@ export function WebIntegrationOverview({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Intégration Web et domaines · Web & Domain Integration</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{w("Intégration Web et domaines · Web & Domain Integration")}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Gérez vos sites, domaines, SSL et performance au même endroit. · Manage your websites, domains, SSL, and performance all in one place.
+            {w("Gérez vos sites, domaines, SSL et performance au même endroit. · Manage your websites, domains, SSL, and performance all in one place.")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -106,19 +110,19 @@ export function WebIntegrationOverview({
             href="/dashboard/web-hosting/domain-portal"
             className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
           >
-            Portail des fournisseurs de domaines · Domain Provider Portal
+            {w("Portail des fournisseurs de domaines · Domain Provider Portal")}
           </Link>
           <Link
             href="/checkout"
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            Ajouter un domaine · Add Domain
+            {w("Ajouter un domaine · Add Domain")}
           </Link>
           <Link
             href="/dashboard/support?demande=website-connect"
             className="rounded-lg bg-[#1f2125] px-4 py-2 text-sm font-medium text-white hover:bg-black"
           >
-            Brancher un site · Connect website
+            {w("Brancher un site · Connect website")}
           </Link>
         </div>
       </div>
@@ -143,38 +147,38 @@ export function WebIntegrationOverview({
 
       <section className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr_0.7fr]">
         <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-          <h3 className="text-sm font-semibold text-slate-900">Vue d’ensemble des domaines et sites · Domain & Website Overview</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{w("Vue d’ensemble des domaines et sites · Domain & Website Overview")}</h3>
           <p className="mt-8 text-sm text-slate-400">
-            Les graphiques de trafic et de pages vues apparaissent une fois les statistiques du site branchées. · Traffic and page-view charts appear when website analytics is connected.
+            {w("Les graphiques de trafic et de pages vues apparaissent une fois les statistiques du site branchées. · Traffic and page-view charts appear when website analytics is connected.")}
           </p>
         </article>
 
         <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-          <h3 className="text-sm font-semibold text-slate-900">Statut des domaines · Domains Status</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{w("Statut des domaines · Domains Status")}</h3>
           <div className="mt-4 flex items-center gap-4">
             <DonutChart slices={donutSlices} totalLabel={formatCompactNumber(data.domains.length || null)} />
             <ul className="space-y-2 text-sm">
               <li className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2 text-slate-600">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Active
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />{" "}{w("Active")}
                 </span>
                 <span className="text-slate-900">{statusCounts.active}</span>
               </li>
               <li className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2 text-slate-600">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Expiring soon
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />{" "}{w("Expiring soon")}
                 </span>
                 <span className="text-slate-900">{statusCounts.expiring}</span>
               </li>
               <li className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2 text-slate-600">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Expired
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />{" "}{w("Expired")}
                 </span>
                 <span className="text-slate-900">{statusCounts.expired}</span>
               </li>
               <li className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2 text-slate-600">
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" /> Not connected
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />{" "}{w("Not connected")}
                 </span>
                 <span className="text-slate-900">{statusCounts.not_connected}</span>
               </li>
@@ -184,18 +188,18 @@ export function WebIntegrationOverview({
             href="/dashboard/web-hosting/domains"
             className="mt-4 inline-flex rounded-lg bg-[#1f2125] px-3 py-2 text-sm font-medium text-white"
           >
-            Gérer les domaines · Manage Domains
+            {w("Gérer les domaines · Manage Domains")}
           </Link>
         </article>
 
         <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-          <h3 className="text-sm font-semibold text-slate-900">Actions rapides · Quick Actions</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{w("Actions rapides · Quick Actions")}</h3>
           <div className="mt-3 space-y-1">
             {[
-              { label: "Nouveau domaine · Add new domain", icon: Plus, href: "/domain" },
-              { label: "Brancher un site · Connect website", icon: Globe, href: "/dashboard/support?demande=website-connect" },
-              { label: "Certificat SSL · Install SSL", icon: Lock, href: "/dashboard/web-hosting/ssl" },
-              { label: "Transfert de domaine · Domain transfer", icon: Upload, href: "/transfert" },
+              { label: w("Nouveau domaine · Add new domain"), icon: Plus, href: "/domain" },
+              { label: w("Brancher un site · Connect website"), icon: Globe, href: "/dashboard/support?demande=website-connect" },
+              { label: w("Certificat SSL · Install SSL"), icon: Lock, href: "/dashboard/web-hosting/ssl" },
+              { label: w("Transfert de domaine · Domain transfer"), icon: Upload, href: "/transfert" },
             ].map((action) => {
               const Icon = action.icon;
               return (
@@ -216,17 +220,17 @@ export function WebIntegrationOverview({
       <section className="grid gap-4 xl:grid-cols-[1.7fr_0.8fr]">
         <article className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <h3 className="text-sm font-semibold text-slate-900">Tous les sites et domaines · All Websites & Domains</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{w("Tous les sites et domaines · All Websites & Domains")}</h3>
             <div className="flex items-center gap-2">
               {/* Search, filters and CSV export work on the full domain manager. */}
               <Link href="/dashboard/web-hosting/domains" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:border-blue-300">
-                <Search className="h-4 w-4" /> Rechercher · Search
+                <Search className="h-4 w-4" />{" "}{w("Rechercher · Search")}
               </Link>
               <Link href="/dashboard/web-hosting/domains" className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:border-blue-300">
-                <Filter className="h-4 w-4" /> Filtres · Filters
+                <Filter className="h-4 w-4" />{" "}{w("Filtres · Filters")}
               </Link>
               <Link href="/dashboard/web-hosting/domains" className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:border-blue-300">
-                <Download className="h-4 w-4" /> Exporter · Export
+                <Download className="h-4 w-4" />{" "}{w("Exporter · Export")}
               </Link>
             </div>
           </div>
@@ -235,11 +239,11 @@ export function WebIntegrationOverview({
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead className="text-xs text-slate-400">
                   <tr>
-                    <th className="px-5 pb-2 font-medium">Domaine / site · Domain / Website</th>
-                    <th className="px-3 pb-2 font-medium">Statut · Status</th>
+                    <th className="px-5 pb-2 font-medium">{w("Domaine / site · Domain / Website")}</th>
+                    <th className="px-3 pb-2 font-medium">{w("Statut · Status")}</th>
                     <th className="px-3 pb-2 font-medium">SSL</th>
-                    <th className="px-3 pb-2 font-medium">Hébergement · Hosting</th>
-                    <th className="px-3 pb-2 font-medium">Expiration · Expiry</th>
+                    <th className="px-3 pb-2 font-medium">{w("Hébergement · Hosting")}</th>
+                    <th className="px-3 pb-2 font-medium">{w("Expiration · Expiry")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -253,7 +257,7 @@ export function WebIntegrationOverview({
                       <tr key={domain.id} className="border-t border-slate-100">
                         <td className="px-5 py-3">
                           <p className="font-medium text-slate-800">{domain.domainName}</p>
-                          <p className="text-xs text-slate-400">{domain.brandName ?? "Unassigned brand"}</p>
+                          <p className="text-xs text-slate-400">{domain.brandName ?? w("Unassigned brand")}</p>
                         </td>
                         <td className="px-3 py-3">
                           <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}>
@@ -269,7 +273,7 @@ export function WebIntegrationOverview({
                         <td className="px-3 py-3">
                           <span className="inline-flex items-center gap-1 text-xs text-slate-600">
                             <Cloud className={`h-3.5 w-3.5 ${hostingOn ? "text-emerald-500" : "text-slate-300"}`} />
-                            {hosting ? (hostingOn ? "Connected" : "Pending") : "None"}
+                            {hosting ? (hostingOn ? w("Connected") : w("Pending")) : w("None")}
                           </span>
                         </td>
                         <td className="px-3 py-3 text-xs text-slate-600">
@@ -283,12 +287,12 @@ export function WebIntegrationOverview({
               </table>
             </div>
           ) : (
-            <p className="px-5 pb-5 text-sm text-slate-400">Aucun domaine pour l’instant. Ils apparaissent ici dès qu’ils sont suivis. · No domains yet. They appear here when tracked.</p>
+            <p className="px-5 pb-5 text-sm text-slate-400">{w("Aucun domaine pour l’instant. Ils apparaissent ici dès qu’ils sont suivis. · No domains yet. They appear here when tracked.")}</p>
           )}
         </article>
 
         <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-          <h3 className="text-sm font-semibold text-slate-900">Activité récente · Recent Activity</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{w("Activité récente · Recent Activity")}</h3>
           {data.provisioningSteps.length ? (
             <ul className="mt-3 space-y-3">
               {data.provisioningSteps.slice(0, 6).map((step) => (
@@ -305,10 +309,10 @@ export function WebIntegrationOverview({
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-slate-400">Aucune activité Web récente. · No recent web activity.</p>
+            <p className="mt-3 text-sm text-slate-400">{w("Aucune activité Web récente. · No recent web activity.")}</p>
           )}
           <Link href="/dashboard/activity" className="mt-4 inline-flex min-h-10 items-center text-sm font-medium text-slate-500">
-            Voir toute l’activité · View all activity
+            {w("Voir toute l’activité · View all activity")}
           </Link>
         </article>
       </section>

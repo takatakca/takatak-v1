@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -75,6 +76,7 @@ export function DomainsManager({
   activity: ProvisioningStepSummary[];
   sourceLabel: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -124,36 +126,36 @@ export function DomainsManager({
 
   const kpis = [
     {
-      label: "Total Domains",
+      label: w("Total Domains"),
       value: formatCompactNumber(domains.length),
       icon: Globe,
       iconClass: "bg-violet-100 text-violet-600",
       color: "#8b5cf6",
     },
     {
-      label: "Active Domains",
+      label: w("Active Domains"),
       value: formatCompactNumber(activeCount),
       icon: ShieldCheck,
       iconClass: "bg-emerald-100 text-emerald-600",
       color: "#22c55e",
     },
     {
-      label: "Expiring Soon",
+      label: w("Expiring Soon"),
       value: formatCompactNumber(expiringCount),
       icon: CalendarClock,
       iconClass: "bg-orange-100 text-orange-500",
       color: "#f97316",
     },
     {
-      label: "DNS Health",
+      label: w("DNS Health"),
       value: health == null ? "—" : `${health}%`,
       icon: Wifi,
       iconClass: "bg-sky-100 text-sky-600",
       color: "#0ea5e9",
-      hint: domains.length ? "From tracked DNS status, not a live probe" : "No domains tracked yet",
+      hint: domains.length ? w("From tracked DNS status, not a live probe") : w("No domains tracked yet"),
     },
     {
-      label: "Auto-Renew Enabled",
+      label: w("Auto-Renew Enabled"),
       value: formatCompactNumber(autoRenewCount),
       icon: RefreshCw,
       iconClass: "bg-teal-100 text-teal-600",
@@ -171,7 +173,7 @@ export function DomainsManager({
     <div className={selected ? "lg:pr-[420px]" : undefined}>
       <div className="space-y-5">
         {renewalNotices.length > 0 ? (
-          <section aria-label="Upcoming domain renewals" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-slate-900">
+          <section aria-label={w("Upcoming domain renewals")} className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-slate-900">
             <div className="flex items-center gap-2">
               <CalendarClock className="h-5 w-5 text-amber-700" aria-hidden="true" />
               <h2 className="text-base font-semibold">{fr ? "Renouvellements de domaines à venir" : "Upcoming domain renewals"}</h2>
@@ -184,16 +186,16 @@ export function DomainsManager({
                 <li key={notice.domainName} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
                   <span className="font-medium">{notice.domainName}</span>
                   <span className="text-slate-700">
-                    {notice.daysRemaining === 0 ? "Recorded expiry today" : `${notice.daysRemaining} day${notice.daysRemaining === 1 ? "" : "s"} left`}
+                    {notice.daysRemaining === 0 ? w("Recorded expiry today") : `${notice.daysRemaining} day${notice.daysRemaining === 1 ? "" : "s"} left`}
                     {" · "}{formatExpiry(notice.expiresAt)}
-                    {notice.autoRenew ? " · Auto-renew recorded as on (confirm with provider)" : ""}
+                    {notice.autoRenew ? w(" · Auto-renew recorded as on (confirm with provider)") : ""}
                   </span>
                 </li>
               ))}
             </ul>
             {renewalNotices.length > 5 ? (
               <p className="mt-2 text-xs text-slate-600">
-                +{renewalNotices.length - 5} more recorded domain renewals
+                +{renewalNotices.length - 5}{" "}{w("more recorded domain renewals")}
               </p>
             ) : null}
             <p className="mt-3 text-xs text-slate-600">
@@ -231,7 +233,7 @@ export function DomainsManager({
                 setSearch(value);
                 setPage(1);
               }}
-              searchPlaceholder="Search domains..."
+              searchPlaceholder={w("Search domains...")}
               status={statusFilter}
               onStatus={(value) => {
                 setStatusFilter(value);
@@ -245,7 +247,7 @@ export function DomainsManager({
                 { value: "planned", label: "Planned" },
                 { value: "pending connection", label: "Pending connection" },
               ]}
-              extraFilterLabel="Registrars"
+              extraFilterLabel={w("Registrars")}
               extraFilter={registrarFilter}
               onExtraFilter={(value) => {
                 setRegistrarFilter(value);
@@ -258,7 +260,7 @@ export function DomainsManager({
                   label: registrarLabel(registrar),
                 })),
               ]}
-              addLabel="Add Domain"
+              addLabel={w("Add Domain")}
               addHref="/checkout"
               exportName="takatak-domaines"
               exportRows={filtered.map((domain) => ({
@@ -285,7 +287,7 @@ export function DomainsManager({
                     <th className="px-3 pb-2 font-medium">{fr ? "Renouvellement automatique" : "Auto-Renew"}</th>
                     <th className="px-3 pb-2 font-medium">{fr ? "Date d’expiration" : "Expiry Date"}</th>
                     <th className="px-3 pb-2 font-medium">SSL</th>
-                    <th className="px-3 pb-2 font-medium">Actions</th>
+                    <th className="px-3 pb-2 font-medium">{w("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -293,7 +295,7 @@ export function DomainsManager({
                     const status = displayDomainStatus(domain.status);
                     const dns = dnsStatusLabel(domain.dnsStatus);
                     const ssl = sslForDomain(domain, certificates);
-                    const sslLabel = SSL_STATUS_LABELS[ssl?.status ?? domain.sslStatus] ?? domain.sslStatus;
+                    const sslLabel = w(SSL_STATUS_LABELS[ssl?.status ?? domain.sslStatus] ?? domain.sslStatus);
                     const sslOk = (ssl?.status ?? domain.sslStatus) === "valid";
                     const expirySoon = isExpiringSoon(domain);
                     const active = domain.id === selectedId;
@@ -313,7 +315,7 @@ export function DomainsManager({
                             <SiteMark domain={domain.domainName} imageUrl={domain.brandImageUrl} />
                             <div>
                               <p className="font-medium text-slate-800">{domain.domainName}</p>
-                              <p className="text-xs text-slate-400">{domain.brandName ?? "Unassigned brand"}</p>
+                              <p className="text-xs text-slate-400">{domain.brandName ?? w("Unassigned brand")}</p>
                             </div>
                           </div>
                         </td>
@@ -347,7 +349,7 @@ export function DomainsManager({
                                 setTab("Overview");
                               }}
                               className="-m-1 rounded-md p-2 hover:bg-white hover:text-slate-700"
-                              aria-label="Voir · View"
+                              aria-label={w("Voir · View")}
                             >
                               <Eye className="h-4 w-4" />
                             </button>
@@ -359,7 +361,7 @@ export function DomainsManager({
                                 setTab("DNS Records");
                               }}
                               className="-m-1 rounded-md p-2 hover:bg-white hover:text-slate-700"
-                              aria-label="Modifier le DNS · Edit DNS"
+                              aria-label={w("Modifier le DNS · Edit DNS")}
                             >
                               <Pencil className="h-4 w-4" />
                             </button>
@@ -378,14 +380,14 @@ export function DomainsManager({
             <p className="px-5 pb-5 text-sm text-slate-400">
               {domains.length === 0 ? (
                 <>
-                  No domains yet.{" "}
+                  {w("No domains yet.")}{" "}
                   <Link
                     href="/checkout"
                     className="font-medium text-blue-600 hover:underline"
                   >
                     {fr ? "Ajouter un domaine" : "Add a domain"}
                   </Link>{" "}
-                  to search and register.
+                  {w("to search and register.")}
                 </>
               ) : (
                 "No domains match these filters."
@@ -401,7 +403,7 @@ export function DomainsManager({
               setPageSize(size);
               setPage(1);
             }}
-            noun="domains"
+            noun="domaines · domains"
           />
         </article>
 
@@ -421,25 +423,25 @@ export function DomainsManager({
               <ul className="space-y-2 text-sm">
                 <li className="flex justify-between gap-4 text-slate-600">
                   <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Active
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />{" "}{w("Active")}
                   </span>
                   {statusCounts.active}
                 </li>
                 <li className="flex justify-between gap-4 text-slate-600">
                   <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Expiring soon
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />{" "}{w("Expiring soon")}
                   </span>
                   {statusCounts.expiring}
                 </li>
                 <li className="flex justify-between gap-4 text-slate-600">
                   <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Expired
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />{" "}{w("Expired")}
                   </span>
                   {statusCounts.expired}
                 </li>
                 <li className="flex justify-between gap-4 text-slate-600">
                   <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-400" /> Not connected
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />{" "}{w("Not connected")}
                   </span>
                   {statusCounts.not_connected}
                 </li>
@@ -518,7 +520,7 @@ export function DomainsManager({
               <p>
                 <span className="text-slate-400">{fr ? "Renouvellement automatique" : "Auto-renew"}</span>
                 <br />
-                {selected.autoRenew ? "On" : "Off"}
+                {selected.autoRenew ? w("On") : w("Off")}
               </p>
               <p>
                 <span className="text-slate-400">{fr ? "Enregistré" : "Registered"}</span>
@@ -531,10 +533,10 @@ export function DomainsManager({
                 {formatExpiry(selected.expiresAt)}
               </p>
               <p>
-                <span className="text-slate-400">DNS / SSL</span>
+                <span className="text-slate-400">{w("DNS / SSL")}</span>
                 <br />
                 {dnsStatusLabel(selected.dnsStatus).label} ·{" "}
-                {SSL_STATUS_LABELS[selected.sslStatus] ?? selected.sslStatus}
+                {w(SSL_STATUS_LABELS[selected.sslStatus] ?? selected.sslStatus)}
               </p>
             </div>
           ) : null}
@@ -542,16 +544,16 @@ export function DomainsManager({
           {tab === "Edit Details" ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Domain Name">
+                <Field label={w("Domain Name")}>
                   <TextInput value={selected.domainName} />
                 </Field>
-                <Field label="Primary URL">
+                <Field label={w("Primary URL")}>
                   <TextInput value={websiteUrl(selected)} />
                 </Field>
-                <Field label="Registrar">
+                <Field label={w("Registrar")}>
                   <TextInput value={registrarLabel(selected.registrar)} />
                 </Field>
-                <Field label="Connection Status">
+                <Field label={w("Connection Status")}>
                   <TextInput value={selectedStatus.label} />
                 </Field>
               </div>
@@ -567,10 +569,10 @@ export function DomainsManager({
                 <ReadOnlySwitch on={false} />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Nameserver 1">
+                <Field label={w("Nameserver 1")}>
                   <TextInput value="Not tracked" />
                 </Field>
-                <Field label="Nameserver 2">
+                <Field label={w("Nameserver 2")}>
                   <TextInput value="Not tracked" />
                 </Field>
               </div>
@@ -580,7 +582,7 @@ export function DomainsManager({
                   <table className="w-full text-left text-xs">
                     <thead className="text-slate-400">
                       <tr>
-                        <th className="pb-1 font-medium">Type</th>
+                        <th className="pb-1 font-medium">{w("Type")}</th>
                         <th className="pb-1 font-medium">{fr ? "Hôte" : "Host"}</th>
                         <th className="pb-1 font-medium">{fr ? "Valeur" : "Value"}</th>
                         <th className="pb-1 font-medium">TTL</th>
@@ -606,10 +608,10 @@ export function DomainsManager({
                   <div>
                     <p className="text-xs font-medium text-slate-500">{fr ? "État du SSL" : "SSL Status"}</p>
                     <p className="text-sm font-semibold text-slate-800">
-                      {SSL_STATUS_LABELS[selectedSsl?.status ?? selected.sslStatus] ?? selected.sslStatus}
+                      {w(SSL_STATUS_LABELS[selectedSsl?.status ?? selected.sslStatus] ?? selected.sslStatus)}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      {selectedSsl?.expiresAt ? `Until ${formatExpiry(selectedSsl.expiresAt)}` : "No expiry tracked"}
+                      {selectedSsl?.expiresAt ? `Until ${formatExpiry(selectedSsl.expiresAt)}` : w("No expiry tracked")}
                     </p>
                   </div>
                   <Link
@@ -620,14 +622,14 @@ export function DomainsManager({
                   </Link>
                 </div>
               </div>
-              <Field label="Linked Website">
+              <Field label={w("Linked Website")}>
                 <TextInput value={selected.brandName ?? "Unassigned"} />
               </Field>
-              <Field label="Internal notes">
+              <Field label={w("Internal notes")}>
                 <textarea
                   readOnly
                   rows={3}
-                  placeholder="Notes are not stored until the provider is connected."
+                  placeholder={w("Notes are not stored until the provider is connected.")}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
                 />
               </Field>
@@ -657,8 +659,8 @@ export function DomainsManager({
 
           {tab === "Security" ? (
             <p className="text-sm text-slate-400">
-              Security for this domain is managed by the TAKATAK team. SSL status is{" "}
-              {SSL_STATUS_LABELS[selectedSsl?.status ?? selected.sslStatus] ?? selected.sslStatus}.
+              {w("Security for this domain is managed by the TAKATAK team. SSL status is")}{" "}
+              {w(SSL_STATUS_LABELS[selectedSsl?.status ?? selected.sslStatus] ?? selected.sslStatus)}.
             </p>
           ) : null}
         </SideDrawer>
