@@ -1,3 +1,6 @@
+"use client";
+
+import { useWord } from "@/components/dashboard/use-word";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import {
   sourceLocationGroups,
@@ -5,6 +8,7 @@ import {
 } from "@/lib/reputation/cockpit-model";
 
 export function ReviewInsights({ records }: { records: ReviewRecord[] }) {
+  const w = useWord();
   const eligible = records.filter(
     (review) => review.recommended && review.rating !== null,
   );
@@ -38,7 +42,7 @@ export function ReviewInsights({ records }: { records: ReviewRecord[] }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader
-          title="Rating distribution"
+          title={w("Rating distribution")}
           subtitle={`${eligible.length} eligible star-rated reviews in this filtered window`}
         />
         <CardBody>
@@ -77,34 +81,34 @@ export function ReviewInsights({ records }: { records: ReviewRecord[] }) {
             })}
           </div>
           <p className="mt-4 text-[11px] leading-5 text-slate-500">
-            Les recommandations et les avis exclus par la source ne comptent pas dans le calcul des étoiles. · Recommendations and source-excluded reviews are excluded from star calculations.
+            {w("Les recommandations et les avis exclus par la source ne comptent pas dans le calcul des étoiles. · Recommendations and source-excluded reviews are excluded from star calculations.")}
           </p>
         </CardBody>
       </Card>
       <Card>
         <CardHeader
-          title="Source location performance"
-          subtitle="Provider-specific locations; physical branches are not matched across sources"
+          title={w("Source location performance")}
+          subtitle={w("Provider-specific locations; physical branches are not matched across sources")}
         />
         <CardBody>
           <div className="max-h-56 overflow-auto">
             <table className="w-full text-left text-xs">
               <caption className="sr-only">
-                Mesures des avis par emplacement pour la période chargée et filtrée · Review metrics per location for the currently filtered loaded window
+                {w("Mesures des avis par emplacement pour la période chargée et filtrée · Review metrics per location for the currently filtered loaded window")}
               </caption>
               <thead>
                 <tr className="border-b border-slate-100 text-slate-500">
                   <th scope="col" className="pb-3 pr-3 font-medium">
-                    Emplacement · Location
+                    {w("Emplacement · Location")}
                   </th>
                   <th scope="col" className="pb-3 pr-3 font-medium">
-                    Avis · Reviews
+                    {w("Avis · Reviews")}
                   </th>
                   <th scope="col" className="pb-3 pr-3 font-medium">
-                    Note · Rating
+                    {w("Note · Rating")}
                   </th>
                   <th scope="col" className="pb-3 font-medium">
-                    En attente · Pending
+                    {w("En attente · Pending")}
                   </th>
                 </tr>
               </thead>
@@ -129,7 +133,7 @@ export function ReviewInsights({ records }: { records: ReviewRecord[] }) {
             </table>
             {!locations.length && (
               <p className="py-4 text-xs text-slate-500">
-                Aucune donnée d’emplacement ne correspond à ces filtres. · No location data matches these filters.
+                {w("Aucune donnée d’emplacement ne correspond à ces filtres. · No location data matches these filters.")}
               </p>
             )}
           </div>

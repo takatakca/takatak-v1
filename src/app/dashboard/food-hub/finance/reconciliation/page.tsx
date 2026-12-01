@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Orders vs payouts — every order, what it should have paid and what it did pay (RC9).
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
@@ -14,6 +15,7 @@ const KIND: Record<string, string> = { order: 'Order', refund: 'Refund', adjustm
 const PAGE = 300;
 
 export default function ReconciliationPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { filters, set, query } = useFilters('30d');
   const { activeLocations, locName } = useCatalog();
@@ -46,7 +48,7 @@ export default function ReconciliationPage() {
 
   return (
     <div>
-      <FinanceHead title="Orders vs payouts" intro="Each accepted order with its expected payout (customer price − commission − tax on commission) next to what the platform's statement paid. Click an order to see the calculation." />
+      <FinanceHead title={w("Orders vs payouts")} intro="Each accepted order with its expected payout (customer price − commission − tax on commission) next to what the platform's statement paid. Click an order to see the calculation." />
       <FinanceError message={err} />
       <FinanceFilters filters={filters} set={set} locations={activeLocations} extra={<>
         <input type="search" placeholder="Order # or brand" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search orders" />
@@ -60,7 +62,7 @@ export default function ReconciliationPage() {
         <section className="card">
           <div className="fh-table-wrap">
             <table className="fin-table">
-              <thead><tr><th>Date</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Commande" : "Order"}</th><th>Brand · location</th><th className="num">{fr ? "Payé par le client" : "Customer paid"}</th><th className="num">{fr ? "Attendu" : "Expected"}</th><th className="num">{fr ? "Payé" : "Paid"}</th><th className="num">{fr ? "Écart" : "Difference"}</th><th>{fr ? "Statut" : "Status"}</th></tr></thead>
+              <thead><tr><th>{w("Date")}</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Commande" : "Order"}</th><th>{w("Brand · location")}</th><th className="num">{fr ? "Payé par le client" : "Customer paid"}</th><th className="num">{fr ? "Attendu" : "Expected"}</th><th className="num">{fr ? "Payé" : "Paid"}</th><th className="num">{fr ? "Écart" : "Difference"}</th><th>{fr ? "Statut" : "Status"}</th></tr></thead>
               <tbody>
                 {rows.slice(0, limit).map((o) => (
                   <Fragment key={o.orderId}>
@@ -78,11 +80,11 @@ export default function ReconciliationPage() {
                     {open === o.orderId && <tr className="fin-open"><td colSpan={9}><Detail o={o} /></td></tr>}
                   </Fragment>
                 ))}
-                {rows.length === 0 && <tr><td colSpan={9} className="small">{data ? 'No order in this view.' : 'Loading…'}</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={9} className="small">{data ? w("No order in this view.") : w("Loading…")}</td></tr>}
               </tbody>
             </table>
           </div>
-          {rows.length > limit && <button className="btn-sm btn-light" style={{ marginTop: 10 }} onClick={() => setLimit(limit + PAGE)}>Show more ({rows.length - limit} left)</button>}
+          {rows.length > limit && <button className="btn-sm btn-light" style={{ marginTop: 10 }} onClick={() => setLimit(limit + PAGE)}>{w("Show more (")}{rows.length - limit}{" "}{w("left)")}</button>}
         </section>
       )}
     </div>
@@ -90,6 +92,7 @@ export default function ReconciliationPage() {
 }
 
 function Detail({ o }: { o: OrderRecon }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const e = o.expected;
   return (
@@ -98,13 +101,13 @@ function Detail({ o }: { o: OrderRecon }) {
         <strong>{fr ? "Versement attendu" : "Expected payout"}</strong>
         <div className="fin-calc" style={{ marginTop: 6 }}>
           <span>{fr ? "Ventes de nourriture (après vos promotions)" : "Food sales (after your promotions)"}</span><span>{cad(e.sales)}</span>
-          <span>+ Sales tax passed through (GST + QST)</span><span>{cad(e.tax)}</span>
-          <span>− Commission {e.ratePct}% ({o.fulfillment === 'pickup' ? 'pickup' : 'delivery'})</span><span>−{cad(e.commission)}</span>
-          <span>− Tax on commission (recoverable)</span><span>−{cad(e.commissionTax)}</span>
-          {e.fixedFee ? <><span>− Fixed fee per order</span><span>−{cad(e.fixedFee)}</span></> : null}
+          <span>{w("+ Sales tax passed through (GST + QST)")}</span><span>{cad(e.tax)}</span>
+          <span>{w("− Commission")}{" "}{e.ratePct}% ({o.fulfillment === 'pickup' ? 'pickup' : 'delivery'})</span><span>−{cad(e.commission)}</span>
+          <span>{w("− Tax on commission (recoverable)")}</span><span>−{cad(e.commissionTax)}</span>
+          {e.fixedFee ? <><span>{w("− Fixed fee per order")}</span><span>−{cad(e.fixedFee)}</span></> : null}
           <span className="tot">{fr ? "Attendu" : "Expected"}</span><span className="tot">{cad(e.net)}</span>
         </div>
-        {!o.planConfirmed && <p className="small">Uses the published rate card — <Link href="/dashboard/food-hub/finance/fees">confirm your plan</Link>.</p>}
+        {!o.planConfirmed && <p className="small">{w("Uses the published rate card —")}{" "}<Link href="/dashboard/food-hub/finance/fees">{w("confirm your plan")}</Link>.</p>}
       </div>
       <div>
         <strong>{fr ? "Ce que dit le relevé" : "What the statement says"}</strong>
@@ -126,7 +129,7 @@ function Detail({ o }: { o: OrderRecon }) {
           <dt>{fr ? "Statut" : "Status"}</dt><dd>{STATUS_LABEL[o.orderStatus] ?? o.orderStatus}</dd>{o.caseStatus && <><dt>{fr ? "Contestation" : "Dispute"}</dt><dd><CaseBadge status={o.caseStatus} /></dd></>}
           <dt>{fr ? "Payé par le client" : "Customer paid"}</dt><dd>{cad(o.total)}</dd>
         </dl>
-        <p><Link href={`/dashboard/food-hub/orders/${o.orderId}`}>Open the order →</Link>{toRecover(o) >= 1 && <> · <Link href="/dashboard/food-hub/finance/disputes">Dispute ({cad(toRecover(o))}) →</Link></>}</p>
+        <p><Link href={`/dashboard/food-hub/orders/${o.orderId}`}>{w("Open the order →")}</Link>{toRecover(o) >= 1 && <> · <Link href="/dashboard/food-hub/finance/disputes">{w("Dispute (")}{cad(toRecover(o))}) →</Link></>}</p>
       </div>
     </div>
   );
@@ -148,11 +151,12 @@ function explain(o: OrderRecon) {
 }
 
 function StatementTable({ rows, empty }: { rows: Unmatched[]; empty: string }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <div className="fh-table-wrap">
       <table className="fin-table">
-        <thead><tr><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Date de la commande" : "Order date"}</th><th>{fr ? "Date du versement" : "Payout date"}</th><th>{fr ? "Référence" : "Reference"}</th><th>Type</th><th>Description</th><th className="num">{fr ? "Montant" : "Amount"}</th></tr></thead>
+        <thead><tr><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Date de la commande" : "Order date"}</th><th>{fr ? "Date du versement" : "Payout date"}</th><th>{fr ? "Référence" : "Reference"}</th><th>{w("Type")}</th><th>{w("Description")}</th><th className="num">{fr ? "Montant" : "Amount"}</th></tr></thead>
         <tbody>
           {rows.map((l) => (
             <tr key={l.id}><td>{CH_NAME[l.channel] ?? l.channel}</td><td>{day(l.orderDate)}</td><td>{day(l.payoutDate)}</td><td className="fh-mono small">{l.ref ?? '—'}</td><td>{KIND[l.kind] ?? l.kind}</td><td className="small" style={{ whiteSpace: 'normal' }}>{l.description || '—'}</td><td className="num">{signed(l.net)}</td></tr>
@@ -165,17 +169,18 @@ function StatementTable({ rows, empty }: { rows: Unmatched[]; empty: string }) {
 }
 
 function StatementOnly({ data }: { data: Recon | null }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <>
       <section className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Commandes payées jamais reçues par Food Hub" : "Paid orders Food Hub never received"}</h2>
-        <p className="small">The platform paid these orders but Food Hub has no order with that number: a webhook was missed, or the store is not connected to Food Hub yet. Check the store mapping in Channels &amp; Setup.</p>
+        <p className="small">{w("The platform paid these orders but Food Hub has no order with that number: a webhook was missed, or the store is not connected to Food Hub yet. Check the store mapping in Channels & Setup.")}</p>
         <StatementTable rows={data?.unmatched ?? []} empty="None — every paid order on the statements is in Food Hub." />
       </section>
       <section className="card">
         <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Frais et crédits sans commande" : "Charges and credits without an order"}</h2>
-        <p className="small">Ads, tablet fees, monthly fees, adjustments and credits that are not tied to one order. They go to the internal ledger under “Ads &amp; other platform charges”.</p>
+        <p className="small">{w("Ads, tablet fees, monthly fees, adjustments and credits that are not tied to one order. They go to the internal ledger under “Ads & other platform charges”.")}</p>
         <StatementTable rows={data?.other ?? []} empty="None in this period." />
       </section>
     </>

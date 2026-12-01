@@ -22,7 +22,7 @@ export default async function SeoDeletionsPage({searchParams}:{
  const offset=validOffset?Number(offsetText):0;
  const result=validOffset?await getSeoDeletionReceipts(offset):null;
  return <main className="space-y-5">
-  <Link href="/dashboard/seo/portfolio" className="text-sm font-semibold text-blue-700 hover:underline">← Managed SEO sites</Link>
+  <Link href="/dashboard/seo/portfolio" className="text-sm font-semibold text-blue-700 hover:underline">{say("← Managed SEO sites")}</Link>
   <header className="rounded-2xl bg-gradient-to-r from-[#060D1F] to-[#145CCB] p-6 text-white">
    <p className="text-xs uppercase tracking-wider text-cyan-200">{say("GROUPE TAKATAK, audit de l’espace client · GROUPE TAKATAK, client workspace audit")}</p>
    <h1 className="mt-2 text-2xl font-bold">{say("Reçus de suppression SEO · SEO deletion receipts")}</h1>
@@ -41,7 +41,7 @@ export default async function SeoDeletionsPage({searchParams}:{
     <div className="overflow-x-auto">
      <table className="w-full min-w-[690px] text-left text-xs">
       <thead className="bg-slate-50 text-slate-700">
-       <tr><th className="p-3">{say("Supprimé (UTC) · Deleted (UTC)")}</th><th className="p-3">{say("Identifiant du site · Site ID")}</th><th className="p-3">{say("Numéro de reçu · Receipt ID")}</th><th className="p-3 text-right">{say("Requêtes · Queries")}</th><th className="p-3 text-right">Prospects</th><th className="p-3 text-right">{say("Plans de contenu · Briefs")}</th></tr>
+       <tr><th className="p-3">{say("Supprimé (UTC) · Deleted (UTC)")}</th><th className="p-3">{say("Identifiant du site · Site ID")}</th><th className="p-3">{say("Numéro de reçu · Receipt ID")}</th><th className="p-3 text-right">{say("Requêtes · Queries")}</th><th className="p-3 text-right">{say("Prospects")}</th><th className="p-3 text-right">{say("Plans de contenu · Briefs")}</th></tr>
       </thead>
       <tbody className="divide-y divide-slate-100">
        {result.page.receipts.map(item=><tr key={item.id}>

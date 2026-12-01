@@ -135,7 +135,7 @@ export function MyTasksView({
                     : "border-transparent font-medium text-slate-400 hover:text-slate-700"
                 }`}
               >
-                {item.label}
+                {w(item.label)}
               </Link>
             );
           })}
@@ -153,10 +153,10 @@ export function MyTasksView({
               <ClipboardList className="h-12 w-12 text-[#9aa7c2]" strokeWidth={1.25} />
             </div>
             <h2 className="mt-6 text-lg font-semibold text-[#3a3a3a]">
-              {empty.title}
+              {w(empty.title)}
             </h2>
             <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">
-              {empty.description}
+              {w(empty.description)}
             </p>
           </div>
         )}

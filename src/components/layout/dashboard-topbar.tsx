@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Bell, CalendarRange, Menu } from "lucide-react";
@@ -40,6 +41,7 @@ function formatRangeLabel(from: string, to: string): string {
 }
 
 function DateRangePicker() {
+  const w = useWord();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -93,14 +95,14 @@ function DateRangePicker() {
       >
         <CalendarRange className="h-4 w-4 text-slate-400" aria-hidden="true" />
         <span className="hidden sm:inline">{formatRangeLabel(from, to)}</span>
-        <span className="sm:hidden">Dates</span>
+        <span className="sm:hidden">{w("Dates")}</span>
       </button>
       {open ? (
         <div className="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Date range</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{w("Date range")}</p>
           <div className="mt-3 grid gap-3">
             <label className="block text-xs font-medium text-slate-600">
-              From
+              {w("From")}
               <input
                 type="date"
                 value={draftFrom}
@@ -110,7 +112,7 @@ function DateRangePicker() {
               />
             </label>
             <label className="block text-xs font-medium text-slate-600">
-              To
+              {w("To")}
               <input
                 type="date"
                 value={draftTo}
@@ -125,7 +127,7 @@ function DateRangePicker() {
             onClick={applyRange}
             className="mt-3 w-full rounded-lg bg-[#1565D8] px-3 py-2 text-sm font-medium text-white"
           >
-            Apply
+            {w("Apply")}
           </button>
         </div>
       ) : null}
@@ -142,6 +144,7 @@ export function DashboardTopbar({
   session: SessionSnapshot;
   unreadNotificationCount?: number;
 }) {
+  const w = useWord();
   const pathname = usePathname();
   const language = useDashboardLanguage();
   // The English subtitles have no French version yet: shown only in English.
@@ -163,7 +166,7 @@ export function DashboardTopbar({
         type="button"
         data-no-pending
         onClick={onOpenSidebar}
-        aria-label="Open sidebar"
+        aria-label={w("Open sidebar")}
         className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
       >
         <Menu className="h-5 w-5" />
@@ -197,7 +200,7 @@ export function DashboardTopbar({
           aria-label={
             unreadNotificationCount
               ? `${unreadNotificationCount} unread notifications`
-              : "Notifications"
+              : w("Notifications")
           }
           className="relative rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
         >

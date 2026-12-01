@@ -2,9 +2,11 @@ import Link from "next/link";
 import { AccountText } from "@/components/dashboard/account-text";
 import { GraduationCap, ShieldCheck, BookOpen, CircleDollarSign, ExternalLink } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { accountSay } from "@/lib/dashboard/account-language";
 export const dynamic="force-dynamic";
 
-export default function AcademyDashboardPage(){
+export default async function AcademyDashboardPage(){
+  const say = await accountSay();
   const raw=process.env.TAKATAK_ACADEMY_URL || "";
   let academyUrl:string | null=null;
   try{
@@ -15,8 +17,8 @@ export default function AcademyDashboardPage(){
   }catch{}
   return <div className="space-y-6">
     <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-slate-950 via-blue-950 to-blue-800 p-7 text-white">
-      <div className="mb-4 flex items-center gap-3"><GraduationCap className="h-9 w-9 text-sky-300"/><span className="text-xs font-bold uppercase tracking-widest text-blue-200">GROUPE TAKATAK / LEARNING HUB</span></div>
-      <h1 className="text-3xl font-bold">TAKATAK Academy</h1>
+      <div className="mb-4 flex items-center gap-3"><GraduationCap className="h-9 w-9 text-sky-300"/><span className="text-xs font-bold uppercase tracking-widest text-blue-200">{say("GROUPE TAKATAK / LEARNING HUB")}</span></div>
+      <h1 className="text-3xl font-bold">{say("TAKATAK Academy")}</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100"><AccountText text="Apprenez les compétences derrière les outils de votre tableau de bord TAKATAK. Commencez par des leçons gratuites et choisissez un parcours pour votre entreprise ou votre carrière. · Learn the skills behind the tools you use in your main TAKATAK dashboard. Start with free lessons and choose a learning pathway for your business or career." /></p>
       {academyUrl?<a className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-400" href={academyUrl+"/auth/start"}><AccountText text="Ouvrir l’Académie · Open Academy" /> <ExternalLink className="h-4 w-4"/></a>:<div className="mt-4 rounded-lg border border-amber-400/50 bg-amber-950/40 px-4 py-3 text-sm"><AccountText text="L’Académie n’est pas encore branchée à son domaine public ; aucune connexion directe n’est active ici pour l’instant. · Academy has not been connected to its public deployment domain. No login bridge is active here yet." /></div>}
     </div>

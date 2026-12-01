@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, CreditCard, Loader2 } from "lucide-react";
@@ -11,6 +12,7 @@ export function HockeyMembershipActions({
   paid: boolean;
   checkoutLive: boolean;
 }) {
+  const w = useWord();
   const [busy, setBusy] = useState<"checkout" | "portal" | null>(null);
   const [error, setError] = useState("");
 
@@ -72,7 +74,7 @@ export function HockeyMembershipActions({
           ) : (
             <CreditCard className="h-4 w-4" aria-hidden="true" />
           )}
-          Manage membership
+          {w("Manage membership")}
         </button>
         {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
       </div>
@@ -86,13 +88,11 @@ export function HockeyMembershipActions({
           href="/dashboard/support?demande=hockey-membership"
           className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800"
         >
-          S’inscrire par l’équipe · Join through the team
+          {w("S’inscrire par l’équipe · Join through the team")}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
         <p className="mt-2 max-w-lg text-xs leading-5 text-slate-500">
-          Le paiement en ligne s’ouvre dès que le prix Stripe hebdomadaire et son webhook sont vérifiés ; d’ici là,
-          l’équipe confirme votre inscription et vous envoie le lien de paiement · Online checkout opens once the weekly
-          Stripe price and its webhook are verified; until then the team confirms your membership and sends the payment link.
+          {w("Le paiement en ligne s’ouvre dès que le prix Stripe hebdomadaire et son webhook sont vérifiés ; d’ici là, l’équipe confirme votre inscription et vous envoie le lien de paiement · Online checkout opens once the weekly Stripe price and its webhook are verified; until then the team confirms your membership and sends the payment link.")}
         </p>
       </div>
     );
@@ -111,7 +111,7 @@ export function HockeyMembershipActions({
         ) : (
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         )}
-        Start at $10/week
+        {w("Start at $10/week")}
       </button>
       {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
     </div>

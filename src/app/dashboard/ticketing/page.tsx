@@ -6,6 +6,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasAlkaoTicketing } from "@/lib/ticketing/alkao-access";
 import { getAlkaoOpsOrigin } from "@/lib/ticketing/alkao-config";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
  * user's token, membership, role and Ticketing entitlement on every call.
  */
 export default async function TicketingDashboardPage() {
+  const say = await accountSay();
   const { access } = await getServerAccessContext();
   const enabled = hasAlkaoTicketing(access);
 
@@ -34,10 +36,10 @@ export default async function TicketingDashboardPage() {
           </span>
           <div>
             <h1 className="text-lg font-semibold text-slate-900">
-              ALKAO — Billetterie
+              {say("ALKAO — Billetterie")}
             </h1>
             <p className="text-xs text-slate-500">
-              Events, orders, refunds and gate control, run by ALKAO.
+              {say("Events, orders, refunds and gate control, run by ALKAO.")}
             </p>
           </div>
         </div>
@@ -48,7 +50,7 @@ export default async function TicketingDashboardPage() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
           >
-            Open ALKAO on its own (camera scanner)
+            {say("Open ALKAO on its own (camera scanner)")}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
           </a>
         ) : null}
@@ -59,14 +61,12 @@ export default async function TicketingDashboardPage() {
       ) : (
         <Card>
           <CardHeader
-            title="ALKAO is not connected to this dashboard yet"
-            subtitle="Setup required"
+            title={say("ALKAO is not connected to this dashboard yet")}
+            subtitle={say("Setup required")}
           />
           <CardBody className="space-y-2 text-sm text-slate-600">
             <p>
-              Set <code>ALKAO_OPS_URL</code> (the HTTPS URL of the ALKAO
-              deployment) on this server, then add this dashboard&apos;s origin
-              to <code>ALKAO_OPS_FRAME_ANCESTORS</code> on ALKAO.
+              {say("Set")}{" "}<code>ALKAO_OPS_URL</code>{" "}{say("(the HTTPS URL of the ALKAO deployment) on this server, then add this dashboard’s origin to")}{" "}<code>ALKAO_OPS_FRAME_ANCESTORS</code>{" "}{say("on ALKAO.")}
             </p>
           </CardBody>
         </Card>

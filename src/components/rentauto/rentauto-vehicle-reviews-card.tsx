@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle2,
@@ -54,6 +55,7 @@ function dateTime(value: string): string {
 }
 
 export function RentautoVehicleReviewsCard() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [vehicles, setVehicles] = useState<VehicleReview[]>([]);
   const [loading, setLoading] = useState(true);
@@ -144,8 +146,8 @@ export function RentautoVehicleReviewsCard() {
   return (
     <Card>
       <CardHeader
-        title="Pending vehicle document reviews"
-        subtitle="Registration and proof of insurance stay private. Approval verifies documents only; it does not automatically publish the listing."
+        title={w("Pending vehicle document reviews")}
+        subtitle={w("Registration and proof of insurance stay private. Approval verifies documents only; it does not automatically publish the listing.")}
         action={
           <button
             type="button"
@@ -171,7 +173,7 @@ export function RentautoVehicleReviewsCard() {
         {loading ? (
           <div className="flex min-h-24 items-center justify-center text-slate-500">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            <span className="ml-2 text-sm">Loading vehicle reviews…</span>
+            <span className="ml-2 text-sm">{w("Loading vehicle reviews…")}</span>
           </div>
         ) : vehicles.length === 0 ? (
           <p className="py-4 text-sm text-slate-500">
@@ -198,12 +200,12 @@ export function RentautoVehicleReviewsCard() {
                       {vehicle.title || "Untitled Rentauto listing"}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      Host: {vehicle.host.displayName || vehicle.host.email || vehicle.hostId}
+                      {w("Host:")}{" "}{vehicle.host.displayName || vehicle.host.email || vehicle.hostId}
                     </p>
                     <div className="mt-2 grid gap-1 text-xs text-slate-500 sm:grid-cols-2">
-                      <span>VIN: {vehicle.vin || "Missing"}</span>
-                      <span>Plate: {vehicle.plateNumber || "Missing"}</span>
-                      <span>Submitted/updated: {dateTime(vehicle.updatedAt)}</span>
+                      <span>{w("VIN:")}{" "}{vehicle.vin || "Missing"}</span>
+                      <span>{w("Plate:")}{" "}{vehicle.plateNumber || "Missing"}</span>
+                      <span>{w("Submitted/updated:")}{" "}{dateTime(vehicle.updatedAt)}</span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {vehicle.registrationDocumentUrl ? (
@@ -245,7 +247,7 @@ export function RentautoVehicleReviewsCard() {
                       ) : (
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                       )}
-                      Approve documents
+                      {w("Approve documents")}
                     </button>
                     <button
                       type="button"

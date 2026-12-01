@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -28,6 +29,7 @@ export function InvitationDeleteButton({
   email,
   status,
 }: InvitationDeleteButtonProps) {
+  const w = useWord();
   const router = useRouter();
   const requestInProgress = useRef(false);
 
@@ -162,7 +164,7 @@ export function InvitationDeleteButton({
           />
         )}
 
-        {loading ? "Deleting…" : "Delete"}
+        {loading ? w("Deleting…") : w("Delete")}
       </button>
 
       {errorMessage ? (
@@ -176,7 +178,7 @@ export function InvitationDeleteButton({
 
       <ConfirmationDialog
         open={dialogOpen}
-        title="Permanently delete invitation?"
+        title={w("Permanently delete invitation?")}
         description={`You are about to permanently delete the ${status} invitation for ${email}. This record will disappear from the invitations table. This action cannot be undone. Are you sure you want to proceed?`}
         loading={loading}
         proceedLabel="Proceed with deletion"

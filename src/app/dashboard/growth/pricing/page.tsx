@@ -86,7 +86,7 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
       <GrowthHeader
         fr={fr}
         title={say("Forfaits et prix · Plans & Pricing")}
-        description="TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything."
+        description={say("TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything.")}
         badges={exempt ? [{ label: say("Interne, non facturé · Internal, billing exempt"), tone: "success" }] : canBuy ? [{ label: say("Paiement en ligne · Online checkout"), tone: "success" }] : []}
         actions={
           canManageBilling && active.length ? (

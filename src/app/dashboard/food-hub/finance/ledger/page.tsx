@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Internal ledger — one balanced journal entry per payout, drafted automatically, approved by the owner (RC9).
 // Approval only marks an entry as reviewed: nothing is posted to QuickBooks or anywhere else.
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -12,6 +13,7 @@ type Entry = { key: string; date: string | null; channel: string; memo: string; 
 type Tab = 'draft' | 'approved' | 'all';
 
 export default function LedgerPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { filters, set, query } = useFilters('last_month');
   const { activeLocations } = useCatalog();
@@ -43,7 +45,7 @@ export default function LedgerPage() {
   const csvHref = `/api/food-hub/recon/ledger?format=csv&${query}`;
   return (
     <div>
-      <FinanceHead title="Internal ledger" intro="The TAKATAK internal ledger: one journal entry per payout — bank deposit, delivery sales, GST and QST collected, commissions, tax on fees (input tax credits), promotions, refunds and other charges. Entries are drafts until you approve them. Nothing is posted to QuickBooks or anywhere else; download the CSV for your accountant."
+      <FinanceHead title={w("Internal ledger")} intro="The TAKATAK internal ledger: one journal entry per payout — bank deposit, delivery sales, GST and QST collected, commissions, tax on fees (input tax credits), promotions, refunds and other charges. Entries are drafts until you approve them. Nothing is posted to QuickBooks or anywhere else; download the CSV for your accountant."
         right={<a className="button btn-sm btn-light" href={csvHref}>{fr ? "Télécharger le CSV" : "Download CSV"}</a>} />
       <FinanceError message={err} />
       {msg && <div className="fh-banner info" role="status">{msg}</div>}
@@ -60,10 +62,10 @@ export default function LedgerPage() {
               <div className="small">{day(e.date)} · {CH_NAME[e.channel] ?? e.channel}</div>
             </div>
             <div className="fh-row">
-              {e.balanced ? <span className="badge badge-green">✓ Balanced</span> : <span className="badge badge-red">✕ Does not balance</span>}
+              {e.balanced ? <span className="badge badge-green">{w("✓ Balanced")}</span> : <span className="badge badge-red">{w("✕ Does not balance")}</span>}
               {e.status === 'approved'
-                ? <span className="badge badge-blue">✓ Approved by {e.approvedBy}{e.approvedAt ? ` · ${day(e.approvedAt)}` : ''}</span>
-                : can('finance:edit') && <button className="btn-sm" disabled={!e.balanced || busy === e.key} onClick={() => approve(e)}>{busy === e.key ? 'Approving…' : 'Approve'}</button>}
+                ? <span className="badge badge-blue">{w("✓ Approved by")}{" "}{e.approvedBy}{e.approvedAt ? ` · ${day(e.approvedAt)}` : ''}</span>
+                : can('finance:edit') && <button className="btn-sm" disabled={!e.balanced || busy === e.key} onClick={() => approve(e)}>{busy === e.key ? w("Approving…") : w("Approve")}</button>}
             </div>
           </div>
           {e.warnings.map((w, i) => <div key={i} className="fh-banner warn" style={{ marginBottom: 6 }}>{w}</div>)}
@@ -72,13 +74,13 @@ export default function LedgerPage() {
               <thead><tr><th>{fr ? "Compte" : "Account"}</th><th className="num">{fr ? "Débit" : "Debit"}</th><th className="num">{fr ? "Crédit" : "Credit"}</th><th>{fr ? "Note" : "Memo"}</th></tr></thead>
               <tbody>
                 {e.lines.map((l, i) => <tr key={i}><td>{l.account}</td><td className="num">{l.debit ? cad(l.debit) : ''}</td><td className="num">{l.credit ? cad(l.credit) : ''}</td><td className="small">{l.memo ?? ''}</td></tr>)}
-                <tr><td><strong>Total</strong></td><td className="num"><strong>{cad(e.debit)}</strong></td><td className="num"><strong>{cad(e.credit)}</strong></td><td /></tr>
+                <tr><td><strong>{w("Total")}</strong></td><td className="num"><strong>{cad(e.debit)}</strong></td><td className="num"><strong>{cad(e.credit)}</strong></td><td /></tr>
               </tbody>
             </table>
           </div>
         </div>
       ))}
-      {rows.length === 0 && <section className="card"><p className="small" style={{ margin: 0 }}>{!loaded ? 'Loading…' : tab === 'draft' ? 'Nothing to approve in this period. Entries appear when statements are imported.' : 'No entry here.'}</p></section>}
+      {rows.length === 0 && <section className="card"><p className="small" style={{ margin: 0 }}>{!loaded ? w("Loading…") : tab === 'draft' ? w("Nothing to approve in this period. Entries appear when statements are imported.") : w("No entry here.")}</p></section>}
 
       {byAccount.length > 0 && (
         <section className="card" style={{ marginTop: 16 }}>

@@ -21,6 +21,7 @@ import {
 import { listClientIssuedInvoices } from "@/lib/billing/client-invoicing/invoice-service";
 import { formatMinor, type ClientInvoiceStatus } from "@/lib/billing/client-invoices/invoice-view";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,7 @@ export default async function ClientBillingPage({
 }: {
   searchParams: Promise<{ connect?: string | string[]; filtre?: string | string[] }>;
 }) {
+  const say = await accountSay();
   const access = await requireWorkspacePermission("manage_settings", "/dashboard/client-billing");
   const { connect, filtre } = await searchParams;
   const filter = parseClientInvoiceFilter(filtre);
@@ -101,28 +103,27 @@ export default async function ClientBillingPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">GROUPE TAKATAK</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-950">Facturer mes clients</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">{say("GROUPE TAKATAK")}</p>
+        <h1 className="mt-1 text-2xl font-bold text-slate-950">{say("Facturer mes clients")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          Envoyez des factures à vos propres clients et recevez leurs paiements directement. Les factures et les
-          paiements restent dans votre compte Stripe : GROUPE TAKATAK ne détient jamais votre argent.
+          {say("Envoyez des factures à vos propres clients et recevez leurs paiements directement. Les factures et les paiements restent dans votre compte Stripe : GROUPE TAKATAK ne détient jamais votre argent.")}
         </p>
       </div>
 
       {!status.enabled ? (
         <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-          La facturation de vos clients arrive bientôt sur TAKATAK.
+          {say("La facturation de vos clients arrive bientôt sur TAKATAK.")}
         </p>
       ) : null}
 
       {syncFailed ? (
         <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Nous n’avons pas pu relire votre compte Stripe. Réessayez dans quelques minutes.
+          {say("Nous n’avons pas pu relire votre compte Stripe. Réessayez dans quelques minutes.")}
         </p>
       ) : null}
 
       <Card>
-        <CardHeader title="Compte Stripe" subtitle="Votre compte, vos clients, vos paiements." />
+        <CardHeader title={say("Compte Stripe")} subtitle={say("Votre compte, vos clients, vos paiements.")} />
         <CardBody className="space-y-4">
           <div className="flex items-center gap-3">
             <Badge tone={copy.tone}>{copy.badge}</Badge>
@@ -130,7 +131,7 @@ export default async function ClientBillingPage({
               <span className="text-xs text-slate-500">
                 {status.flags.country}
                 {status.flags.defaultCurrency ? ` · ${status.flags.defaultCurrency.toUpperCase()}` : ""}
-                {status.flags.payoutsEnabled ? " · virements activés" : ""}
+                {status.flags.payoutsEnabled ? say(" · virements activés") : ""}
               </span>
             ) : null}
           </div>
@@ -143,33 +144,33 @@ export default async function ClientBillingPage({
               rel="noopener noreferrer"
               className="inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500"
             >
-              Ouvrir mon tableau de bord Stripe
+              {say("Ouvrir mon tableau de bord Stripe")}
             </a>
           ) : null}
         </CardBody>
       </Card>
 
       {summary ? (
-        <section aria-label="Résumé" className="grid gap-4 sm:grid-cols-3">
+        <section aria-label={say("Résumé")} className="grid gap-4 sm:grid-cols-3">
           <SummaryTile
-            label="À encaisser"
+            label={say("À encaisser")}
             value={formatMinor(summary.outstandingMinor, summary.currency)}
             detail={`${summary.outstandingCount} facture${summary.outstandingCount > 1 ? "s" : ""} ouverte${summary.outstandingCount > 1 ? "s" : ""}`}
           />
           <SummaryTile
-            label="En retard"
+            label={say("En retard")}
             value={formatMinor(summary.overdueMinor, summary.currency)}
-            detail={summary.overdueCount > 0 ? `${summary.overdueCount} facture${summary.overdueCount > 1 ? "s" : ""} à relancer` : "Aucune facture en retard"}
+            detail={summary.overdueCount > 0 ? `${summary.overdueCount} facture${summary.overdueCount > 1 ? "s" : ""} à relancer` : say("Aucune facture en retard")}
             tone={summary.overdueCount > 0 ? "danger" : "muted"}
           />
           <SummaryTile
-            label="Payé (30 derniers jours)"
+            label={say("Payé (30 derniers jours)")}
             value={formatMinor(summary.paidLast30DaysMinor, summary.currency)}
             detail={`${summary.paidLast30DaysCount} paiement${summary.paidLast30DaysCount > 1 ? "s" : ""}`}
           />
           {summary.otherCurrencyCount > 0 ? (
             <p className="text-xs text-slate-500 sm:col-span-3">
-              Montants en {summary.currency}. {summary.otherCurrencyCount} facture{summary.otherCurrencyCount > 1 ? "s" : ""} dans une autre devise {summary.otherCurrencyCount > 1 ? "ne sont" : "n’est"} pas comptée{summary.otherCurrencyCount > 1 ? "s" : ""}.
+              {say("Montants en")}{" "}{summary.currency}. {summary.otherCurrencyCount} facture{summary.otherCurrencyCount > 1 ? "s" : ""}{" "}{say("dans une autre devise")}{" "}{summary.otherCurrencyCount > 1 ? say("ne sont") : say("n’est")}{" "}{say("pas comptée")}{summary.otherCurrencyCount > 1 ? "s" : ""}.
             </p>
           ) : null}
         </section>
@@ -178,17 +179,17 @@ export default async function ClientBillingPage({
       {status.enabled && status.state === "active" ? (
         <>
           <Card>
-            <CardHeader title="Nouvelle facture" subtitle="Envoyée par Stripe depuis votre compte, payable en ligne par votre client." />
+            <CardHeader title={say("Nouvelle facture")} subtitle={say("Envoyée par Stripe depuis votre compte, payable en ligne par votre client.")} />
             <CardBody>
               <ClientInvoiceForm />
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Factures envoyées" subtitle="Les 100 dernières factures de votre compte Stripe." />
+            <CardHeader title={say("Factures envoyées")} subtitle={say("Les 100 dernières factures de votre compte Stripe.")} />
             <CardBody className="overflow-x-auto p-0">
               {issued?.status === "ok" && issued.invoices.length > 0 ? (
-                <nav aria-label="Filtrer les factures" className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3">
+                <nav aria-label={say("Filtrer les factures")} className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3">
                   {FILTERS.map((item) => (
                     <Link
                       key={item.key}
@@ -202,28 +203,28 @@ export default async function ClientBillingPage({
                 </nav>
               ) : null}
               {issued?.status === "unavailable" ? (
-                <p className="px-5 py-6 text-sm text-slate-500">Vos factures sont temporairement indisponibles.</p>
+                <p className="px-5 py-6 text-sm text-slate-500">{say("Vos factures sont temporairement indisponibles.")}</p>
               ) : issued?.status !== "ok" || issued.invoices.length === 0 ? (
-                <p className="px-5 py-6 text-sm text-slate-500">Aucune facture envoyée pour le moment.</p>
+                <p className="px-5 py-6 text-sm text-slate-500">{say("Aucune facture envoyée pour le moment.")}</p>
               ) : shown.length === 0 ? (
-                <p className="px-5 py-6 text-sm text-slate-500">Aucune facture dans cette catégorie.</p>
+                <p className="px-5 py-6 text-sm text-slate-500">{say("Aucune facture dans cette catégorie.")}</p>
               ) : (
                 <table className="min-w-full divide-y divide-slate-100 text-sm">
                   <thead className="bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
                     <tr>
-                      <th className="px-5 py-2">Facture</th>
-                      <th className="px-5 py-2">Date</th>
-                      <th className="px-5 py-2">Échéance</th>
-                      <th className="px-5 py-2 text-right">Total</th>
-                      <th className="px-5 py-2 text-right">Reste dû</th>
-                      <th className="px-5 py-2">Statut</th>
+                      <th className="px-5 py-2">{say("Facture")}</th>
+                      <th className="px-5 py-2">{say("Date")}</th>
+                      <th className="px-5 py-2">{say("Échéance")}</th>
+                      <th className="px-5 py-2 text-right">{say("Total")}</th>
+                      <th className="px-5 py-2 text-right">{say("Reste dû")}</th>
+                      <th className="px-5 py-2">{say("Statut")}</th>
                       <th className="px-5 py-2" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {shown.map((invoice) => (
                       <tr key={invoice.id}>
-                        <td className="px-5 py-3 font-medium text-slate-900">{invoice.number ?? "Facture"}</td>
+                        <td className="px-5 py-3 font-medium text-slate-900">{invoice.number ?? say("Facture")}</td>
                         <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.issuedAt)}</td>
                         <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.dueAt)}</td>
                         <td className="whitespace-nowrap px-5 py-3 text-right font-medium text-slate-900">
@@ -243,7 +244,7 @@ export default async function ClientBillingPage({
                               <ClientInvoiceActions invoiceId={invoice.id} remindable={invoice.remindable} />
                             ) : null}
                             {invoice.payUrl ? (
-                              <a href={invoice.payUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-600 hover:text-indigo-500">Voir</a>
+                              <a href={invoice.payUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-600 hover:text-indigo-500">{say("Voir")}</a>
                             ) : null}
                             {invoice.pdfUrl ? (
                               <a href={invoice.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-slate-900">PDF</a>
@@ -261,8 +262,7 @@ export default async function ClientBillingPage({
       ) : null}
 
       <p className="text-xs text-slate-500">
-        La configuration se fait sur la page sécurisée de Stripe. Stripe vérifie l’identité de votre entreprise et
-        prélève ses frais directement sur votre compte.
+        {say("La configuration se fait sur la page sécurisée de Stripe. Stripe vérifie l’identité de votre entreprise et prélève ses frais directement sur votre compte.")}
       </p>
     </div>
   );

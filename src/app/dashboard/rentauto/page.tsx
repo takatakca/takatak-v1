@@ -214,7 +214,7 @@ export default async function RentautoDashboardPage() {
                 {say("Service TAKATAK branché · TAKATAK connected service")}
               </p>
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
-                Rentauto
+                {say("Rentauto")}
               </h1>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
                 {say("Une seule identité TAKATAK pour votre compte Rentauto, vos trajets, votre accès d’hôte et vos sommaires de paiement. Les opérations de location restent séparées dans Rentauto. · One TAKATAK identity for your Rentauto account, trips, host access and payment summaries. Rental operations remain isolated inside Rentauto.")}
@@ -499,7 +499,7 @@ export default async function RentautoDashboardPage() {
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                  Stripe Connect
+                  {say("Stripe Connect")}
                 </p>
                 <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <WalletCards className="h-4 w-4 text-slate-500" aria-hidden="true" />

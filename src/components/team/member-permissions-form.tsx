@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
@@ -70,6 +71,7 @@ export function MemberPermissionsForm({
   deniedPermissions,
   assignablePermissions,
 }: MemberPermissionsFormProps) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const submissionInProgress = useRef(false);
@@ -311,7 +313,7 @@ export function MemberPermissionsForm({
                 type="button"
                 onClick={closeEditor}
                 disabled={loading}
-                aria-label="Close permission editor"
+                aria-label={w("Close permission editor")}
                 className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X
@@ -324,11 +326,11 @@ export function MemberPermissionsForm({
             <div className="border-b border-slate-200 bg-slate-50 px-6 py-3">
               <div className="flex flex-wrap gap-2">
                 <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200">
-                  {grantedCount} specifically granted
+                  {grantedCount}{" "}{w("specifically granted")}
                 </span>
 
                 <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200">
-                  {deniedCount} specifically denied
+                  {deniedCount}{" "}{w("specifically denied")}
                 </span>
               </div>
             </div>
@@ -447,8 +449,8 @@ export function MemberPermissionsForm({
                     )}
 
                     {loading
-                      ? "Saving…"
-                      : "Save permissions"}
+                      ? w("Saving…")
+                      : w("Save permissions")}
                   </button>
                 </div>
               </footer>

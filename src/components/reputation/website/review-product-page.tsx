@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useState } from "react";
 import {
   ArrowDown,
@@ -292,6 +293,7 @@ function PreviewReviewChoice({
 }
 
 export function ReviewProductPage() {
+  const w = useWord();
   const { tx } = useLanguage();
   const copy = tx(COPY);
   const [layout, setLayout] = useState<"inbox" | "grid" | "platforms">("inbox");
@@ -370,7 +372,7 @@ export function ReviewProductPage() {
                 <div>
                   <p className="text-sm font-bold tracking-tight text-white">
                     TAKATAK{" "}
-                    <span className="font-normal text-[#B8C4D3]">Review</span>
+                    <span className="font-normal text-[#B8C4D3]">{w("Review")}</span>
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#B8C4D3]">
                     {copy.demo}
@@ -708,7 +710,7 @@ export function ReviewProductPage() {
       <section className="bg-[#0B1B3D] px-4 py-16 text-center text-white sm:px-6">
         <div className="mx-auto max-w-3xl">
           <p className="text-[11px] font-semibold uppercase tracking-[.25em] text-[#29C3FF]">
-            GROUPE TAKATAK
+            {w("GROUPE TAKATAK")}
           </p>
           <h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
             {copy.finalTitle}

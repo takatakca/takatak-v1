@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { BarChart3, FileText, Loader2, Star, X } from 'lucide-react';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -54,6 +55,7 @@ export function PlansBillingView({
   data: PlansBillingPageData;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   if (data.source === 'unavailable') {
     return (
@@ -74,8 +76,8 @@ export function PlansBillingView({
       {!data.billingExempt ? <AddOnsRow data={data} canManage={canManage} /> : null}
       {!data.billingExempt ? <section className="rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="text-lg font-semibold text-slate-900">{fr ? "Module Surveillance du site" : "Website Monitoring add-on"}</h2>
-        <p className="mt-2 text-sm text-slate-600">Availability checks, confirmed alerts and monthly reports. $5 CAD per website / month plus applicable taxes, billed separately through your TAKATAK account.</p>
-        <Link href="/dashboard/web-hosting/monitoring" className="mt-4 inline-block font-semibold text-[#1565D8]">Manage monitoring &amp; subscription →</Link>
+        <p className="mt-2 text-sm text-slate-600">{w("Availability checks, confirmed alerts and monthly reports. $5 CAD per website / month plus applicable taxes, billed separately through your TAKATAK account.")}</p>
+        <Link href="/dashboard/web-hosting/monitoring" className="mt-4 inline-block font-semibold text-[#1565D8]">{w("Manage monitoring & subscription →")}</Link>
       </section> : null}
       {!data.billingExempt ? <PlanCatalog data={data} canManage={canManage} /> : null}
       <PaymentsHistory />
@@ -150,6 +152,7 @@ function CancelSubscriptionButton({
   stripeCustomerReady: boolean;
   canManage: boolean;
 }) {
+  const w = useWord();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -190,12 +193,12 @@ function CancelSubscriptionButton({
         onClick={() => void openPortal()}
         title={
           !canManage
-            ? 'You need permission to change billing.'
+            ? w("You need permission to change billing.")
             : !checkoutLive
-              ? 'Online payment is unavailable right now. Ask the team under Support.'
+              ? w("Online payment is unavailable right now. Ask the team under Support.")
               : !stripeCustomerReady
-                ? 'Upgrade a plan first so Stripe has a customer for this workspace.'
-                : 'Open Stripe to update the card, invoices, or cancel.'
+                ? w("Upgrade a plan first so Stripe has a customer for this workspace.")
+                : w("Open Stripe to update the card, invoices, or cancel.")
         }
         className="inline-flex h-10 items-center justify-center rounded-md border border-slate-200 px-4 text-sm font-semibold text-slate-600 disabled:opacity-60"
       >
@@ -219,6 +222,7 @@ function CurrentPlanCard({
   data: Extract<PlansBillingPageData, { source: 'database' }>;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const periodEnd = data.currentPeriodEnd
     ? new Date(data.currentPeriodEnd).toLocaleDateString('en-CA')
@@ -269,14 +273,14 @@ function CurrentPlanCard({
       ) : null}
       <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-slate-500">
         <div>
-          Max brands: {data.entitlements.brandAllowance}
+          {w("Max brands:")}{" "}{data.entitlements.brandAllowance}
           {data.brandCount ? ` (${data.brandCount} in use)` : ''}
           {data.brandFreeze.frozenCount
             ? ` · ${data.brandFreeze.frozenCount} frozen`
             : ''}
         </div>
         <div>
-          X accounts: {data.xAccountCount} of{' '}
+          {w("X accounts:")}{" "}{data.xAccountCount} of{' '}
           {data.entitlements.xConnectionAllowance}
         </div>
         <div>{postsLabel(data.entitlements.monthlyPostAllowance)}</div>
@@ -299,6 +303,7 @@ function BrandFreezePanel({
   data: Extract<PlansBillingPageData, { source: 'database' }>;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const freeze = data.brandFreeze;
@@ -359,9 +364,7 @@ function BrandFreezePanel({
       <h2 className="text-lg font-semibold text-[#1d1d1f]">{fr ? "Marques actives" : "Active brands"}</h2>
       {freeze.overAllowance ? (
         <p className="mt-2 text-sm text-slate-500">
-          This plan allows {freeze.allowance} active brand
-          {freeze.allowance === 1 ? '' : 's'}. You have {freeze.billableCount}.
-          Choose which stay active. The others are frozen, not deleted.
+          {w(`Ce forfait permet ${freeze.allowance} marque(s) active(s). Vous en avez ${freeze.billableCount}. Choisissez celles qui restent actives. Les autres sont gelées, pas supprimées. · This plan allows ${freeze.allowance} active brand${freeze.allowance === 1 ? "" : "s"}. You have ${freeze.billableCount}. Choose which stay active. The others are frozen, not deleted.`)}
         </p>
       ) : freeze.canAutoRestore ? (
         <p className="mt-2 text-sm text-slate-500">
@@ -369,9 +372,7 @@ function BrandFreezePanel({
         </p>
       ) : (
         <p className="mt-2 text-sm text-slate-500">
-          {freeze.frozenCount} frozen brand
-          {freeze.frozenCount === 1 ? '' : 's'} stay hidden until you upgrade or
-          restore them.
+          {w(`${freeze.frozenCount} marque(s) gelée(s) restent masquées jusqu’à un forfait supérieur ou leur rétablissement. · ${freeze.frozenCount} frozen brand${freeze.frozenCount === 1 ? "" : "s"} stay hidden until you upgrade or restore them.`)}
         </p>
       )}
 
@@ -397,7 +398,7 @@ function BrandFreezePanel({
                   />
                   <span>
                     {brand.name}
-                    {brand.status === 'frozen' ? ' (frozen)' : ''}
+                    {brand.status === 'frozen' ? w(" (frozen)") : ''}
                   </span>
                 </label>
               </li>
@@ -444,6 +445,7 @@ function AddOnsRow({
   data: Extract<PlansBillingPageData, { source: 'database' }>;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const [busy, setBusy] = useState<'x_account' | 'advanced_analytics' | null>(
@@ -503,17 +505,17 @@ function AddOnsRow({
             <div className="min-w-0 flex-1">
               <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                 {data.entitlements.advancedAnalytics
-                  ? 'Contracted'
-                  : 'Not contracted'}
+                  ? w("Contracted")
+                  : w("Not contracted")}
               </span>
               <h3 className="mt-2 text-sm font-semibold text-[#1d1d1f]">
                 {fr ? "Module Statistiques avancées" : "Advanced Analytics Add-on"}
               </h3>
               <p className="mt-1 text-sm text-slate-500">
-                Longer analytics history and campaign dashboards.{' '}
+                {w("Longer analytics history and campaign dashboards.")}{' '}
                 {data.entitlements.advancedAnalytics
-                  ? 'This workspace has a contracted Advanced Analytics package.'
-                  : 'Custom configuration and pricing are based on your reporting needs.'}
+                  ? w("This workspace has a contracted Advanced Analytics package.")
+                  : w("Custom configuration and pricing are based on your reporting needs.")}
               </p>
             </div>
           </div>
@@ -522,8 +524,8 @@ function AddOnsRow({
             className="mt-4 inline-flex h-10 cursor-pointer items-center justify-center rounded-md bg-[#2a1728] px-4 text-sm font-semibold text-[#dfff32] transition-colors hover:bg-[#3a2037]"
           >
             {data.entitlements.advancedAnalytics
-              ? 'Contact us to change'
-              : 'Talk to us'}
+              ? w("Contact us to change")
+              : w("Talk to us")}
           </a>
         </article>
 
@@ -535,19 +537,19 @@ function AddOnsRow({
             <div className="min-w-0 flex-1">
               <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                 {data.entitlements.xConnectionAllowance > 0
-                  ? 'Contracted'
-                  : 'Not contracted'}
+                  ? w("Contracted")
+                  : w("Not contracted")}
               </span>
               <h3 className="mt-2 text-sm font-semibold text-[#1d1d1f]">
                 {fr ? "Module X" : "X add-on"}
               </h3>
               <p className="mt-1 text-sm text-slate-500">
-                One paid slot per connected X account.{' '}
+                {w("One paid slot per connected X account.")}{' '}
                 {data.entitlements.xConnectionAllowance > 0
                   ? `This workspace has ${data.entitlements.xConnectionAllowance} paid slot${data.entitlements.xConnectionAllowance === 1 ? '' : 's'} and ${data.xAccountCount} connected.`
                   : xEligible
-                    ? 'Available as an add-on on this plan.'
-                    : 'Available on eligible Starter or Advanced plans.'}
+                    ? w("Available as an add-on on this plan.")
+                    : w("Available on eligible Starter or Advanced plans.")}
               </p>
             </div>
           </div>
@@ -558,12 +560,12 @@ function AddOnsRow({
               onClick={() => void changeAddon('x_account', 'add')}
               title={
                 !canManage
-                  ? 'You need permission to change billing.'
+                  ? w("You need permission to change billing.")
                   : !xEligible
-                    ? 'Available on eligible Starter or Advanced plans.'
+                    ? w("Available on eligible Starter or Advanced plans.")
                     : live
-                      ? 'Add one X slot'
-                      : 'Buy a Starter or Advanced plan through Stripe first.'
+                      ? w("Add one X slot")
+                      : w("Buy a Starter or Advanced plan through Stripe first.")
               }
               className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#2a1728] px-4 text-sm font-semibold text-[#dfff32] transition-colors hover:bg-[#3a2037] disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -581,7 +583,7 @@ function AddOnsRow({
                 type="button"
                 disabled={!canManage || !live || busy !== null}
                 onClick={() => void changeAddon('x_account', 'remove')}
-                title="Remove one X slot at period end. Connected accounts are not deleted."
+                title={w("Remove one X slot at period end. Connected accounts are not deleted.")}
                 className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-200 px-4 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy === 'x_account' ? (
@@ -608,6 +610,7 @@ function PlanCatalog({
   data: Extract<PlansBillingPageData, { source: 'database' }>;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [cycle, setCycle] = useState<'monthly' | 'annual'>('annual');
   const savings = annualSavingsPercent();
@@ -690,13 +693,13 @@ function PlanCatalog({
             </span>
             <span
               className="px-3 py-1.5 text-slate-400"
-              title="Plans are billed in CAD."
+              title={w("Plans are billed in CAD.")}
             >
               USD
             </span>
             <span
               className="px-3 py-1.5 text-slate-400"
-              title="Plans are billed in CAD."
+              title={w("Plans are billed in CAD.")}
             >
               EUR
             </span>
@@ -725,7 +728,7 @@ function PlanCatalog({
               {savings > 0 ? (
                 <Star className="h-3.5 w-3.5 text-amber-400" />
               ) : null}
-              Annual{savings > 0 ? ` (Save ${savings}%)` : ''}
+              {w("Annual")}{savings > 0 ? ` (Save ${savings}%)` : ''}
             </button>
           </div>
         </div>
@@ -733,7 +736,7 @@ function PlanCatalog({
 
       <div className="mt-4 grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
         <PlanCard
-          title="Social Essential"
+          title={w("Social Essential")}
           fromLabel={
             cycle === 'annual'
               ? `${formatCad(
@@ -771,7 +774,7 @@ function PlanCatalog({
           onCheckout={() => void startCheckout(essentialCode)}
         />
         <PlanCard
-          title="Starter"
+          title={w("Starter")}
           fromLabel={`From ${formatCad(starterFrom)}/month${cycle === 'annual' ? '* with annual payment' : ''}`}
           features={starterPlanHighlights()}
           options={STARTER_PLAN_CODES.map((code) => ({
@@ -800,7 +803,7 @@ function PlanCatalog({
         />
 
         <PlanCard
-          title="Advanced"
+          title={w("Advanced")}
           recommended
           fromLabel={`From ${formatCad(advancedFrom)}/month${cycle === 'annual' ? '* with annual payment' : ''}`}
           features={advancedPlanHighlights()}
@@ -857,10 +860,7 @@ function PlanCatalog({
         <p className="mt-3 text-sm text-slate-600">{checkoutMessage}</p>
       ) : null}
       <p className="mt-3 text-xs text-slate-400">
-        * Annual prices include a 10% discount and are charged for the full
-        year. Applicable taxes are calculated by Stripe. Custom plans require a
-        quote. Add-ons are not charged in this step. Returning from Checkout
-        does not unlock a plan—the Stripe webhook confirms payment first.
+        {w("* Annual prices include a 10% discount and are charged for the full year. Applicable taxes are calculated by Stripe. Custom plans require a quote. Add-ons are not charged in this step. Returning from Checkout does not unlock a plan—the Stripe webhook confirms payment first.")}
       </p>
     </section>
   );
@@ -901,6 +901,7 @@ function PlanCard({
   loading: boolean;
   onCheckout: () => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <article
@@ -955,7 +956,7 @@ function PlanCard({
         }`}
       >
         <span>
-          {cycle === 'annual' ? 'Annual price' : 'Monthly price'}{' '}
+          {cycle === 'annual' ? w("Annual price") : w("Monthly price")}{' '}
           {formatCad(footerCad)}
         </span>
       </div>
@@ -966,13 +967,13 @@ function PlanCard({
         aria-busy={loading}
         title={
           !canManage
-            ? 'You need permission to change the plan.'
+            ? w("You need permission to change the plan.")
             : !checkoutLive
-              ? 'Online payment is unavailable right now. Ask the team under Support.'
+              ? w("Online payment is unavailable right now. Ask the team under Support.")
               : loading
                 ? `Preparing ${title} checkout`
                 : busy
-                  ? 'Another checkout request is being prepared.'
+                  ? w("Another checkout request is being prepared.")
                   : `Upgrade to ${title}`
         }
         className={`mt-3 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -983,16 +984,17 @@ function PlanCard({
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         {loading
-          ? 'Please wait...'
+          ? w("Please wait...")
           : checkoutLive
-            ? 'Upgrade plan'
-            : 'Upgrade (not live yet)'}
+            ? w("Upgrade plan")
+            : w("Upgrade (not live yet)")}
       </button>
     </article>
   );
 }
 
 function PaymentsHistory() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6">
@@ -1001,11 +1003,11 @@ function PaymentsHistory() {
         <table className="min-w-full text-left text-sm">
           <thead className="text-xs font-semibold uppercase tracking-wide text-slate-400">
             <tr>
-              <th className="pb-3 pr-4">Date</th>
-              <th className="pb-3 pr-4">Description</th>
+              <th className="pb-3 pr-4">{w("Date")}</th>
+              <th className="pb-3 pr-4">{w("Description")}</th>
               <th className="pb-3 pr-4">{fr ? "Période de facturation" : "Billing period"}</th>
               <th className="pb-3 pr-4">{fr ? "Montant" : "Amount"}</th>
-              <th className="pb-3">Document</th>
+              <th className="pb-3">{w("Document")}</th>
             </tr>
           </thead>
         </table>
@@ -1025,6 +1027,7 @@ function BillingInformationForm({
   data: Extract<PlansBillingPageData, { source: 'database' }>;
   canManage: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const [companyName, setCompanyName] = useState(data.companyName);
@@ -1124,8 +1127,7 @@ function BillingInformationForm({
         {fr ? "Informations de facturation" : "Billing information"}
       </h2>
       <p className="mt-1 text-sm text-slate-500">
-        Company, VAT / tax ID, and address come from {data.workspaceName}. Empty
-        fields stay empty until someone with permission saves them here.
+        {w("Company, VAT / tax ID, and address come from")}{" "}{data.workspaceName}{w(". Empty fields stay empty until someone with permission saves them here.")}
       </p>
 
       {message ? (
@@ -1142,7 +1144,7 @@ function BillingInformationForm({
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-medium text-slate-600">
-          Company *
+          {w("Company *")}
           <input
             value={companyName}
             onChange={(event) => setCompanyName(event.target.value)}
@@ -1178,7 +1180,7 @@ function BillingInformationForm({
           </span>
         </label>
         <label className="block text-sm font-medium text-slate-600">
-          Country *
+          {w("Country *")}
           <select
             value={billingCountry}
             onChange={(event) => setBillingCountry(event.target.value)}
@@ -1233,7 +1235,7 @@ function BillingInformationForm({
                 }
               }}
               onBlur={addEmail}
-              placeholder="Add email"
+              placeholder={w("Add email")}
               className="min-w-40 flex-1 border-0 bg-transparent py-1 text-sm outline-none"
             />
           ) : null}

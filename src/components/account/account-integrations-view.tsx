@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Share2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -41,6 +42,7 @@ export function AccountIntegrationsView({
 }: {
   data: AccountIntegrationsPageData;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
 
@@ -86,8 +88,7 @@ export function AccountIntegrationsView({
             {fr ? "Réseaux sociaux" : "Social networks"}
           </h2>
           <p className="mt-2 max-w-[36rem] text-sm leading-6 text-slate-500">
-            Connect and manage Facebook, Instagram, YouTube, TikTok, and more
-            for {data.workspaceName}. Accounts are attached per brand.
+            {w("Connect and manage Facebook, Instagram, YouTube, TikTok, and more for")}{" "}{data.workspaceName}{w(". Accounts are attached per brand.")}
           </p>
           <div className="relative mt-8 flex flex-1 items-center justify-center">
             <div className="absolute h-36 w-52 rounded-2xl bg-gradient-to-br from-[#5b3a7a] via-[#2a1728] to-[#dfff32] opacity-90" />
@@ -116,7 +117,7 @@ export function AccountIntegrationsView({
           </div>
           <p className="mt-6 text-sm text-slate-500">
             {data.connectedAccounts.length === 0
-              ? "No social accounts are connected on this workspace."
+              ? w("No social accounts are connected on this workspace.")
               : `${data.connectedAccounts.length} connected account${data.connectedAccounts.length === 1 ? "" : "s"} across ${data.connectedPlatforms.length} network${data.connectedPlatforms.length === 1 ? "" : "s"}.`}
           </p>
         </Link>
@@ -145,12 +146,12 @@ export function AccountIntegrationsView({
                   }`}
                 />
                 {data.brandsWithAiInstructions > 0
-                  ? "Instructions saved"
-                  : "No instructions yet"}
+                  ? w("Instructions saved")
+                  : w("No instructions yet")}
               </div>
               <div className="ml-6 rounded-xl bg-white px-3 py-2 text-xs text-slate-500 shadow-sm ring-1 ring-slate-200">
                 {data.brandCount === 0
-                  ? "Add a brand to configure AI."
+                  ? w("Add a brand to configure AI.")
                   : `${data.brandsWithAiInstructions} of ${data.brandCount} brand${data.brandCount === 1 ? "" : "s"} have instructions.`}
               </div>
             </div>

@@ -1,11 +1,13 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useEffect, useState } from 'react';
 
 // Kitchen-screen helpers on every Food Hub page:
 //  - "No connection" banner the moment the device goes offline
 //  - keeps the screen awake when "Keep this screen on" is ticked in 🔔 Alerts (kitchen tablet)
 export default function KitchenShell() {
+  const w = useWord();
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
@@ -32,5 +34,5 @@ export default function KitchenShell() {
   }, []);
 
   if (!offline) return null;
-  return <div className="app-offline" role="alert">No internet connection — orders keep arriving on the platform tablets and in Clover. Reconnecting…</div>;
+  return <div className="app-offline" role="alert">{w("No internet connection — orders keep arriving on the platform tablets and in Clover. Reconnecting…")}</div>;
 }

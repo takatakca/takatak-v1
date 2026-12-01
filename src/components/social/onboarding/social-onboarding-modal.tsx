@@ -686,10 +686,10 @@ const forcePreview =
                         option.value
                       }
                       title={
-                        option.title
+                        w(option.title)
                       }
                       description={
-                        option.description
+                        w(option.description)
                       }
                       icon={
                         option.icon
@@ -729,10 +729,10 @@ const forcePreview =
                         option.value
                       }
                       title={
-                        option.title
+                        w(option.title)
                       }
                       description={
-                        option.description
+                        w(option.description)
                       }
                       icon={
                         option.icon
@@ -771,10 +771,10 @@ const forcePreview =
                         option.value,
                       )}
                       title={
-                        option.title
+                        w(option.title)
                       }
                       description={
-                        option.description
+                        w(option.description)
                       }
                       icon={
                         option.icon

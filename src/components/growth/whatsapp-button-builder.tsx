@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useState } from "react";
 
 function digitsOnly(value: string): string {
@@ -7,6 +8,7 @@ function digitsOnly(value: string): string {
 }
 
 export function WhatsAppButtonBuilder() {
+  const w = useWord();
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("Bonjour ! J’ai une question sur vos services.");
   const [copied, setCopied] = useState(false);
@@ -25,26 +27,26 @@ export function WhatsAppButtonBuilder() {
     <div className="space-y-3">
       <div className="grid gap-3 md:grid-cols-2">
         <label className="space-y-1 text-xs font-medium text-slate-700">
-          Numéro WhatsApp de l’entreprise (avec l’indicatif) · Business WhatsApp number
+          {w("Numéro WhatsApp de l’entreprise (avec l’indicatif) · Business WhatsApp number")}
           <input className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 514 555 0123" inputMode="tel" maxLength={24} />
         </label>
         <label className="space-y-1 text-xs font-medium text-slate-700">
-          Message prérempli · Pre-filled message
+          {w("Message prérempli · Pre-filled message")}
           <input className={inputClass} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={200} />
         </label>
       </div>
-      {phone && !valid ? <p className="text-xs text-rose-700">Entrez 10 à 15 chiffres avec l’indicatif du pays (1 pour le Canada) · Enter 10–15 digits including the country code.</p> : null}
+      {phone && !valid ? <p className="text-xs text-rose-700">{w("Entrez 10 à 15 chiffres avec l’indicatif du pays (1 pour le Canada) · Enter 10–15 digits including the country code.")}</p> : null}
       {valid ? (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <a href={link} target="_blank" rel="noreferrer noopener" className="rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white">
-              💬 WhatsApp (aperçu · preview)
+              {w("💬 WhatsApp (aperçu · preview)")}
             </a>
             <span className="truncate font-mono text-xs text-slate-500">{link}</span>
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-800">À coller avant &lt;/body&gt; sur votre site · Paste before &lt;/body&gt; on your website</p>
+              <p className="text-xs font-semibold text-slate-800">{w("À coller avant </body> sur votre site · Paste before </body> on your website")}</p>
               <button
                 type="button"
                 onClick={async () => {
@@ -58,7 +60,7 @@ export function WhatsAppButtonBuilder() {
                 }}
                 className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300"
               >
-                {copied ? "Copié · Copied" : "Copier le code · Copy code"}
+                {copied ? w("Copié · Copied") : w("Copier le code · Copy code")}
               </button>
             </div>
             <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all font-mono text-[10px] leading-4 text-slate-600">{snippet}</pre>

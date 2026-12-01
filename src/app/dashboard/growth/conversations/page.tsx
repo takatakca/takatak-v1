@@ -47,7 +47,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
   return (
     <div className="space-y-6">
       <GrowthHeader fr={fr}
-        title="Conversations"
+        title={say("Conversations")}
         description={say("Tous les messages des clients (clavardage du site, WhatsApp, Messenger, texto) dans une seule boîte, l’IA répondant en premier · Every customer message in one inbox, with AI answering first.")}
         badges={[{ label: bi(inbox ? "Clavardage en marche · Web chat live" : "Bouton WhatsApp en marche · WhatsApp button live", fr), tone: "success" }]}
         actions={

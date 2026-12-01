@@ -63,8 +63,8 @@ export default async function CustomerDetailPage({
     return (
       <div className="space-y-5">
         <ModuleHeader
-          title="Customer"
-          description="Customer intelligence could not be loaded."
+          title={say("Customer")}
+          description={say("Customer intelligence could not be loaded.")}
         />
         <Card>
           <CardBody>
@@ -126,7 +126,7 @@ export default async function CustomerDetailPage({
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader
-            title="Contact details"
+            title={say("Contact details")}
             subtitle={data.globalView ? `Workspace: ${customer.workspaceName}` : customer.brandName || customer.workspaceName}
           />
           <CardBody className="space-y-3 text-sm">
@@ -176,8 +176,8 @@ export default async function CustomerDetailPage({
 
         <Card>
           <CardHeader
-            title="Evidence summary"
-            subtitle="Imported facts remain traceable to their original source."
+            title={say("Evidence summary")}
+            subtitle={say("Imported facts remain traceable to their original source.")}
           />
           <CardBody className="space-y-3">
             <Badge tone={customer.reservationCount ? "success" : "neutral"}>
@@ -192,8 +192,8 @@ export default async function CustomerDetailPage({
 
       <Card>
         <CardHeader
-          title="Reservation history"
-          subtitle="Up to 250 most recent reservation records attached to this customer."
+          title={say("Reservation history")}
+          subtitle={say("Up to 250 most recent reservation records attached to this customer.")}
         />
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-100 text-left text-sm">
@@ -203,8 +203,8 @@ export default async function CustomerDetailPage({
                 <th className="px-4 py-3">{say("Unité · Unit")}</th>
                 <th className="px-4 py-3">{say("Séjour · Stay")}</th>
                 <th className="px-4 py-3">{say("Invités · Guests")}</th>
-                <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Source</th>
+                <th className="px-4 py-3">{say("Total")}</th>
+                <th className="px-4 py-3">{say("Source")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -225,20 +225,20 @@ export default async function CustomerDetailPage({
                   <td className="px-4 py-3 whitespace-nowrap text-slate-600">
                     {reservation.arrivalDate || "—"} → {reservation.departureDate || "—"}
                     {reservation.nights !== null ? (
-                      <p className="mt-1 text-xs text-slate-400">{reservation.nights} night(s)</p>
+                      <p className="mt-1 text-xs text-slate-400">{reservation.nights}{" "}{say("night(s)")}</p>
                     ) : null}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {reservation.adults ?? "—"} adult(s)
+                    {reservation.adults ?? "—"}{" "}{say("adult(s)")}
                     {reservation.children !== null ? (
-                      <p className="mt-1 text-xs text-slate-400">{reservation.children} child(ren)</p>
+                      <p className="mt-1 text-xs text-slate-400">{reservation.children}{" "}{say("child(ren)")}</p>
                     ) : null}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
                     {money(reservation.totalMinor, reservation.currency)}
                     {reservation.balanceMinor !== null ? (
                       <p className="mt-1 text-xs text-slate-400">
-                        Balance {money(reservation.balanceMinor, reservation.currency)}
+                        {say("Balance")}{" "}{money(reservation.balanceMinor, reservation.currency)}
                       </p>
                     ) : null}
                   </td>
@@ -273,8 +273,8 @@ export default async function CustomerDetailPage({
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader
-            title="Matched interactions"
-            subtitle="Incoming messages matched to this customer's normalized email."
+            title={say("Matched interactions")}
+            subtitle={say("Incoming messages matched to this customer's normalized email.")}
           />
           <CardBody className="space-y-3">
             {customer.interactions.map((interaction) => (
@@ -296,7 +296,7 @@ export default async function CustomerDetailPage({
                       rel="noreferrer"
                       className="text-xs font-medium text-indigo-700 hover:text-indigo-500"
                     >
-                      Source
+                      {say("Source")}
                     </a>
                   ) : null}
                 </div>
@@ -315,8 +315,8 @@ export default async function CustomerDetailPage({
 
         <Card>
           <CardHeader
-            title="Source evidence"
-            subtitle="Traceability back to imported registry and reservation evidence."
+            title={say("Source evidence")}
+            subtitle={say("Traceability back to imported registry and reservation evidence.")}
           />
           <CardBody className="space-y-3">
             {customer.evidence.map((evidence) => (
