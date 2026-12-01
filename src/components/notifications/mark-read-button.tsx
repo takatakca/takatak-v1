@@ -1,10 +1,12 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CheckCheck, Loader2 } from "lucide-react";
 
 export function MarkReadButton({ ids, label }: { ids?: string[]; label: string }) {
+  const w = useWord();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -38,7 +40,7 @@ export function MarkReadButton({ ids, label }: { ids?: string[]; label: string }
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCheck className="h-3.5 w-3.5" />}
         {label}
       </button>
-      {failed ? <span role="alert" className="text-xs text-rose-700">Not saved. Try again.</span> : null}
+      {failed ? <span role="alert" className="text-xs text-rose-700">{w("Not saved. Try again.")}</span> : null}
     </span>
   );
 }

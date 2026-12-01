@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
 
@@ -9,6 +10,7 @@ const initialState: ReplyState = { ok: null };
 
 /** Staff reply box; also refreshes the thread every few seconds while open. */
 export function ReplyForm({ conversationId, disabled }: { conversationId: string; disabled: boolean }) {
+  const w = useWord();
   const [state, formAction, pending] = useActionState(replyAction, initialState);
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -30,7 +32,7 @@ export function ReplyForm({ conversationId, disabled }: { conversationId: string
         rows={3}
         maxLength={2000}
         disabled={disabled}
-        placeholder={disabled ? "Conversation fermée ; rouvrez-la pour répondre · Conversation closed — reopen to reply." : "Écrire une réponse… · Write a reply…"}
+        placeholder={disabled ? w("Conversation fermée ; rouvrez-la pour répondre · Conversation closed — reopen to reply.") : w("Écrire une réponse… · Write a reply…")}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) formRef.current?.requestSubmit();
         }}
@@ -38,9 +40,9 @@ export function ReplyForm({ conversationId, disabled }: { conversationId: string
       />
       <div className="flex items-center gap-3">
         <button type="submit" disabled={pending || disabled} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
-          {pending ? "Envoi… · Sending…" : "Envoyer · Send reply"}
+          {pending ? w("Envoi… · Sending…") : w("Envoyer · Send reply")}
         </button>
-        <span className="text-[11px] text-slate-400">Ctrl/⌘ + Entrée pour envoyer · to send</span>
+        <span className="text-[11px] text-slate-400">{w("Ctrl/⌘ + Entrée pour envoyer · to send")}</span>
         {state.ok === false ? (
           <p role="alert" className="text-xs text-rose-700">
             {state.error}

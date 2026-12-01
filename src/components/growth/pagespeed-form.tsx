@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState } from "react";
 
 import { pageSpeedAction, type PageSpeedState } from "@/app/dashboard/seo/actions";
@@ -29,6 +30,7 @@ function frenchError(text: string): string {
 }
 
 export function PageSpeedForm({ configured }: { configured: boolean }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [state, formAction, pending] = useActionState(pageSpeedAction, initialState);
   const report = state.ok === true ? state.report : null;
@@ -47,7 +49,7 @@ export function PageSpeedForm({ configured }: { configured: boolean }) {
           className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
         />
         <select name="strategy" disabled={!configured} className="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-          <option value="mobile">Mobile</option>
+          <option value="mobile">{w("Mobile")}</option>
           <option value="desktop">{fr ? "Ordinateur" : "Desktop"}</option>
         </select>
         <button type="submit" disabled={!configured || pending} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from "react";
 import {
   BadgeCheck,
@@ -65,6 +66,7 @@ function dateOnly(value: string | null): string {
 }
 
 export function RentautoDriverVerificationsCard() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [verifications, setVerifications] = useState<DriverVerification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -153,8 +155,8 @@ export function RentautoDriverVerificationsCard() {
   return (
     <Card>
       <CardHeader
-        title="Pending driver verifications"
-        subtitle="Licence and selfie review controls renter eligibility. Hosts never receive these documents."
+        title={w("Pending driver verifications")}
+        subtitle={w("Licence and selfie review controls renter eligibility. Hosts never receive these documents.")}
         action={
           <button
             type="button"
@@ -180,7 +182,7 @@ export function RentautoDriverVerificationsCard() {
         {loading ? (
           <div className="flex min-h-24 items-center justify-center text-slate-500">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            <span className="ml-2 text-sm">Loading driver reviews…</span>
+            <span className="ml-2 text-sm">{w("Loading driver reviews…")}</span>
           </div>
         ) : verifications.length === 0 ? (
           <p className="py-4 text-sm text-slate-500">
@@ -207,14 +209,14 @@ export function RentautoDriverVerificationsCard() {
                     </div>
 
                     <div className="mt-2 grid gap-1 text-xs text-slate-500 sm:grid-cols-2">
-                      <span>Email: {verification.profile.email || "Unavailable"}</span>
-                      <span>Phone: {verification.profile.phone || "Unavailable"}</span>
+                      <span>{w("Email:")}{" "}{verification.profile.email || "Unavailable"}</span>
+                      <span>{w("Phone:")}{" "}{verification.profile.phone || "Unavailable"}</span>
                       <span>
-                        Licence: {verification.licenseRegion || "—"},{" "}
+                        {w("Licence:")}{" "}{verification.licenseRegion || "—"},{" "}
                         {verification.licenseCountry}
                       </span>
-                      <span>Expires: {dateOnly(verification.licenseExpiresOn)}</span>
-                      <span>Submitted: {dateTime(verification.submittedAt)}</span>
+                      <span>{w("Expires:")}{" "}{dateOnly(verification.licenseExpiresOn)}</span>
+                      <span>{w("Submitted:")}{" "}{dateTime(verification.submittedAt)}</span>
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -250,7 +252,7 @@ export function RentautoDriverVerificationsCard() {
                           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
                         >
                           <UserRoundCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                          Selfie
+                          {w("Selfie")}
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
                         </a>
                       ) : null}
@@ -269,7 +271,7 @@ export function RentautoDriverVerificationsCard() {
                       ) : (
                         <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                       )}
-                      Approve driver
+                      {w("Approve driver")}
                     </button>
 
                     <button

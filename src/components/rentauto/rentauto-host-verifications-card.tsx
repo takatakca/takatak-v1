@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from "react";
 import {
   ExternalLink,
@@ -54,6 +55,7 @@ function dateTime(value: string): string {
 }
 
 export function RentautoHostVerificationsCard() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [verifications, setVerifications] = useState<VerificationReview[]>([]);
   const [loading, setLoading] = useState(true);
@@ -144,8 +146,8 @@ export function RentautoHostVerificationsCard() {
   return (
     <Card>
       <CardHeader
-        title="Pending host identity verifications"
-        subtitle="Government ID and selfie files stay in private Rentauto storage. Approval changes only the Rentauto host verification state."
+        title={w("Pending host identity verifications")}
+        subtitle={w("Government ID and selfie files stay in private Rentauto storage. Approval changes only the Rentauto host verification state.")}
         action={
           <button
             type="button"
@@ -171,7 +173,7 @@ export function RentautoHostVerificationsCard() {
         {loading ? (
           <div className="flex min-h-24 items-center justify-center text-slate-500">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            <span className="ml-2 text-sm">Loading identity reviews…</span>
+            <span className="ml-2 text-sm">{w("Loading identity reviews…")}</span>
           </div>
         ) : verifications.length === 0 ? (
           <p className="py-4 text-sm text-slate-500">
@@ -198,34 +200,34 @@ export function RentautoHostVerificationsCard() {
                       </p>
                       <Badge tone={verification.documents.complete ? "warning" : "danger"}>
                         {verification.documents.complete
-                          ? "Documents ready"
-                          : "Documents incomplete"}
+                          ? w("Documents ready")
+                          : w("Documents incomplete")}
                       </Badge>
                     </div>
                     <p className="mt-1 truncate text-xs text-slate-500">
                       {verification.profile.email || verification.userId}
                     </p>
                     <p className="mt-1 text-xs text-slate-400">
-                      Updated {dateTime(verification.updatedAt)}
+                      {w("Updated")}{" "}{dateTime(verification.updatedAt)}
                     </p>
 
                     <div className="mt-3 flex flex-wrap gap-2">
                       {verification.documents.idFrontUrl ? (
                         <DocumentLink
                           href={verification.documents.idFrontUrl}
-                          label="ID front"
+                          label={w("ID front")}
                         />
                       ) : null}
                       {verification.documents.idBackUrl ? (
                         <DocumentLink
                           href={verification.documents.idBackUrl}
-                          label="ID back"
+                          label={w("ID back")}
                         />
                       ) : null}
                       {verification.documents.selfieUrl ? (
                         <DocumentLink
                           href={verification.documents.selfieUrl}
-                          label="Selfie"
+                          label={w("Selfie")}
                         />
                       ) : null}
                     </div>
@@ -243,7 +245,7 @@ export function RentautoHostVerificationsCard() {
                       ) : (
                         <UserRoundCheck className="h-4 w-4" aria-hidden="true" />
                       )}
-                      Approve identity
+                      {w("Approve identity")}
                     </button>
                     <button
                       type="button"

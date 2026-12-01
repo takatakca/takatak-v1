@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import {
   ReviewLayoutPicker,
@@ -53,6 +54,7 @@ function ReviewSelection({
   onSelect: (key: string) => void;
   compact?: boolean;
 }) {
+  const w = useWord();
   return (
     <button
       type="button"
@@ -72,7 +74,7 @@ function ReviewSelection({
             {review.author}
           </span>
           <span className="shrink-0 text-xs text-slate-600">
-            {review.rating === null ? "Not rated" : `${review.rating}/5`}
+            {review.rating === null ? w("Not rated") : `${review.rating}/5`}
           </span>
         </span>
         <span
@@ -95,7 +97,7 @@ function ReviewSelection({
       </span>
       {review.ingestion && (
         <span className="mt-2 block text-[11px] text-slate-600">
-          Imported · {review.ingestion}
+          {w("Imported ·")}{" "}{review.ingestion}
         </span>
       )}
     </button>
@@ -113,6 +115,7 @@ function ReviewResults({
   layout: ReviewLayout;
   onSelect: (key: string) => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   if (layout === "platforms") {
     const sources = Array.from(new Set(reviews.map((review) => review.source)));
@@ -128,7 +131,7 @@ function ReviewResults({
         </div>
         <div
           role="region"
-          aria-label="Review platform columns"
+          aria-label={w("Review platform columns")}
           tabIndex={0}
           className="overflow-x-auto p-3 focus-visible:outline-2 focus-visible:outline-blue-600"
         >
@@ -148,7 +151,7 @@ function ReviewResults({
                       {reviewSource(source)?.name || "Other source"}
                     </h3>
                     <span className="text-xs text-slate-600">
-                      {items.length} on this page
+                      {items.length}{" "}{w("on this page")}
                     </span>
                   </div>
                   <ul className="max-h-[560px] space-y-2 overflow-y-auto p-2">
@@ -175,7 +178,7 @@ function ReviewResults({
   }
   if (layout === "grid")
     return (
-      <section aria-label="Review grid">
+      <section aria-label={w("Review grid")}>
         <h2 className="mb-3 text-sm font-semibold text-slate-900">
           {fr ? "Grille de révision" : "Review grid"}
         </h2>
@@ -199,16 +202,16 @@ function ReviewResults({
     <Card className="min-w-0 overflow-hidden">
       <div className="border-b border-slate-100 px-4 py-3">
         <h2 className="text-sm font-semibold text-slate-900">
-          {layout === "list" ? "Review list" : "Review inbox"}
+          {layout === "list" ? w("Review list") : w("Review inbox")}
         </h2>
         <p className="mt-1 text-xs text-slate-600">
           {fr ? "Choisissez un commentaire client à lire et à traiter" : "Select a customer story to review and respond"}
-          {layout === "list" ? " below" : ""}.
+          {layout === "list" ? w(" below") : ""}.
         </p>
       </div>
       <ul
         className={`${layout === "inbox" ? "max-h-[560px] overflow-y-auto" : ""} divide-y divide-slate-100`}
-        aria-label="Select a review"
+        aria-label={w("Select a review")}
       >
         {reviews.map((review) => (
           <li key={review.key}>
@@ -236,6 +239,7 @@ export function ReviewCockpit({
   googleDrafts?: Record<string, { status: string; text: string }>;
   approvalRuns?: ReviewApprovalRun[];
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [layout, setLayout] = useReviewLayout();
   const [source, setSource] = useState("all"),
@@ -310,13 +314,13 @@ export function ReviewCockpit({
     locationKey: location,
   });
   return (
-    <section className="space-y-5" aria-label="TAKATAK Review cockpit">
+    <section className="space-y-5" aria-label={w("TAKATAK Review cockpit")}>
       <div className="relative isolate overflow-hidden rounded-2xl border border-blue-950 bg-[#060D1F] p-6 text-[#F5F8FC] sm:p-8">
         <BrandHeroBackdrop />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#29C3FF]">
-              GROUPE TAKATAK · REVIEW
+              {w("GROUPE TAKATAK · REVIEW")}
             </p>
             <h2 className="mt-4 text-balance text-2xl font-extrabold leading-[1.05] tracking-[-0.025em] sm:text-3xl">
               {fr ? "Chaque expérience. Une seule réputation." : "Every experience. One reputation."}
@@ -333,7 +337,7 @@ export function ReviewCockpit({
             }}
             className="inline-flex items-center gap-2 rounded-xl border border-blue-800 bg-blue-950 px-4 py-2 text-xs text-blue-100"
           >
-            <Sparkles className="h-4 w-4" /> AI reply workspace{" "}
+            <Sparkles className="h-4 w-4" />{" "}{w("AI reply workspace")}{" "}
             <ArrowUpRight className="h-3 w-3" />
           </Link>
         </div>
@@ -355,20 +359,17 @@ export function ReviewCockpit({
             >
               {snapshot.unavailable.length > 0 && (
                 <p>
-                  Some sources could not be loaded:{" "}
-                  {snapshot.unavailable.join(", ")}. Available records remain
-                  visible.
+                  {w("Some sources could not be loaded:")}{" "}
+                  {snapshot.unavailable.join(", ")}{w(". Available records remain visible.")}
                 </p>
               )}
               {snapshot.truncated.length > 0 && (
                 <p>
-                  The latest {snapshot.limitPerSource} records per store are
-                  loaded. Older records exist in:{" "}
+                  {w("The latest")}{" "}{snapshot.limitPerSource}{" "}{w("records per store are loaded. Older records exist in:")}{" "}
                   {snapshot.truncated.join(", ")}.
                 </p>
               )}
-              Statistics and CSV describe this loaded window, not a complete
-              account export.
+              {w("Statistics and CSV describe this loaded window, not a complete account export.")}
             </div>
           )}
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -407,7 +408,7 @@ export function ReviewCockpit({
                   className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-xs"
                   value={query}
                   onChange={(e) => reset(() => setQuery(e.target.value))}
-                  placeholder="Search a customer, location or review…"
+                  placeholder={w("Search a customer, location or review…")}
                 />
               </label>
               <label>
@@ -503,18 +504,16 @@ export function ReviewCockpit({
                 href={"/api/reputation/cockpit?" + exportQuery}
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-700"
               >
-                <Download className="h-4 w-4" /> CSV window
+                <Download className="h-4 w-4" />{" "}{w("CSV window")}
               </a>
             </div>
             <p role="status" className="mt-3 text-[11px] text-slate-600">
-              {filtered.length} loaded records · Star averages exclude
-              recommendations, non-rated records and excluded reviews. Response
-              rate counts only confirmed replies and reply-capable records.
+              {filtered.length}{" "}{w("loaded records · Star averages exclude recommendations, non-rated records and excluded reviews. Response rate counts only confirmed replies and reply-capable records.")}
             </p>
           </Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-slate-600">
-              One review feed · four ways to work
+              {w("One review feed · four ways to work")}
             </p>
             <ReviewLayoutPicker layout={layout} onChange={setLayout} />
           </div>
@@ -535,7 +534,7 @@ export function ReviewCockpit({
               />
               <div
                 className="min-w-0 space-y-3"
-                aria-label="Selected review detail"
+                aria-label={w("Selected review detail")}
               >
                 {(selected ? [selected] : []).map((r) => (
                   <article
@@ -576,7 +575,7 @@ export function ReviewCockpit({
                           {r.state.replaceAll("_", " ")}
                         </Badge>
                         {r.ingestion ? (
-                          <Badge>Imported · {r.ingestion}</Badge>
+                          <Badge>{w("Imported ·")}{" "}{r.ingestion}</Badge>
                         ) : !r.recommended ? (
                           <Badge>{fr ? "Exclu par la source" : "Excluded by source"}</Badge>
                         ) : null}
@@ -589,7 +588,7 @@ export function ReviewCockpit({
                       <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-xs font-semibold text-blue-900">
-                            Réponse IA liée à cet avis
+                            {w("Réponse IA liée à cet avis")}
                           </p>
                           <Badge>
                             {REVIEW_TREATMENT_LABELS[selectedTreatment.status] ||
@@ -598,8 +597,8 @@ export function ReviewCockpit({
                         </div>
                         <p className="mt-2 text-xs leading-6 text-slate-600">
                           {selectedTreatment.publishedAt
-                            ? "La publication de cette réponse est confirmée par la source."
-                            : "Consultez le traitement, relisez le brouillon et choisissez la prochaine action dans le studio."}
+                            ? w("La publication de cette réponse est confirmée par la source.")
+                            : w("Consultez le traitement, relisez le brouillon et choisissez la prochaine action dans le studio.")}
                         </p>
                         <Link
                           href={reviewApprovalHash(selectedTreatment.id)}
@@ -612,7 +611,7 @@ export function ReviewCockpit({
                           className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#1565D8] px-3 py-2 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                         >
                           <Sparkles aria-hidden className="h-3.5 w-3.5" />
-                          Ouvrir cette réponse
+                          {w("Ouvrir cette réponse")}
                           <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
                         </Link>
                       </div>
@@ -623,7 +622,7 @@ export function ReviewCockpit({
                       googleDrafts[r.id] && (
                         <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
                           <p className="text-xs font-semibold text-blue-900">
-                            AI draft ·{" "}
+                            {w("AI draft ·")}{" "}
                             {googleDrafts[r.id].status.replaceAll("_", " ")}
                           </p>
                           <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
@@ -662,8 +661,8 @@ export function ReviewCockpit({
                             className="text-xs font-semibold text-[#1565D8]"
                           >
                             {expanded === r.key
-                              ? "Close response"
-                              : "Respond on Google"}
+                              ? w("Close response")
+                              : w("Respond on Google")}
                           </button>
                         )}
                       {canManage && r.source === "qmaps" && r.qmapsReviewId && (
@@ -681,8 +680,8 @@ export function ReviewCockpit({
                           className="text-xs font-semibold text-[#1565D8]"
                         >
                           {expanded === r.key
-                            ? "Close response"
-                            : "Respond on QMAPS"}
+                            ? w("Close response")
+                            : w("Respond on QMAPS")}
                         </button>
                       )}
                       {r.sourceUrl && (
@@ -692,8 +691,8 @@ export function ReviewCockpit({
                           rel="noreferrer"
                           className="text-xs font-semibold text-[#1565D8]"
                         >
-                          Open original review{" "}
-                          <span className="sr-only">(opens in a new tab)</span>
+                          {w("Open original review")}{" "}
+                          <span className="sr-only">{w("(opens in a new tab)")}</span>
                         </a>
                       )}
                       {r.origin === "feedback" && (
@@ -714,10 +713,10 @@ export function ReviewCockpit({
                         )}
                       <span className="text-[11px] text-slate-500">
                         {r.ingestion
-                          ? "Operator-imported; not provider-verified. Excluded from source rating averages."
+                          ? w("Operator-imported; not provider-verified. Excluded from source rating averages.")
                           : r.origin === "feedback"
-                            ? "First-party feedback"
-                            : "Recorded in TAKATAK; provider access is checked when an action runs."}
+                            ? w("First-party feedback")
+                            : w("Recorded in TAKATAK; provider access is checked when an action runs.")}
                       </span>
                     </div>
                     {expanded === r.key && canManage && (
@@ -740,8 +739,7 @@ export function ReviewCockpit({
                     )}
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                       <p className="text-xs text-slate-600">
-                        Review {selectedIndex + 1} of {visible.length} on this
-                        page
+                        {w("Review")}{" "}{selectedIndex + 1} of {visible.length}{" "}{w("on this page")}
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -779,8 +777,8 @@ export function ReviewCockpit({
               <Star className="mx-auto h-8 w-8 text-[#1565D8]" />
               <h3 className="mt-4 font-semibold text-slate-900">
                 {missing
-                  ? "Review sources are temporarily unavailable"
-                  : "Your next customer story starts here"}
+                  ? w("Review sources are temporarily unavailable")
+                  : w("Your next customer story starts here")}
               </h3>
               <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
                 {fr ? "Créez une page d’avis TAKATAK ou utilisez une source approuvée. Les actions qu’un fournisseur ne permet pas restent impossibles." : "Create a first-party review page or use an approved source connection. Unsupported provider actions stay unavailable."}
@@ -800,7 +798,7 @@ export function ReviewCockpit({
                 {fr ? "Précédent" : "Previous"}
               </button>
               <span>
-                Page {pagination.page} of {pagination.totalPages}
+                {w("Page")}{" "}{pagination.page} of {pagination.totalPages}
               </span>
               <button
                 disabled={pagination.page === pagination.totalPages}

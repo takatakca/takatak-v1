@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   useRef,
   useState,
@@ -67,6 +68,7 @@ export function BrandForm({
   brandId?: string;
   initialValues: BrandFormValues;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
 
@@ -328,11 +330,11 @@ export function BrandForm({
               </p>
 
               <p className="mt-1 text-sm text-emerald-700">
-                The brand for{" "}
+                {w("The brand for")}{" "}
                 <span className="font-semibold">
                   {createdBrand.name}
                 </span>{" "}
-                is ready. The form has been cleared.
+                {w("is ready. The form has been cleared.")}
               </p>
             </div>
 
@@ -364,12 +366,12 @@ export function BrandForm({
       ) : null}
 
       <FormSection
-        title="Brand identity"
-        description="This brand will own future social accounts, campaigns, content, analytics, and reports."
+        title={w("Brand identity")}
+        description={w("This brand will own future social accounts, campaigns, content, analytics, and reports.")}
       >
         <FormField
           ref={nameInputRef}
-          label="Brand name"
+          label={w("Brand name")}
           name="name"
           required
           maxLength={120}
@@ -380,7 +382,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Legal name"
+          label={w("Legal name")}
           name="legalName"
           maxLength={180}
           defaultValue={
@@ -392,7 +394,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Category"
+          label={w("Category")}
           name="category"
           maxLength={120}
           defaultValue={
@@ -401,11 +403,11 @@ export function BrandForm({
           error={
             fieldErrors.category
           }
-          placeholder="Restaurant, agency, retailer…"
+          placeholder={w("Restaurant, agency, retailer…")}
         />
 
         <SelectField
-          label="Brand status"
+          label={w("Brand status")}
           name="status"
           required
           defaultValue={
@@ -426,7 +428,7 @@ export function BrandForm({
         </SelectField>
 
         <FormField
-          label="Website"
+          label={w("Website")}
           name="website"
           type="url"
           maxLength={2048}
@@ -438,7 +440,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Phone"
+          label={w("Phone")}
           name="phone"
           type="tel"
           maxLength={40}
@@ -450,11 +452,11 @@ export function BrandForm({
       </FormSection>
 
       <FormSection
-        title="Default business address"
-        description="This is the brand-level address. Physical branches will be managed separately as locations."
+        title={w("Default business address")}
+        description={w("This is the brand-level address. Physical branches will be managed separately as locations.")}
       >
         <FormField
-          label="Address line 1"
+          label={w("Address line 1")}
           name="addressLine1"
           maxLength={180}
           defaultValue={
@@ -467,7 +469,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Address line 2"
+          label={w("Address line 2")}
           name="addressLine2"
           maxLength={180}
           defaultValue={
@@ -480,7 +482,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="City"
+          label={w("City")}
           name="city"
           maxLength={100}
           defaultValue={
@@ -490,7 +492,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Province or region"
+          label={w("Province or region")}
           name="region"
           maxLength={100}
           defaultValue={
@@ -500,7 +502,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Postal code"
+          label={w("Postal code")}
           name="postalCode"
           maxLength={30}
           defaultValue={
@@ -512,7 +514,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Country"
+          label={w("Country")}
           name="country"
           required
           maxLength={100}
@@ -523,7 +525,7 @@ export function BrandForm({
         />
 
         <FormField
-          label="Timezone"
+          label={w("Timezone")}
           name="timezone"
           required
           maxLength={100}
@@ -533,7 +535,7 @@ export function BrandForm({
           error={
             fieldErrors.timezone
           }
-          hint="Used later for scheduling and analytics cutoffs."
+          hint={w("Used later for scheduling and analytics cutoffs.")}
           className="sm:col-span-2"
         />
       </FormSection>
@@ -562,10 +564,10 @@ export function BrandForm({
           )}
 
           {loading
-            ? "Saving…"
+            ? w("Saving…")
             : mode === "create"
-              ? "Create brand"
-              : "Save brand"}
+              ? w("Create brand")
+              : w("Save brand")}
         </button>
       </div>
     </form>

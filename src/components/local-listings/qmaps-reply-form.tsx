@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState } from "react";
 
 import {
@@ -15,6 +16,7 @@ export function QmapsReplyForm({
   reviewId,
   listingReviewId,
 }: { reviewId?: string; listingReviewId?: string } = {}) {
+  const w = useWord();
   const [state, formAction, pending] = useActionState(
     replyQmapsReviewAction,
     initialState,
@@ -22,29 +24,29 @@ export function QmapsReplyForm({
   return (
     <form action={formAction} aria-busy={pending} className="grid gap-3">
       <label className="space-y-1 text-xs font-medium text-slate-700">
-        Identifiant de l&apos;avis QMAPS
+        {w("Identifiant de l’avis QMAPS · QMAPS review ID")}
         <input
           name="qmapsReviewId"
           defaultValue={reviewId}
           readOnly={!!reviewId}
           required
-          placeholder="UUID de l'avis"
+          placeholder={w("UUID de l'avis · Review UUID")}
           className={inputClass}
         />
       </label>
       <label className="space-y-1 text-xs font-medium text-slate-700">
-        Avis TAKATAK suivi dans cet espace
+        {w("Avis TAKATAK suivi dans cet espace")}
         <input
           name="listingReviewId"
           defaultValue={listingReviewId}
           readOnly={!!listingReviewId}
           required
-          placeholder="UUID TAKATAK"
+          placeholder={w("UUID TAKATAK · TAKATAK UUID")}
           className={inputClass}
         />
       </label>
       <label className="space-y-1 text-xs font-medium text-slate-700">
-        Réponse
+        {w("Réponse")}
         <textarea
           disabled={pending}
           name="comment"
@@ -60,7 +62,7 @@ export function QmapsReplyForm({
           disabled={pending}
           className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {pending ? "Envoi…" : "Répondre sur QMAPS"}
+          {pending ? w("Envoi… · Sending…") : w("Répondre sur QMAPS")}
         </button>
         {state.ok === true ? (
           <p

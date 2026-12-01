@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState, useId } from "react";
 
 import {
@@ -16,6 +17,7 @@ export function GoogleReplyForm({
   reviewId: string;
   draft: string | null;
 }) {
+  const w = useWord();
   const commentId = useId();
   const [state, formAction, pending] = useActionState(
     replyGoogleReviewAction,
@@ -24,7 +26,7 @@ export function GoogleReplyForm({
   if (state.ok === true)
     return (
       <p role="status" className="text-xs text-emerald-700">
-        Reply published on Google. ✓
+        {w("Reply published on Google. ✓")}
       </p>
     );
   return (
@@ -34,7 +36,7 @@ export function GoogleReplyForm({
         htmlFor={commentId}
         className="block text-xs font-medium text-slate-700"
       >
-        Public reply on Google
+        {w("Public reply on Google")}
       </label>
       <textarea
         id={commentId}
@@ -44,7 +46,7 @@ export function GoogleReplyForm({
         rows={2}
         maxLength={4000}
         defaultValue={draft ?? ""}
-        placeholder="Write a public reply…"
+        placeholder={w("Write a public reply…")}
         className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-indigo-500"
       />
       <div className="flex items-center gap-2">
@@ -53,7 +55,7 @@ export function GoogleReplyForm({
           disabled={pending}
           className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {pending ? "Publishing…" : "Publish reply on Google"}
+          {pending ? w("Publishing…") : w("Publish reply on Google")}
         </button>
         {state.ok === false ? (
           <span role="alert" className="text-xs text-rose-700">
