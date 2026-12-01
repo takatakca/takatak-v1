@@ -55,6 +55,10 @@ const COPY = {
   total: { en: "Total", fr: "Total" },
   sending: { en: "Sending…", fr: "Envoi…" },
   send: { en: "Send order to TAKATAK", fr: "Envoyer la commande à TAKATAK" },
+  payNow: { en: "Pay {total} securely", fr: "Payer {total} en toute sécurité" },
+  payNote: { en: "Secure card payment by Stripe. Your order goes to our dev team right after payment.", fr: "Paiement par carte sécurisé par Stripe. Votre commande est transmise à notre équipe dès le paiement." },
+  paid: { en: "Payment received", fr: "Paiement reçu" },
+  paidBody: { en: "Thank you. Your order is paid and our dev team has been notified. Reference: {ref}. We will contact you to collect your project details.", fr: "Merci. Votre commande est payée et notre équipe a été avisée. Référence : {ref}. Nous vous contactons pour recueillir les détails de votre projet." },
   noPay: { en: "No payment is taken now. Final price is confirmed on your invoice.", fr: "Aucun paiement maintenant. Le prix final est confirmé sur votre facture." },
   remove: { en: "Remove package", fr: "Retirer le forfait" },
   goBack: { en: "Back", fr: "Retour" },
@@ -76,11 +80,13 @@ function fill(text: string, vars: Record<string, string | number>): string {
 function MarketplaceOrder({
   selection,
   isAuthenticated,
+  paymentEnabled,
   onClear,
   onSent,
 }: {
   selection: CheckoutSelection;
   isAuthenticated: boolean;
+  paymentEnabled: boolean;
   onClear: () => void;
   onSent: () => void;
 }) {
@@ -107,6 +113,11 @@ function MarketplaceOrder({
       language: lang,
       sourcePage: "/checkout",
     });
+    if (result.status === "sent" && result.checkoutUrl) {
+      onSent();
+      window.location.assign(result.checkoutUrl);
+      return;
+    }
     setSending(false);
     if (result.status === "sent") {
       setReference(result.reference);
@@ -232,7 +243,7 @@ function MarketplaceOrder({
                 disabled={sending}
                 className="mt-6 inline-flex w-full justify-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
               >
-                {sending ? c(COPY.sending) : c(COPY.send)}
+                {sending ? c(COPY.sending) : paymentEnabled ? fill(c(COPY.payNow), { total: dollars(selection.finalTotalCents, lang) }) : c(COPY.send)}
               </button>
             ) : (
               <>
@@ -245,7 +256,7 @@ function MarketplaceOrder({
                 <p className="mt-2 text-center text-xs text-slate-500">{c(COPY.signInNote)}</p>
               </>
             )}
-            <p className="mt-2 text-center text-xs text-slate-500">{c(COPY.noPay)}</p>
+            <p className="mt-2 text-center text-xs text-slate-500">{paymentEnabled ? c(COPY.payNote) : c(COPY.noPay)}</p>
             <button
               type="button"
               onClick={onClear}
@@ -263,9 +274,11 @@ function MarketplaceOrder({
 export function CheckoutClient({
   upmindClientId = null,
   isAuthenticated = false,
+  paymentEnabled = false,
 }: {
   upmindClientId?: string | null;
   isAuthenticated?: boolean;
+  paymentEnabled?: boolean;
 }) {
   const router = useRouter();
   const { lang } = useLanguage();
@@ -273,20 +286,48 @@ export function CheckoutClient({
   const [selection, setSelection] = useState<CheckoutSelection | null>(
     null,
   );
+  const [paidRef, setPaidRef] = useState<string | null>(null);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
+      const paid = new URLSearchParams(window.location.search).get("paid");
+      if (paid && /^[A-Z0-9]{8}$/.test(paid)) {
+        setPaidRef(paid);
+        return;
+      }
       setSelection(readCheckoutSelection());
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
   }, []);
 
+  if (paidRef) {
+    return (
+      <section className="mx-auto max-w-3xl px-4 py-16">
+        <div className="rounded-2xl border border-primary/25 bg-primary/5 p-8">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 size={24} className="mt-0.5 shrink-0 text-primary" />
+            <div>
+              <h1 className="text-2xl font-bold text-slate-950">{c(COPY.paid)}</h1>
+              <p className="mt-2 text-sm leading-6 text-slate-700">{fill(c(COPY.paidBody), { ref: paidRef })}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/dashboard" className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white">
+                  {c(COPY.dashboard)}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (selection) {
     return (
       <MarketplaceOrder
         selection={selection}
         isAuthenticated={isAuthenticated}
+        paymentEnabled={paymentEnabled}
         onClear={() => {
           clearCheckoutSelection();
           setSelection(null);

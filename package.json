@@ -21,6 +21,7 @@
     "qa:mimt-webhook": "tsx scripts/mimt-webhook-tests.ts",
     "qa:takbot": "tsx scripts/takbot-tests.ts && tsx scripts/takbot-trial-tests.ts",
     "qa:order-funnel": "tsx scripts/order-funnel-tests.ts",
+    "qa:package-payment": "tsx scripts/website-package-payment-tests.ts",
     "qa:concierge": "tsx scripts/concierge-tests.ts",
     "qa:newsletter": "tsx scripts/newsletter-tests.ts",
     "qa:push": "tsx scripts/push-tests.ts",
