@@ -153,7 +153,7 @@ export function WorkspaceToolbar({
         <input
           value={search}
           onChange={(event) => onSearch(event.target.value)}
-          placeholder={searchPlaceholder}
+          placeholder={w(searchPlaceholder)}
           className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400"
         />
       </label>
@@ -164,7 +164,7 @@ export function WorkspaceToolbar({
       >
         {statusOptions.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {w(option.label)}
           </option>
         ))}
       </select>
@@ -172,12 +172,12 @@ export function WorkspaceToolbar({
         <select
           value={extraFilter}
           onChange={(event) => onExtraFilter(event.target.value)}
-          aria-label={extraFilterLabel}
+          aria-label={extraFilterLabel ? w(extraFilterLabel) : undefined}
           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
         >
           {extraOptions.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {w(option.label)}
             </option>
           ))}
         </select>
@@ -206,7 +206,7 @@ export function WorkspaceToolbar({
           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
-          {addLabel}
+          {addLabel ? w(addLabel) : null}
         </Link>
       ) : null}
     </div>

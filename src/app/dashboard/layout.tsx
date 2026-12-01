@@ -70,16 +70,16 @@ export default async function DashboardLayout({
       case "membership_suspended":
         return (
           <AccessDenied
-            title="Workspace access suspended"
-            message="Your access to this workspace has been suspended. Contact a workspace administrator if you believe this is a mistake."
+            title="Accès à l’espace suspendu · Workspace access suspended"
+            message="Votre accès à cet espace a été suspendu. Écrivez à un administrateur de l’espace si c’est une erreur. · Your access to this workspace has been suspended. Contact a workspace administrator if you believe this is a mistake."
           />
         );
 
       case "client_inactive":
         return (
           <AccessDenied
-            title="Workspace unavailable"
-            message="This workspace is paused or archived. Contact a Platform Admin if access should be restored."
+            title="Espace indisponible · Workspace unavailable"
+            message="Cet espace est en pause ou archivé. Écrivez à l’équipe TAKATAK si l’accès doit être rétabli. · This workspace is paused or archived. Contact a Platform Admin if access should be restored."
           />
         );
       
@@ -94,14 +94,14 @@ export default async function DashboardLayout({
           </>
         );
       case "profile_disabled":
-        return <AccessDenied title="Account disabled" message="This account is disabled. Contact your TAKATAK administrator." />;
+        return <AccessDenied title="Compte désactivé · Account disabled" message="Ce compte est désactivé. Écrivez à votre administrateur TAKATAK. · This account is disabled. Contact your TAKATAK administrator." />;
       case "profile_missing":
-        return <AccessDenied title="Profile not found" message="Your account profile could not be resolved. Contact your TAKATAK administrator." />;
+        return <AccessDenied title="Profil introuvable · Profile not found" message="Le profil de votre compte est introuvable. Écrivez à votre administrateur TAKATAK. · Your account profile could not be resolved. Contact your TAKATAK administrator." />;
       case "identity_mismatch":
         redirect("/login?error=session_expired");
         break;
       default:
-        return <AccessDenied title="Temporarily unavailable" message="Data access could not be resolved safely. Try again shortly." />;
+        return <AccessDenied title="Temporairement indisponible · Temporarily unavailable" message="L’accès aux données n’a pas pu être vérifié en toute sécurité. Réessayez sous peu. · Data access could not be resolved safely. Try again shortly." />;
     }
   }
 
