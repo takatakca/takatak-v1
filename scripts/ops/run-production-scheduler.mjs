@@ -27,8 +27,27 @@ for (const route of routes) {
       signal: AbortSignal.timeout(80_000),
     });
     console.log(`${route} -> HTTP ${response.status}`);
-    await response.body?.cancel().catch(() => {});
-    if (!response.ok) process.exitCode = 1;
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      process.exitCode = 1;
+      continue;
+    }
+    const result = await response.json().catch(() => null);
+    if (result?.ok !== true) {
+      console.error(`${route} did not confirm completion.`);
+      process.exitCode = 1;
+      continue;
+    }
+    if (result.state === "disabled") {
+      console.log(`${route} worker disabled.`);
+    }
+    if (result.failed > 0 || result.competitors?.failed > 0 ||
+        result.publications?.failed > 0 || result.publications?.uncertain > 0 || result.publications?.blocked > 0 ||
+        result.state === "needs_attention" || result.leases?.blocked > 0 ||
+        (Array.isArray(result.native) && result.native.some((entry) => typeof entry?.outcome === "string" && entry.outcome.startsWith("failed:")))) {
+      console.error(`${route} reported work that needs attention.`);
+      process.exitCode = 1;
+    }
   } catch {
     console.error(`${route} could not be reached.`);
     process.exitCode = 1;

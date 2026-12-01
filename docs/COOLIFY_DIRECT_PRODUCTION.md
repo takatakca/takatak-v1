@@ -115,8 +115,9 @@ The hourly command includes the regular tasks. At cutover, coordinate the
 last GitHub tick and the first hosting tick, with one active scheduler at a
 time. These jobs can process pending production work. Validate the cutover
 with consecutive scheduled runs and their route statuses, then confirm the
-result in the affected workspace. The command logs only the route and HTTP
-status, and exits nonzero when a route fails.
+result in the affected workspace. The command logs the route, HTTP status
+and a short outcome without response data. It exits nonzero when a route
+fails or reports work needing attention, even if the HTTP status is 200.
 
 ## Passive post-deployment inspection (safe default)
 
