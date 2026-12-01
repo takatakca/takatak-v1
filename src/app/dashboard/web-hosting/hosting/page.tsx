@@ -1,3 +1,4 @@
+import { getHostingReadContext } from "@/lib/web-hosting/read-context";
 import { HostingOverview } from "@/components/web-hosting/hosting-overview";
 import { syncUpmindHostingForSession } from "@/lib/integrations/upmind/upmind-hosting-sync";
 import {
@@ -10,9 +11,10 @@ export const dynamic = "force-dynamic";
 export default async function HostingPackagesPage() {
   await syncUpmindHostingForSession();
 
+  const context = await getHostingReadContext();
   const [hosting, domains] = await Promise.all([
-    getHostingServicesData(),
-    getDomainAssetsData(),
+    getHostingServicesData(...context),
+    getDomainAssetsData(...context),
   ]);
 
   const liveHosting = hosting.hostingServices.filter(

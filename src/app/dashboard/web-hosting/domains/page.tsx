@@ -1,3 +1,4 @@
+import { getHostingReadContext } from "@/lib/web-hosting/read-context";
 import { DomainsManager } from "@/components/web-hosting/domains-manager";
 import { getDomainRenewalNotices } from "@/lib/web-hosting/domain-renewal-notices";
 import { syncUpmindDomainsForSession } from "@/lib/integrations/upmind/upmind-domain-sync";
@@ -14,12 +15,13 @@ export const dynamic = "force-dynamic";
 export default async function DomainsPage() {
   await syncUpmindDomainsForSession();
 
+  const context = await getHostingReadContext();
   const [domains, hosting, dns, ssl, steps] = await Promise.all([
-    getDomainAssetsData(),
-    getHostingServicesData(),
-    getDnsRecordsData(),
-    getSslCertificatesData(),
-    getProvisioningTimelineData(),
+    getDomainAssetsData(...context),
+    getHostingServicesData(...context),
+    getDnsRecordsData(...context),
+    getSslCertificatesData(...context),
+    getProvisioningTimelineData(...context),
   ]);
 
   const liveDomains = domains.domains.filter(

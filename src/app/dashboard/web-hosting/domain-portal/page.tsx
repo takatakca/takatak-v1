@@ -1,3 +1,4 @@
+import { getHostingReadContext } from "@/lib/web-hosting/read-context";
 import Link from "next/link";
 import { ExternalLink, FileUp, Globe2, LockKeyhole, ShieldCheck, Workflow } from "lucide-react";
 import { getDnsRecordsData, getDomainAssetsData } from "@/lib/web-hosting/web-hosting-data";
@@ -15,9 +16,10 @@ export const metadata = { title: "Domain Provider Portal | TAKATAK", robots: { i
  */
 export default async function DomainProviderPortalPage() {
   const say = await accountSay();
+  const context = await getHostingReadContext();
   const [domainData, dnsData] = await Promise.all([
-    getDomainAssetsData(),
-    getDnsRecordsData(),
+    getDomainAssetsData(...context),
+    getDnsRecordsData(...context),
   ]);
   const domains = domainData.domains.filter((d) => d.registrar !== "internal_demo");
   const records = dnsData.records.filter((record) => record.source !== "internal_demo");
