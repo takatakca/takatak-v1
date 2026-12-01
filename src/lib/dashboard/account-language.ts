@@ -7,7 +7,7 @@ import { cache } from "react";
 
 import { getServerAccessContext } from "@/lib/security/access-context";
 
-import { inLanguage } from "./in-language";
+import { dashboardWord } from "./words-fr";
 import { getDashboardLanguage } from "./language";
 import type { DashboardLanguage } from "./nav-fr";
 
@@ -17,11 +17,11 @@ export const getAccountLanguage = cache(async (): Promise<DashboardLanguage> => 
 });
 
 /**
- * A picker for fixed "français · English" texts on a server page:
- * `const say = await accountSay();` then `say("Rapports · Reports")`.
- * Never for client data.
+ * A picker for fixed texts on a server page: `const say = await accountSay();`
+ * then `say("Rapports · Reports")` (one side of a pair) or `say("Reports")` (the
+ * French of an English label from the dashboard dictionary). Never for client data.
  */
 export async function accountSay(): Promise<(text: string) => string> {
   const lang = await getAccountLanguage();
-  return (text: string) => inLanguage(text, lang);
+  return (text: string) => dashboardWord(text, lang);
 }

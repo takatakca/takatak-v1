@@ -6,6 +6,7 @@ import { SavedOutputCard } from "@/components/ai-studio/saved-output-card";
 import { EmptyState } from "@/components/saas/empty-state";
 import { handoffNotice } from "@/lib/ai/handoff";
 import { getHandoffTargetOptions, getSavedOutputsData } from "@/lib/ai/ai-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function SavedOutputsPage({
 }: {
   searchParams: Promise<{ handoff?: string | string[] }>;
 }) {
+  const say = await accountSay();
   const params = await searchParams;
   const raw = Array.isArray(params.handoff) ? params.handoff[0] : params.handoff;
   const notice = handoffNotice(raw);
@@ -23,8 +25,8 @@ export default async function SavedOutputsPage({
   return (
     <div className="space-y-5">
       <AiHeader
-        title="Saved Outputs"
-        subtitle="Brouillons enregistrés, avec leur origine indiquée : modèle TAKATAK, texte manuel ou brouillon généré par IA. Un envoi crée une publication en attente d'approbation. Rien n'est publié tout seul."
+        title={say("Saved Outputs")}
+        subtitle={say("Brouillons enregistrés, avec leur origine indiquée : modèle TAKATAK, texte manuel ou brouillon généré par IA. Un envoi crée une publication en attente d'approbation. Rien n'est publié tout seul.")}
         badges={[{ label: "Origine indiquée" }, { label: "Jamais publié tout seul" }]}
         actions={
           <Link href="/dashboard/ai-studio/usage" className="text-sm font-medium text-indigo-700 hover:text-indigo-500">
@@ -52,11 +54,10 @@ export default async function SavedOutputsPage({
           ))}
         </div>
       ) : (
-        <EmptyState title="No saved outputs yet" description="Templates and saved content appear here." />
+        <EmptyState title={say("No saved outputs yet")} description={say("Templates and saved content appear here.")} />
       )}
       <p className="text-xs text-slate-400">
-        Les brouillons de la base peuvent être envoyés à l&apos;approbation sociale. Les modèles hors base restent locaux.
-        Database drafts can be sent to social approval. Mock templates stay local.
+        {say("Les brouillons de la base peuvent être envoyés à l’approbation sociale. Les modèles hors base restent locaux. Database drafts can be sent to social approval. Mock templates stay local.")}
       </p>
     </div>
   );

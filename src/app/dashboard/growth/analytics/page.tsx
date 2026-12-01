@@ -95,7 +95,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
             <div key={m.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
               <p className="text-xs font-semibold text-slate-800">{bi(m.name, fr)}</p>
               <p className="mt-0.5 text-xs text-slate-500">{bi(m.detail, fr)}</p>
-              <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">Source : {bi(m.source, fr)}</p>
+              <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">{say("Source :")}{" "}{bi(m.source, fr)}</p>
             </div>
           ))}
         </CardBody>

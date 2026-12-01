@@ -20,14 +20,14 @@ export default async function StudioOrganizerPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-6">
       <Link href="/dashboard/studio" className="text-sm font-semibold text-blue-700 hover:underline">
-        ← TAKATAKSTUDIO
+        {say("← TAKATAKSTUDIO")}
       </Link>
       {entitled ? (
         <OrganizerSettingsPanel />
       ) : (
         <div className="space-y-6">
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h1 className="text-2xl font-bold text-slate-900">AI File Organizer</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{say("AI File Organizer")}</h1>
           <p className="mt-3 text-slate-700">
             {say("Cet espace n’a pas de projet pilote de l’Organisateur activé. Les brouillons et fichiers du Studio restent accessibles par leurs outils habituels. Aucun traitement par IA ni frais d’organisateur n’ont été activés. · This workspace does not have an enabled Organizer pilot. Existing Studio drafts and files remain accessible through their normal tools. No AI processing or organizer charges have been enabled.")}
           </p>

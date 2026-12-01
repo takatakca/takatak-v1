@@ -145,7 +145,7 @@ export default async function TeamPermissionsPage() {
             {say("Équipe et autorisations · Team & Permissions")}
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Invite people, edit roles and permissions, and remove access for{" "}
+            {say("Invite people, edit roles and permissions, and remove access for")}{" "}
             {data.clientName}.
           </p>
         </div>
@@ -231,7 +231,7 @@ export default async function TeamPermissionsPage() {
                   </th>
                   {canShowMemberActions ? (
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Actions
+                      {say("Actions")}
                     </th>
                   ) : null}
                 </tr>
@@ -241,7 +241,7 @@ export default async function TeamPermissionsPage() {
                   <tr key={member.membershipId}>
                     <td className="px-5 py-4">
                       <p className="text-sm font-medium text-slate-900">
-                        {member.displayName ?? member.email ?? "Unknown user"}
+                        {member.displayName ?? member.email ?? say("Unknown user")}
                         {member.profileId === access.profileId ? (
                           <span className="ml-2 text-xs font-medium text-indigo-600">
                             {say("Vous · You")}
@@ -359,7 +359,7 @@ export default async function TeamPermissionsPage() {
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 px-5 py-4">
-          <h2 className="font-semibold text-slate-950">Invitations</h2>
+          <h2 className="font-semibold text-slate-950">{say("Invitations")}</h2>
           <p className="mt-1 text-sm text-slate-500">
             {say("Invitations créées pour cet espace. · Invitations created for this workspace.")}
           </p>
@@ -394,7 +394,7 @@ export default async function TeamPermissionsPage() {
                   </th>
                   {canInvite ? (
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Actions
+                      {say("Actions")}
                     </th>
                   ) : null}
                 </tr>
@@ -419,7 +419,7 @@ export default async function TeamPermissionsPage() {
                       </span>
                     </td>
                     <td className="px-5 py-4 text-sm text-slate-500">
-                      {invitation.invitedBy ?? "Unknown"}
+                      {invitation.invitedBy ?? say("Unknown")}
                     </td>
                     <td className="px-5 py-4 text-sm text-slate-500">
                       {formatDate(invitation.expiresAt)}

@@ -40,6 +40,7 @@ import {
   type ReputationSnapshot,
 } from "@/lib/reputation/service";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +58,7 @@ export default async function ReputationPage({
 }: {
   searchParams: Promise<{ google?: string }>;
 }) {
+  const say = await accountSay();
   const googleNotice = (await searchParams).google ?? null;
   const { access, showSetupDetails } = await requireGrowthAccess(
     "/dashboard/growth/reviews",
@@ -133,7 +135,7 @@ export default async function ReputationPage({
     <div className="space-y-6">
       <GrowthHeader fr={fr}
         title={bi("Réputation et avis · Reputation & Reviews", fr)}
-        description="Listen to every customer, follow up thoughtfully, and manage your reputation through the TAKATAK ecosystem."
+        description={say("Listen to every customer, follow up thoughtfully, and manage your reputation through the TAKATAK ecosystem.")}
         badges={[
           {
             label: growthFr(
