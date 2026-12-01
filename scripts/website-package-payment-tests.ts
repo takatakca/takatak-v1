@@ -66,3 +66,16 @@ async function main() {
   console.log(`website-package-payment: ${checks} checks passed`);
 }
 main();
+
+import { cleanProjectDetails, findPaidLeadByReference } from "../src/lib/website-leads/project-details";
+{
+  const good = cleanProjectDetails({ reference: "11111111", business: "Café", goals: "Vendre", phone: "514 555 0100" });
+  assert.equal(good.ok, true);
+  assert.equal(cleanProjectDetails({ reference: "x", business: "", goals: "" }).ok, false);
+  assert.equal(cleanProjectDetails({ reference: "11111111", business: "a", goals: "b", phone: "abc" }).ok, false);
+  const leads = [{ id: "11111111-2222-4333-8444-555555555555", metadata: { payment: { status: "paid" } } }];
+  assert.ok(findPaidLeadByReference(leads, "11111111"));
+  assert.equal(findPaidLeadByReference(leads, "99999999"), null);
+  assert.equal(findPaidLeadByReference([{ id: leads[0].id, metadata: {} }], "11111111"), null);
+  console.log("project-details: 6 checks passed");
+}
