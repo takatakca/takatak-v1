@@ -240,13 +240,11 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/files",
   "/dashboard/hosting/servers",
   "/dashboard/hosting/email",
   "/dashboard/web-hosting/backups",
   "/dashboard/web-hosting/pages",
   "/dashboard/web-hosting/staging",
-  "/dashboard/web-hosting/provisioning",
 ]);
 
 export function pageTitleForPath(pathname: string): string {

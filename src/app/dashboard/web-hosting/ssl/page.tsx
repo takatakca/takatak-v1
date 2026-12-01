@@ -1,3 +1,4 @@
+import { getHostingReadContext } from "@/lib/web-hosting/read-context";
 import { SslCertificateCard } from "@/components/web-hosting/ssl-certificate-card";
 import { WebHostingEmptyState } from "@/components/web-hosting/web-hosting-empty-state";
 import { WebHostingHeader } from "@/components/web-hosting/web-hosting-header";
@@ -7,7 +8,8 @@ import { getSslCertificatesData } from "@/lib/web-hosting/web-hosting-data";
 export const dynamic = "force-dynamic";
 
 export default async function SslPage() {
-  const data = await getSslCertificatesData();
+  const context = await getHostingReadContext();
+  const data = await getSslCertificatesData(...context);
   return (
     <div className="space-y-5">
       <WebHostingHeader

@@ -679,8 +679,9 @@ async function main() {
     const intake = readFileSync("src/app/api/public/website-requests/route.ts", "utf8");
     assert.match(intake, /value\.kind === "project_request" && config\.uploads/);
     const download = readFileSync("src/app/api/leads/attachments/[id]/route.ts", "utf8");
-    assert.match(download, /resolveDataScope\(\)/);
-    assert.match(download, /scope\.clientIds \? \{ clientId: \{ in: scope\.clientIds \} \}/);
+    assert.match(download, /hasEffectivePermission\(access, "view_dashboard"\)/);
+    assert.match(download, /clientId: access\.activeClientId/);
+    assert.match(download, /lead: \{ clientId: access\.activeClientId, \.\.\.businessBrandIdFilter\(await loadBrandRestriction\(access\)\) \}/);
     assert.match(download, /"Cache-Control", "private, no-store"/);
     const storage = readFileSync("src/lib/website-leads/attachment-storage.ts", "utf8");
     assert.match(storage, /createSignedUrl\(attachment\.storagePath, 60,/);
