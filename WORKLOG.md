@@ -1,3 +1,4 @@
+- 2026-12-02 | Codex | codex/upmind-hosting-contracts → PR #477 | PR #477 | Import and update hosting by purchased Upmind contract product ID | Verify exact CI, deployed revision and the active provider inventory
 - 2026-12-02 | Codex | codex/hourly-scheduler-proof → PR #476 | PR #476 | Require the hourly scheduler to confirm both durable admin activity records | Verify scheduler outcomes and the next natural production tick
 - 2026-12-02 | Codex | codex/verified-sitemap-inventory | PR | List declared public URLs for verified workspace websites on the Pages screen | Confirm URL scope, bounded sitemap discovery and the production sitemap format
 - 2026-12-02 | Codex | codex/auth-invitation-callback | PR | Reject incomplete workspace invitation links before consuming credentials and show recovery guidance | Verify exact CI and a real invitation after rollout

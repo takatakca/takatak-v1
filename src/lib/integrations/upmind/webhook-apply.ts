@@ -9,8 +9,10 @@ import {
   extractAutoRenew,
   extractDomainName,
   extractExpiry,
+  extractHostingContractProduct,
   extractUpmindClientId,
   webhookAppliesToDomain,
+  webhookAppliesToHosting,
   type UpmindWebhookEnvelope,
 } from "./webhook-payload";
 
@@ -63,7 +65,9 @@ export async function applyUpmindWebhookEvent(
     object_id: envelope.objectId,
   };
 
-  if (!webhookAppliesToDomain(envelope)) {
+  const appliesToDomain = webhookAppliesToDomain(envelope);
+  const appliesToHosting = webhookAppliesToHosting(envelope);
+  if (!appliesToDomain && !appliesToHosting) {
     await prisma.integrationEvent.create({
       data: {
         provider: "upmind",
@@ -81,9 +85,10 @@ export async function applyUpmindWebhookEvent(
     };
   }
 
-  const domainName = extractDomainName(envelope);
+  const domainName = appliesToDomain ? extractDomainName(envelope) : null;
   const upmindClientId = extractUpmindClientId(envelope);
-  const hostingPlan = extractHostingPlan(envelope.object);
+  const hostingContract = appliesToHosting ? extractHostingContractProduct(envelope) : null;
+  const hostingPlan = hostingContract ? extractHostingPlan(hostingContract.record) : null;
 
   if (!domainName && !hostingPlan) {
     await prisma.integrationEvent.create({
@@ -153,13 +158,13 @@ export async function applyUpmindWebhookEvent(
 
   const { clientId } = workspace;
   let hostingApplied = false;
-  if (hostingPlan) {
+  if (hostingContract && hostingPlan) {
     hostingApplied = await upsertHostingFromUpmindRecord({
       clientId,
-      record: envelope.object,
+      record: hostingContract.record,
       source: "upmind_webhook",
       hookCode: envelope.hookCode,
-      objectId: envelope.objectId,
+      contractProductId: hostingContract.id,
     });
   }
 

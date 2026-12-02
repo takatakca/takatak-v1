@@ -2,8 +2,8 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 
 import { getPrisma } from "@/lib/db/prisma";
-import { listUpmindClientOrders } from "@/lib/integrations/upmind/upmind-customers";
-import { extractExpiry, hostingStatusForUpmindRecord } from "@/lib/integrations/upmind/webhook-payload";
+import { listUpmindClientContractProducts } from "@/lib/integrations/upmind/upmind-customers";
+import { extractExpiry, hostingStatusForUpmindRecord, upmindRecordId } from "@/lib/integrations/upmind/webhook-payload";
 import type { TenantAccess } from "@/lib/security/tenant-access";
 import { getUpmindBillingWorkspaceForSession } from "./billing-workspace";
 import { UPMIND_HOSTING_PLANS } from "@/lib/website/upmind-config";
@@ -16,82 +16,25 @@ function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function walkIdsAndNames(
-  value: unknown,
-  depth: number,
-  ids: Set<string>,
-  names: string[],
-): void {
-  if (depth > 6 || value == null) {
-    return;
-  }
-  if (typeof value === "string") {
-    const text = value.trim();
-    if (
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        text,
-      )
-    ) {
-      ids.add(text.toLowerCase());
-    } else if (text.length > 2 && text.length < 120) {
-      names.push(text);
-    }
-    return;
-  }
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      walkIdsAndNames(item, depth + 1, ids, names);
-    }
-    return;
-  }
-  if (!isRecord(value)) {
-    return;
-  }
-  for (const nested of Object.values(value)) {
-    walkIdsAndNames(nested, depth + 1, ids, names);
-  }
-}
-
 export function extractHostingPlan(
-  value: unknown,
+  record: Record<string, unknown>,
 ): { productId: string | null; planName: string } | null {
-  const ids = new Set<string>();
-  const names: string[] = [];
-  walkIdsAndNames(value, 0, ids, names);
-
-  for (const plan of UPMIND_HOSTING_PLANS) {
-    if (ids.has(plan.id.toLowerCase())) {
-      return { productId: plan.id, planName: plan.name };
-    }
-  }
-
-  for (const name of names) {
-    const lower = name.toLowerCase();
-    if (
-      !lower.includes("host") &&
-      !lower.includes("wordpress") &&
-      !lower.includes("cpanel")
-    ) {
-      continue;
-    }
-    const named = UPMIND_HOSTING_PLANS.find((plan) =>
-      lower.includes(plan.name.split(" ")[0].toLowerCase()),
-    );
-    return {
-      productId: named?.id ?? null,
-      planName: named?.name ?? name,
-    };
-  }
-
-  return null;
+  const product = isRecord(record.product) ? record.product : null;
+  const productId = upmindRecordId(record.product_id) ?? upmindRecordId(product?.id);
+  const known = UPMIND_HOSTING_PLANS.find((plan) => plan.id.toLowerCase() === productId?.toLowerCase());
+  if (known) return { productId: known.id, planName: known.name };
+  const name = asString(record.product_name) ?? asString(product?.name) ?? asString(record.name) ?? asString(record.description);
+  return name && name.length < 120 && /\b(?:hosting|hébergement|wordpress|cpanel)\b/iu.test(name)
+    ? { productId, planName: name }
+    : null;
 }
 
 export async function upsertHostingFromUpmindRecord(options: {
   clientId: string;
   record: Record<string, unknown>;
-  source: string;
+  source: "upmind_contract_products" | "upmind_webhook";
   hookCode?: string;
-  objectId?: string | null;
+  contractProductId: string;
 }): Promise<boolean> {
   const prisma = getPrisma();
   if (!prisma) {
@@ -104,53 +47,38 @@ export async function upsertHostingFromUpmindRecord(options: {
   }
 
   const renewalDate = extractExpiry(options.record);
-  const orderId =
-    asString(options.record.id) ??
-    asString(options.objectId) ??
-    plan.productId;
-  const metadata: Prisma.InputJsonValue = {
-    source: options.source,
-    upmindProductId: plan.productId,
-    upmindOrderId: orderId,
-    upmindHookCode: options.hookCode ?? null,
-  };
-
-  const existingRows = await prisma.hostingService.findMany({
-    where: { clientId: options.clientId },
-    select: { id: true, metadata: true },
-  });
-
-  const existing = existingRows.find((row) => {
-    const metadata = isRecord(row.metadata) ? row.metadata : {};
-    return (
-      (orderId && metadata.upmindOrderId === orderId) ||
-      (plan.productId && metadata.upmindProductId === plan.productId)
-    );
-  });
-
   const status = hostingStatusForUpmindRecord(options.record, options.hookCode);
-
-  if (existing) {
-    await prisma.hostingService.update({
-      where: { id: existing.id },
-      data: {
-        planName: plan.planName,
-        ...(status ? { status } : {}),
-        ...(renewalDate ? { renewalDate } : {}),
-        metadata,
+  await prisma.$transaction(async (tx) => {
+    const lock = `upmind-hosting:${options.clientId}:${options.contractProductId}`;
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${lock}, 0))`;
+    const existing = await tx.hostingService.findFirst({
+      where: {
+        clientId: options.clientId,
+        OR: [
+          { metadata: { path: ["upmindContractProductId"], equals: options.contractProductId } },
+          { AND: [
+            { metadata: { path: ["upmindOrderId"], equals: options.contractProductId } },
+            { metadata: { path: ["upmindHookCode"], string_starts_with: "contract_product_" } },
+          ] },
+        ],
       },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, metadata: true },
     });
-    return true;
-  }
-
-  await prisma.hostingService.create({
-    data: {
-      clientId: options.clientId,
-      planName: plan.planName,
-      status: status ?? "pending_setup",
-      ...(renewalDate ? { renewalDate } : {}),
-      metadata,
-    },
+    const previous = existing?.metadata;
+    const metadata: Prisma.InputJsonObject = {
+      ...(previous && !Array.isArray(previous) && typeof previous === "object" ? previous : {}),
+      source: options.source,
+      upmindContractProductId: options.contractProductId,
+      ...(plan.productId ? { upmindProductId: plan.productId } : {}),
+      ...(options.hookCode ? { upmindHookCode: options.hookCode } : {}),
+    };
+    const fields = { planName: plan.planName, ...(renewalDate ? { renewalDate } : {}), metadata };
+    if (existing) {
+      await tx.hostingService.update({ where: { id: existing.id }, data: { ...fields, ...(status ? { status } : {}) } });
+    } else {
+      await tx.hostingService.create({ data: { ...fields, clientId: options.clientId, status: status ?? "pending_setup" } });
+    }
   });
   return true;
 }
@@ -160,22 +88,19 @@ export async function syncUpmindHostingForSession(access: TenantAccess): Promise
   if (!workspace) return;
   const { clientId, upmindClientId } = workspace;
 
-  let orders: unknown[] = [];
+  let products: unknown[];
   try {
-    orders = await listUpmindClientOrders(upmindClientId);
+    products = await listUpmindClientContractProducts(upmindClientId);
   } catch {
     return;
   }
 
-  for (const order of orders) {
-    if (!isRecord(order)) {
-      continue;
-    }
+  for (const record of products) {
+    if (!isRecord(record)) continue;
+    const contractProductId = upmindRecordId(record.id);
+    if (!contractProductId) continue;
     await upsertHostingFromUpmindRecord({
-      clientId,
-      record: order,
-      source: "upmind_orders",
-      objectId: asString(order.id),
+      clientId, record, source: "upmind_contract_products", contractProductId,
     });
   }
 }
