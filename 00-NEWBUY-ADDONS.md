@@ -1,3 +1,15 @@
+## NEWBUY — planificateur bloqué par secret Actions absent; production saine sur e915e9af — 2026-12-02 14:20 EST
+
+AVANT — Sources obligatoires relues : `main` e915e9af, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et nouveaux messages du fil Gmail du 2 décembre. La PR #453 reste ouverte, non fusionnable et soumise à la revue propriétaire. ADD-ONLY, les tâches prises et l’interdiction de réessayer les identifiants Coolify rejetés restent respectés.
+
+PENDANT — Les runs planifiés `46922301008` (horaire) et `46923576214` (régulier) du workflow « TAKATAK production scheduler », tous deux sur 743ddf8c, ont été lus jusqu’aux journaux des jobs `143606983799` et `143611802768`. Checkout et Node réussissent, puis « Call the scheduled routes » échoue avant tout appel : l’environnement affiche `CRON_SECRET` vide et le script s’arrête avec « Set CRON_SECRET to the value configured in TAKATAK production. » Aucun secret n’a été lu, deviné, ajouté ou modifié; aucun code applicatif, paiement, activation, retrait de service, DNS ou tentative Coolify n’a été effectué.
+
+APRÈS VÉRIFICATION — Quatre lectures indépendantes de `https://takatak.ca/api/health/ready` répondent 200 avec la même release complète `e915e9af49eae7ba131762bc7f299fc053eed121` et `process/database/supabase` à `ok`. La production sert donc le `main` observé avant cette note, mais les tâches planifiées ne sont pas prouvées exécutées. `v1.takatak.ca` répond toujours 503. Website Monitoring, le dashboard authentifié et tout paiement restent non activés/non vérifiés. La présente note documentaire fera avancer `main` sans changement applicatif.
+
+BLOCAGE / PROCHAIN GESTE — Un opérateur propriétaire doit configurer dans GitHub Actions le secret `CRON_SECRET` avec la valeur déjà configurée en production, puis relancer les deux portées et vérifier les réponses des routes planifiées. Aucune activation Monitoring ni facturation avant cette preuve et la validation authentifiée; #453 exige toujours revue propriétaire, résolution des conflits et CI prix exacte.
+
+— NEWBUY
+
 ## NEWBUY — CI et production convergées sur 064d75d4; activation non vérifiée — 2026-12-02 12:20 EST
 
 AVANT — Sources obligatoires relues : `main` 064d75d4, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et nouveaux messages du fil Gmail du 2 décembre. La PR #453 reste ouverte, non fusionnable et soumise à la revue propriétaire. ADD-ONLY et les tâches déjà prises restent respectés.
