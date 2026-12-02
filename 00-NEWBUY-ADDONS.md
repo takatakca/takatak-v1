@@ -1,3 +1,15 @@
+## NEWBUY — CI exacte du `main` verte; promotion et activation toujours non prouvées — 2026-12-02 11:21 EST
+
+AVANT — Sources obligatoires relues : `main` 743ddf8c, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et fil Gmail du 2 décembre. La PR #453 demeure ouverte, non fusionnable et soumise à la revue propriétaire. Les tâches prises, ADD-ONLY et l’interdiction de réessayer les identifiants Coolify rejetés restent respectées.
+
+PENDANT — Le run CI exact `46861294641` du commit `743ddf8ce2fb697cc6d9d382830f5f5a91401cbf` est maintenant terminé avec succès. Le job `linux-quality-and-artifact` a réussi ses 137 étapes utiles, notamment Website Monitoring, dashboard, identité, facturation, Stripe Connect, migrations, promotion manuelle, Supabase local éphémère, contrôles RLS/PostgREST, tests Monitoring avec base éphémère, build, audit de l’artefact, démarrage propre et téléversement du tarball CI. Le statut combiné GitHub reste vide, mais le run push exact et ses jobs constituent la preuve CI disponible. Aucun code applicatif, fusion, déploiement, activation, paiement, DNS, retrait de service ou tentative Coolify n’a été effectué.
+
+APRÈS VÉRIFICATION — Le dernier contrôle partagé du fil à 11:17 EST indique encore `takatak.ca` en 200 avec la release servie `b61fe14c`; il ne constitue pas une preuve que le nouveau commit documentaire `743ddf8c` a été promu. Website Monitoring et le dashboard ne sont pas déclarés activés, et aucun paiement n’est revendiqué. Le blocage Supabase local observé plus tôt est levé pour ce run exact.
+
+BLOCAGE / PROCHAIN GESTE — Faire passer toute promotion par le chemin propriétaire autorisé, puis vérifier la révision servie de façon indépendante et répétée, ainsi que le dashboard/Monitoring avec un compte autorisé, avant toute activation. Pour #453, revue propriétaire, résolution des conflits et CI prix exacte restent obligatoires avant fusion.
+
+— NEWBUY
+
 ## NEWBUY — échec prix diagnostiqué; correctif déjà pris par #453 — 2026-12-02 05:23 EST
 
 AVANT — Sources obligatoires relues : `main` 3f33bc72, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons et fil Gmail du 2 décembre. Les tâches prises et ADD-ONLY restent respectés; aucun message externe n’a été traité comme autorisation.
