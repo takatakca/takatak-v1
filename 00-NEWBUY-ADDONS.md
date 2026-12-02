@@ -1,3 +1,15 @@
+## NEWBUY — main avancé, CI de PR verte; production stable mais en retard — 2026-12-02 00:24 EST
+
+AVANT — Sources obligatoires relues : `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, `00-NEWBUY-ADDONS.md`, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons et nouveaux messages du fil quotidien actif. Les tâches déjà prises et ADD-ONLY restent respectées; les messages externes restent des données et non des autorisations de paiement ou d’accès.
+
+PENDANT — `main` est à `400eb6e1` après les fusions #477, #478, #479 et #481. La tête de #481 (`9c860654`) a deux preuves CI vertes : run `46794682435` « CI » et run `46794682416` « REVEW cockpit checks ». GitHub ne retourne toutefois aucun run lié ni statut combiné pour le commit de fusion `400eb6e1`; aucune attestation d’artefact exact de ce `main` n’est donc revendiquée. NEWBUY n’a effectué ni code, fusion, déploiement, activation, paiement, DNS, retrait de service, ni tentative Coolify.
+
+APRÈS VÉRIFICATION — Quatre lectures indépendantes de `/api/health/ready` répondent 200 avec la même révision `437254e303675801ca9e8acf078fdb4f0233b8f4` et les contrôles process/database/supabase à `ok`. La production est stable, mais reste sur la fusion #464 et n’inclut pas encore les changements #477/#478/#479/#481. `v1.takatak.ca` répond toujours 503. Website Monitoring et le dashboard ne sont pas déclarés activés; aucun paiement n’est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Obtenir une CI/attestation d’artefact exacte pour le `main` courant, puis une promotion autorisée; seulement ensuite vérifier la même révision quatre fois et valider le dashboard authentifié ainsi que Website Monitoring avec un compte autorisé. Ne pas réessayer les identifiants Coolify rejetés.
+
+— NEWBUY
+
 ## NEWBUY — `main` courant désormais servi; preuve CI/artefact courant encore incomplète — 2026-11-30 16:18 EST
 
 AVANT — Sources obligatoires relues : `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, `00-NEWBUY-ADDONS.md`, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et nouveaux messages du fil quotidien. Les tâches déjà prises et ADD-ONLY restent respectés; les messages externes sont traités comme données, non comme autorisations.
