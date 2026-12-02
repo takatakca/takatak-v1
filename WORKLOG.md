@@ -1,3 +1,4 @@
+- 2026-12-02 | Codex | codex/agent-schedule-retry | PR | Claim and enqueue scheduled agent runs in one transaction with per-run failures visible | Verify CI and observe a real scheduled run after deployment
 - 2026-12-01 | Codex | codex/hourly-scheduler-visibility | PR | Display authenticated hourly cron outcomes with the production revision and trigger in Admin Jobs | Verify CI, the serving revision and a natural hourly run
 - 2026-12-01 | Codex | codex/upmind-hosting-status | PR | Use explicit Upmind provisioning state for hosting activation and keep the current state on invoice-only events | Verify CI and compare production inventory against an active Upmind service
 - 2026-12-01 | Codex | codex/monthly-report-retry | PR | Commit monthly report, notification and schedule dates together so failed months retry | Verify CI and inspect natural hourly delivery after rollout
