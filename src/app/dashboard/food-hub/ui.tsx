@@ -44,7 +44,7 @@ export function ModeBanner({ mode }: { mode?: string }) {
   if (mode !== 'memory') return null;
   return (
     <div className="fh-banner warn">
-      {fr ? "Mode test : la base de données Food Hub est injoignable, les données restent en mémoire et se perdent au redémarrage. Vérifiez les clés Supabase de TAKATAK et appliquez les migrations (npm run db:deploy)." : "Test mode: the Food Hub database is not reachable, so data is kept in memory and lost on restart. Check the TAKATAK Supabase keys and apply the migrations (npm run db:deploy)."}
+      {fr ? "Les données de cet environnement local sont temporaires et disparaissent au redémarrage." : "Data in this local environment is temporary and is cleared on restart."}
     </div>
   );
 }

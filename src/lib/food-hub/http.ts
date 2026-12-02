@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { FoodHubDatabaseUnavailableError } from './db';
 
 export function ok(data: Record<string, unknown> = {}) {
   return NextResponse.json({ ok: true, ...data });
@@ -14,6 +15,7 @@ export function guard<A extends unknown[]>(handler: (...args: A) => Promise<Resp
     try {
       return await handler(...args);
     } catch (error) {
+      if (error instanceof FoodHubDatabaseUnavailableError) return fail(error.message, 503);
       return fail(error instanceof Error ? error.message : String(error), 500);
     }
   };

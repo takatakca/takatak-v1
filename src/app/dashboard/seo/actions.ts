@@ -78,7 +78,7 @@ export type PageSpeedState = PageSpeedResult | { ok: null };
 
 export async function pageSpeedAction(_prev: PageSpeedState, formData: FormData): Promise<PageSpeedState> {
   const { access } = await getServerAccessContext();
-  if (!hasEffectivePermission(access, "view_dashboard")) return { ok: false, error: "Sign in to run a performance test." };
+  if (!hasEffectivePermission(access, "view_dashboard")) return { ok: false, error: "Sign in to analyze page performance." };
   if (access.mode === "client_scoped" && !(await clientHasGrowthFeature(access.activeClientId, "local_seo"))) return { ok: false, error: FEATURE_UPSELL.local_seo };
   const strategy = formData.get("strategy") === "desktop" ? "desktop" : "mobile";
   return runPageSpeed(String(formData.get("url") ?? ""), strategy);
