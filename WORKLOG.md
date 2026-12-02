@@ -1,3 +1,4 @@
+- 2026-12-02 | Codex | codex/auth-invitation-callback | PR | Reject incomplete workspace invitation links before consuming credentials and show recovery guidance | Verify exact CI and a real invitation after rollout
 - 2026-12-02 | Codex | codex/agent-schedule-retry | PR | Claim and enqueue scheduled agent runs in one transaction with per-run failures visible | Verify CI and observe a real scheduled run after deployment
 - 2026-12-02 | Codex | codex/upmind-billing-workspace | PR | Resolve Upmind domain and hosting imports to the linked owner workspace | Verify CI and compare signed imports against a real account after rollout
 - 2026-12-01 | Codex | codex/hourly-scheduler-visibility | PR | Display authenticated hourly cron outcomes with the production revision and trigger in Admin Jobs | Verify CI, the serving revision and a natural hourly run
