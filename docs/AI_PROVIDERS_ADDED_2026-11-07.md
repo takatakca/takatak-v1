@@ -33,3 +33,17 @@ On "Auto" they come last in the order, so they answer only when the earlier engi
 - **Fireworks:** no current model id in the docs.
 - **Alibaba Qwen:** base URL only in the console.
 - **Midjourney:** no API.
+
+## Pausing an engine (`TAKBOT_PAUSED_ENGINES`, 2026-12-01)
+
+A saved key does not mean the provider will answer: an account out of credit
+refuses every call (HTTP 402, or 429 "insufficient quota/balance"). Put such
+engines in `TAKBOT_PAUSED_ENGINES` (comma-separated keys, runtime only, e.g.
+`openai,xai,deepseek`). The key stays saved, but TAK-TAK, AI Studio, the agents,
+the catalog and "auto" stop offering the engine. Remove it from the list once the
+account is topped up; no redeploy of code is needed, only a restart.
+
+Checked live on 2026-12-01 with each engine's real model: Claude, Gemini,
+Mistral, Groq, Together, Cerebras and Perplexity answer. OpenAI, xAI, DeepSeek,
+Ollama Cloud, Moonshot (account suspended), Z.ai, OpenRouter, SambaNova and
+DeepInfra refuse for lack of credit.
