@@ -1,3 +1,4 @@
+- 2026-12-02 | Codex | codex/hourly-scheduler-proof → PR #476 | PR #476 | Require the hourly scheduler to confirm both durable admin activity records | Verify scheduler outcomes and the next natural production tick
 - 2026-12-02 | Codex | codex/auth-invitation-callback | PR | Reject incomplete workspace invitation links before consuming credentials and show recovery guidance | Verify exact CI and a real invitation after rollout
 - 2026-12-02 | Codex | codex/agent-schedule-retry | PR | Claim and enqueue scheduled agent runs in one transaction with per-run failures visible | Verify CI and observe a real scheduled run after deployment
 - 2026-12-02 | Codex | codex/upmind-billing-workspace | PR | Resolve Upmind domain and hosting imports to the linked owner workspace | Verify CI and compare signed imports against a real account after rollout
@@ -706,4 +707,3 @@ Registre demandé par Irqc le 2026-10-31 ~03:12, gelé à aujourd'hui et livré.
 2026-11-30 | Codex | codex/dashboard-live-data → PR #432 | CI relancée sur main actuel | Mode démo verrouillé, accueil filtré et accès aux photos Google Business | Vérifier la révision servie et les parcours authentifiés. Trafic web en PR #433.
 
 2026-11-30 | Codex | codex/workspace-job-monitor → PR #437 | CI en cours | Affiche les tâches réelles aux membres autorisés, avec filtre par marque | Vérifier avec un espace connecté en production.
-- 2026-12-02 | Codex | codex/hourly-scheduler-proof | PR | Require the hourly scheduler to confirm both durable admin activity records | Verify scheduler outcomes and the next natural production tick

@@ -96,7 +96,7 @@ for (const [scope, reviewsRecorded, expectedExit] of [["hourly", "1", 0], ["hour
   const tick = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(schedulerProbe)}`,
     "scripts/ops/run-production-scheduler.mjs", scope], {
     encoding: "utf8", timeout: 5000,
-    env: { CRON_SECRET: "local-verification", GITHUB_EVENT_NAME: "schedule", REVIEW_RESULT_RECORDED: reviewsRecorded },
+    env: { NODE_ENV: "development", CRON_SECRET: "local-verification", GITHUB_EVENT_NAME: "schedule", REVIEW_RESULT_RECORDED: reviewsRecorded },
   });
   assert.equal(tick.status, expectedExit, `${scope}: ${tick.error?.message ?? tick.stderr}`);
   if (expectedExit === 1) {
