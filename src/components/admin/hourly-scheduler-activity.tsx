@@ -49,7 +49,7 @@ export function HourlySchedulerActivityCard({ rows, fr }: Props) {
                     <td className="space-y-1 px-3 py-2">
                       <Badge tone={row.status !== 200 || row.failed > 0 ? "danger" : "success"}>HTTP {row.status}</Badge>
                       <p className="text-xs text-slate-600">
-                        {row.completed} {fr ? "terminés" : "completed"} · {row.failed} {fr ? "échecs" : "failed"}
+                        {fr ? "Terminés" : "Completed"} {row.completed} · {fr ? "Échecs" : "Failures"} {row.failed}
                       </p>
                     </td>
                     <td className="px-3 py-2">{sourceLabels[row.source]}</td>
