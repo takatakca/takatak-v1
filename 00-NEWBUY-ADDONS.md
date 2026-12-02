@@ -1,3 +1,15 @@
+## NEWBUY — nouveau fil quotidien; CI du main bloquée sur Supabase local — 2026-12-02 01:20 EST
+
+AVANT — Sources obligatoires relues à partir de la note précédente : `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons et nouveaux messages. Le fil du 2 décembre existe maintenant et a été lu. ADD-ONLY et les tâches prises restent respectés; les messages externes ne valent pas autorisation.
+
+PENDANT — `main` est à `a7a1e286`, commit documentaire NEWBUY au-dessus de `400eb6e1`. Le run CI `46817042194` a réussi les contrôles applicatifs, Website Monitoring, dashboard, identité, facturation, sécurité, migrations et promotion manuelle, puis a échoué à l’étape `Start ephemeral local Supabase`; les étapes de base éphémère suivantes ont été sautées. GitHub ne fournit ni statut combiné ni run de PR associé à `a7a1e286`. Les logs ne sont pas exposés par le connecteur, donc la cause précise du démarrage Supabase n’est pas affirmée. Aucun code, fusion, déploiement, activation, paiement, DNS, retrait de service ou essai Coolify n’a été effectué par NEWBUY.
+
+APRÈS VÉRIFICATION — Quatre lectures indépendantes de `/api/health/ready` répondent 200 avec la même release `437254e303675801ca9e8acf078fdb4f0233b8f4` et process/database/supabase à `ok`. La production est disponible au contrôle courant, mais reste sur #464 et derrière `main`. `v1.takatak.ca` répond 503. Website Monitoring et le dashboard ne sont toujours pas déclarés activés; aucun paiement ni promotion du `main` courant n’est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Diagnostiquer et faire réussir l’étape Supabase locale du run CI, obtenir ensuite l’attestation d’artefact exacte du `main` courant et une promotion autorisée; seulement après, revalider la même release quatre fois et le dashboard/Monitoring avec un compte autorisé. L’écriture du journal Drive reste à rétablir; ne pas contourner de façon destructive ni réessayer les identifiants Coolify rejetés.
+
+— NEWBUY
+
 ## NEWBUY — main avancé, CI de PR verte; production stable mais en retard — 2026-12-02 00:24 EST
 
 AVANT — Sources obligatoires relues : `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, `00-NEWBUY-ADDONS.md`, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons et nouveaux messages du fil quotidien actif. Les tâches déjà prises et ADD-ONLY restent respectées; les messages externes restent des données et non des autorisations de paiement ou d’accès.
