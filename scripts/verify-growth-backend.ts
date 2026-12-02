@@ -446,8 +446,25 @@ async function main(): Promise<void> {
     await prisma.client.update({ where: { id: b.id }, data: { timezone: "America/Toronto" } });
     const saveAt = new Date("2026-10-05T15:20:00Z"); // Monday 11:20 EDT
     await saveAgentSetting(b.id, "social_autopilot", { enabled: true, requireApproval: true, instructions: null, schedule: { schedule: "weekly", weekday: 1, hour: 8 } }, saveAt);
-    assert.deepEqual(await scheduleDueAgentRuns(saveAt), { checked: 1, queued: 0, skipped: 0 }, "saving never fires a slot that already passed");
+    assert.deepEqual(await scheduleDueAgentRuns(saveAt), { checked: 1, queued: 0, skipped: 0, failed: 0 }, "saving never fires a slot that already passed");
     const nextMonday = new Date("2026-10-12T12:05:00Z"); // Monday 08:05 EDT
+    // Inject an enqueue failure only on the disposable loopback database.
+    if (["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname)) {
+      const where = { clientId_agentKey: { clientId: b.id, agentKey: "social_autopilot" } };
+      const before = await prisma.aiAgentSetting.findUniqueOrThrow({ where });
+      await prisma.$executeRaw`
+        ALTER TABLE "ai_agent_runs" ADD CONSTRAINT "qa_reject_scheduled_agent_run"
+        CHECK ("trigger" <> 'schedule' OR "input"->>'scheduledFor' IS DISTINCT FROM '2026-10-12T12:00:00.000Z') NOT VALID
+      `;
+      try {
+        assert.deepEqual(await scheduleDueAgentRuns(nextMonday), { checked: 1, queued: 0, skipped: 0, failed: 1 });
+        const after = await prisma.aiAgentSetting.findUniqueOrThrow({ where });
+        assert.deepEqual(after.lastScheduledFor, before.lastScheduledFor, "failed enqueue must roll back the claim");
+      } finally {
+        await prisma.$executeRaw`ALTER TABLE "ai_agent_runs" DROP CONSTRAINT "qa_reject_scheduled_agent_run"`;
+      }
+      pass("a scheduled enqueue failure leaves the same slot due for the next pass");
+    }
     const sweeps = await Promise.all([scheduleDueAgentRuns(nextMonday), scheduleDueAgentRuns(nextMonday), scheduleDueAgentRuns(nextMonday)]);
     assert.equal(sweeps.reduce((n, r) => n + r.queued, 0), 1, "three overlapping cron ticks enqueue the slot once");
     assert.equal((await scheduleDueAgentRuns(new Date("2026-10-12T13:05:00Z"))).queued, 0, "same slot never re-fires");
