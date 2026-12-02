@@ -1,4 +1,6 @@
 // Production scheduler entry point for GitHub Actions and operator-managed cron.
+import { randomUUID } from "node:crypto";
+
 const origin = "https://takatak.ca";
 const scope = process.argv[2];
 const secret = process.env.CRON_SECRET;
@@ -17,12 +19,25 @@ const routes = [
   "/api/cron/growth-agents",
   "/api/cron/studio-agent",
 ];
-if (scope === "hourly") routes.push("/api/cron/growth-reviews-sync", "/api/cron/monthly-reports");
+const hourlyRoutes = ["/api/cron/growth-reviews-sync", "/api/cron/monthly-reports"];
+if (scope === "hourly") routes.push(...hourlyRoutes);
+
+const source = process.env.GITHUB_EVENT_NAME === "schedule"
+  ? "github_schedule"
+  : process.env.TAKATAK_SCHEDULER_SOURCE === "host_schedule" ? "host_schedule" : "manual";
+const runId = randomUUID();
+if (scope === "hourly") console.log(`Hourly scheduler run ${runId} (${source}).`);
 
 for (const route of routes) {
   try {
+    const tracked = hourlyRoutes.includes(route);
+    const headers = { Authorization: `Bearer ${secret}` };
+    if (tracked) {
+      headers["x-takatak-scheduler-run"] = runId;
+      headers["x-takatak-scheduler-source"] = source;
+    }
     const response = await fetch(origin + route, {
-      headers: { Authorization: `Bearer ${secret}` },
+      headers,
       redirect: "manual",
       signal: AbortSignal.timeout(80_000),
     });
@@ -37,6 +52,9 @@ for (const route of routes) {
       console.error(`${route} did not confirm completion.`);
       process.exitCode = 1;
       continue;
+    }
+    if (tracked && result.schedulerRecorded !== true) {
+      console.warn(`${route} did not record a dashboard entry for run ${runId}.`);
     }
     if (result.state === "disabled") {
       console.log(`${route} worker disabled.`);
