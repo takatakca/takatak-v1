@@ -396,7 +396,7 @@ export function ReviewCockpit({
                 icon: CheckCheck,
               },
             ].map(({ name, value }) => (
-              <GrowthKpi key={name} label={name} value={String(value)} />
+              <GrowthKpi key={name} label={w(name)} value={String(value)} />
             ))}
           </div>
           <Card className="p-4">

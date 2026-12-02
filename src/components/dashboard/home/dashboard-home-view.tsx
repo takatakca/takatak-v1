@@ -175,7 +175,7 @@ export function DashboardHomeView({
         </article>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-2" aria-label="Overview">
+      <section className="grid gap-4 xl:grid-cols-2" aria-label={t("Overview")}>
         <article className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
           <div className="flex items-center justify-between px-5 py-4">
             <h3 className="text-sm font-semibold text-slate-900">{t("Integration Overview")}</h3>
@@ -241,7 +241,7 @@ export function DashboardHomeView({
         </article>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-3" aria-label="Details">
+      <section className="grid gap-4 xl:grid-cols-3" aria-label={t("Details")}>
         <article className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
           <div className="px-5 py-4">
             <h3 className="text-sm font-semibold text-slate-900">{t("Top Pages by Traffic")}</h3>

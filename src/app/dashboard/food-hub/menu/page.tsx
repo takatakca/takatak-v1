@@ -169,7 +169,7 @@ export default function MenuPage() {
         <Section title={w("Menu check")} right={<span className="fh-row">
           <span className={`badge ${check.errors.length ? 'badge-red' : 'badge-green'}`}>{check.errors.length} error{check.errors.length === 1 ? '' : 's'}</span>
           <span className="badge badge-yellow">{check.warnings.length} warning{check.warnings.length === 1 ? '' : 's'}</span>
-          <button className="btn-sm btn-light" onClick={() => setShowTips(!showTips)}>{showTips ? 'Hide' : 'Show'} {check.tips.length} tip{check.tips.length === 1 ? '' : 's'}</button>
+          <button className="btn-sm btn-light" onClick={() => setShowTips(!showTips)}>{w(`${showTips ? 'Masquer' : 'Afficher'} ${check.tips.length} conseil${check.tips.length === 1 ? '' : 's'} · ${showTips ? 'Hide' : 'Show'} ${check.tips.length} tip${check.tips.length === 1 ? '' : 's'}`)}</button>
         </span>}>
           {check.errors.length === 0 && check.warnings.length === 0 && <p className="small">{w("✓ Ready to publish.")}</p>}
           <ul className="fh-issues">
@@ -183,7 +183,7 @@ export default function MenuPage() {
 
       {menu && (
         <>
-          <Section title={`Categories (${menu.categories.length})`} right={editable ? <div className="fh-row"><input placeholder="New category" value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addCategory()} /><button className="btn-sm" onClick={addCategory}>{fr ? "Ajouter" : "Add"}</button></div> : undefined}>
+          <Section title={`Categories (${menu.categories.length})`} right={editable ? <div className="fh-row"><input placeholder={w("New category")} value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addCategory()} /><button className="btn-sm" onClick={addCategory}>{fr ? "Ajouter" : "Add"}</button></div> : undefined}>
             <table>
               <thead><tr><th>{fr ? "Commande" : "Order"}</th><th>{fr ? "Catégorie" : "Category"}</th><th>{fr ? "Articles" : "Items"}</th><th>{fr ? "Horaire" : "Schedule"}</th><th></th></tr></thead>
               <tbody>
@@ -207,7 +207,7 @@ export default function MenuPage() {
             </table>
           </Section>
 
-          <Section title={`Items (${menu.items.length})`} right={<div className="fh-row"><input type="search" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} />{editable && <button className="btn-sm" onClick={addItem}>{fr ? "Ajouter un article" : "Add item"}</button>}</div>}>
+          <Section title={`Items (${menu.items.length})`} right={<div className="fh-row"><input type="search" placeholder={w("Search items")} value={search} onChange={(e) => setSearch(e.target.value)} />{editable && <button className="btn-sm" onClick={addItem}>{fr ? "Ajouter un article" : "Add item"}</button>}</div>}>
             <div style={{ overflowX: 'auto' }}>
               <table>
                 <thead>

@@ -74,12 +74,12 @@ export function AnalyticsPanel({
       </Card>
 
       <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <TopList title={w("Pages les plus vues · Top pages")} rows={data.topPages} empty="Aucune page vue pour l’instant · No page views yet." />
-        <TopList title={w("Sources de trafic · Traffic sources")} rows={data.topReferrers} empty="Aucun référent pour l’instant (accès direct seulement) · No referrers yet." />
-        <TopList title={w("Conversions")} rows={data.conversions} empty="Aucune conversion pour l’instant · No conversions yet." />
-        <TopList title={w("Campagnes (utm_campaign) · Campaigns")} rows={data.campaigns} empty="Ajoutez utm_campaign à vos liens d’annonces pour les voir ici · Tag ad links with utm_campaign." />
+        <TopList title={w("Pages les plus vues · Top pages")} rows={data.topPages} empty={w("Aucune page vue pour l’instant · No page views yet.")} />
+        <TopList title={w("Sources de trafic · Traffic sources")} rows={data.topReferrers} empty={w("Aucun référent pour l’instant (accès direct seulement) · No referrers yet.")} />
+        <TopList title={w("Conversions")} rows={data.conversions} empty={w("Aucune conversion pour l’instant · No conversions yet.")} />
+        <TopList title={w("Campagnes (utm_campaign) · Campaigns")} rows={data.campaigns} empty={w("Ajoutez utm_campaign à vos liens d’annonces pour les voir ici · Tag ad links with utm_campaign.")} />
         <TopList title={w("Appareils · Devices")} rows={data.devices} empty="—" />
-        <TopList title={w("Pays · Countries")} rows={data.countries} empty="Le pays s’affiche quand le site passe par un réseau qui l’indique (ex. : Cloudflare) · Shown when a CDN provides it." />
+        <TopList title={w("Pays · Countries")} rows={data.countries} empty={w("Le pays s’affiche quand le site passe par un réseau qui l’indique (ex. : Cloudflare) · Shown when a CDN provides it.")} />
       </section>
 
       <Card>

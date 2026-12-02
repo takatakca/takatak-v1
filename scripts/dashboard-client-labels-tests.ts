@@ -400,6 +400,28 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   }
 }
 
+// A sentence is never cut around a value into "français · English" pieces: the
+// French and English sides each stay one whole sentence (a template pair).
+{
+  const split: string[] = [];
+  for (const path of [...files(join(ROOT, "src/components")), ...files(join(ROOT, "src/app/dashboard"))]) {
+    const source = readFileSync(path, "utf8");
+    if (/\{(w|say)\("[^"]* · [^"]*"\)\}\{" "\}\{[^{}]+\}\{" "\}\{(w|say)\("[^"]* · /.test(source)) split.push(relative(ROOT, path));
+    if (/\{(w|say)\("[^"]*· ·[^"]*"\)\}/.test(source)) split.push(relative(ROOT, path));
+  }
+  assert.deepEqual(split, [], `pair split around a value:\n${split.join("\n")}`);
+  // Menu tooltips show the translated label, and dashboardWord() knows the menu names.
+  assert.doesNotMatch(readFileSync(join(ROOT, "src/components/layout/dashboard-sidebar.tsx"), "utf8"), /title=\{item\.label\}/);
+  assert.equal(dashboardWord("Analytics", "fr"), "Statistiques");
+  // No server setting name reaches a Food Hub client.
+  assert.doesNotMatch(readFileSync(join(ROOT, "src/app/dashboard/food-hub/layout.tsx"), "utf8"), /FOOD_HUB_OWNER_EMAILS/);
+  assert.doesNotMatch(readFileSync(join(ROOT, "src/lib/food-hub/access.ts"), "utf8"), /message: "[^"]*DATABASE_URL/);
+  // Browser tab titles follow the account's language ("Food Hub — TAKATAK" reads the same in both).
+  for (const path of files(join(ROOT, "src/app/dashboard")).filter((p) => !relative(ROOT, p).startsWith("src/app/dashboard/admin/") && !p.endsWith("food-hub/layout.tsx"))) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /export const metadata\s*=\s*\{[^}]*title:/, `${relative(ROOT, path)}: fixed tab title`);
+  }
+}
+
 console.log(
   `dashboard client labels: ok (${clientPages.length} client screens and ${sharedComponents.length} shared components scanned, ${STAFF_ONLY_ROUTES.size} staff-only)`,
 );

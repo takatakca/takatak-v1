@@ -39,10 +39,10 @@ export function InboxPanel({
           action={
             <div className="flex gap-2 text-xs font-medium">
               <Link href="?status=open" className={status === "open" ? "text-indigo-700" : "text-slate-500 hover:text-slate-800"}>
-                Ouvertes · Open
+                {w("Ouvertes · Open")}
               </Link>
               <Link href="?status=closed" className={status === "closed" ? "text-indigo-700" : "text-slate-500 hover:text-slate-800"}>
-                Fermées · Closed
+                {w("Fermées · Closed")}
               </Link>
             </div>
           }

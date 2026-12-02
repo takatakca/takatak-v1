@@ -462,7 +462,7 @@ export function HostingAccountsOverview({
                   label={w("Auto Renewal")}
                   value={
                     autoRenewTracked ? (
-                      <span className={autoRenew ? "text-emerald-600" : "text-slate-500"}>{autoRenew ? "Enabled" : "Off"}</span>
+                      <span className={autoRenew ? "text-emerald-600" : "text-slate-500"}>{autoRenew ? w("Enabled") : w("Off")}</span>
                     ) : (
                       "Not tracked"
                     )

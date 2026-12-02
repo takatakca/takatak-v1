@@ -198,7 +198,7 @@ export default function StoresPage() {
         </Section>
       ))}
 
-      <Section title={w("Add or update a store mapping")} right={<button className="btn-sm btn-light" disabled={!!busy} onClick={discover}>{busy === 'discover' ? 'Asking Uber…' : 'Discover Uber stores'}</button>}>
+      <Section title={w("Add or update a store mapping")} right={<button className="btn-sm btn-light" disabled={!!busy} onClick={discover}>{busy === 'discover' ? w('Asking Uber…') : w('Discover Uber stores')}</button>}>
         <div className="fh-row" style={{ alignItems: 'flex-end' }}>
           <label className="small">{fr ? "Canal" : "Channel"}<br /><select value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>{CHANNELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="small">{fr ? "Identifiant du magasin" : "Store id"}<br /><input value={form.channelStoreId} placeholder={hint} onChange={(e) => setForm({ ...form, channelStoreId: e.target.value })} style={{ minWidth: 220 }} /></label>

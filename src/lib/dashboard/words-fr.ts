@@ -2309,6 +2309,25 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "The MIMT address must start with https://. MIMT stays not connected until it does.": "L’adresse MIMT doit commencer par https://. MIMT reste débranché d’ici là.",
   "The MIMT address is set, but the MIMT access key is missing.": "L’adresse MIMT est fixée, mais la clé d’accès MIMT manque.",
   "The MIMT access key is set, but the MIMT address is missing.": "La clé d’accès MIMT est fixée, mais l’adresse MIMT manque.",
+  // Last French pass (batch C): Food Hub buttons, reviews stats, growth reviews
+  "Save plans": "Enregistrer les plans",
+  "custom hours": "heures propres",
+  "+ Add day": "+ Ajouter un jour",
+  "Hide details": "Masquer les détails",
+  "Show details": "Afficher les détails",
+  "Asking Uber…": "Demande à Uber…",
+  "Discover Uber stores": "Trouver les magasins Uber",
+  "Needs attention": "À vérifier",
+  "Reviews in this view": "Avis dans cette vue",
+  "Average star rating": "Note moyenne en étoiles",
+  "Awaiting a reply": "En attente de réponse",
+  "Confirmed response rate": "Taux de réponse confirmé",
+  "Tracked reviews →": "Avis suivis →",
+  "Managing reputation is required to import reviews into this workspace.": "Il faut le droit de gérer la réputation pour importer des avis dans cet espace.",
+  "Select an authorized client workspace to import reviews.": "Choisissez un espace client autorisé pour importer des avis.",
+  "Review sources & delivery channels": "Sources d’avis et canaux d’envoi",
+  // Last French pass (batch D): chart labels for screen readers
+  "trend chart": "courbe de tendance",
 };
 
 /**

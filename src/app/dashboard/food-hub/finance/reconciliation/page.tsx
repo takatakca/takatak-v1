@@ -51,7 +51,7 @@ export default function ReconciliationPage() {
       <FinanceHead title={w("Orders vs payouts")} intro="Each accepted order with its expected payout (customer price − commission − tax on commission) next to what the platform's statement paid. Click an order to see the calculation." />
       <FinanceError message={err} />
       <FinanceFilters filters={filters} set={set} locations={activeLocations} extra={<>
-        <input type="search" placeholder="Order # or brand" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search orders" />
+        <input type="search" placeholder={w("Order # or brand")} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={w("Search orders")} />
         <button className="btn-sm btn-light" onClick={exportCsv} disabled={!rows.length}>{fr ? "Télécharger le CSV" : "Download CSV"}</button>
       </>} />
       <div className="fh-tabs" role="tablist">
@@ -161,7 +161,7 @@ function StatementTable({ rows, empty }: { rows: Unmatched[]; empty: string }) {
           {rows.map((l) => (
             <tr key={l.id}><td>{CH_NAME[l.channel] ?? l.channel}</td><td>{day(l.orderDate)}</td><td>{day(l.payoutDate)}</td><td className="fh-mono small">{l.ref ?? '—'}</td><td>{KIND[l.kind] ?? l.kind}</td><td className="small" style={{ whiteSpace: 'normal' }}>{l.description || '—'}</td><td className="num">{signed(l.net)}</td></tr>
           ))}
-          {rows.length === 0 && <tr><td colSpan={7} className="small">{empty}</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={7} className="small">{w(empty)}</td></tr>}
         </tbody>
       </table>
     </div>
