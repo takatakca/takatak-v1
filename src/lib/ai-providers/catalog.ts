@@ -379,7 +379,7 @@ export function outcomeForStatus(status: number): CheckOutcome {
 export const OUTCOME_MESSAGES: Record<CheckOutcome, string> = {
   verified: "The provider accepted the key.",
   rejected: "The provider refused the key. Check that it is correct and active.",
-  rate_limited: "The provider is rate limiting this key. Try the test again in a minute.",
+  rate_limited: "The provider is rate limiting this key. Retry verification in a minute.",
   provider_error: "The provider did not answer correctly. Try again later.",
   network_error: "The provider could not be reached from the server.",
 };

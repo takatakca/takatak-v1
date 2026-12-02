@@ -75,7 +75,7 @@ export function ReviewSourceDirectory() {
                 onClick={() => setCategory(item.id)}
                 className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${category === item.id ? "border-[#1565D8] bg-[#1565D8] text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
               >
-                {item.label}
+                {w(item.label)}
               </button>
             ))}
           </div>
@@ -90,7 +90,7 @@ export function ReviewSourceDirectory() {
                 {source.name}
               </h3>
               <div className="mt-2">
-                <Badge>{DELIVERY_LABELS[source.delivery]}</Badge>
+                <Badge>{w(DELIVERY_LABELS[source.delivery])}</Badge>
               </div>
               <p className="mt-3 flex-1 text-xs leading-6 text-slate-600">
                 {source.read}

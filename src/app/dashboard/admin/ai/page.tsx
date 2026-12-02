@@ -23,10 +23,10 @@ export const dynamic = "force-dynamic";
 // platform owner and admins, with real production state only.
 
 const KEY_STATE: Record<ProviderKeyState, { label: string; labelFr: string; tone: "success" | "warning" | "danger" | "neutral" | "muted" }> = {
-  verified: { label: "Key works (tested)", labelFr: "La clé fonctionne (testée)", tone: "success" },
-  saved_untested: { label: "Saved, not tested", labelFr: "Enregistrée, non testée", tone: "warning" },
-  check_failed: { label: "Test failed", labelFr: "Test échoué", tone: "danger" },
-  no_automatic_check: { label: "Saved, no automatic test", labelFr: "Enregistrée, sans test automatique", tone: "neutral" },
+  verified: { label: "Key verified", labelFr: "Clé vérifiée", tone: "success" },
+  saved_untested: { label: "Saved, verification pending", labelFr: "Enregistrée, à vérifier", tone: "warning" },
+  check_failed: { label: "Verification failed", labelFr: "Vérification échouée", tone: "danger" },
+  no_automatic_check: { label: "Saved, automatic verification unavailable", labelFr: "Enregistrée, vérification automatique indisponible", tone: "neutral" },
   env_only: { label: "Server variable", labelFr: "Variable du serveur", tone: "neutral" },
   not_configured: { label: "No key", labelFr: "Aucune clé", tone: "muted" },
 };
@@ -59,12 +59,12 @@ const CATEGORY_ORDER: AiProviderCategory[] = ["text", "voice", "video", "image",
 
 const AI_SCREENS = [
   { href: "/dashboard/admin/go-live", label: "Go-live", labelFr: "Mise en service", note: "Everything still needed for 100% in production.", noteFr: "Tout ce qui manque encore pour 100 % en production." },
-  { href: "/dashboard/admin/ai-providers", label: "Provider keys", labelFr: "Clés des fournisseurs", note: "Enter, test and remove each provider key.", noteFr: "Saisir, tester et retirer chaque clé de fournisseur." },
+  { href: "/dashboard/admin/ai-providers", label: "Provider keys", labelFr: "Clés des fournisseurs", note: "Save, verify or remove provider keys.", noteFr: "Enregistrer, vérifier ou retirer les clés des fournisseurs." },
   { href: "/dashboard/growth/ai-engine", label: "AI Engine & credits", labelFr: "Moteur IA et crédits", note: "Gateway, credit packs, grant credits to a workspace.", noteFr: "Passerelle, forfaits de crédits, crédits accordés à un espace." },
   { href: "/dashboard/ai-studio", label: "AI Studio", labelFr: "AI Studio", note: "Brand voices, saved drafts, content generator.", noteFr: "Voix de marque, brouillons enregistrés, générateur de contenu." },
   { href: "/dashboard/ai-studio/usage", label: "Usage & cost", labelFr: "Utilisation et coût", note: "Credit balance and estimated cost.", noteFr: "Solde de crédits et coût estimé." },
   { href: "/dashboard/studio", label: "TAKATAKSTUDIO", labelFr: "TAKATAKSTUDIO", note: "Scripts, outlines and lyrics with TAK-TAK.", noteFr: "Scénarios, plans et paroles avec TAK-TAK." },
-  { href: "/dashboard/admin/integration-events", label: "Provider events", labelFr: "Événements des fournisseurs", note: "Webhooks and provider tests.", noteFr: "Webhooks et tests des fournisseurs." },
+  { href: "/dashboard/admin/integration-events", label: "Provider events", labelFr: "Événements des fournisseurs", note: "Webhooks and provider checks.", noteFr: "Webhooks et vérifications des fournisseurs." },
   { href: "/dashboard/admin/system-health", label: "System health", labelFr: "Santé du système", note: "Server settings and capability status.", noteFr: "Réglages du serveur et état des fonctions." },
 ];
 
@@ -156,7 +156,7 @@ export default async function AiControlCenterPage() {
       ) : null}
 
       <section aria-label={fr ? "L’IA en un coup d’œil" : "AI at a glance"} className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        <Kpi icon={Cpu} label={fr ? "Moteurs branchés" : "Engines connected"} value={`${connected} / ${engines.length}`} hint={fr ? `${verified} avec une clé testée` : `${verified} with a tested key`} />
+        <Kpi icon={Cpu} label={fr ? "Moteurs branchés" : "Engines connected"} value={`${connected} / ${engines.length}`} hint={fr ? `${verified} avec une clé vérifiée` : `${verified} with a verified key`} />
         <Kpi icon={Bot} label={fr ? "Moteurs TAK-TAK" : "TAK-TAK engines"} value={`${takbotConnected} / ${takbot.length}`} hint={fr ? "Utilisables sur le site et dans le studio" : "Usable on the site and in the studio"} />
         <Kpi icon={Sparkles} label={fr ? "Interrupteurs allumés" : "Switches on"} value={`${switchesOn} / ${switches.length}`} hint={fr ? "Studio, essai, ventes, passerelle, stockage des clés" : "Studio, trial, sales, gateway, key storage"} />
         <Kpi icon={Workflow} label={fr ? "Passages d’agents (30 jours)" : "Agent runs (30 days)"} value={number.format(runs30d)} hint={waiting ? (fr ? `${waiting} en attente d’approbation` : `${waiting} waiting for approval`) : fr ? "Aucun en attente d’approbation" : "None waiting for approval"} />
@@ -209,12 +209,12 @@ export default async function AiControlCenterPage() {
           title={fr ? "Moteurs" : "Engines"}
           subtitle={
             fr
-              ? "Chaque fournisseur IA, si le serveur a sa clé, et le résultat de son dernier vrai test. Testez ou remplacez une clé sur l’écran des clés des fournisseurs."
-              : "Each AI provider, whether the server has its key, and the result of its last real test. Test or replace a key on the provider keys screen."
+              ? "Consultez la configuration et la dernière vérification de chaque fournisseur IA. Vous pouvez vérifier ou remplacer une clé dans la liste des clés."
+              : "See each AI provider’s configuration and latest verification. You can verify or replace a key on the provider keys screen."
           }
           action={
             <Link href="/dashboard/admin/ai-providers" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
-              {fr ? "Tester les clés" : "Test keys"} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              {fr ? "Vérifier les clés" : "Verify keys"} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           }
         />
@@ -233,7 +233,7 @@ export default async function AiControlCenterPage() {
                       <th className="py-1 pr-3 font-medium">{fr ? "Clé" : "Key"}</th>
                       <th className="py-1 pr-3 font-medium">{fr ? "Utilisé par" : "Used by"}</th>
                       <th className="py-1 pr-3 font-medium">{fr ? "Facturation" : "Billing"}</th>
-                      <th className="py-1 font-medium">{fr ? "Dernier test" : "Last test"}</th>
+                      <th className="py-1 font-medium">{fr ? "Dernière vérification" : "Last verification"}</th>
                     </tr>
                   </thead>
                   <tbody>

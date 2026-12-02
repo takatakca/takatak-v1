@@ -35,8 +35,8 @@ export function PublicRatingForm({
         <h1 className="text-xl font-bold text-slate-950">{w("Merci · Thank you")}{recipientName ? `, ${recipientName}` : ""} ! 🙏</h1>
         <p className="text-sm text-slate-600">
           {happy
-            ? w("Votre avis public aiderait énormément une entreprise locale.")
-            : w("Merci de votre franchise. L’équipe lira votre message personnellement.")}
+            ? w("Votre avis public aiderait énormément une entreprise locale. · Your public review would help a local business a lot.")
+            : w("Merci de votre franchise. L’équipe lira votre message personnellement. · Thank you for your honesty. The team will read your message personally.")}
         </p>
         <p className="text-xs text-slate-400">
           {happy
@@ -75,7 +75,7 @@ export function PublicRatingForm({
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">{profileName}</p>
         <h1 className="mt-2 text-xl font-bold text-slate-950">
-          {recipientName ? `${recipientName}, comment` : w("Comment")}{" "}{w("était votre expérience ?")}
+          {fr ? (recipientName ? `${recipientName}, comment était votre expérience ?` : "Comment était votre expérience ?") : (recipientName ? `${recipientName}, how was your experience?` : "How was your experience?")}
         </h1>
         <p className="text-xs text-slate-400">{fr ? "Comment s’est passée votre expérience ?" : "How was your experience?"}</p>
       </div>
@@ -115,7 +115,7 @@ export function PublicRatingForm({
             <label className="flex items-start gap-2 text-xs text-slate-600">
               <input type="checkbox" name="publishConsent" className="mt-0.5" />
               <span>
-                {w("J’accepte que mon commentaire et mon prénom soient affichés sur le site de l’entreprise.")}
+                {w("J’accepte que mon commentaire et mon prénom soient affichés sur le site de l’entreprise. · I agree that my comment and first name may be shown on the business’s website.")}
                 <br />
                 <span className="text-slate-400">{fr ? "J’accepte que mon commentaire et mon prénom soient affichés sur le site de l’entreprise." : "I agree my comment and first name may be shown on the business’s website."}</span>
               </span>
@@ -131,7 +131,7 @@ export function PublicRatingForm({
               className="mt-0.5"
             />
             <span>
-              {w("J’accepte d’être recontacté au sujet de mon avis.")}
+              {w("J’accepte d’être recontacté au sujet de mon avis. · I agree to be contacted about my review.")}
               <br />
               <span className="text-slate-400">{fr ? "J’accepte d’être contacté au sujet de mon commentaire." : "I agree to be contacted about my feedback."}</span>
             </span>

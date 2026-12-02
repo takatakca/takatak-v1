@@ -274,6 +274,7 @@ function DocumentLink({
   href: string;
   label: string;
 }) {
+  const w = useWord();
   return (
     <a
       href={href}
@@ -282,7 +283,7 @@ function DocumentLink({
       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
     >
       <IdCard className="h-3.5 w-3.5" aria-hidden="true" />
-      {label}
+      {w(label)}
       <ExternalLink className="h-3 w-3" aria-hidden="true" />
     </a>
   );

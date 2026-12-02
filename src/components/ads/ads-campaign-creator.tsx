@@ -147,19 +147,19 @@ export function AdsCampaignCreator({
   if (scopes.length === 0) {
     return (
       <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-        {w("La création de campagnes nécessite un abonnement TAKATAK ADS admissible. Vous pouvez consulter les campagnes existantes sans en lancer de nouvelles.")}
+        {w("La création de campagnes nécessite un abonnement TAKATAK ADS admissible. Vous pouvez consulter les campagnes existantes sans en lancer de nouvelles. · Creating campaigns needs an eligible TAKATAK ADS subscription. You can view existing campaigns without launching new ones.")}
       </p>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" aria-label={w("Créer une campagne publicitaire")}>
+    <form onSubmit={onSubmit} className="space-y-5" aria-label={w("Créer une campagne publicitaire · Create an ad campaign")}>
       <p className="text-sm text-slate-600">
-        {w("Préparez votre publicité ici. Le brouillon ne dépense aucun budget et ne lance aucune diffusion automatiquement.")}
+        {w("Préparez votre publicité ici. Le brouillon ne dépense aucun budget et ne lance aucune diffusion automatiquement. · Prepare your ad here. A draft spends no budget and never starts delivery on its own.")}
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         <label className={labelClass} htmlFor="ads-campaign-name">
-          {w("Nom de la campagne")}
+          {w("Nom de la campagne · Campaign name")}
           <input id="ads-campaign-name" className={inputClass} type="text"
             value={name} onChange={(e) => setName(e.target.value)}
             required maxLength={120} placeholder={w("Ex. Offre hockey Verdun · E.g. Verdun hockey offer")} />
@@ -187,15 +187,15 @@ export function AdsCampaignCreator({
               ))}
             </select>
             {fieldErrors.placementIds ? <span className="mt-1 block text-xs text-red-700">{fieldErrors.placementIds}</span> : null}
-            {placements.length === 0 ? <span className="mt-1 block text-xs text-amber-800">{w("Aucun emplacement actif n’est encore disponible.")}</span> : null}
+            {placements.length === 0 ? <span className="mt-1 block text-xs text-amber-800">{w("Aucun emplacement actif n’est encore disponible. · No active placement is available yet.")}</span> : null}
           </label>
         ) : null}
         <label className={labelClass} htmlFor="ads-campaign-pricing">
-          {w("Modèle de tarification")}
+          {w("Modèle de tarification · Pricing model")}
           <select id="ads-campaign-pricing" className={inputClass}
             value={pricingModel} onChange={(e) => setPricingModel(e.target.value as PricingModel)}>
             <option value="fixed">{w("Budget fixe · Fixed budget")}</option>
-            <option value="cpc">{w("Coût par clic (CPC)")}</option>
+            <option value="cpc">{w("Coût par clic (CPC) · Cost per click (CPC)")}</option>
           </select>
         </label>
         <label className={labelClass} htmlFor="ads-campaign-budget">
@@ -216,17 +216,17 @@ export function AdsCampaignCreator({
         ) : null}
       </div>
       <div className="border-t border-slate-100 pt-4">
-        <h3 className="text-sm font-semibold text-slate-950">{w("Créatif principal")}</h3>
+        <h3 className="text-sm font-semibold text-slate-950">{w("Créatif principal · Main creative")}</h3>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <label className={labelClass} htmlFor="ads-creative-headline">
-            {w("Titre de la publicité")}
+            {w("Titre de la publicité · Ad headline")}
             <input id="ads-creative-headline" className={inputClass} type="text"
               value={headline} onChange={(e) => setHeadline(e.target.value)}
               required maxLength={160} />
             {fieldErrors.headline ? <span className="mt-1 block text-xs text-red-700">{fieldErrors.headline}</span> : null}
           </label>
           <label className={labelClass} htmlFor="ads-creative-cta">
-            {w("Appel à l’action (facultatif)")}
+            {w("Appel à l’action (facultatif) · Call to action (optional)")}
             <input id="ads-creative-cta" className={inputClass} type="text"
               value={cta} onChange={(e) => setCta(e.target.value)}
               maxLength={80} placeholder={w("En savoir plus · Learn more")} />
@@ -247,7 +247,7 @@ export function AdsCampaignCreator({
           </label>
         </div>
         <label className={labelClass + " mt-4"} htmlFor="ads-creative-body">
-          {w("Description de la publicité (facultatif)")}
+          {w("Description de la publicité (facultatif) · Ad description (optional)")}
           <textarea id="ads-creative-body" className={inputClass} rows={3}
             value={body} onChange={(e) => setBody(e.target.value)}
             maxLength={1000} />
@@ -257,7 +257,7 @@ export function AdsCampaignCreator({
       {success ? <p role="status" className="text-sm text-green-700">{success}</p> : null}
       <button type="submit" disabled={!canCreate || busy}
         className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50">
-        {busy ? w("Enregistrement… · Saving…") : w("Enregistrer le brouillon")}
+        {busy ? w("Enregistrement… · Saving…") : w("Enregistrer le brouillon · Save draft")}
       </button>
     </form>
   );

@@ -8,7 +8,10 @@ import { googleServiceAccountConfigured } from "@/lib/integrations/google/client
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"SEO Sites — TAKATAK",robots:{index:false,follow:false}};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Sites SEO — TAKATAK · SEO Sites — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 export default async function SeoPortfolioPage({searchParams}:{searchParams:Promise<{result?:string}>}){
   const say = await accountSay();

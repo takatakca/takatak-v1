@@ -92,7 +92,7 @@ export function AiProviderKeyRow({
                 disabled={checking}
                 className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 disabled:opacity-60"
               >
-                {checking ? (fr ? "Test en cours…" : "Testing…") : fr ? "Tester la clé" : "Test the key"}
+                {checking ? (fr ? "Vérification en cours…" : "Checking…") : fr ? "Vérifier la clé" : "Check key"}
               </button>
             </form>
           ) : null}

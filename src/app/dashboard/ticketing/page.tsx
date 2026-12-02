@@ -65,9 +65,13 @@ export default async function TicketingDashboardPage() {
             subtitle={say("Setup required")}
           />
           <CardBody className="space-y-2 text-sm text-slate-600">
-            <p>
-              {say("Set")}{" "}<code>ALKAO_OPS_URL</code>{" "}{say("(the HTTPS URL of the ALKAO deployment) on this server, then add this dashboard’s origin to")}{" "}<code>ALKAO_OPS_FRAME_ANCESTORS</code>{" "}{say("on ALKAO.")}
-            </p>
+            {access.mode === "platform_admin" ? (
+              <p>
+                {say("Set")}{" "}<code>ALKAO_OPS_URL</code>{" "}{say("(the HTTPS URL of the ALKAO deployment) on this server, then add this dashboard’s origin to")}{" "}<code>ALKAO_OPS_FRAME_ANCESTORS</code>{" "}{say("on ALKAO.")}
+              </p>
+            ) : (
+              <p>{say("The TAKATAK team connects ALKAO to your workspace. Write to support if you are waiting for it.")}</p>
+            )}
           </CardBody>
         </Card>
       )}

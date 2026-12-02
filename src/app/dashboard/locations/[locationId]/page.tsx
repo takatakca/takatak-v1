@@ -172,14 +172,14 @@ export default async function LocationDetailPage({
               href={`/dashboard/brands/${location.businessBrandId}`}
               className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
-              Open brand
+              {say("Open brand")}
             </Link>
 
             <Link
               href="/dashboard/locations"
               className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
-              All locations
+              {say("All locations")}
             </Link>
           </div>
         }

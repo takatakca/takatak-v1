@@ -99,7 +99,7 @@ export default function AvailabilityPage() {
             {allowAll && <option value="*">{fr ? "Tous les emplacements" : "All locations"}</option>}
             {myLocations.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
           </select>
-          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} aria-label={w("For how long")}>{DURATIONS.map(([l, v]) => <option key={l} value={v}>{l}</option>)}</select>
+          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} aria-label={w("For how long")}>{DURATIONS.map(([l, v]) => <option key={l} value={v}>{w(l)}</option>)}</select>
         </div>
       </div>
       {msg && <div className="fh-banner info">{msg}</div>}

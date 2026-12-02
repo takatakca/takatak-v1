@@ -57,7 +57,7 @@ export default function BusinessPage() {
         </table>
       </Section>
 
-      <Section title={`Brands (${brands.filter((b) => b.active).length} active)`} right={<div className="fh-row"><input placeholder="New brand name" value={newBrand} onChange={(e) => setNewBrand(e.target.value)} /><button className="btn-sm" disabled={!newBrand.trim()} onClick={() => saveBrand(newBrand.trim(), true)}>{fr ? "Ajouter une marque" : "Add brand"}</button></div>}>
+      <Section title={`Brands (${brands.filter((b) => b.active).length} active)`} right={<div className="fh-row"><input placeholder={w("New brand name")} value={newBrand} onChange={(e) => setNewBrand(e.target.value)} /><button className="btn-sm" disabled={!newBrand.trim()} onClick={() => saveBrand(newBrand.trim(), true)}>{fr ? "Ajouter une marque" : "Add brand"}</button></div>}>
         <div className="fh-brand-list">
           {brands.map((b) => (
             <span key={b.name} className={`fh-brand ${b.active ? '' : 'off'}`}>

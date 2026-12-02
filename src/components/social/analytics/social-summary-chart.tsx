@@ -233,7 +233,7 @@ export function SocialSummaryChart({
       <svg
         ref={svgRef}
         role="img"
-        aria-label={`${seriesLabel} trend chart`}
+        aria-label={`${w(seriesLabel)} — ${w("trend chart")}`}
         viewBox={`0 0 ${width} ${HEIGHT}`}
         className="h-[240px] w-full overflow-visible"
       >
@@ -334,7 +334,7 @@ export function SocialSummaryChart({
                   strokeWidth={isActive ? 1.5 : 0}
                   tabIndex={0}
                   role="button"
-                  aria-label={`${displayDate(coord.point.date)}, ${seriesLabel}: ${formatMetric(coord.point.value)}`}
+                  aria-label={`${displayDate(coord.point.date)}, ${w(seriesLabel)} : ${formatMetric(coord.point.value)}`}
                   onFocus={() => activate(coord.index)}
                   onBlur={clearActive}
                   onKeyDown={(event) => {
@@ -411,7 +411,7 @@ export function SocialSummaryChart({
                 style={{ backgroundColor: seriesColor }}
               />
               <span>
-                {seriesLabel}:{" "}
+                {w(seriesLabel)}:{" "}
                 {activePoint.value == null
                   ? "—"
                   : formatMetric(activePoint.point.value)}
@@ -423,7 +423,7 @@ export function SocialSummaryChart({
       ) : null}
 
       <table className="sr-only">
-        <caption>{seriesLabel}{" "}{w("daily values")}</caption>
+        <caption>{w(seriesLabel)}{" "}{w("daily values")}</caption>
         <thead>
           <tr>
             <th>{w("Date")}</th>

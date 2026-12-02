@@ -50,7 +50,7 @@ export default function FeesPage() {
   return (
     <div>
       <FinanceHead title={w("Commission plans")} intro="Expected payouts are calculated from these plans. They start from the platforms' published Canadian rate cards (Uber Eats and DoorDash); SkipTheDishes and Too Good To Go do not publish theirs, so enter the rates from your agreements. Tick “matches my contract” once checked — until then differences are flagged as unconfirmed."
-        right={edit ? <button disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save plans'}</button> : undefined} />
+        right={edit ? <button disabled={busy} onClick={save}>{busy ? w('Saving…') : w('Save plans')}</button> : undefined} />
       <FinanceError message={err} />
       {msg && <div className="fh-banner info" role="status">{msg}</div>}
 

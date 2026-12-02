@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import {
   Check,
@@ -83,6 +85,7 @@ function writeInboxState(read: Set<string>, resolved: Set<string>) {
 }
 
 export function SocialInboxView({ data }: { data: InboxPageData }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const connectionsHref = withSocialPreview(
@@ -281,7 +284,7 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
                       kindFilter === kind ? "bg-slate-50" : ""
                     }`}
                   >
-                    {label}
+                    {w(label)}
                     <span className="flex items-center gap-1">
                       {KIND_PLATFORMS[kind].map((platform) => (
                         <span
@@ -325,7 +328,7 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  {label}
+                  {w(label)}
                   {id === "unread" && unreadCount > 0 ? (
                     <span className="absolute -right-1.5 top-0 h-1.5 w-1.5 rounded-full bg-red-500" />
                   ) : null}

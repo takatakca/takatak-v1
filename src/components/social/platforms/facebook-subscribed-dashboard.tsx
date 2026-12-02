@@ -64,6 +64,7 @@ function ColorMetricCard({
   active: boolean;
   onActive: (key: string | null) => void;
 }) {
+  const w = useWord();
   const tooltipLabel = card.hoverLabel ?? card.label;
   return (
     <button
@@ -83,7 +84,7 @@ function ColorMetricCard({
           role="tooltip"
           className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-20 flex min-w-[118px] -translate-x-1/2 items-center justify-between gap-6 rounded-[8px] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111827] shadow-[0_4px_14px_rgba(15,23,42,0.14)]"
         >
-          <span>{tooltipLabel}</span>
+          <span>{w(tooltipLabel)}</span>
           <span>{formatCardValue(card.value)}</span>
           <span
             aria-hidden="true"
@@ -95,7 +96,7 @@ function ColorMetricCard({
         {formatCardValue(card.value)}
       </p>
       <p className="mt-2.5 text-[12px] font-semibold leading-4 opacity-95">
-        {card.label}
+        {w(card.label)}
       </p>
     </button>
   );
@@ -108,13 +109,14 @@ function GreyStatCard({
   value: number | null;
   label: string;
 }) {
+  const w = useWord();
   return (
     <div className="flex min-h-[88px] min-w-[140px] flex-1 flex-col items-center justify-center rounded-[10px] bg-[#EDEEF2] px-3 py-3 text-center">
       <p className="text-[24px] font-semibold leading-none text-[#20242A]">
         {formatCardValue(value)}
       </p>
       <p className="mt-2.5 text-[12px] font-semibold leading-4 text-[#5F6770]">
-        {label}
+        {w(label)}
       </p>
     </div>
   );
@@ -179,6 +181,7 @@ function ChartBlock({
   defaultSeriesKey?: string;
   notice?: string | null;
 }) {
+  const w = useWord();
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const resolvedKey = activeKey ?? defaultSeriesKey ?? null;
   const active = cards.find((card) => card.key === resolvedKey) ?? null;
@@ -199,7 +202,7 @@ function ChartBlock({
 
   return (
     <section className="rounded-[14px] border border-[#e8eaed] bg-white px-5 py-6 sm:px-6">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#20242A]">{title}</h2>
+      <h2 className="mb-4 text-[18px] font-semibold text-[#20242A]">{w(title)}</h2>
 
       {notice ? (
         <div className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#f0d48a] bg-[#fff8e6] px-4 py-3 text-sm text-[#6b5400]">
@@ -509,6 +512,7 @@ function DemographicBreakdown({
   rows: Array<{ label: string; count: number }>;
   initialView: "chart" | "table";
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [view, setView] = useState<"chart" | "table">(initialView);
   const max = rows.reduce((top, row) => Math.max(top, row.count), 0);
@@ -516,7 +520,7 @@ function DemographicBreakdown({
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-[#30343A]">{title}</h3>
+        <h3 className="text-sm font-semibold text-[#30343A]">{w(title)}</h3>
         <button
           type="button"
           onClick={() => setView((current) => (current === "chart" ? "table" : "chart"))}

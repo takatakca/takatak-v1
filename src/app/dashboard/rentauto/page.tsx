@@ -371,7 +371,7 @@ export default async function RentautoDashboardPage() {
       </Card>
 
       <Card>
-        <CardHeader title={say("Liaison du compte · Account connection")} subtitle={data.sourceLabel} />
+        <CardHeader title={say("Liaison du compte · Account connection")} subtitle={say(data.sourceLabel)} />
         <CardBody>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-xl border border-slate-200 p-4">
