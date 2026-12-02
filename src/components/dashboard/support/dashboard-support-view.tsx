@@ -30,7 +30,7 @@ export function DashboardSupportView({ email, defaultMessage }: { email: string 
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">{w("Soutien · Support")}</h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
-              {w("Écrivez à l’équipe TAKATAK : votre message est lié à votre compte et une personne vous répond, en français ou en anglais.")}
+              {w("Écrivez à l’équipe TAKATAK : votre message est lié à votre compte et une personne vous répond, en français ou en anglais. · Write to the TAKATAK team: your message is linked to your account and a person answers, in French or English.")}
             </p>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500">
               {fr ? "Écrivez à l’équipe TAKATAK : votre message est lié à votre compte et une personne vous répond, en français ou en anglais." : "Write to the TAKATAK team: your message is linked to your account and a person answers, in French or English."}
@@ -64,13 +64,12 @@ export function DashboardSupportView({ email, defaultMessage }: { email: string 
               >
                 <item.icon size={16} className="text-blue-700" aria-hidden />
                 <span>
-                  <span className="block font-medium text-slate-800">{item.fr}</span>
-                  <span className="block text-xs text-slate-500">{item.en}</span>
+                  <span className="block font-medium text-slate-800">{fr ? item.fr : item.en}</span>
                 </span>
               </Link>
             ))}
             <p className="px-1 text-xs leading-relaxed text-slate-500">
-              {w("N’envoyez jamais de mot de passe, de numéro de carte ou de code de vérification.")}
+              {w("N’envoyez jamais de mot de passe, de numéro de carte ou de code de vérification. · Never send a password, card number or verification code.")}
             </p>
           </aside>
         </div>

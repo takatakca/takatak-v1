@@ -139,7 +139,7 @@ export function AccountSettingsView({
                 }`}
               >
                 {id === "api" && !data.apiAccess ? <PremiumMark /> : null}
-                {label}
+                {w(label)}
               </Link>
             );
           })}

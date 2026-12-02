@@ -105,7 +105,7 @@ export function ReviewLayoutPicker({
       }}
     >
       <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
-        <Menu aria-hidden className="h-4 w-4" />{" "}{w("Layout:")}{" "}{selected.label}
+        <Menu aria-hidden className="h-4 w-4" />{" "}{w("Layout:")}{" "}{w(selected.label)}
       </summary>
       <fieldset className="absolute right-0 top-full z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] space-y-1 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
         <legend className="sr-only">{w("Review layout")}</legend>
@@ -119,7 +119,7 @@ export function ReviewLayoutPicker({
           >
             <input
               type="radio"
-              aria-label={label}
+              aria-label={w(label)}
               aria-describedby={`${groupId}-${id}-description`}
               name={groupId}
               value={id}
@@ -129,12 +129,12 @@ export function ReviewLayoutPicker({
             />
             <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              <span className="block text-xs font-semibold">{label}</span>
+              <span className="block text-xs font-semibold">{w(label)}</span>
               <span
                 id={`${groupId}-${id}-description`}
                 className="mt-1 block text-[11px] leading-5 text-slate-600"
               >
-                {description}
+                {w(description)}
               </span>
             </span>
           </label>

@@ -44,7 +44,7 @@ export function ModeBanner({ mode }: { mode?: string }) {
   if (mode !== 'memory') return null;
   return (
     <div className="fh-banner warn">
-      {fr ? "Mode test : la base de données Food Hub est injoignable, les données restent en mémoire et se perdent au redémarrage. Vérifiez les clés Supabase de TAKATAK et appliquez les migrations (npm run db:deploy)." : "Test mode: the Food Hub database is not reachable, so data is kept in memory and lost on restart. Check the TAKATAK Supabase keys and apply the migrations (npm run db:deploy)."}
+      {fr ? "Les données de cet environnement local sont temporaires et disparaissent au redémarrage." : "Data in this local environment is temporary and is cleared on restart."}
     </div>
   );
 }
@@ -74,9 +74,10 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
+  const w = useWord();
   return (
     <section className="card" style={{ marginBottom: 16 }}>
-      <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 17 }}>{title}</h2>{right}</div>
+      <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 17 }}>{w(title)}</h2>{right}</div>
       {children}
     </section>
   );
@@ -116,8 +117,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
   return (
     <div className="fh-modal-back" onClick={onClose}>
-      <div className={`fh-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 18 }}>{title}</h2><button className="btn-sm btn-light" onClick={onClose} aria-label={w("Close")}>×</button></div>
+      <div className={`fh-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={w(title)} onClick={(e) => e.stopPropagation()}>
+        <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 18 }}>{w(title)}</h2><button className="btn-sm btn-light" onClick={onClose} aria-label={w("Close")}>×</button></div>
         {children}
       </div>
     </div>
@@ -141,10 +142,10 @@ export function ReasonDialog({ title, note, onPick, onClose }: { title: string; 
   const [details, setDetails] = useState('');
   return (
     <Modal title={title} onClose={onClose}>
-      {note && <p className="small">{note}</p>}
+      {note && <p className="small">{w(note)}</p>}
       <div className="fh-reasons">
         {REASONS.map(([k, label]) => (
-          <label key={k} className={`fh-reason ${code === k ? 'on' : ''}`}><input type="radio" name="reason" checked={code === k} onChange={() => setCode(k)} /> {label}</label>
+          <label key={k} className={`fh-reason ${code === k ? 'on' : ''}`}><input type="radio" name="reason" checked={code === k} onChange={() => setCode(k)} /> {w(label)}</label>
         ))}
       </div>
       <input style={{ width: '100%', marginTop: 8 }} placeholder={w("Details (optional)")} value={details} onChange={(e) => setDetails(e.target.value)} />
@@ -216,7 +217,7 @@ export function NotifyPanel({ settings, update, onClose }: { settings: NotifySet
       <div className="fh-col-form">
         <label className="fh-row"><input type="checkbox" checked={settings.sound} onChange={(e) => update({ sound: e.target.checked })} />{" "}{w("Sound for new orders")}</label>
         <label className="fh-row small">{w("Tone")}{" "}<select value={settings.tone} onChange={(e) => update({ tone: e.target.value as NotifySettings['tone'] })}><option value="chime">{fr ? "Carillon" : "Chime"}</option><option value="bell">{fr ? "Cloche" : "Bell"}</option><option value="beep">{fr ? "Bip" : "Beep"}</option></select>
-          <button className="btn-sm btn-light" onClick={() => playTone(settings.tone)}>{fr ? "Tester" : "Test"}</button></label>
+          <button className="btn-sm btn-light" onClick={() => playTone(settings.tone)}>{fr ? "Écouter la sonnerie" : "Play tone"}</button></label>
         <label className="fh-row"><input type="checkbox" checked={settings.repeat} onChange={(e) => update({ repeat: e.target.checked })} />{" "}{w("Repeat every 20 s until every new order is handled")}</label>
         <label className="fh-row"><input type="checkbox" checked={settings.cancellations} onChange={(e) => update({ cancellations: e.target.checked })} />{" "}{w("Alert when a platform cancels an order")}</label>
         <label className="fh-row"><input type="checkbox" checked={settings.critical} onChange={(e) => update({ critical: e.target.checked })} />{" "}{w("Alert on critical problems (Clover down, store deactivated)")}</label>

@@ -147,6 +147,7 @@ function MetricCards({ snapshot, selected, onSelect }: {
   selected: Metric;
   onSelect: (metric: Metric) => void;
 }) {
+  const w = useWord();
   const values: Record<Metric, number | null> = {
     subscribers: snapshot.channel.subscribers,
     views: snapshot.totals.views,
@@ -167,7 +168,7 @@ function MetricCards({ snapshot, selected, onSelect }: {
         )}
       >
         <span className="block text-2xl font-semibold tabular-nums text-slate-950">{metric.id === "revenue" ? displayCurrency(values[metric.id]) : displayNumber(values[metric.id])}</span>
-        <span className="mt-1 block text-xs text-slate-600">{metric.label}</span>
+        <span className="mt-1 block text-xs text-slate-600">{w(metric.label)}</span>
       </button>
     ))}
   </div>;
@@ -267,7 +268,7 @@ export function YoutubeAnalyticsDashboard({
             <a key={id} href={"#" + id} onClick={(event) => { event.preventDefault(); scrollToSection(id); }}
               aria-current={activeSection === id ? "location" : undefined}
               className={"border-b-2 pb-2 text-xs font-semibold uppercase tracking-wide transition " + (activeSection === id ? "border-[#1565D8] text-[#1565D8]" : "border-transparent text-slate-600 hover:text-slate-950")}>
-              {title}
+              {w(title)}
             </a>
           ))}
         </div>
@@ -301,7 +302,7 @@ export function YoutubeAnalyticsDashboard({
                       setPeriodOpen(false);
                     }}
                     className="rounded-lg border border-slate-200 p-2 text-left text-xs hover:border-blue-400 disabled:opacity-40">
-                    {option.label}
+                    {w(option.label)}
                   </button>
                 ))}
               </div>

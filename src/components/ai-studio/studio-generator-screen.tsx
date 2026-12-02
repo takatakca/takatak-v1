@@ -8,6 +8,7 @@ import { resolveStudioEngine, studioCreditBalance } from "@/lib/ai/generation/st
 import { trialStatus } from "@/lib/takbot/server";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 const PROVIDER_LABELS = { openai: "OpenAI", anthropic: "Anthropic (Claude)" } as const;
 
@@ -37,6 +38,7 @@ export async function StudioGeneratorScreen({
   goalPlaceholder?: string;
   contextPlaceholder?: string;
 }) {
+  const say = await accountSay();
   const [{ access }, engine] = await Promise.all([getServerAccessContext(), resolveStudioEngine()]);
   const canGenerate =
     engine.kind !== "off" && access.mode === "client_scoped" && hasEffectivePermission(access, "create_content");
@@ -58,7 +60,7 @@ export async function StudioGeneratorScreen({
         <AiHeader
           title={title}
           subtitle={subtitle}
-          badges={[{ label: engine.kind === "direct" ? PROVIDER_LABELS[engine.config.provider] : "TAK-TAK" }, { label: "Brouillons seulement · Drafts only" }]}
+          badges={[{ label: engine.kind === "direct" ? PROVIDER_LABELS[engine.config.provider] : "TAK-TAK" }, { label: say("Brouillons seulement · Drafts only") }]}
         />
         <ContentGeneratorForm
           voices={voices.source === "database" ? voices.voices.map((v) => ({ id: v.id, name: v.name, brandName: v.brandName })) : []}

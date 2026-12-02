@@ -1,3 +1,4 @@
+import { AccountWord } from "@/components/dashboard/account-word";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 
@@ -116,7 +117,7 @@ export function BrandList({
       columns={columns}
       rows={brands}
       rowKey={(brand) => brand.id}
-      caption="Workspace brands"
+      caption={<AccountWord text="Workspace brands" />}
     />
   );
 }

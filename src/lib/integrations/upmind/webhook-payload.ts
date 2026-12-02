@@ -1,3 +1,5 @@
+import type { HostingStatus } from "@prisma/client";
+
 export type UpmindWebhookEnvelope = {
   webhookEventId: string | null;
   hookCategory: string;
@@ -6,6 +8,75 @@ export type UpmindWebhookEnvelope = {
   objectId: string | null;
   object: Record<string, unknown>;
 };
+
+const HOSTING_HOOK_STATUS: ReadonlyMap<string, HostingStatus> = new Map([
+  ["contract_product_created", "pending_setup"],
+  ["contract_product_awaiting_activation", "pending_setup"],
+  ["contract_product_activated", "active_internal"],
+  ["contract_product_setup_failed", "failed"],
+  ["contract_product_suspended", "paused"],
+  ["contract_product_unsuspended", "active_internal"],
+  ["contract_product_cancelled", "cancelled"],
+  ["contract_product_canceled", "cancelled"],
+  ["contract_product_closed", "cancelled"],
+  ["provision_result_success", "active_internal"],
+  ["provision_result_error", "failed"],
+]);
+
+const HOSTING_RECORD_STATUS: ReadonlyMap<string, HostingStatus> = new Map([
+  ["active", "active_internal"],
+  ["activated", "active_internal"],
+  ["provisioned", "active_internal"],
+  ["inactive", "pending_setup"],
+  ["awaiting_activation", "pending_setup"],
+  ["suspended", "paused"],
+  ["paused", "paused"],
+  ["cancelled", "cancelled"],
+  ["canceled", "cancelled"],
+  ["refunded", "cancelled"],
+  ["failed", "failed"],
+  ["setup_failed", "failed"],
+  ["error", "failed"],
+]);
+
+function statusKey(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase().replace(/[-\s]+/g, "_") : "";
+}
+
+export function hostingStatusForUpmindRecord(record: Record<string, unknown>, hookCode?: string): HostingStatus | null {
+  const hook = statusKey(hookCode).replace(/_hook$/, "");
+  const hookStatus = HOSTING_HOOK_STATUS.get(hook);
+  if (hookStatus) return hookStatus;
+  if (hook.startsWith("invoice_")) return null;
+
+  const status = isRecord(record.status) ? record.status.code : record.status;
+  const lifecycle = HOSTING_RECORD_STATUS.get(statusKey(status)) ?? HOSTING_RECORD_STATUS.get(statusKey(record.state));
+  if (lifecycle) return lifecycle;
+  const provisioning = statusKey(record.provision_status);
+  if (provisioning === "success" || provisioning === "complete" || provisioning === "completed") return "active_internal";
+  return HOSTING_RECORD_STATUS.get(provisioning) ?? null;
+}
+
+export function upmindRecordId(value: unknown): string | null {
+  if (typeof value === "number") return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  return typeof value === "string" && /^[a-z0-9_-]{1,100}$/i.test(value.trim()) ? value.trim() : null;
+}
+
+export function extractHostingContractProduct(envelope: UpmindWebhookEnvelope): { id: string; record: Record<string, unknown> } | null {
+  if (envelope.objectType === "contract_product") {
+    const objectId = upmindRecordId(envelope.objectId);
+    const recordId = upmindRecordId(envelope.object.id);
+    if (objectId && recordId && objectId !== recordId) return null;
+    const id = recordId ?? objectId;
+    return id ? { id, record: envelope.object } : null;
+  }
+  if (envelope.objectType === "provision_result" && isRecord(envelope.object.contract_product)) {
+    const record = envelope.object.contract_product;
+    const id = upmindRecordId(record.id);
+    return id ? { id, record } : null;
+  }
+  return null;
+}
 
 const DOMAIN_KEY_HINTS = [
   "domain",
@@ -140,7 +211,7 @@ export function parseUpmindWebhookPayload(
     hookCategory: (asString(parsed.hook_category) ?? "").toLowerCase(),
     hookCode: (asString(parsed.hook_code) ?? "").toLowerCase(),
     objectType: (asString(parsed.object_type) ?? "").toLowerCase(),
-    objectId: asString(parsed.object_id) ?? asString(object.id),
+    objectId: upmindRecordId(parsed.object_id) ?? upmindRecordId(object.id),
     object,
   };
 }
@@ -150,11 +221,15 @@ export function extractUpmindClientId(
 ): string | null {
   const object = envelope.object;
   const nestedClient = isRecord(object.client) ? object.client : null;
+  const product = isRecord(object.contract_product) ? object.contract_product : null;
+  const contract = isRecord(object.contract) ? object.contract : isRecord(product?.contract) ? product.contract : null;
   return (
-    asString(object.client_id) ??
-    asString(nestedClient?.id) ??
+    upmindRecordId(object.client_id) ??
+    upmindRecordId(nestedClient?.id) ??
+    upmindRecordId(product?.client_id) ??
+    upmindRecordId(contract?.client_id) ??
     (envelope.hookCategory === "client" || envelope.objectType === "client"
-      ? asString(object.id)
+      ? upmindRecordId(object.id)
       : null)
   );
 }
@@ -172,6 +247,11 @@ export function webhookAppliesToDomain(
   return APPLY_HOOK_FRAGMENTS.some(
     (fragment) => code === fragment || code.includes(fragment),
   );
+}
+
+export function webhookAppliesToHosting(envelope: UpmindWebhookEnvelope): boolean {
+  const code = statusKey(envelope.hookCode).replace(/_hook$/, "");
+  return HOSTING_HOOK_STATUS.has(code) || code === "contract_product_renewed" || code === "contract_product_package_changed";
 }
 
 export function domainStatusForHook(

@@ -195,7 +195,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       </div>
 
-      <Section title={w("Event log")} right={<button className="btn-sm btn-light" onClick={() => setShowRaw(!showRaw)}>{showRaw ? 'Hide details' : 'Show details'}</button>}>
+      <Section title={w("Event log")} right={<button className="btn-sm btn-light" onClick={() => setShowRaw(!showRaw)}>{showRaw ? w('Hide details') : w('Show details')}</button>}>
         <ul className="fh-timeline">
           {events.map((e, i) => (
             <li key={i}><span className="t">{new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>

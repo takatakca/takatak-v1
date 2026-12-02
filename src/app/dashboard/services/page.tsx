@@ -12,7 +12,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Services" };
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Services") };
+}
 
 const SERVICES_PURPOSE = "Vos services TAKATAK et leur état, par entreprise · Your TAKATAK services and their status, per business.";
 

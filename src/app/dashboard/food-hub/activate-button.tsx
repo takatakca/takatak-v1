@@ -18,7 +18,7 @@ export default function ActivateButton({ workspaceName }: { workspaceName: strin
   }
   return (
     <div>
-      <button onClick={activate} disabled={busy}>{busy ? w("Activating…") : `Activate Food Hub for “${workspaceName}”`}</button>
+      <button onClick={activate} disabled={busy}>{busy ? w("Activating…") : w(`Activer Food Hub pour « ${workspaceName} » · Activate Food Hub for “${workspaceName}”`)}</button>
       {error && <div className="fh-banner warn" role="alert" style={{ marginTop: 12 }}>{error}</div>}
     </div>
   );

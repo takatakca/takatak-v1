@@ -3,13 +3,14 @@ import { resolveBrandSessionContextFromRequest } from "@/lib/security/brand-requ
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { getSocialPlanningData } from "@/lib/social/planning/planning-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Planning",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Planning"), robots: { index: false, follow: false } };
+}
 
 export default async function SocialCalendarPage() {
   const access = await requireWorkspacePermission(

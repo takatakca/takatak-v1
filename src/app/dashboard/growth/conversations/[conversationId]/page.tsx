@@ -37,7 +37,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
         <div>
           <h1 className="text-xl font-bold text-slate-950">{thread.visitorName ?? say("Visiteur du site · Website visitor")}</h1>
           <p className="text-xs text-slate-500">
-            {thread.widgetName}{" "}{say("· commencée le")}{" "}{thread.createdAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })}
+            {thread.widgetName}{" · "}{say(`commencée le ${thread.createdAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })} · started ${thread.createdAt.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })}`)}
             {thread.pageUrl ? ` · depuis ${thread.pageUrl}` : ""}
           </p>
           <p className="text-xs text-slate-600">{[thread.visitorEmail, thread.visitorPhone].filter(Boolean).join(" · ") || say("Aucune coordonnée partagée · No contact details shared")}</p>

@@ -16,10 +16,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Team & Permissions",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Team & Permissions"), robots: { index: false, follow: false } };
+}
 
 const ROLE_LEVELS: Record<RoleKey, number> = {
   owner: 6,

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SEO_CATEGORIES, SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
+import { parsePublicSitemap } from "../src/lib/web-hosting/sitemap";
 
 const source = (path:string)=>readFileSync(path,"utf8");
 assert.equal(SEO_CATEGORIES.length,4,"All required groups should be present.");
@@ -90,4 +91,25 @@ assert.match(portfolio,/manage_integrations/,"Audit requires client-scoped manag
 assert.match(portfolioPage,/\/dashboard\/seo\/deletions/,"Portfolio links to deletion receipts");
 assert.match(deletionPage,/requireGrowthAccess/,"Deletion receipts require TAKATAK Auth");
 assert.match(deletionPage,/operational database receipts/,"Audit UI does not claim regulatory erasure certification");
-console.log("SEO free tools: 23 catalog entries and TAKATAK access contracts PASS");
+const origins = new Set(["https://example.com", "https://www.example.com"]);
+assert.deepEqual(parsePublicSitemap(`<?xml version="1.0"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.com/page?a=1&amp;b=2</loc></url>
+  <url><loc>https://example.com/page?a=1&#38;b=2#same-page</loc></url>
+  <url><loc>https://www.example.com/autre</loc></url>
+  <url><loc>https://other.example.com/other</loc></url>
+  <url><loc>https://user@example.com/private</loc></url>
+  <url><loc:extension>https://example.com/extension</loc:extension></url>
+  <!-- <url><loc>https://example.com/comment</loc></url> -->
+</urlset>`, origins), {
+  kind: "pages", urls: ["https://example.com/page?a=1&b=2", "https://www.example.com/autre"], scopedOut: true,
+});
+assert.deepEqual(parsePublicSitemap(`<sitemapindex>
+  <sitemap><loc>https://example.com/pages.xml</loc></sitemap>
+  <sitemap><loc>http://example.com/plain.xml</loc></sitemap>
+</sitemapindex>`, origins), {
+  kind: "index", urls: ["https://example.com/pages.xml"], scopedOut: true,
+});
+assert.equal(parsePublicSitemap("<!DOCTYPE urlset><urlset></urlset>", origins), null);
+assert.equal(parsePublicSitemap("<html><body><urlset></urlset></body></html>", origins), null);
+console.log("SEO free tools: 23 catalog entries, TAKATAK access contracts, and sitemap parsing PASS");

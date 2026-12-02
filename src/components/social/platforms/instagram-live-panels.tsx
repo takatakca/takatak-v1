@@ -65,17 +65,18 @@ export function ColumnsMenu({
   onToggle: (key: string) => void;
   label: string;
 }) {
+  const w = useWord();
   return (
     <details className="relative">
       <summary
-        aria-label={label}
+        aria-label={w(label)}
         className="inline-flex h-[42px] cursor-pointer list-none items-center justify-center gap-2 rounded-[9px] border border-[#D7DBE0] bg-white px-3 text-xs font-medium text-[#30343A] transition hover:bg-[#F8F9FA] [&::-webkit-details-marker]:hidden"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
           <rect x="3" y="4" width="14" height="12" rx="2" />
           <path d="M8 4v12M12 4v12" />
         </svg>
-        {label}
+        {w(label)}
       </summary>
       <div className="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-[#E1E4E7] bg-white p-2 shadow-lg">
         {columns.map((column) => (
@@ -87,7 +88,7 @@ export function ColumnsMenu({
               onChange={() => onToggle(column.key)}
               className="h-3.5 w-3.5 accent-[#566DF1]"
             />
-            {column.label}
+            {w(column.label)}
           </label>
         ))}
       </div>
@@ -96,19 +97,21 @@ export function ColumnsMenu({
 }
 
 function Card({ value, label, color }: { value: string; label: string; color: string }) {
+  const w = useWord();
   return (
     <div className="flex min-h-[86px] flex-col items-center justify-center rounded-[9px] px-4 py-3 text-center" style={{ backgroundColor: color }}>
       <p className="text-[24px] font-normal leading-none text-[#27303A]">{value}</p>
-      <p className="mt-3 text-[12px] font-medium text-[#3F454C]">{label}</p>
+      <p className="mt-3 text-[12px] font-medium text-[#3F454C]">{w(label)}</p>
     </div>
   );
 }
 
 function GreyCard({ value, label }: { value: string; label: string }) {
+  const w = useWord();
   return (
     <div className="flex min-h-[92px] flex-col items-center justify-center rounded-[9px] bg-[#E8EAEC] px-4 py-4 text-center">
       <p className="text-[22px] font-normal leading-none text-[#20242A]">{value}</p>
-      <p className="mt-3 text-[12px] font-medium text-[#505761]">{label}</p>
+      <p className="mt-3 text-[12px] font-medium text-[#505761]">{w(label)}</p>
     </div>
   );
 }

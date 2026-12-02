@@ -63,11 +63,11 @@ export default function OrdersHistoryPage() {
       <FilterBar
         filters={filters} set={set} brands={brands.filter((b) => b.active).map((b) => b.name)} locations={activeLocations}
         extra={<>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={w("Status")}>
             <option value="">{fr ? "Tous les statuts" : "All statuses"}</option>
             {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s] ?? s}</option>)}
           </select>
-          <input type="search" placeholder="Order #, customer, Clover id…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 220 }} />
+          <input type="search" placeholder={w("Order #, customer, Clover id…")} value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 220 }} />
         </>}
       />
       {error && <div className="fh-banner warn">{error}</div>}

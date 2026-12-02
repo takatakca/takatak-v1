@@ -268,7 +268,7 @@ export function TwitchCompetitorsPanel({
                     checked={checked}
                     onChange={(event) => setChecked(event.target.checked)}
                   />
-                  {label}
+                  {w(label)}
                 </label>
               ))}
             </div>

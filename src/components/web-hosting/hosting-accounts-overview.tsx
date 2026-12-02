@@ -352,7 +352,7 @@ export function HostingAccountsOverview({
                       <td className="px-3 py-3"><UsageTrack pair={disk} color="#3b82f6" /></td>
                       <td className="px-3 py-3"><UsageTrack pair={bandwidth} color="#22c55e" /></td>
                       <td className="px-3 py-3">
-                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${status.className}`}>{status.label}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${status.className}`}>{w(status.label)}</span>
                       </td>
                       <td className="px-3 py-3 text-xs text-slate-600">
                         <p>{formatDateLabel(service.renewalDate)}</p>
@@ -408,7 +408,7 @@ export function HostingAccountsOverview({
             <h3 className="text-sm font-semibold text-slate-900">{fr ? "Détails du compte d’hébergement" : "Hosting Account Details"}</h3>
             {selectedStatus ? (
               <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${selectedStatus.className}`}>
-                {selectedStatus.label}
+                {w(selectedStatus.label)}
               </span>
             ) : null}
           </div>
@@ -462,7 +462,7 @@ export function HostingAccountsOverview({
                   label={w("Auto Renewal")}
                   value={
                     autoRenewTracked ? (
-                      <span className={autoRenew ? "text-emerald-600" : "text-slate-500"}>{autoRenew ? "Enabled" : "Off"}</span>
+                      <span className={autoRenew ? "text-emerald-600" : "text-slate-500"}>{autoRenew ? w("Enabled") : w("Off")}</span>
                     ) : (
                       "Not tracked"
                     )
@@ -510,7 +510,7 @@ export function HostingAccountsOverview({
                 return (
                   <li key={action.label} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-400">
                     <Icon className="h-4 w-4" />
-                    <span className="flex-1">{action.label}</span>
+                    <span className="flex-1">{w(action.label)}</span>
                     <span className="text-[11px]">{fr ? "Non branché" : "Not connected"}</span>
                   </li>
                 );
@@ -519,7 +519,7 @@ export function HostingAccountsOverview({
                 <li key={action.label}>
                   <Link href={action.href} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-slate-50">
                     <Icon className="h-4 w-4 text-slate-400" />
-                    <span className="flex-1">{action.label}</span>
+                    <span className="flex-1">{w(action.label)}</span>
                     <ChevronRight className="h-4 w-4 text-slate-300" />
                   </Link>
                 </li>
@@ -545,24 +545,26 @@ function Kpi({
   value: string;
   hint?: string;
 }) {
+  const w = useWord();
   return (
     <article className="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
       <div className="flex items-start justify-between">
-        <p className="text-sm text-slate-500">{label}</p>
+        <p className="text-sm text-slate-500">{w(label)}</p>
         <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${iconClass}`}>
           <Icon className="h-4 w-4" />
         </span>
       </div>
       <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
-      {hint ? <p className="mt-1 text-[11px] text-slate-400">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[11px] text-slate-400">{w(hint)}</p> : null}
     </article>
   );
 }
 
 function Detail({ label, value }: { label: string; value: ReactNode }) {
+  const w = useWord();
   return (
     <div className="flex items-start justify-between gap-3">
-      <dt className="text-slate-400">{label}</dt>
+      <dt className="text-slate-400">{w(label)}</dt>
       <dd className="text-right font-medium text-slate-800">{value}</dd>
     </div>
   );
