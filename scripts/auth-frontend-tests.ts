@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { NextRequest } from "next/server";
+import { GET as handleAuthCallback } from "../src/app/auth/callback/route";
 import {
   formatAuthErrorMessage,
   isRetryableAuthFailure,
@@ -67,6 +69,27 @@ async function main() {
     "legacy resend route cannot use the old phone OTP sender",
     !resendRoute.includes("sendPhoneOtp(") &&
       resendRoute.includes("phone_auth_migrated"),
+  );
+
+  const missingInvitation = await handleAuthCallback(new NextRequest(
+    "https://takatak.ca/auth/callback?type=invite&token_hash=fixture",
+  ));
+  const missingDestination = new URL(missingInvitation.headers.get("location") ?? "https://invalid.example");
+  assert(
+    "a missing workspace token is rejected before invite verification",
+    missingInvitation.status === 307 &&
+      missingDestination.pathname === "/login" &&
+      missingDestination.searchParams.get("error") === "invitation_token_missing",
+  );
+  const invalidInvitation = await handleAuthCallback(new NextRequest(
+    "https://takatak.ca/auth/callback?type=magiclink&invitation_token=invalid&token_hash=fixture",
+  ));
+  const invalidDestination = new URL(invalidInvitation.headers.get("location") ?? "https://invalid.example");
+  assert(
+    "an invalid invitation token is rejected before magic-link verification",
+    invalidInvitation.status === 307 &&
+      invalidDestination.pathname === "/login" &&
+      invalidDestination.searchParams.get("error") === "invalid_invitation_link",
   );
 
   const loginForm = readFileSync(

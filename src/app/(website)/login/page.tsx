@@ -11,9 +11,11 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const configured = isSupabaseConfigured();
-  const registerHref = authSwitchHref("/register", (await searchParams).next);
+  const { next, error } = await searchParams;
+  const registerHref = authSwitchHref("/register", next);
+  const invalidInvitation = error === "invitation_token_missing" || error === "invalid_invitation_link";
 
   return (
     <div className="mx-auto max-w-md px-4 py-24">
@@ -25,6 +27,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             en="Sign in with a code sent to your email, or continue with Google. No password needed."
           />
         </p>
+        {invalidInvitation && (
+          <p role="alert" className="mt-4 text-sm text-destructive">
+            <LocalText
+              fr="Le lien d’invitation est incomplet ou invalide. Demandez un nouveau lien à la personne qui vous a invité."
+              en="The invitation link is incomplete or invalid. Ask the person who invited you for a new link."
+            />
+          </p>
+        )}
         <div className="mt-6">
           {configured ? (
             <Suspense>
