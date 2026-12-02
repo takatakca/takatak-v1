@@ -5,6 +5,7 @@ import {
   domainStatusForHook,
   extractDomainName,
   extractUpmindClientId,
+  hostingStatusForUpmindRecord,
   isLikelyDomainName,
   parseUpmindWebhookPayload,
   webhookAppliesToDomain,
@@ -102,6 +103,14 @@ function main() {
 
   assert("rejects emails as domains", !isLikelyDomainName("owner@example.com"));
   assert("rejects .local hostnames", !isLikelyDomainName("brand.upmind.local"));
+
+  assert("an unpaid order does not activate hosting", hostingStatusForUpmindRecord({ status: "unpaid" }) === null);
+  assert("a paid order alone does not activate hosting", hostingStatusForUpmindRecord({ status: "paid" }) === null);
+  assert("an inactive contract is pending", hostingStatusForUpmindRecord({ state: "inactive" }) === "pending_setup");
+  assert("explicit provisioning success activates hosting", hostingStatusForUpmindRecord({ status: "paid", provision_status: "success" }) === "active_internal");
+  assert("an activated contract event marks hosting active", hostingStatusForUpmindRecord({}, "contract_product_activated_hook") === "active_internal");
+  assert("billing events do not set hosting state", hostingStatusForUpmindRecord({ status: "cancelled" }, "invoice_cancelled_hook") === null);
+  assert("a cancelled contract event overrides old provider state", hostingStatusForUpmindRecord({ state: "active" }, "contract_product_cancelled_hook") === "cancelled");
 
   const named = parseUpmindWebhookPayload(
     JSON.stringify({
