@@ -169,7 +169,7 @@ export default function MenuPage() {
         <Section title={w("Menu check")} right={<span className="fh-row">
           <span className={`badge ${check.errors.length ? 'badge-red' : 'badge-green'}`}>{check.errors.length} error{check.errors.length === 1 ? '' : 's'}</span>
           <span className="badge badge-yellow">{check.warnings.length} warning{check.warnings.length === 1 ? '' : 's'}</span>
-          <button className="btn-sm btn-light" onClick={() => setShowTips(!showTips)}>{showTips ? 'Hide' : 'Show'} {check.tips.length} tip{check.tips.length === 1 ? '' : 's'}</button>
+          <button className="btn-sm btn-light" onClick={() => setShowTips(!showTips)}>{w(`${showTips ? 'Masquer' : 'Afficher'} ${check.tips.length} conseil${check.tips.length === 1 ? '' : 's'} · ${showTips ? 'Hide' : 'Show'} ${check.tips.length} tip${check.tips.length === 1 ? '' : 's'}`)}</button>
         </span>}>
           {check.errors.length === 0 && check.warnings.length === 0 && <p className="small">{w("✓ Ready to publish.")}</p>}
           <ul className="fh-issues">
@@ -183,7 +183,7 @@ export default function MenuPage() {
 
       {menu && (
         <>
-          <Section title={`Categories (${menu.categories.length})`} right={editable ? <div className="fh-row"><input placeholder="New category" value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addCategory()} /><button className="btn-sm" onClick={addCategory}>{fr ? "Ajouter" : "Add"}</button></div> : undefined}>
+          <Section title={`Categories (${menu.categories.length})`} right={editable ? <div className="fh-row"><input placeholder={w("New category")} value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addCategory()} /><button className="btn-sm" onClick={addCategory}>{fr ? "Ajouter" : "Add"}</button></div> : undefined}>
             <table>
               <thead><tr><th>{fr ? "Commande" : "Order"}</th><th>{fr ? "Catégorie" : "Category"}</th><th>{fr ? "Articles" : "Items"}</th><th>{fr ? "Horaire" : "Schedule"}</th><th></th></tr></thead>
               <tbody>
@@ -194,7 +194,7 @@ export default function MenuPage() {
                       <td className="fh-row">{editable && <><button className="btn-sm btn-light" disabled={idx === 0} onClick={() => moveCategory(c.ref, -1)} aria-label={w("Move up")}>↑</button><button className="btn-sm btn-light" disabled={idx === cats.length - 1} onClick={() => moveCategory(c.ref, 1)} aria-label={w("Move down")}>↓</button></>}</td>
                       <td>
                         <input value={c.name} disabled={!editable} onChange={(e) => update((m) => ({ ...m, categories: m.categories.map((x) => (x.ref === c.ref ? { ...x, name: e.target.value } : x)) }))} aria-label={w("Category name (English)")} />
-                        <input value={c.nameFr ?? ''} placeholder={w("Nom en français")} disabled={!editable} onChange={(e) => update((m) => ({ ...m, categories: m.categories.map((x) => (x.ref === c.ref ? { ...x, nameFr: e.target.value || undefined } : x)) }))} aria-label={w("Category name (French)")} style={{ marginLeft: 6 }} />
+                        <input value={c.nameFr ?? ''} placeholder={w("Nom en français · French name")} disabled={!editable} onChange={(e) => update((m) => ({ ...m, categories: m.categories.map((x) => (x.ref === c.ref ? { ...x, nameFr: e.target.value || undefined } : x)) }))} aria-label={w("Category name (French)")} style={{ marginLeft: 6 }} />
                       </td>
                       <td>{n}</td>
                       <td>{c.hours && Object.values(c.hours).some((d) => d.length) ? <span className="badge badge-blue">{fr ? "Horaire sur mesure" : "Custom schedule"}</span> : <span className="small">{fr ? "Comme les heures du magasin" : "Same as store hours"}</span>} {editable && <button className="btn-sm btn-light" onClick={() => setEditHours(c.ref)}>{fr ? "Modifier" : "Edit"}</button>}</td>
@@ -207,13 +207,13 @@ export default function MenuPage() {
             </table>
           </Section>
 
-          <Section title={`Items (${menu.items.length})`} right={<div className="fh-row"><input type="search" placeholder="Search items" value={search} onChange={(e) => setSearch(e.target.value)} />{editable && <button className="btn-sm" onClick={addItem}>{fr ? "Ajouter un article" : "Add item"}</button>}</div>}>
+          <Section title={`Items (${menu.items.length})`} right={<div className="fh-row"><input type="search" placeholder={w("Search items")} value={search} onChange={(e) => setSearch(e.target.value)} />{editable && <button className="btn-sm" onClick={addItem}>{fr ? "Ajouter un article" : "Add item"}</button>}</div>}>
             <div style={{ overflowX: 'auto' }}>
               <table>
                 <thead>
                   <tr>
                     <th>{fr ? "Article" : "Item"}</th><th>{fr ? "Catégorie" : "Category"}</th><th>{fr ? "Prix de base" : "Base price"}</th>
-                    {PRICE_CHANNELS.map(([, l]) => <th key={l}>{l} price</th>)}
+                    {PRICE_CHANNELS.map(([, l]) => <th key={l}>{w(`Prix ${l} · ${l} price`)}</th>)}
                     <th>{fr ? "Détails" : "Details"}</th><th>{fr ? "En vente" : "On sale"}</th><th></th>
                   </tr>
                 </thead>
@@ -367,9 +367,9 @@ function ItemDialog({ item, groups, editable, onChange, onClose }: { item: Item;
       <div className="grid grid-2">
         <div className="fh-col-form">
           <label>{fr ? "Nom (anglais)" : "Name (English)"}<input style={{ width: '100%' }} value={item.name} disabled={!editable} onChange={(e) => onChange({ name: e.target.value })} /></label>
-          <label>{w("Nom (français)")}<input style={{ width: '100%' }} value={item.nameFr ?? ''} disabled={!editable} onChange={(e) => onChange({ nameFr: e.target.value || undefined })} placeholder={w("Ex. Poulet grillé")} /></label>
+          <label>{w("Nom (français) · Name (French)")}<input style={{ width: '100%' }} value={item.nameFr ?? ''} disabled={!editable} onChange={(e) => onChange({ nameFr: e.target.value || undefined })} placeholder={w("Ex. Poulet grillé · E.g. Poulet grillé")} /></label>
           <label>{fr ? "Description (anglais)" : "Description (English)"}<textarea rows={3} style={{ width: '100%' }} value={item.description ?? ''} disabled={!editable} onChange={(e) => onChange({ description: e.target.value })} /></label>
-          <label>{w("Description (français)")}<textarea rows={3} style={{ width: '100%' }} value={item.descriptionFr ?? ''} disabled={!editable} onChange={(e) => onChange({ descriptionFr: e.target.value || undefined })} /></label>
+          <label>{w("Description (français) · Description (French)")}<textarea rows={3} style={{ width: '100%' }} value={item.descriptionFr ?? ''} disabled={!editable} onChange={(e) => onChange({ descriptionFr: e.target.value || undefined })} /></label>
           <label>{w("Photo URL (https, at least 1200×800 recommended)")}<input style={{ width: '100%' }} value={item.imageUrl ?? ''} disabled={!editable} onChange={(e) => onChange({ imageUrl: e.target.value.trim() || undefined })} placeholder="https://…" /></label>
           {item.imageUrl && <img src={item.imageUrl} alt={item.name} style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 10, objectFit: 'cover' }} />}
           <div className="small">{w("Clover item:")}{" "}<span className="fh-mono">{item.posItemRef || 'not linked — reaches Clover as a custom line'}</span></div>
@@ -379,7 +379,7 @@ function ItemDialog({ item, groups, editable, onChange, onClose }: { item: Item;
             <div className="small" style={{ marginBottom: 4 }}>{fr ? "Étiquettes alimentaires" : "Dietary tags"}</div>
             <div className="fh-row">
               {TAGS.map(([k, l]) => (
-                <label key={k} className="fh-row small"><input type="checkbox" disabled={!editable} checked={(item.tags ?? []).includes(k)} onChange={(e) => onChange({ tags: e.target.checked ? [...(item.tags ?? []), k] : (item.tags ?? []).filter((t) => t !== k) })} /> {l}</label>
+                <label key={k} className="fh-row small"><input type="checkbox" disabled={!editable} checked={(item.tags ?? []).includes(k)} onChange={(e) => onChange({ tags: e.target.checked ? [...(item.tags ?? []), k] : (item.tags ?? []).filter((t) => t !== k) })} /> {w(l)}</label>
               ))}
             </div>
           </div>

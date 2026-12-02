@@ -5,6 +5,8 @@ import type { ChannelKey, NormalizedOrder } from './types';
 
 /** Run work after the HTTP response is sent (platforms need a fast 200), and never let it crash silently. */
 export function background(label: string, work: () => Promise<unknown>) {
+  // Check storage configuration before returning an acknowledgment to the provider.
+  getRepo();
   after(async () => {
     try {
       await work();

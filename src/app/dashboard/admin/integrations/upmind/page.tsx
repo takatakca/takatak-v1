@@ -98,7 +98,7 @@ export default async function AdminUpmindPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title={fr ? "Tester la connexion" : "Test connection"} subtitle={fr ? "Fait une vraie requête seulement quand tout l’environnement de test en direct est configuré." : "Runs a real request only when the full live-test environment is configured."} />
+          <CardHeader title={fr ? "Vérifier la connexion" : "Check connection"} subtitle={fr ? "Envoie une requête au fournisseur lorsque la connexion est configurée." : "Sends a request to the provider when the connection is configured."} />
           <CardBody><UpmindTestPanel /></CardBody>
         </Card>
         <Card>

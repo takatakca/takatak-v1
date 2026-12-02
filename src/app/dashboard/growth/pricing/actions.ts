@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { billablePlan } from "@/lib/billing/growth/policy";
-import { growthBillingEnabled, startBillingPortal, startPlanCheckout } from "@/lib/billing/growth/stripe";
+import { growthBillingEnabled, growthCheckoutEnabled, startBillingPortal, startPlanCheckout } from "@/lib/billing/growth/stripe";
 import { publicAppOrigin } from "@/lib/growth/public-origin";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
@@ -19,7 +19,7 @@ async function billingAccess() {
 export async function subscribePlanAction(formData: FormData): Promise<void> {
   const access = await billingAccess();
   const planKey = String(formData.get("planKey") ?? "");
-  if (!access || !growthBillingEnabled() || !billablePlan(planKey)) redirect(`${PRICING}?billing=unavailable`);
+  if (!access || !growthCheckoutEnabled() || !billablePlan(planKey)) redirect(`${PRICING}?billing=unavailable`);
   let url: string;
   try {
     url = await startPlanCheckout({ clientId: access.activeClientId, planKey, origin: await publicAppOrigin() });

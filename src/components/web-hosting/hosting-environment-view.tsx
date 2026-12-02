@@ -49,11 +49,12 @@ function Metric({
   value: string;
   hint: string;
 }) {
+  const w = useWord();
   return (
     <article className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-      <p className="text-xs text-slate-500">{label}</p>
+      <p className="text-xs text-slate-500">{w(label)}</p>
       <p className="mt-1 text-xl font-semibold text-slate-900">{value}</p>
-      <p className="mt-1 text-[11px] text-slate-400">{hint}</p>
+      <p className="mt-1 text-[11px] text-slate-400">{w(hint)}</p>
     </article>
   );
 }

@@ -6,7 +6,10 @@ import { getSeoDeletionReceipts } from "@/lib/seo/seotakatak-bridge";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"SEO Deletion Receipts — TAKATAK",robots:{index:false,follow:false}};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Reçus de suppression SEO — TAKATAK · SEO Deletion Receipts — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 export default async function SeoDeletionsPage({searchParams}:{
  searchParams:Promise<{offset?:string}>

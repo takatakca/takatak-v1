@@ -53,15 +53,16 @@ function EducationColumn({
   image: string;
   imageAlt: string;
 }) {
+  const w = useWord();
   return (
     <article className="flex min-h-[420px] flex-col overflow-hidden bg-white px-7 pt-8">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-[18px] font-medium leading-7 text-[#30343a]">
-            {title}
+            {w(title)}
           </h2>
           <p className="mt-2 max-w-[280px] text-[14px] leading-6 text-[#68717a]">
-            {description}
+            {w(description)}
           </p>
         </div>
 
@@ -230,13 +231,13 @@ function DirectLoginConnectPage({
 
     if (!canManage) {
       setError(
-        "You do not have permission to manage social connections.",
+        w("You do not have permission to manage social connections."),
       );
       return;
     }
 
     if (!activeBrandId) {
-      setError(`Choose an active brand before connecting ${label}.`);
+      setError(w(`Choisissez une marque active avant de brancher ${label}. · Choose an active brand before connecting ${label}.`));
       return;
     }
 
@@ -267,7 +268,7 @@ function DirectLoginConnectPage({
       if (!response.ok || !result.ok || !authorizationUrl) {
         setError(
           result.message ??
-            `${label} authorization could not be started.`,
+            w(`L’autorisation ${label} n’a pas pu démarrer. · ${label} authorization could not be started.`),
         );
         setBusy(null);
         return;
@@ -275,7 +276,7 @@ function DirectLoginConnectPage({
 
       window.location.assign(authorizationUrl);
     } catch {
-      setError(`${label} authorization could not be started.`);
+      setError(w(`L’autorisation ${label} n’a pas pu démarrer. · ${label} authorization could not be started.`));
       setBusy(null);
     }
   }
@@ -287,14 +288,14 @@ function DirectLoginConnectPage({
 
     if (!canManage) {
       setError(
-        "You do not have permission to manage social connections.",
+        w("You do not have permission to manage social connections."),
       );
       return;
     }
 
     if (!facebookConnectionId) {
       setError(
-        "Select a Facebook Page before connecting this way.",
+        w("Select a Facebook Page before connecting this way."),
       );
       return;
     }
@@ -320,7 +321,7 @@ function DirectLoginConnectPage({
       if (!response.ok || !result.ok) {
         setError(
           result.message ??
-            `${label} could not be connected from Facebook.`,
+            w(`${label} n’a pas pu être branché depuis Facebook. · ${label} could not be connected from Facebook.`),
         );
         setBusy(null);
         return;
@@ -338,7 +339,7 @@ function DirectLoginConnectPage({
 
       router.refresh();
     } catch {
-      setError(`${label} could not be connected from Facebook.`);
+      setError(w(`${label} n’a pas pu être branché depuis Facebook. · ${label} could not be connected from Facebook.`));
       setBusy(null);
     }
   }
@@ -346,7 +347,7 @@ function DirectLoginConnectPage({
   if (resolutionIssue === "ambiguous") {
     return (
       <div className="rounded-[14px] border border-amber-200 bg-amber-50 px-5 py-6 text-sm text-amber-950">
-        {w("Multiple")}{" "}{label}{" "}{w("selections need attention. Open Manage connections and confirm a single")}{" "}{label}{" "}{w("account for this brand.")}
+        {w(`Plusieurs sélections ${label} demandent votre attention. Ouvrez Gérer les connexions et confirmez un seul compte ${label} pour cette marque. · Multiple ${label} selections need attention. Open Manage connections and confirm a single ${label} account for this brand.`)}
       </div>
     );
   }
@@ -374,10 +375,10 @@ function DirectLoginConnectPage({
             )}
             <div>
               <p className="text-sm font-medium text-slate-500">
-                {label}
+                {w(label)}
               </p>
               <h1 className="text-[28px] font-semibold leading-tight text-[#20242A]">
-                {connectedLabel ?? `${label} account`}
+                {connectedLabel ?? w(`Compte ${label} · ${label} account`)}
               </h1>
             </div>
           </header>
@@ -401,20 +402,20 @@ function DirectLoginConnectPage({
               )}
               className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] bg-[#2c1929] px-6 text-sm font-semibold text-[#ddff35] transition hover:bg-[#3b2237]"
             >
-              {w("Reconnect")}{" "}{label}
+              {w(`Rebrancher ${label} · Reconnect ${label}`)}
             </Link>
           </section>
         ) : null}
 
         {isConnected && !liveStats ? (
           <p className="rounded-[14px] border border-slate-200 bg-white px-5 py-4 text-sm leading-6 text-slate-600">
-            {w("This")}{" "}{label}{" "}{w("account is connected to the brand. TAKATAK does not import")}{" "}{label}{" "}{w("statistics yet, so the figures below stay empty.")}
+            {w(`Ce compte ${label} est branché à la marque. TAKATAK n’importe pas encore les statistiques ${label} : les chiffres ci-dessous restent vides. · This ${label} account is connected to the brand. TAKATAK does not import ${label} statistics yet, so the figures below stay empty.`)}
           </p>
         ) : null}
 
         {network === "instagram" ? (
           <InstagramSubscribedDashboard
-            accountName={connectedLabel ?? "Instagram account"}
+            accountName={connectedLabel ?? w("Instagram account")}
             profileImageUrl={profileImageUrl}
             isConnected={isConnected}
             live={liveStats}
@@ -423,7 +424,7 @@ function DirectLoginConnectPage({
         ) : (
           <div data-connected-via={connectedVia ?? undefined}>
             <ThreadsSubscribedDashboard
-              accountName={connectedLabel ?? "Threads account"}
+              accountName={connectedLabel ?? w("Threads account")}
               profileImageUrl={profileImageUrl}
               isConnected={isConnected}
               live={liveStats}
@@ -440,21 +441,21 @@ function DirectLoginConnectPage({
     facebookPageSelected &&
     !instagramLinkedViaFacebook;
   const heading = canAttachViaFacebook
-    ? `Choose how to connect ${label}`
-    : `Connect your ${label} account`;
+    ? w(`Choisissez comment brancher ${label} · Choose how to connect ${label}`)
+    : w(`Branchez votre compte ${label} · Connect your ${label} account`);
   const description = canAttachViaFacebook
-    ? `Use the ${label} account linked to your Facebook Page, or sign in independently if this ${label} account is not linked through Meta.`
+    ? w(`Utilisez le compte ${label} lié à votre page Facebook, ou connectez-vous séparément si ce compte ${label} n’est pas lié par Meta. · Use the ${label} account linked to your Facebook Page, or sign in independently if this ${label} account is not linked through Meta.`)
     : metaThreadsNeedsInstagram
-      ? "Connect Instagram from Facebook first to use Threads linked to that Meta account, or sign in with Threads independently."
+      ? w("Connect Instagram from Facebook first to use Threads linked to that Meta account, or sign in with Threads independently.")
       : facebookNeedsPage
-        ? `Finish Facebook Page selection to use ${label} linked to that Page, or sign in with ${label} independently.`
-        : `Sign in with ${label} independently, or connect Facebook first if this ${label} account is already linked to a Facebook Page.`;
+        ? w(`Terminez le choix de la page Facebook pour utiliser ${label} lié à cette page, ou connectez-vous à ${label} séparément. · Finish Facebook Page selection to use ${label} linked to that Page, or sign in with ${label} independently.`)
+        : w(`Connectez-vous à ${label} séparément, ou branchez d’abord Facebook si ce compte ${label} est déjà lié à une page Facebook. · Sign in with ${label} independently, or connect Facebook first if this ${label} account is already linked to a Facebook Page.`);
 
   return (
     <div className="space-y-7 px-1 pb-16 pt-2">
       <header>
         <h1 className="text-[30px] font-semibold leading-tight text-[#20242A]">
-          {label}
+          {w(label)}
         </h1>
       </header>
 
@@ -462,14 +463,14 @@ function DirectLoginConnectPage({
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="text-[21px] font-semibold leading-7 text-[#292d34]">
-              {heading}
+              {w(heading)}
             </h2>
             <p className="mt-2 max-w-xl text-[15px] leading-6 text-[#505761]">
-              {description}
+              {w(description)}
             </p>
             {error ? (
               <p className="mt-3 text-sm text-rose-700" role="alert">
-                {error}
+                {w(error)}
               </p>
             ) : null}
           </div>
@@ -485,8 +486,8 @@ function DirectLoginConnectPage({
                 className="inline-flex h-[50px] items-center justify-center rounded-[10px] bg-[#2c1929] px-7 text-[15px] font-semibold text-[#ddff35] transition hover:bg-[#3b2237] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy === "facebook"
-                  ? `Connecting ${label}…`
-                  : `Use ${label} linked to Facebook`}
+                  ? w(`Branchement de ${label}… · Connecting ${label}…`)
+                  : w(`Utiliser ${label} lié à Facebook · Use ${label} linked to Facebook`)}
               </button>
             ) : (
               <button
@@ -498,8 +499,8 @@ function DirectLoginConnectPage({
                 className="inline-flex h-[50px] items-center justify-center rounded-[10px] bg-[#2c1929] px-7 text-[15px] font-semibold text-[#ddff35] transition hover:bg-[#3b2237] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy === "oauth"
-                  ? `Opening ${label}…`
-                  : `Connect ${label}`}
+                  ? w(`Ouverture de ${label}… · Opening ${label}…`)
+                  : w(`Brancher ${label} · Connect ${label}`)}
               </button>
             )}
 
@@ -513,8 +514,8 @@ function DirectLoginConnectPage({
                 className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#493546] bg-white px-5 text-[14px] font-medium text-[#342431] transition hover:bg-[#f8f8f8] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy === "oauth"
-                  ? `Opening ${label}…`
-                  : `Or sign in with ${label} independently`}
+                  ? w(`Ouverture de ${label}… · Opening ${label}…`)
+                  : w(`Ou connectez-vous à ${label} séparément · Or sign in with ${label} independently`)}
               </button>
             ) : (
               <Link
@@ -539,10 +540,10 @@ function DirectLoginConnectPage({
         <div className="grid lg:grid-cols-3 lg:divide-x lg:divide-[#e1e4e7]">
           <EducationColumn
             title={w("Audience")}
-            description={`TAKATAK does not import ${label} audience statistics yet.`}
+            description={w(`TAKATAK n’importe pas encore les statistiques d’audience ${label}. · TAKATAK does not import ${label} audience statistics yet.`)}
             icon={MapPin}
             image="/social/summary/community-growth.webp"
-            imageAlt="Audience growth preview"
+            imageAlt={w("Audience growth preview")}
           />
           <EducationColumn
             title={
@@ -550,10 +551,10 @@ function DirectLoginConnectPage({
                 ? w("Posts and reels")
                 : w("Posts and replies")
             }
-            description={`TAKATAK does not import ${label} post statistics yet.`}
+            description={w(`TAKATAK n’importe pas encore les statistiques de publications ${label}. · TAKATAK does not import ${label} post statistics yet.`)}
             icon={Eye}
             image="/social/summary/post-reach-bg.webp"
-            imageAlt="Post performance preview"
+            imageAlt={w("Post performance preview")}
           />
           <EducationColumn
             title={
@@ -561,10 +562,10 @@ function DirectLoginConnectPage({
                 ? w("Facebook-linked or independent")
                 : w("Facebook-linked or independent")
             }
-            description={`Use ${label} linked to your Facebook Page, or sign in independently if it is not linked through Meta.`}
+            description={w(`Utilisez ${label} lié à votre page Facebook, ou connectez-vous séparément s’il n’est pas lié par Meta. · Use ${label} linked to your Facebook Page, or sign in independently if it is not linked through Meta.`)}
             icon={RefreshCw}
             image="/social/summary/ad-campaigns.webp"
-            imageAlt="Connected networks preview"
+            imageAlt={w("Connected networks preview")}
           />
         </div>
       </section>

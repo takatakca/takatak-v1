@@ -723,7 +723,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
 
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-slate-900">
-                      {label}
+                      {w(label)}
                     </span>
                     <ConnectedPlatformIcons
                       platforms={brand.connectedPlatforms}
@@ -785,6 +785,7 @@ function DrawerRow({
   active?: boolean;
   onClose: () => void;
 }) {
+  const w = useWord();
   const rowClassName = `flex min-h-[46px] w-full items-center gap-2.5 px-4 text-left text-[14px] font-normal transition-colors ${
     active
       ? 'bg-[#e8ecee] text-slate-950'
@@ -805,7 +806,7 @@ function DrawerRow({
         </span>
       )}
 
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="min-w-0 flex-1 truncate">{w(label)}</span>
 
       {languageCode ? (
         <span className="inline-flex h-6 min-w-8 items-center justify-center rounded bg-[#d8e7ec] px-1.5 text-[11px] font-medium text-[#26343d]">
@@ -1105,7 +1106,7 @@ function ModuleDrawer({
                     <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
                   </span>
 
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  <span className="min-w-0 flex-1 truncate">{w(item.label)}</span>
 
                   {item.label === 'Reporting' ? (
                     <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-medium text-emerald-700">
@@ -1121,7 +1122,7 @@ function ModuleDrawer({
                     key={item.label}
                     type="button"
                     disabled
-                    title={`${item.label} will be activated when its real backend is implemented.`}
+                    title={w("This section will be activated when its real backend is implemented.")}
                     className="flex min-h-[46px] w-full cursor-not-allowed items-center gap-2.5 px-4 text-left text-[14px] text-slate-500 opacity-70"
                   >
                     {navigationContent}
@@ -1370,11 +1371,11 @@ function SocialTopbar({
                   key={item.label}
                   type="button"
                   disabled
-                  title={`${item.label} will be activated when its real backend is implemented.`}
+                  title={w("This section will be activated when its real backend is implemented.")}
                   className="flex h-11 cursor-not-allowed items-center gap-2 rounded-lg px-4 text-sm font-medium text-white/70"
                 >
                   <Icon className="h-5 w-5" />
-                  {item.label}
+                  {w(item.label)}
                 </button>
               );
             }
@@ -1393,7 +1394,7 @@ function SocialTopbar({
                   className={itemClassName}
                 >
                   <Icon className="h-5 w-5" />
-                  {item.label}
+                  {w(item.label)}
                 </span>
               );
             }
@@ -1406,7 +1407,7 @@ function SocialTopbar({
                 className={itemClassName}
               >
                 <Icon className="h-5 w-5" />
-                {item.label}
+                {w(item.label)}
               </Link>
             );
           })}
@@ -1450,6 +1451,7 @@ function SocialTopbar({
 }
 
 function AccountAvatar({ account }: { account: SocialShellAccount }) {
+  const w = useWord();
   const [broken, setBroken] = useState(false);
   const label =
     account.displayName || account.handle || platformLabel(account.platform);
@@ -1460,7 +1462,7 @@ function AccountAvatar({ account }: { account: SocialShellAccount }) {
       <img
         src={account.profileImageUrl}
         alt=""
-        title={label}
+        title={w(label)}
         referrerPolicy="no-referrer"
         className="h-7 w-7 shrink-0 rounded-full border border-slate-200 object-cover"
         onError={() => setBroken(true)}
@@ -1470,7 +1472,7 @@ function AccountAvatar({ account }: { account: SocialShellAccount }) {
 
   return (
     <span
-      title={label}
+      title={w(label)}
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[10px] font-bold text-slate-600"
     >
       {brandInitials(label) || '•'}
@@ -1592,7 +1594,7 @@ function SocialSidebarContent({
                 <SidebarPlatformIcon platform={platform} active={active} />
 
                 {!collapsed ? (
-                  <span className="min-w-0 flex-1 truncate">{label}</span>
+                  <span className="min-w-0 flex-1 truncate">{w(label)}</span>
                 ) : null}
 
                 {!collapsed ? <AccountAvatar account={account} /> : null}

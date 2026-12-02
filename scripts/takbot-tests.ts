@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import { TAKBOT_ENGINES, TAKBOT_MODES, creditsFor, routeTakbotRequest, takbotEngine } from "../src/lib/takbot/catalog";
+import { TAKBOT_ENGINES, TAKBOT_MODES, creditsFor, pausedEngines, routeTakbotRequest, takbotEngine } from "../src/lib/takbot/catalog";
 import { modelFor, readRelayText, relayPrompt } from "../src/lib/takbot/relay";
 import { anthropicWorkspaceHeaders } from "../src/lib/ai/anthropic-workspace";
 
@@ -169,6 +169,18 @@ async function main() {
     assert.equal(readRelayText(perplexity!, { output: [{ type: "reasoning", content: [{ type: "output_text", text: "hidden" }] }] }), "");
     const denied = await relayPrompt({ engine: perplexity!, mode: "research", apiKey: "k", prompt: "x" }, async () => new Response("{}", { status: 403 }), {});
     assert.deepEqual(denied, { ok: false, code: "auth" });
+  }
+  // Operator pause list: engines out of credit stay saved but are never offered.
+  {
+    assert.deepEqual([...pausedEngines({})], []);
+    assert.deepEqual([...pausedEngines({ TAKBOT_PAUSED_ENGINES: "" })], []);
+    assert.deepEqual([...pausedEngines({ TAKBOT_PAUSED_ENGINES: " OpenAI , xai,,not-an-engine, deepseek " })].sort(), ["deepseek", "openai", "xai"]);
+    const paused = pausedEngines({ TAKBOT_PAUSED_ENGINES: "openai,xai" });
+    const usable = new Set(["anthropic", "openai", "xai", "mistral"].filter((k) => !paused.has(k)));
+    const chat = routeTakbotRequest({ mode: "chat", engine: "auto", connected: usable });
+    assert.ok(chat.ok && chat.engine.key === "anthropic", "auto still answers with a usable engine");
+    const named = routeTakbotRequest({ mode: "chat", engine: "openai", connected: usable });
+    assert.deepEqual(named, { ok: false, code: "no_engine_connected" }, "a paused engine cannot be picked by name");
   }
   // Media providers are key slots only: never offered as TAK-TAK chat engines.
   for (const key of ["luma", "bfl", "ideogram", "deepgram", "assemblyai", "mureka"]) assert.equal(takbotEngine(key), null, `${key} is not a chat engine`);

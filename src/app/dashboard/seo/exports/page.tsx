@@ -6,7 +6,10 @@ import { getSeoWorkspaceExportPage, type SeoExportCollection } from "@/lib/seo/s
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Export des données SEO · SEO data export — TAKATAK",robots:{index:false,follow:false}};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Export des données SEO — TAKATAK · SEO data export — TAKATAK"), robots: { index: false, follow: false } };
+}
 const collections:SeoExportCollection[]=["sites","opportunities","prospects","briefs"];
 
 export default async function SeoExportsPage({searchParams}:{

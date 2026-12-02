@@ -213,7 +213,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
     required = true,
   ) => (
     <label className="space-y-1 text-sm text-slate-700" key={name}>
-      <span>{label}</span>
+      <span>{w(label)}</span>
       <input
         className={input}
         name={name}
@@ -334,7 +334,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                 className="rounded-xl border border-slate-200 bg-white p-5"
                 key={label}
               >
-                <p className="text-xs text-slate-500">{label}</p>
+                <p className="text-xs text-slate-500">{w(String(label))}</p>
                 <p className="mt-3 text-2xl font-bold text-[#0B1B3D]">
                   {value}
                 </p>

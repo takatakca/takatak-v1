@@ -146,6 +146,7 @@ function MetricCard({
   light?: boolean;
   onSelect: () => void;
 }) {
+  const w = useWord();
   return (
     <button
       type="button"
@@ -159,12 +160,13 @@ function MetricCard({
       <span className="text-[30px] font-medium leading-none tracking-tight">
         {formatCount(value)}
       </span>
-      <span className="mt-1.5 text-[13px] font-medium">{label}</span>
+      <span className="mt-1.5 text-[13px] font-medium">{w(label)}</span>
     </button>
   );
 }
 
 function ChartWatermark() {
+  const w = useWord();
   return (
     <div
       aria-hidden="true"
@@ -172,7 +174,7 @@ function ChartWatermark() {
     >
       {["takatak", "takatak", "takatak"].map((label, index) => (
         <span key={index} className="select-none text-[28px] font-medium text-[#E7E9ED]">
-          {label}
+          {w(label)}
         </span>
       ))}
     </div>
@@ -196,11 +198,12 @@ function ChartBlock({
   showMarkers?: boolean;
   tooltipSeries?: ChartTooltipSeries[];
 }) {
+  const w = useWord();
   return (
     <section className="rounded-[14px] border border-[#E6E8EC] bg-white px-5 pb-2 pt-4 sm:px-6">
       <div className="relative">
         <h2 className="absolute left-0 top-[26px] z-20 text-[16px] font-medium text-[#20242A]">
-          {title}
+          {w(title)}
         </h2>
         <div className="absolute right-0 top-0 z-20 flex max-w-[calc(100%-7.5rem)] justify-end gap-3 overflow-x-auto">
           {cards}
@@ -269,7 +272,7 @@ function ReportList({ title }: { title: string }) {
 
   return (
     <section className="rounded-[14px] border border-[#E6E8EC] bg-white px-5 py-5 sm:px-6">
-      <h3 className="text-[16px] font-medium text-[#20242A]">{title}</h3>
+      <h3 className="text-[16px] font-medium text-[#20242A]">{w(title)}</h3>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9AA1A9]" />
@@ -305,7 +308,7 @@ function ReportList({ title }: { title: string }) {
                     checked={checked}
                     onChange={(event) => setChecked(event.target.checked)}
                   />
-                  {label}
+                  {w(label)}
                 </label>
               ))}
             </div>
@@ -447,7 +450,7 @@ export function LookerStudioSubscribedDashboard({
                     : "border-transparent text-[#9AA1A9]"
                 }`}
               >
-                {label}
+                {w(label)}
               </button>
             );
           })}
@@ -630,7 +633,7 @@ export function LookerStudioSubscribedDashboard({
                             className="inline-block h-2.5 w-2.5 rounded-[2px]"
                             style={{ backgroundColor: color }}
                           />
-                          {label}
+                          {w(label)}
                         </span>
                       </td>
                       <td className="py-2 text-right">—</td>
@@ -646,7 +649,7 @@ export function LookerStudioSubscribedDashboard({
                       className="inline-block h-3 w-3 rounded-[2px]"
                       style={{ backgroundColor: color }}
                     />
-                    {label}
+                    {w(label)}
                   </li>
                 ))}
               </ul>
@@ -701,7 +704,7 @@ export function LookerStudioSubscribedDashboard({
                   <button
                     key={label}
                     type="button"
-                    aria-label={label}
+                    aria-label={w(label)}
                     disabled
                     className="flex h-8 w-8 items-center justify-center rounded-full text-[#9AA1A9] disabled:opacity-40"
                   >

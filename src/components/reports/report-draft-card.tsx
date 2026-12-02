@@ -34,12 +34,12 @@ export function ReportDraftCard({
         {exportable ? (
           <div className="flex flex-wrap items-center gap-3">
             <a href={`/dashboard/reports/export/pdf?id=${draft.id}`} className="text-xs font-medium text-indigo-700 hover:text-indigo-500">
-              Télécharger le PDF
+              <AccountText text="Télécharger le PDF · Download the PDF" />
             </a>
             <form action={deliverReport}>
               <input type="hidden" name="reportId" value={draft.id} />
               <button type="submit" className="text-xs font-medium text-indigo-700 hover:text-indigo-500">
-                Remettre dans le tableau de bord
+                <AccountText text="Remettre dans le tableau de bord · Deliver in the dashboard" />
               </button>
             </form>
           </div>

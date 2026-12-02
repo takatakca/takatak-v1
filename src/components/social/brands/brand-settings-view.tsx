@@ -459,7 +459,7 @@ export function BrandSettingsView({
                     : "border-transparent font-medium text-slate-500 hover:text-slate-800"
                 }`}
               >
-                {label}
+                {w(label)}
               </Link>
             );
           })}

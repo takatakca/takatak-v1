@@ -22,6 +22,7 @@ import { latestDueSlot, parseScheduleInput } from "../src/lib/ai-agents/schedule
 import { clientIpFromHeaders } from "../src/lib/security/client-ip";
 import { decideCreditGrant } from "../src/lib/billing/ai-credits/policy";
 import { billablePlan, creditsForInvoice, decidePlanCheckout, normalizeStripeStatus, planUnlocks } from "../src/lib/billing/growth/policy";
+import { growthBillingEnabled, growthCheckoutEnabled } from "../src/lib/billing/growth/stripe";
 import { growthSmsConfigured, growthWhatsAppConfigured } from "../src/lib/messaging/delivery";
 import { maskPhone, toE164 } from "../src/lib/messaging/phone";
 import { parsePublicRatingInput, parseReviewProfileInput } from "../src/lib/reputation/validation";
@@ -46,6 +47,38 @@ import http from "node:http";
 
 function pass(label: string): void {
   console.log(`PASS  ${label}`);
+}
+
+{
+  const env = {
+    NODE_ENV: "production",
+    NEXT_PUBLIC_APP_URL: "https://takatak.ca",
+    GROWTH_BILLING_ENABLED: "true",
+    STRIPE_SECRET_KEY: ["sk", "test", "Fixture"].join("_"),
+    STRIPE_GROWTH_WEBHOOK_SECRET: "whsec_fixture",
+  };
+  const original = new Map(Object.keys(env).map((key) => [key, process.env[key]]));
+  try {
+    Object.assign(process.env, env);
+    assert.equal(growthCheckoutEnabled(), false, "public production requires a live key");
+    process.env.NEXT_PUBLIC_APP_URL = "https://staging.takatak.ca";
+    assert.equal(growthCheckoutEnabled(), true, "staging keeps its isolated key");
+    process.env.NEXT_PUBLIC_APP_URL = env.NEXT_PUBLIC_APP_URL;
+    process.env.STRIPE_SECRET_KEY = ["rk", "live", "Fixture"].join("_");
+    delete process.env.STRIPE_GROWTH_WEBHOOK_SECRET;
+    assert.equal(growthBillingEnabled(), true, "the customer portal remains available");
+    assert.equal(growthCheckoutEnabled(), false, "new subscriptions require a webhook");
+    process.env.STRIPE_GROWTH_WEBHOOK_SECRET = env.STRIPE_GROWTH_WEBHOOK_SECRET;
+    assert.equal(growthCheckoutEnabled(), true);
+    process.env.GROWTH_BILLING_ENABLED = "false";
+    assert.equal(growthCheckoutEnabled(), false);
+  } finally {
+    for (const [key, value] of original) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+  pass("public Growth checkout requires live credentials and a webhook, while the portal remains available");
 }
 
 function routeExists(href: string): boolean {

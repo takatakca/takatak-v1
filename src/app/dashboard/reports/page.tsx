@@ -54,17 +54,17 @@ export default async function ReportsOverviewPage({
 
       {raw === "sent" ? (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          {say("Rapport remis dans le tableau de bord. Aucun courriel n’a été envoyé.")}
+          {say("Rapport remis dans le tableau de bord. Aucun courriel n’a été envoyé. · Report delivered in the dashboard. No email was sent.")}
         </p>
       ) : null}
       {raw === "already" ? (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          {say("Ce rapport est déjà remis dans le tableau de bord.")}
+          {say("Ce rapport est déjà remis dans le tableau de bord. · This report is already delivered in the dashboard.")}
         </p>
       ) : null}
       {raw === "refused" || raw === "denied" || raw === "unavailable" ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          {say("Ce rapport ne peut pas être remis depuis cet espace.")}
+          {say("Ce rapport ne peut pas être remis depuis cet espace. · This report cannot be delivered from this workspace.")}
         </p>
       ) : null}
 

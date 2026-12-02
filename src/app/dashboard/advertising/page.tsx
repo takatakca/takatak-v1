@@ -60,17 +60,17 @@ export default async function AdvertisingPage() {
           {say("TAKATAK ADS")}
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          {say("Réseau publicitaire local propriétaire : inventaire TAKATAK, ciblage contextuel/local, créatifs Local Lab et attribution FLEXS.")}
+          {say("Réseau publicitaire local propriétaire : inventaire TAKATAK, ciblage contextuel/local, créatifs Local Lab et attribution FLEXS. · Proprietary local ad network: TAKATAK inventory, contextual/local targeting, Local Lab creatives and FLEXS attribution.")}
         </p>
       </div>
 
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50 px-5 py-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
-          {say("Plan actuel")}
+          {say("Plan actuel · Current plan")}
         </p>
         <p className="mt-1 text-lg font-semibold text-indigo-950">{plan}</p>
         <p className="mt-1 text-sm text-indigo-800">
-          {say("Les campagnes ne sont diffusées que lorsque l’abonnement, le créatif, le budget, le placement et les règles de ciblage sont tous valides.")}
+          {say("Les campagnes ne sont diffusées que lorsque l’abonnement, le créatif, le budget, le placement et les règles de ciblage sont tous valides. · Campaigns run only when the subscription, creative, budget, placement and targeting rules are all valid.")}
         </p>
       </div>
 
@@ -88,8 +88,8 @@ export default async function AdvertisingPage() {
       {canCreateAds ? (
         <Card>
           <CardHeader
-            title={say("Nouvelle campagne")}
-            subtitle={say("Créez un brouillon dans votre espace client, sans activer de diffusion ni prélever de paiement.")}
+            title={say("Nouvelle campagne · New campaign")}
+            subtitle={say("Créez un brouillon dans votre espace client, sans activer de diffusion ni prélever de paiement. · Create a draft in your client workspace, without starting delivery or taking payment.")}
           />
           <CardBody>
             <AdsCampaignCreator
@@ -110,13 +110,13 @@ export default async function AdvertisingPage() {
 
       <Card>
         <CardHeader
-          title={say("Campagnes")}
-          subtitle={say("Données réelles du workspace actif — aucun chiffre simulé.")}
+          title={say("Campagnes · Campaigns")}
+          subtitle={say("Données réelles du workspace actif — aucun chiffre simulé. · Real data from the active workspace — no simulated figures.")}
         />
         <CardBody className="p-0">
           {data.campaigns.length === 0 ? (
             <div className="px-5 py-8 text-sm text-slate-500">
-              {say("Aucune campagne TAKATAK ADS pour ce workspace.")}
+              {say("Aucune campagne TAKATAK ADS pour ce workspace. · No TAKATAK ADS campaign for this workspace.")}
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -141,7 +141,7 @@ export default async function AdvertisingPage() {
                     {money(campaign.spentCents)} / {money(campaign.budgetCents)}
                   </div>
                   <div className="text-sm text-slate-600">
-                    {campaign._count.events.toLocaleString("fr-CA")}{" "}{say("événements")}
+                    {campaign._count.events.toLocaleString("fr-CA")}{" "}{say("événements · events")}
                   </div>
                 </div>
               ))}
@@ -152,13 +152,13 @@ export default async function AdvertisingPage() {
 
       <Card>
         <CardHeader
-          title={say("Inventaire disponible")}
-          subtitle={say("Publishers et placements actuellement enregistrés dans TAKATAK ADS.")}
+          title={say("Inventaire disponible · Available inventory")}
+          subtitle={say("Publishers et placements actuellement enregistrés dans TAKATAK ADS. · Publishers and placements currently saved in TAKATAK ADS.")}
         />
         <CardBody className="space-y-4">
           {data.publishers.length === 0 ? (
             <p className="text-sm text-slate-500">
-              {say("Aucun publisher n’est encore enregistré. Exécuter le seed AHMV après la migration ADS.")}
+              {say("Aucun publisher n’est encore enregistré. Exécuter le seed AHMV après la migration ADS. · No publisher is saved yet.")}
             </p>
           ) : (
             data.publishers.map((publisher) => (
@@ -176,7 +176,7 @@ export default async function AdvertisingPage() {
       </Card>
 
       <p className="text-xs leading-5 text-slate-500">
-        {say("Les comparaisons de performance comme « 30 % moins cher » ou « 80 % plus efficace » restent désactivées comme affirmations commerciales tant que les données mesurées TAKATAK ne les démontrent pas.")}
+        {say("Les comparaisons de performance comme « 30 % moins cher » ou « 80 % plus efficace » restent désactivées comme affirmations commerciales tant que les données mesurées TAKATAK ne les démontrent pas. · Performance comparisons such as “30% cheaper” or “80% more effective” stay off as sales claims until measured TAKATAK data proves them.")}
       </p>
     </div>
   );

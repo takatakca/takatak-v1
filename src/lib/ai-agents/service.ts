@@ -100,10 +100,22 @@ export type RequestRunResult =
   | { ok: true; runId: string }
   | { ok: false; error: "unknown_agent" | "agent_disabled" | "already_pending" | "plan_required" | "needs_connection" };
 
+type RequestRunInput = { trigger?: string; brief?: string | null; context?: Record<string, string | number> };
+
+async function agentRunPrerequisiteError(
+  clientId: string,
+  agentKey: string,
+  context: RequestRunInput["context"],
+): Promise<"plan_required" | "needs_connection" | null> {
+  if (!(await clientHasGrowthFeature(clientId, "ai_autopilot"))) return "plan_required";
+  if (!agentRunsHere(agentKey, externalGatewayConfigured(), context)) return "needs_connection";
+  return null;
+}
+
 export async function requestAgentRun(
   clientId: string,
   agentKey: string,
-  input: { trigger?: string; brief?: string | null; context?: Record<string, string | number> },
+  input: RequestRunInput,
   profileId: string | null,
   options: { maxPending?: number } = {},
 ): Promise<RequestRunResult> {
@@ -111,19 +123,28 @@ export async function requestAgentRun(
   const prisma = requirePrisma();
   const setting = await prisma.aiAgentSetting.findUnique({ where: { clientId_agentKey: { clientId, agentKey } }, select: { enabled: true } });
   if (!setting?.enabled) return { ok: false, error: "agent_disabled" };
-  // Every path (manual, schedule, event trigger) respects the AI Autopilot plan when enforcement is on.
-  if (!(await clientHasGrowthFeature(clientId, "ai_autopilot"))) return { ok: false, error: "plan_required" };
-  // Never queue a run nothing will work on (it would sit "queued" forever).
-  if (!agentRunsHere(agentKey, externalGatewayConfigured(), input.context)) return { ok: false, error: "needs_connection" };
+  const prerequisiteError = await agentRunPrerequisiteError(clientId, agentKey, input.context);
+  if (prerequisiteError) return { ok: false, error: prerequisiteError };
   if (agentKey === "review_responder" && input.context?.reviewWorkflowVersion === 2) {
     const { enqueueCanonicalReviewRun } = await import("@/lib/reputation/review-run-queue");
     const payload = { ...(input.brief?.trim() ? { brief: input.brief.trim().slice(0, 2000) } : {}), ...(input.context ?? {}) };
     return enqueueCanonicalReviewRun(prisma, clientId, payload, profileId, input.trigger ?? "review_cockpit");
   }
+  return enqueueStandardAgentRun(prisma, clientId, agentKey, input, profileId, options.maxPending ?? 1);
+}
+
+async function enqueueStandardAgentRun(
+  prisma: Pick<Prisma.TransactionClient, "aiAgentRun">,
+  clientId: string,
+  agentKey: string,
+  input: RequestRunInput,
+  profileId: string | null,
+  maxPending: number,
+): Promise<RequestRunResult> {
   const pending = await prisma.aiAgentRun.count({
     where: { clientId, agentKey, status: { in: ["queued", "running", "awaiting_approval", "approved", "executing"] } },
   });
-  if (pending >= (options.maxPending ?? 1)) return { ok: false, error: "already_pending" };
+  if (pending >= maxPending) return { ok: false, error: "already_pending" };
   const brief = input.brief?.trim().slice(0, 2000) || null;
   const payload = { ...(brief ? { brief } : {}), ...(input.context ?? {}) };
   const run = await prisma.aiAgentRun.create({
@@ -328,10 +349,11 @@ export async function reportAgentRun(
 // ---------------------------------------------------------------- triggers
 
 /** Cron sweep: enqueue one run per due schedule slot, at most once per slot. */
-export async function scheduleDueAgentRuns(now = new Date()): Promise<{ checked: number; queued: number; skipped: number }> {
+export async function scheduleDueAgentRuns(now = new Date()): Promise<{ checked: number; queued: number; skipped: number; failed: number }> {
   const prisma = requirePrisma();
+  const availableWorkspace = { status: { notIn: ["paused", "archived"] } } satisfies Prisma.ClientWhereInput;
   const settings = await prisma.aiAgentSetting.findMany({
-    where: { enabled: true, schedule: { in: ["daily", "weekly"] } },
+    where: { enabled: true, schedule: { in: ["daily", "weekly"] }, client: availableWorkspace },
     select: {
       id: true,
       clientId: true,
@@ -346,6 +368,7 @@ export async function scheduleDueAgentRuns(now = new Date()): Promise<{ checked:
   });
   let queued = 0;
   let skipped = 0;
+  let failed = 0;
   for (const setting of settings) {
     const slot = latestDueSlot(
       now,
@@ -353,17 +376,38 @@ export async function scheduleDueAgentRuns(now = new Date()): Promise<{ checked:
       setting.client.timezone,
     );
     if (!slot || (setting.lastScheduledFor && setting.lastScheduledFor >= slot)) continue;
-    // Claim the slot first so overlapping cron ticks cannot enqueue it twice.
-    const claimed = await prisma.aiAgentSetting.updateMany({
-      where: { id: setting.id, OR: [{ lastScheduledFor: null }, { lastScheduledFor: { lt: slot } }] },
-      data: { lastScheduledFor: slot },
-    });
-    if (claimed.count !== 1) continue;
-    const result = await requestAgentRun(setting.clientId, setting.agentKey, { trigger: "schedule", context: { scheduledFor: slot.toISOString() } }, null);
-    if (result.ok) queued += 1;
-    else skipped += 1;
+    const context = { scheduledFor: slot.toISOString() };
+    try {
+      const canQueue = Boolean(agentDef(setting.agentKey)) &&
+        !await agentRunPrerequisiteError(setting.clientId, setting.agentKey, context);
+      const result = await prisma.$transaction(async (tx) => {
+        // Keep the claim and the enqueue in the same transaction. An edit or
+        // another tick invalidates the snapshot before it can enqueue work.
+        const claim = await tx.aiAgentSetting.updateMany({
+          where: {
+            id: setting.id,
+            enabled: true,
+            schedule: setting.schedule,
+            scheduleWeekday: setting.scheduleWeekday,
+            scheduleHour: setting.scheduleHour,
+            lastScheduledFor: setting.lastScheduledFor,
+            client: { ...availableWorkspace, timezone: setting.client.timezone },
+          },
+          data: { lastScheduledFor: slot },
+        });
+        if (claim.count !== 1) return null;
+        if (!canQueue) return "skipped";
+        const run = await enqueueStandardAgentRun(tx, setting.clientId, setting.agentKey, { trigger: "schedule", context }, null, 1);
+        return run.ok ? "queued" : "skipped";
+      });
+      if (result === "queued") queued += 1;
+      if (result === "skipped") skipped += 1;
+    } catch {
+      failed += 1;
+    }
   }
-  return { checked: settings.length, queued, skipped };
+  if (failed > 0) console.error("[growth-agents] Failed scheduled enqueues:", failed);
+  return { checked: settings.length, queued, skipped, failed };
 }
 
 /** Event trigger: a new 1–3★ rating asks the Review Responder for a draft reply. */

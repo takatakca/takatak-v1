@@ -17,7 +17,7 @@ export function CopySnippet({
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-slate-600">{hint}</p>
+        <p className="text-[11px] font-semibold text-slate-600">{w(hint)}</p>
         <button
           type="button"
           onClick={async () => {

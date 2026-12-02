@@ -110,7 +110,7 @@ export function ReviewWorkspaceNavigation({
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-sm ${active === section.id ? "bg-[#1565D8] text-white" : "text-slate-600 hover:bg-slate-50"}`}
             >
               <section.icon aria-hidden className="h-4 w-4 shrink-0" />
-              {section.label}
+              {w(section.label)}
             </button>
           ))}
         </div>
@@ -119,7 +119,7 @@ export function ReviewWorkspaceNavigation({
         <section
           key={section.id}
           id={section.hash}
-          aria-label={section.label}
+          aria-label={w(section.label)}
           hidden={active !== section.id}
           className="scroll-mt-24 space-y-5"
         >
