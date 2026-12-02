@@ -4,7 +4,8 @@ import type { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/db/prisma";
 import { listUpmindClientOrders } from "@/lib/integrations/upmind/upmind-customers";
 import { extractExpiry, hostingStatusForUpmindRecord } from "@/lib/integrations/upmind/webhook-payload";
-import { getUpmindSessionCustomer } from "@/lib/web-hosting/upmind-session-customer";
+import type { TenantAccess } from "@/lib/security/tenant-access";
+import { getUpmindBillingWorkspaceForSession } from "./billing-workspace";
 import { UPMIND_HOSTING_PLANS } from "@/lib/website/upmind-config";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -154,39 +155,14 @@ export async function upsertHostingFromUpmindRecord(options: {
   return true;
 }
 
-export async function syncUpmindHostingForSession(): Promise<void> {
-  const customer = await getUpmindSessionCustomer();
-  if (!customer.clientId) {
-    return;
-  }
-
-  const prisma = getPrisma();
-  if (!prisma) {
-    return;
-  }
-
-  const profile = await prisma.profile.findFirst({
-    where: { upmindClientId: customer.clientId },
-    select: {
-      id: true,
-      memberships: {
-        where: { status: "active" },
-        orderBy: { createdAt: "asc" },
-        take: 1,
-        select: { clientId: true },
-      },
-    },
-  });
-
-  const takatakClientId =
-    profile?.memberships[0]?.clientId ?? profile?.id ?? null;
-  if (!takatakClientId) {
-    return;
-  }
+export async function syncUpmindHostingForSession(access: TenantAccess): Promise<void> {
+  const workspace = await getUpmindBillingWorkspaceForSession(access);
+  if (!workspace) return;
+  const { clientId, upmindClientId } = workspace;
 
   let orders: unknown[] = [];
   try {
-    orders = await listUpmindClientOrders(customer.clientId);
+    orders = await listUpmindClientOrders(upmindClientId);
   } catch {
     return;
   }
@@ -196,7 +172,7 @@ export async function syncUpmindHostingForSession(): Promise<void> {
       continue;
     }
     await upsertHostingFromUpmindRecord({
-      clientId: takatakClientId,
+      clientId,
       record: order,
       source: "upmind_orders",
       objectId: asString(order.id),

@@ -482,7 +482,7 @@ export function DomainsManager({
           </article>
         </section>
 
-        <p className="text-[11px] text-slate-400">{sourceLabel}</p>
+        <p className="text-[11px] text-slate-400">{w(sourceLabel)}</p>
       </div>
 
       {selected && selectedStatus ? (
