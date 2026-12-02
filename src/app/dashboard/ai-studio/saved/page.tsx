@@ -30,7 +30,7 @@ export default async function SavedOutputsPage({
         badges={[{ label: "Origine indiquée" }, { label: "Jamais publié tout seul" }]}
         actions={
           <Link href="/dashboard/ai-studio/usage" className="text-sm font-medium text-indigo-700 hover:text-indigo-500">
-            Utilisation et coût
+            {say("Utilisation et coût · Usage and cost")}
           </Link>
         }
       />
