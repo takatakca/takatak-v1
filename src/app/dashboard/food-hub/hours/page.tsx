@@ -162,7 +162,7 @@ export default function HoursPage() {
       {tab === 'holidays' && (
         <Section title={w("Holidays & special days")} right={editable ? (
           <div className="fh-row">
-            <button className="btn-sm btn-light" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, ...QC_HOLIDAYS(year).filter(([d]) => !h.holidays.some((x) => x.date === d)).map(([date, name]) => ({ id: `hol-${date}`, date, name, locationCodes: [], closed: true, slots: [] }))] }))}>Add Québec holidays {year}</button>
+            <button className="btn-sm btn-light" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, ...QC_HOLIDAYS(year).filter(([d]) => !h.holidays.some((x) => x.date === d)).map(([date, name]) => ({ id: `hol-${date}`, date, name, locationCodes: [], closed: true, slots: [] }))] }))}>{w(`Ajouter les jours fériés du Québec ${year} · Add Québec holidays ${year}`)}</button>
             <button className="btn-sm" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, { id: `hol-${Date.now().toString(36)}`, date: '', name: 'Holiday', locationCodes: [], closed: true, slots: [] }] }))}>{w('+ Add day')}</button>
           </div>
         ) : undefined}>

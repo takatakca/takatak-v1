@@ -298,7 +298,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
                   <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">{pack.label}</p>
                   <p className="mt-1 text-lg font-bold text-slate-950">{pack.credits.toLocaleString(fr ? "fr-CA" : "en-CA")} {fr ? "crédits" : "credits"}</p>
                   <p className="text-sm text-slate-700">{cad.format(pack.priceCad)}</p>
-                  <p className="text-[11px] text-slate-400">{cad.format(pack.priceCad / pack.credits)} / crédit</p>
+                  <p className="text-[11px] text-slate-400">{cad.format(pack.priceCad / pack.credits)} / {fr ? "crédit" : "credit"}</p>
                   {canBuy ? (
                     <form action={buyCreditsAction} className="mt-2">
                       <input type="hidden" name="packKey" value={pack.key} />
