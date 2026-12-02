@@ -3,10 +3,10 @@ import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Content moderation · TAKATAK",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Modération du contenu — TAKATAK · Content moderation — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 export default async function ContributionsPage() {
   const say = await accountSay();

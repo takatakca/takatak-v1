@@ -20,10 +20,10 @@ import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Lead",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Lead"), robots: { index: false, follow: false } };
+}
 
 const KIND_LABELS: Record<string, string> = {
   domain_request: "Demande de domaine · Domain request",
@@ -251,7 +251,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                       className="flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs"
                     >
                       <span className="truncate text-rose-900">{file.originalName}</span>
-                      <span className="shrink-0 text-rose-700">{say("Bloqué")}</span>
+                      <span className="shrink-0 text-rose-700">{say("Bloqué · Blocked")}</span>
                     </div>
                   ),
                 )

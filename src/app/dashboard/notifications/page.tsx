@@ -12,10 +12,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Notifications",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Notifications"), robots: { index: false, follow: false } };
+}
 
 function when(date: Date): string {
   return new Intl.DateTimeFormat("fr-CA", {
@@ -59,7 +59,7 @@ export default async function NotificationsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge tone={unread ? "warning" : "neutral"}>{unread}{" "}{say("non lue")}{unread > 1 ? "s" : ""}{" "}{say("· unread")}</Badge>
+          <Badge tone={unread ? "warning" : "neutral"}>{say(`${unread} non lue${unread > 1 ? "s" : ""} · ${unread} unread`)}</Badge>
           {unread ? <MarkReadButton label={say("Tout marquer comme lu · Mark all as read")} /> : null}
         </div>
       </div>

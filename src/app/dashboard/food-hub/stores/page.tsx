@@ -112,7 +112,7 @@ export default function StoresPage() {
     setPrep((p) => ({ ...p, [code]: d.prep }));
     setMsg('Prep time saved — applies to new orders.');
   });
-  const hint = CHANNELS.find(([k]) => k === form.channel)?.[2];
+  const hint = w(CHANNELS.find(([k]) => k === form.channel)?.[2] ?? "");
 
   return (
     <div>
@@ -124,7 +124,7 @@ export default function StoresPage() {
         <div className="fh-row">
           <a className="button btn-ok" href="/api/food-hub/uber-connect/start">{fr ? "Brancher les magasins Uber Eats" : "Connect Uber Eats stores"}</a>
           <span className="small">{fr ? "Durée de la pause" : "Pause length"}</span>
-          <select value={pause} onChange={(e) => setPause(Number(e.target.value))}>{PAUSES.map(([l, v]) => <option key={l} value={v}>{l}</option>)}</select>
+          <select value={pause} onChange={(e) => setPause(Number(e.target.value))}>{PAUSES.map(([l, v]) => <option key={l} value={v}>{w(l)}</option>)}</select>
         </div>
       </div>
       <ModeBanner mode={mode} />
@@ -198,7 +198,7 @@ export default function StoresPage() {
         </Section>
       ))}
 
-      <Section title={w("Add or update a store mapping")} right={<button className="btn-sm btn-light" disabled={!!busy} onClick={discover}>{busy === 'discover' ? 'Asking Uber…' : 'Discover Uber stores'}</button>}>
+      <Section title={w("Add or update a store mapping")} right={<button className="btn-sm btn-light" disabled={!!busy} onClick={discover}>{busy === 'discover' ? w('Asking Uber…') : w('Discover Uber stores')}</button>}>
         <div className="fh-row" style={{ alignItems: 'flex-end' }}>
           <label className="small">{fr ? "Canal" : "Channel"}<br /><select value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>{CHANNELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="small">{fr ? "Identifiant du magasin" : "Store id"}<br /><input value={form.channelStoreId} placeholder={hint} onChange={(e) => setForm({ ...form, channelStoreId: e.target.value })} style={{ minWidth: 220 }} /></label>

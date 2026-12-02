@@ -57,15 +57,16 @@ function EducationColumn({
   image: string;
   imageAlt: string;
 }) {
+  const w = useWord();
   return (
     <article className="flex min-h-[420px] flex-col overflow-hidden bg-white px-7 pt-8">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-[18px] font-medium leading-7 text-[#30343a]">
-            {title}
+            {w(title)}
           </h2>
           <p className="mt-2 max-w-[280px] text-[14px] leading-6 text-[#68717a]">
-            {description}
+            {w(description)}
           </p>
         </div>
 

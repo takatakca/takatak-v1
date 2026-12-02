@@ -73,6 +73,7 @@ function AccordionRow({
   onToggle: () => void;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <article className="overflow-hidden rounded-lg border border-slate-200 bg-white">
       <button
@@ -86,7 +87,7 @@ function AccordionRow({
           {icon}
         </span>
         <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-slate-900">
-          {title}
+          {w(title)}
         </span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-slate-400 transition ${

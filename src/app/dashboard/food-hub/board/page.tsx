@@ -140,7 +140,7 @@ export default function LiveOrdersPage() {
           if (col.key === 'scheduled' && list.length === 0) return null;
           return (
             <div className="fh-col" key={col.key}>
-              <h2>{col.title}<span>{list.length}</span></h2>
+              <h2>{w(col.title)}<span>{list.length}</span></h2>
               {list.length === 0 && <div className="small" style={{ padding: 6 }}>{fr ? "Rien ici." : "Nothing here."}</div>}
               {list.map((o) => (
                 <div key={o.id} className={`fh-order ${o.status === 'new' ? 'is-new' : ''}`}>

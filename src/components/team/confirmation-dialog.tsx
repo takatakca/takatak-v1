@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import { AlertTriangle, Loader2, X } from "lucide-react";
 
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -23,6 +25,7 @@ export function ConfirmationDialog({
   onCancel,
   onProceed,
 }: ConfirmationDialogProps) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   if (!open) {
     return null;
@@ -62,14 +65,14 @@ export function ConfirmationDialog({
                 id="confirmation-dialog-title"
                 className="text-lg font-semibold text-slate-950"
               >
-                {title}
+                {w(title)}
               </h2>
 
               <p
                 id="confirmation-dialog-description"
                 className="mt-2 text-sm leading-6 text-slate-600"
               >
-                {description}
+                {w(description)}
               </p>
             </div>
           </div>

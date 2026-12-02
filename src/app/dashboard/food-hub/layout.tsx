@@ -8,6 +8,7 @@ import { can, type Permission } from '@/lib/food-hub/session';
 import ActivateButton from './activate-button';
 import FoodHubNav, { type FoodHubNavGroup } from './food-hub-nav';
 import KitchenShell from './kitchen-shell';
+import { accountSay } from '@/lib/dashboard/account-language';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,22 +55,22 @@ function Gate({ title, children }: { title: string; children: ReactNode }) {
 // Food Hub inside the TAKATAK Dashboard: the TAKATAK session decides who you are,
 // your workspace role decides what you can do (see src/lib/food-hub/access.ts).
 export default async function FoodHubLayout({ children }: { children: ReactNode }) {
+  const say = await accountSay();
   const access = await getFoodHubAccess();
   if (access.state === 'signed_out') redirect('/login?next=%2Fdashboard%2Ffood-hub');
   if (access.state === 'no_workspace') redirect('/dashboard/select-client?next=%2Fdashboard%2Ffood-hub');
 
   if (access.state === 'not_enabled') {
     return (
-      <Gate title="Activate TAKATAK Food Hub">
+      <Gate title={say("Activate TAKATAK Food Hub")}>
         <p className="small" style={{ fontSize: 14 }}>
-          Food Hub connects Uber Eats, DoorDash, SkipTheDishes, Too Good To Go and Clover to one screen — orders, menus, store status and payouts.
-          It runs for one TAKATAK workspace: the one that owns your restaurants. Everyone you invite to that workspace signs in with their TAKATAK account.
+          {say("Food Hub connects Uber Eats, DoorDash, SkipTheDishes, Too Good To Go and Clover to one screen — orders, menus, store status and payouts. It runs for one TAKATAK workspace: the one that owns your restaurants. Everyone you invite to that workspace signs in with their TAKATAK account.")}
         </p>
         {access.canActivate ? (
-          <ActivateButton workspaceName={access.workspaceName ?? 'this workspace'} />
+          <ActivateButton workspaceName={access.workspaceName ?? say('this workspace')} />
         ) : (
           <div className="fh-banner info">
-            Only the owner of the restaurants&apos; workspace can activate Food Hub (a TAKATAK platform owner, or an email listed in FOOD_HUB_OWNER_EMAILS on the server).
+            {say("Only the owner of the restaurants’ workspace can activate Food Hub. Ask a TAKATAK administrator to turn it on for you.")}
           </div>
         )}
       </Gate>
@@ -78,8 +79,8 @@ export default async function FoodHubLayout({ children }: { children: ReactNode 
   if (access.state !== 'ok') {
     return (
       <Gate title="Food Hub">
-        <p className="small" style={{ fontSize: 14 }}>{access.message}</p>
-        <Link className="button" href="/dashboard/select-client?next=%2Fdashboard%2Ffood-hub">Switch workspace</Link>
+        <p className="small" style={{ fontSize: 14 }}>{say(access.message)}</p>
+        <Link className="button" href="/dashboard/select-client?next=%2Fdashboard%2Ffood-hub">{say("Switch workspace")}</Link>
       </Gate>
     );
   }

@@ -146,7 +146,7 @@ export default function HoursPage() {
       )}
 
       {tab === 'brands' && (
-        <Section title={w("Brand exceptions")} right={<select value={brand} onChange={(e) => setBrand(e.target.value)}>{brandNames.map((b) => <option key={b} value={b}>{b}{hours.brands[b] ? ' — custom hours' : ''}</option>)}</select>}>
+        <Section title={w("Brand exceptions")} right={<select value={brand} onChange={(e) => setBrand(e.target.value)}>{brandNames.map((b) => <option key={b} value={b}>{b}{hours.brands[b] ? ` — ${w('custom hours')}` : ''}</option>)}</select>}>
           <p className="small">{fr ? "Une exception de marque remplace les heures de l’emplacement pour cette marque partout (par exemple une marque déjeuner seulement). Laissez-la désactivée pour suivre les heures de l’emplacement." : "A brand exception replaces the location hours for that brand at every location (for example a breakfast-only brand). Leave it off to follow the location hours."}</p>
           {!brandWeek ? (
             editable && <button onClick={() => patch((h) => ({ ...h, brands: { ...h.brands, [brand]: hours.locations[loc] ? JSON.parse(JSON.stringify(hours.locations[loc])) : fullWeekUi() } }))}>{w("Give")}{" "}{brand}{" "}{w("its own hours")}</button>
@@ -162,8 +162,8 @@ export default function HoursPage() {
       {tab === 'holidays' && (
         <Section title={w("Holidays & special days")} right={editable ? (
           <div className="fh-row">
-            <button className="btn-sm btn-light" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, ...QC_HOLIDAYS(year).filter(([d]) => !h.holidays.some((x) => x.date === d)).map(([date, name]) => ({ id: `hol-${date}`, date, name, locationCodes: [], closed: true, slots: [] }))] }))}>Add Québec holidays {year}</button>
-            <button className="btn-sm" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, { id: `hol-${Date.now().toString(36)}`, date: '', name: 'Holiday', locationCodes: [], closed: true, slots: [] }] }))}>+ Add day</button>
+            <button className="btn-sm btn-light" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, ...QC_HOLIDAYS(year).filter(([d]) => !h.holidays.some((x) => x.date === d)).map(([date, name]) => ({ id: `hol-${date}`, date, name, locationCodes: [], closed: true, slots: [] }))] }))}>{w(`Ajouter les jours fériés du Québec ${year} · Add Québec holidays ${year}`)}</button>
+            <button className="btn-sm" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, { id: `hol-${Date.now().toString(36)}`, date: '', name: 'Holiday', locationCodes: [], closed: true, slots: [] }] }))}>{w('+ Add day')}</button>
           </div>
         ) : undefined}>
           <p className="small">{w("Closed days and special hours are sent to Uber Eats (holiday hours) and DoorDash (special hours) when you publish. SkipTheDishes has no holiday API — TAKATAK takes the Skip stores offline for the day automatically and brings them back after midnight.")}</p>

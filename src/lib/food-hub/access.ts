@@ -57,7 +57,7 @@ export const getFoodHubAccess = cache(async (): Promise<FoodHubAccess> => {
     return { state: "forbidden", message: "You do not have access to this workspace." };
   }
   if (access.mode === "foundation_demo") {
-    return { state: "unavailable", message: "Food Hub needs the TAKATAK database (DATABASE_URL) to know who you are." };
+    return { state: "unavailable", message: "Food Hub is temporarily unavailable. Try again in a few minutes." };
   }
   if (access.mode !== "client_scoped") {
     return { state: "no_workspace", message: "Select the workspace that runs your restaurants first." };

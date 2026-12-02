@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 
 import {
@@ -42,6 +43,7 @@ function newReference(): string {
 }
 
 export function ClientInvoiceForm() {
+  const w = useWord();
   const router = useRouter();
   const [reference, setReference] = useState(newReference);
   const [name, setName] = useState("");
@@ -99,11 +101,11 @@ export function ClientInvoiceForm() {
       const body = (await response.json().catch(() => null)) as { ok?: boolean; message?: string; invoice?: { number?: string | null } } | null;
 
       if (!body?.ok) {
-        setMessage({ tone: "error", text: body?.message ?? "La facture n’a pas pu être envoyée." });
+        setMessage({ tone: "error", text: body?.message ?? "La facture n’a pas pu être envoyée. · The invoice could not be sent." });
         return;
       }
 
-      setMessage({ tone: "success", text: `Facture ${body.invoice?.number ?? ""} envoyée à ${email}.` });
+      setMessage({ tone: "success", text: `Facture ${body.invoice?.number ?? ""} envoyée à ${email}. · Invoice ${body.invoice?.number ?? ""} sent to ${email}.` });
       setReference(newReference());
       setName("");
       setEmail("");
@@ -112,7 +114,7 @@ export function ClientInvoiceForm() {
       setConfirmed(false);
       router.refresh();
     } catch {
-      setMessage({ tone: "error", text: "La facture n’a pas pu être envoyée. Réessayez : elle ne sera pas créée deux fois." });
+      setMessage({ tone: "error", text: "La facture n’a pas pu être envoyée. Réessayez : elle ne sera pas créée deux fois. · The invoice could not be sent. Try again: it will not be created twice." });
     } finally {
       setPending(false);
     }
@@ -124,32 +126,32 @@ export function ClientInvoiceForm() {
     <form onSubmit={submit} className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-medium text-slate-700">
-          Nom du client
+          {w("Nom du client · Customer name")}
           <input className={`${input} mt-1`} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
         </label>
         <label className="text-sm font-medium text-slate-700">
-          Courriel du client
+          {w("Courriel du client · Customer email")}
           <input className={`${input} mt-1`} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} required />
         </label>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-700">Lignes</legend>
+        <legend className="text-sm font-medium text-slate-700">{w("Lignes · Lines")}</legend>
         {lines.map((line, index) => (
           <div key={index} className="grid grid-cols-[1fr_5rem_7rem_auto] gap-2">
-            <input className={input} aria-label={`Description ligne ${index + 1}`} placeholder="Description" value={line.description} onChange={(e) => updateLine(index, { description: e.target.value })} maxLength={200} required />
+            <input className={input} aria-label={w(`Description ligne ${index + 1} · Description, line ${index + 1}`)} placeholder="Description" value={line.description} onChange={(e) => updateLine(index, { description: e.target.value })} maxLength={200} required />
             <input className={input} aria-label={`Quantité ligne ${index + 1}`} inputMode="numeric" value={line.quantity} onChange={(e) => updateLine(index, { quantity: e.target.value })} required />
-            <input className={input} aria-label={`Prix unitaire ligne ${index + 1}`} inputMode="decimal" placeholder="0,00" value={line.price} onChange={(e) => updateLine(index, { price: e.target.value })} required />
+            <input className={input} aria-label={w(`Prix unitaire ligne ${index + 1} · Unit price, line ${index + 1}`)} inputMode="decimal" placeholder="0,00" value={line.price} onChange={(e) => updateLine(index, { price: e.target.value })} required />
             <button type="button" className="text-sm text-slate-500 hover:text-rose-600 disabled:opacity-30" onClick={() => setLines((c) => c.filter((_, i) => i !== index))} disabled={lines.length === 1} aria-label={`Retirer la ligne ${index + 1}`}>✕</button>
           </div>
         ))}
         {lines.length < CLIENT_INVOICE_LIMITS.maxLines ? (
-          <button type="button" className="text-sm font-medium text-indigo-600 hover:text-indigo-500" onClick={() => setLines((c) => [...c, { description: "", quantity: "1", price: "" }])}>+ Ajouter une ligne</button>
+          <button type="button" className="text-sm font-medium text-indigo-600 hover:text-indigo-500" onClick={() => setLines((c) => [...c, { description: "", quantity: "1", price: "" }])}>{w("+ Ajouter une ligne · + Add a line")}</button>
         ) : null}
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-700">Taxes (vous choisissez les taux)</legend>
+        <legend className="text-sm font-medium text-slate-700">{w("Taxes (vous choisissez les taux) · Taxes (you choose the rates)")}</legend>
         {taxes.map((tax, index) => (
           <div key={index} className="grid grid-cols-[1fr_7rem_auto] gap-2">
             <input className={input} aria-label={`Nom taxe ${index + 1}`} value={tax.displayName} onChange={(e) => updateTax(index, { displayName: e.target.value })} maxLength={40} required />
@@ -171,37 +173,37 @@ export function ClientInvoiceForm() {
 
       <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
         <label className="text-sm font-medium text-slate-700">
-          Échéance (jours)
+          {w("Échéance (jours) · Due in (days)")}
           <input className={`${input} mt-1`} inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} required />
         </label>
         <label className="text-sm font-medium text-slate-700">
-          Note sur la facture (facultatif)
+          {w("Note sur la facture (facultatif) · Note on the invoice (optional)")}
           <input className={`${input} mt-1`} value={memo} onChange={(e) => setMemo(e.target.value)} maxLength={500} />
         </label>
       </div>
 
       <dl className="rounded-lg bg-slate-50 px-4 py-3 text-sm">
-        <div className="flex justify-between"><dt className="text-slate-600">Sous-total</dt><dd>{money.format(estimate.subtotalCents / 100)}</dd></div>
+        <div className="flex justify-between"><dt className="text-slate-600">{w("Sous-total · Subtotal")}</dt><dd>{money.format(estimate.subtotalCents / 100)}</dd></div>
         {estimate.taxes.map((tax, index) => (
           <div key={index} className="flex justify-between"><dt className="text-slate-600">{tax.displayName || "Taxe"}</dt><dd>{money.format(tax.amountCents / 100)}</dd></div>
         ))}
-        <div className="mt-1 flex justify-between font-semibold"><dt>Total estimé</dt><dd>{money.format(estimate.totalCents / 100)}</dd></div>
-        <p className="mt-1 text-xs text-slate-500">Stripe calcule le total final de la facture.</p>
+        <div className="mt-1 flex justify-between font-semibold"><dt>{w("Total estimé · Estimated total")}</dt><dd>{money.format(estimate.totalCents / 100)}</dd></div>
+        <p className="mt-1 text-xs text-slate-500">{w("Stripe calcule le total final de la facture. · Stripe calculates the invoice’s final total.")}</p>
       </dl>
 
       <label className="flex items-start gap-2 text-sm text-slate-700">
         <input type="checkbox" className="mt-1" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-        J’ai vérifié le client, les montants et les taxes. La facture sera envoyée par Stripe à ce courriel.
+        {w("J’ai vérifié le client, les montants et les taxes. La facture sera envoyée par Stripe à ce courriel. · I checked the customer, amounts and taxes. Stripe will send the invoice to this email.")}
       </label>
 
       {message ? (
         <p role={message.tone === "error" ? "alert" : "status"} className={`text-sm ${message.tone === "error" ? "text-rose-600" : "text-emerald-700"}`}>
-          {message.text}
+          {w(message.text)}
         </p>
       ) : null}
 
       <button type="submit" disabled={pending || !confirmed} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60">
-        {pending ? "Envoi…" : "Créer et envoyer la facture"}
+        {pending ? w("Envoi… · Sending…") : w("Créer et envoyer la facture · Create and send the invoice")}
       </button>
     </form>
   );

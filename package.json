@@ -100,7 +100,7 @@
     "dev:reset-meta-facebook": "tsx scripts/dev-reset-meta-facebook-connection.ts",
     "worker:social-sync": "tsx scripts/run-social-sync-worker.ts",
     "worker:social-sync:backfill": "tsx scripts/run-facebook-historical-backfill.ts",
-    "qa:upmind-webhook": "tsx scripts/upmind-webhook-tests.ts",
+    "qa:upmind-webhook": "tsx --require ./scripts/register-server-only.cjs scripts/upmind-webhook-tests.ts",
     "qa:domain-renewals": "tsx scripts/verify-domain-renewal-notices.ts",
     "qa:managed-transfer-intake": "tsx scripts/verify-managed-transfer-intake.ts",
     "qa:legacy-renewal-preview": "tsx scripts/verify-legacy-domain-renewal-preview.ts",

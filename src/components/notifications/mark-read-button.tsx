@@ -38,7 +38,7 @@ export function MarkReadButton({ ids, label }: { ids?: string[]; label: string }
         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCheck className="h-3.5 w-3.5" />}
-        {label}
+        {w(label)}
       </button>
       {failed ? <span role="alert" className="text-xs text-rose-700">{w("Not saved. Try again.")}</span> : null}
     </span>

@@ -57,7 +57,7 @@ export default async function LocationsPage() {
         actions={
           <Button href="/dashboard/locations/new">
             <Plus className="h-4 w-4" />
-            Add location
+            {say("Add location")}
           </Button>
         }
       />

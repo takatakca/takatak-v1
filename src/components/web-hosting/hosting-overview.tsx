@@ -110,17 +110,19 @@ function resourcePercent(service: HostingServiceSummary): number | null {
 }
 
 function StatusPill({ className, label }: { className: string; label: string }) {
+  const w = useWord();
   return (
     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${className}`}>
-      {label}
+      {w(label)}
     </span>
   );
 }
 
 function SelectField({ label, value }: { label: string; value: string }) {
+  const w = useWord();
   return (
     <label className="block text-xs font-medium text-slate-500">
-      {label}
+      {w(label)}
       <span className="mt-1.5 flex h-10 items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800">
         <span className="truncate">{value}</span>
         <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
@@ -130,9 +132,10 @@ function SelectField({ label, value }: { label: string; value: string }) {
 }
 
 function TextField({ label, value }: { label: string; value: string }) {
+  const w = useWord();
   return (
     <label className="block text-xs font-medium text-slate-500">
-      {label}
+      {w(label)}
       <input
         readOnly
         value={value}
@@ -143,11 +146,12 @@ function TextField({ label, value }: { label: string; value: string }) {
 }
 
 function SwitchRow({ label, on, hint }: { label: string; on: boolean; hint?: string }) {
+  const w = useWord();
   return (
     <div className="flex items-center justify-between py-2">
       <div>
-        <p className="text-sm text-slate-700">{label}</p>
-        {hint ? <p className="text-[11px] text-slate-400">{hint}</p> : null}
+        <p className="text-sm text-slate-700">{w(label)}</p>
+        {hint ? <p className="text-[11px] text-slate-400">{w(hint)}</p> : null}
       </div>
       <span className={`relative inline-flex h-5 w-9 items-center rounded-full ${on ? "bg-blue-600" : "bg-slate-200"}`}>
         <span className={`h-4 w-4 rounded-full bg-white shadow ${on ? "translate-x-4" : "translate-x-0.5"}`} />
@@ -342,7 +346,7 @@ export function HostingOverview({
               className="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
             >
               <div className="flex items-start justify-between">
-                <p className="text-sm text-slate-500">{kpi.label}</p>
+                <p className="text-sm text-slate-500">{w(kpi.label)}</p>
                 <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${kpi.iconClass}`}>
                   <Icon className="h-4 w-4" />
                 </span>
@@ -595,7 +599,7 @@ export function HostingOverview({
                 <li key={item.label} className="flex items-center justify-between gap-6 text-slate-600">
                   <span className="flex items-center gap-2">
                     <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
-                    {item.label}
+                    {w(item.label)}
                   </span>
                   <span className="font-medium text-slate-800">
                     {item.value != null ? `${item.value}%` : "—"}
@@ -627,7 +631,7 @@ export function HostingOverview({
         </article>
       </section>
 
-      <p className="text-[11px] text-slate-400">{sourceLabel}</p>
+      <p className="text-[11px] text-slate-400">{w(sourceLabel)}</p>
 
       {selected && selectedStatus ? (
         <HostingDrawer
@@ -771,7 +775,7 @@ function HostingDrawer({
     <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[640px] flex-col border-l border-slate-200 bg-white shadow-2xl lg:top-[72px]">
       <div className="flex items-center justify-between gap-3 px-5 py-4">
         <div className="flex min-w-0 items-center gap-2">
-          <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
+          <h2 className="truncate text-base font-semibold text-slate-900">{w(title)}</h2>
           {badge}
         </div>
         <button

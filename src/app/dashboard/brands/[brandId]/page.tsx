@@ -152,7 +152,7 @@ export default async function BrandDetailPage({
                   type="submit"
                   className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-indigo-500"
                 >
-                  Set active brand
+                  {say("Set active brand")}
                 </button>
               </form>
             ) : null}
@@ -161,7 +161,7 @@ export default async function BrandDetailPage({
               href="/dashboard/brands"
               className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
-              All brands
+              {say("All brands")}
             </Link>
           </div>
         }

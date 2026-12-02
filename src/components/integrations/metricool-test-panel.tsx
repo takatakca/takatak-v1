@@ -43,14 +43,14 @@ export function MetricoolTestPanel() {
         className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-60"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />}
-        {loading ? (fr ? "Test en cours…" : "Testing…") : fr ? "Lancer le test de connexion" : "Run test connection"}
+        {loading ? (fr ? "Vérification en cours…" : "Checking…") : fr ? "Vérifier la connexion" : "Check connection"}
       </button>
       <p className="text-[11px] text-slate-400">
         {fr
-          ? "Un test réussi demande de vrais identifiants Metricool et un point d’accès documenté et confirmé."
-          : "A successful test requires real Metricool credentials and a confirmed documented endpoint."}
+          ? "La vérification utilise les identifiants Metricool et le point d’accès configurés."
+          : "This check uses the configured Metricool credentials and endpoint."}
       </p>
-      {failed ? <p className="text-xs text-rose-600">{fr ? "La demande de test n’a pas pu être envoyée. Réessayez." : "Test request could not be sent. Try again."}</p> : null}
+      {failed ? <p className="text-xs text-rose-600">{fr ? "Impossible de lancer la vérification. Réessayez." : "The connection check could not start. Try again."}</p> : null}
       {result ? (
         <div className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
           <div className="flex items-center gap-2">

@@ -99,7 +99,7 @@ export default function AvailabilityPage() {
             {allowAll && <option value="*">{fr ? "Tous les emplacements" : "All locations"}</option>}
             {myLocations.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
           </select>
-          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} aria-label={w("For how long")}>{DURATIONS.map(([l, v]) => <option key={l} value={v}>{l}</option>)}</select>
+          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} aria-label={w("For how long")}>{DURATIONS.map(([l, v]) => <option key={l} value={v}>{w(l)}</option>)}</select>
         </div>
       </div>
       {msg && <div className="fh-banner info">{msg}</div>}
@@ -131,7 +131,7 @@ export default function AvailabilityPage() {
                   <td style={{ width: 30 }}><input type="checkbox" checked={picked.includes(r.ref)} onChange={(e) => setPicked(e.target.checked ? [...picked, r.ref] : picked.filter((x) => x !== r.ref))} aria-label={`Select ${r.name}`} /></td>
                   <td>{r.name}<div className="small">{r.group}</div></td>
                   <td>
-                    {off.length ? <span className="badge badge-red">86’d{location === '*' ? ` at ${off.length}` : ''}</span> : <span className="badge badge-green">{fr ? "Disponible" : "Available"}</span>}
+                    {off.length ? <span className="badge badge-red">{location === '*' ? w(`86 dans ${off.length} · 86’d at ${off.length}`) : w('86’d')}</span> : <span className="badge badge-green">{fr ? "Disponible" : "Available"}</span>}
                     {until && <span className="small">{" "}{w("back at")}{" "}{time(until)}</span>}
                   </td>
                   <td style={{ textAlign: 'right' }}>

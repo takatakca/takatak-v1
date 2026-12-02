@@ -910,7 +910,7 @@ function PlanCard({
       }`}
     >
       <div className="flex items-center gap-2">
-        <h3 className="text-lg font-semibold text-[#1d1d1f]">{title}</h3>
+        <h3 className="text-lg font-semibold text-[#1d1d1f]">{w(title)}</h3>
         {recommended ? (
           <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">
             {fr ? "Recommandé" : "Recommended"}
@@ -942,7 +942,7 @@ function PlanCard({
                 onChange={() => onSelect(option.code)}
                 className="accent-[#2a1728]"
               />
-              {option.label}
+              {w(option.label)}
             </span>
             <span>{formatCad(option.monthly)}</span>
           </label>

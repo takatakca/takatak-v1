@@ -41,9 +41,6 @@ export function JobStatusCard({ job }: { job: JobMonitorSummary }) {
             ))}
           </ul>
         ) : null}
-        <span className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-400 ring-1 ring-inset ring-slate-200">
-          {fr ? "Relancer : pas encore actif (aucun exécuteur de tâches)" : "Retry — coming soon (no worker exists)"}
-        </span>
       </CardBody>
     </Card>
   );

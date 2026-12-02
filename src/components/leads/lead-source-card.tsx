@@ -1,3 +1,4 @@
+import { AccountText } from "@/components/dashboard/account-text";
 import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
@@ -18,7 +19,7 @@ export function LeadSourceCard({ source }: { source: LeadSourceSummary }) {
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
           <Badge tone="muted"><AccountWord text={LEAD_SOURCE_TYPE_LABELS[source.type] ?? source.type} /></Badge>
           <Badge tone="muted"><AccountWord text={LEAD_PROVIDER_LABELS[source.provider] ?? source.provider} /></Badge>
-          <span>{source.leadCount} lead{source.leadCount === 1 ? "" : "s"}</span>
+          <span><AccountText text={`${source.leadCount} prospect${source.leadCount === 1 ? "" : "s"} · ${source.leadCount} lead${source.leadCount === 1 ? "" : "s"}`} /></span>
         </div>
       </CardBody>
     </Card>

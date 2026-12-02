@@ -25,45 +25,21 @@ concurrency:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    env:
-      CRON_SECRET: ${{ secrets.CRON_SECRET }}
-      ORIGIN: https://takatak.ca
-      TRIGGER: ${{ github.event_name }}
-      TICK_SCHEDULE: ${{ github.event.schedule }}
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.x'
       - name: Call the scheduled routes
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          TRIGGER: ${{ github.event_name }}
+          TICK_SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ -z "$CRON_SECRET" ]; then
-            echo "::error::Set the GitHub repository secret CRON_SECRET to match production before running the scheduler."
-            exit 1
-          fi
-          status=0
-          call() {
-            if ! code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 80 -H "Authorization: Bearer $CRON_SECRET" "$ORIGIN$1"); then
-              echo "::error::$1 could not be reached."
-              status=1
-              return
-            fi
-            echo "$1 -> HTTP $code"
-            case "$code" in
-              2[0-9][0-9]) ;;
-              401|403)
-                echo "::error::$1 rejected the scheduler credentials."
-                status=1
-                ;;
-              *)
-                echo "::error::$1 returned HTTP $code."
-                status=1
-                ;;
-            esac
-          }
-          call /api/cron/social-sync-jobs
-          call /api/cron/growth-agents
-          call /api/cron/studio-agent
-          # Identify the hourly tick from its trigger even if the runner starts late.
+          # Use the triggering schedule even if the runner starts late.
+          scope=regular
           if [ "$TRIGGER" = "workflow_dispatch" ] || [ "$TICK_SCHEDULE" = "7 * * * *" ]; then
-            call /api/cron/growth-reviews-sync
-            call /api/cron/monthly-reports
+            scope=hourly
           fi
-          exit $status
+          node scripts/ops/run-production-scheduler.mjs "$scope"

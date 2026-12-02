@@ -35,8 +35,8 @@ export default async function AdminIntegrationEventsPage() {
           title={fr ? "Aucun événement d’intégration pour l’instant" : "No integration events yet"}
           description={
             fr
-              ? "Un événement apparaît seulement quand un vrai webhook ou un test de fournisseur avec identifiants en écrit un. Les données de départ n’en créent aucun."
-              : "Events appear only after a real webhook or credentialed provider test writes one. The seed honestly creates none."
+              ? "Les événements apparaissent après la réception d’un webhook ou la vérification d’une connexion fournisseur."
+              : "Events appear after a webhook arrives or a provider connection is verified."
           }
         />
       )}

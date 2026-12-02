@@ -213,10 +213,10 @@ export function GoogleBusinessConnectPage({
               <Icon className="h-6 w-6" />
             </span>
             <h2 className="mt-6 text-[18px] font-medium text-[#30343a]">
-              {title}
+              {w(title)}
             </h2>
             <p className="mt-2 text-[14px] leading-6 text-[#68717a]">
-              {description}
+              {w(description)}
             </p>
           </article>
         ))}

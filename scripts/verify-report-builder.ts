@@ -2,6 +2,7 @@
 // the workspace's own numbers. Pure checks plus source guards; no database.
 // Run: npm run qa:report-builder
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 import { buildableMonths, isBuildableMonth, monthlyReportPlan, REPORT_BUILDER_SOURCE, type BuilderNumbers } from "../src/lib/reports/monthly-builder";
@@ -75,12 +76,34 @@ assert.ok(isDue(new Date("2026-12-01T12:00:00Z"), new Date("2026-12-01T12:00:00Z
 assert.ok(!isDue(new Date("2026-12-01T12:00:00Z"), new Date("2026-12-01T11:59:00Z")));
 assert.ok(!isDue(null, new Date()));
 const runner = readFileSync("src/lib/reports/build-monthly.ts", "utf8");
-assert.ok(runner.indexOf("updateMany") < runner.indexOf("buildMonthlyReportFor(prisma, { clientId: schedule.clientId"), "a schedule is claimed before it runs (no double build)");
-assert.match(runner, /where: \{ id: schedule\.id, nextRunAt: schedule\.nextRunAt, status: "active_internal" \}/);
+const scheduled = runner.slice(runner.indexOf("export async function runDueMonthlySchedules"));
+assert.match(scheduled, /const where = \{ id: schedule\.id, nextRunAt: dueAt, status: "active_internal" as const \}/);
+assert.match(scheduled, /prisma\.\$transaction\(async \(tx\) => \{[\s\S]*tx\.reportSchedule\.updateMany[\s\S]*writeMonthlyReport\(tx[\s\S]*deliverInDashboard\(tx/);
+assert.match(scheduled, /nextRunAt: nextMonthlyRun\(dueAt\)/, "a delayed schedule catches up one due month at a time");
+assert.match(scheduled, /catch \{[\s\S]*data: \{ updatedAt: now \}/, "failure changes retry order and preserves the due month");
 assert.doesNotMatch(runner, /sendEmail|resend|nodemailer|fetch\(/i, "the automatic report sends no email");
 const cron = readFileSync("src/app/api/cron/monthly-reports/route.ts", "utf8");
 assert.ok(cron.indexOf("cronAuthorized(") < cron.indexOf("runDueMonthlySchedules("), "the cron route checks the secret first");
-assert.match(readFileSync(".github/workflows/production-scheduler.yml", "utf8"), /\/api\/cron\/monthly-reports/);
+assert.match(readFileSync(".github/workflows/production-scheduler.yml", "utf8"), /run-production-scheduler\.mjs/);
+assert.match(readFileSync("scripts/ops/run-production-scheduler.mjs", "utf8"), /\/api\/cron\/monthly-reports/);
+const schedulerProbe = `
+globalThis.fetch = async (url) => Response.json({
+  ok: true,
+  schedulerRecorded: url.endsWith("/monthly-reports") ||
+    (url.endsWith("/growth-reviews-sync") && process.env.REVIEW_RESULT_RECORDED === "1"),
+});`;
+for (const [scope, reviewsRecorded, expectedExit] of [["hourly", "1", 0], ["hourly", "0", 1], ["regular", "0", 0]] as const) {
+  const tick = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(schedulerProbe)}`,
+    "scripts/ops/run-production-scheduler.mjs", scope], {
+    encoding: "utf8", timeout: 5000,
+    env: { NODE_ENV: "development", CRON_SECRET: "local-verification", GITHUB_EVENT_NAME: "schedule", REVIEW_RESULT_RECORDED: reviewsRecorded },
+  });
+  assert.equal(tick.status, expectedExit, `${scope}: ${tick.error?.message ?? tick.stderr}`);
+  if (expectedExit === 1) {
+    assert.match(tick.stderr, /growth-reviews-sync did not record a dashboard entry/);
+    assert.match(tick.stdout, /monthly-reports -> HTTP 200/);
+  }
+}
 const scheduleAction = readFileSync("src/app/dashboard/reports/schedules/actions.ts", "utf8");
 assert.match(scheduleAction, /const clientId = access\.activeClientId/);
 assert.match(scheduleAction, /hasEffectivePermission\(access, "create_content"\)/);

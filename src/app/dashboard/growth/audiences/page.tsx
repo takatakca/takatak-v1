@@ -87,10 +87,10 @@ export default async function AudiencesPage() {
           {GEO.map((g) => (
             <div key={g.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-slate-800">{g.name}</p>
+                <p className="text-xs font-semibold text-slate-800">{say(g.name)}</p>
                 <Badge tone={g.live ? "success" : "muted"}>{g.live ? say("En marche · Live") : say("Prévu · Planned")}</Badge>
               </div>
-              <p className="mt-0.5 text-xs text-slate-500">{g.detail}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{say(g.detail)}</p>
             </div>
           ))}
         </CardBody>
@@ -104,8 +104,8 @@ export default async function AudiencesPage() {
         <CardBody className="grid gap-2 sm:grid-cols-2">
           {RETARGETING.map((r) => (
             <div key={r.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
-              <p className="text-xs font-semibold text-slate-800">{r.name}</p>
-              <p className="mt-0.5 text-xs text-slate-500">{r.detail}</p>
+              <p className="text-xs font-semibold text-slate-800">{say(r.name)}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{say(r.detail)}</p>
               <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">{say("Requis : · Needs :")}{" "}{r.needs}</p>
             </div>
           ))}

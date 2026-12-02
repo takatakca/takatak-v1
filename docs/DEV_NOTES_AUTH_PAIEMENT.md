@@ -1,21 +1,23 @@
 # Notes pour le dev : connexion, paiement, Upmind
 
-Écrit par Claude le 2026-12-01. Toutes les vérifications sont faites contre `main` au commit `20e3a47` (après la fusion de la PR #454), et contre takatak.ca en ligne le même jour.
+Signé : Claude (session cloud festive-newton). Première version le 2026-12-01 contre `main` `20e3a47`. **Revérifié le 2026-12-02 contre `main` `400eb6e`** (après les PR #460, #461, #472, #474 et #477) et contre takatak.ca en ligne le même jour.
+
+takatak.ca ne sert pas d'en-tête `X-Takatak-Release`. La révision servie n'est donc pas prouvée : « en ligne » veut dire ici « page servie et lue en entier », pas « même commit que `main` ».
 
 Ce fichier ne contient que des constats. Aucun code n'a été changé.
 
-Les PR #453, #456, #460 et #461 sont en cours dans une autre session. Ce fichier ne touche pas à leurs fichiers. Quand un constat dépend d'une de ces PR, c'est indiqué.
+Les PR #453 et #456 sont encore ouvertes. Les PR #460 et #461 ont été fusionnées depuis la première version. Ce fichier ne touche à aucune d'elles. Quand un constat dépend d'une de ces PR, c'est indiqué.
 
 ## 1. Les quatre constats de l'inventaire du site
 
 Ces quatre constats viennent de la coordination. Je ne les retrouve pas dans mes propres notes de session. Ils viennent sans doute de l'inventaire d'une autre session. Je les ai quand même revérifiés un par un.
 
-| Constat | État sur `main` 20e3a47 | Preuve |
+| Constat | État sur `main` 400eb6e | Preuve |
 | --- | --- | --- |
-| Vérification par code cassée : le code est gardé en `localStorage` | **Faux aujourd'hui.** Aucun code de vérification n'est gardé dans le navigateur. | Le code courriel est envoyé et vérifié par Supabase : `POST /api/auth/email-code` (`signInWithOtp`), puis `supabase.auth.verifyOtp({ email, token, type: "email" })`. Le navigateur garde seulement, en `sessionStorage`, l'adresse en cours de vérification et un compteur d'essais pour l'affichage : `src/components/auth/otp-form.tsx:57-64` et `email-google-auth-form.tsx:76-78`. Le `localStorage` ne sert qu'à la langue, aux promos déjà vues, au panier de la marketplace et aux demandes de domaine (voir 1.1). |
+| Vérification par code cassée : le code est gardé en `localStorage` | **Faux aujourd'hui.** Aucun code de vérification n'est gardé dans le navigateur. | Le code courriel est envoyé et vérifié par Supabase : `POST /api/auth/email-code` (`signInWithOtp`), puis `supabase.auth.verifyOtp({ email, token, type: "email" })`. Le navigateur garde seulement, en `sessionStorage`, l'adresse en cours de vérification et un compteur d'essais pour l'affichage : `src/components/auth/otp-form.tsx:57-64` et `email-google-auth-form.tsx:76-78`. Le `localStorage` ne sert qu'à la langue, aux promos déjà vues, au panier de la marketplace et aux demandes de domaine (voir 1.1). Le seul « code » gardé côté navigateur est un code de campagne promo public, en `sessionStorage`, revalidé par le serveur (`src/components/website/funnel/Campaign.tsx`). |
 | Pas de vraie authentification | **Réglé.** | Supabase Auth, connexion par code courriel ou par Google : `docs/EMAIL_GOOGLE_ONLY_LOGIN.md`, `src/components/auth/email-google-auth-form.tsx`. En ligne le 2026-12-01, `https://takatak.ca/register` affiche « code envoyé à votre courriel » et « Continuer avec Google ». `/api/health` répond 200. |
-| Aucun lien entre le site et Upmind | **Réglé en grande partie.** Il reste une limite (1.2). | `/checkout` charge le widget Upmind (domaines, `src/components/website/domain/upmind-dac.tsx`) et les forfaits d'hébergement (`upmind-hosting-plans.tsx`). En ligne, la page charge le script `upmind.app`. Un webhook Upmind signé existe : `src/app/api/integrations/upmind/webhook/route.ts` (`verifyUpmindWebhook`). Au retour de connexion, le client Upmind est relié au profil TAKATAK par le même courriel : `src/app/auth/callback/route.ts:19`, `src/lib/web-hosting/upmind-session-customer.ts`. |
-| Étape de paiement manquante | **Encore vrai pour les forfaits de site web** de la marketplace. Réglé pour les autres produits. | `/checkout` envoie une commande sans payer. Le texte affiché est « Aucun paiement maintenant. Le prix final est confirmé sur votre facture. » : `src/components/website/checkout/checkout-client.tsx`. La **PR #456** (autre session, en cours) ajoute Stripe Checkout pour ces forfaits, désactivé par défaut. Les domaines et l'hébergement se paient sur la page de facturation Upmind. Les autres produits ont déjà un paiement Stripe (section 2.2). |
+| Aucun lien entre le site et Upmind | **Réglé en grande partie.** Il reste une limite (1.2). | `/checkout` charge le widget Upmind (domaines, `src/components/website/domain/upmind-dac.tsx`) et les forfaits d'hébergement (`upmind-hosting-plans.tsx`). En ligne, la page charge le script `upmind.app`. Un webhook Upmind signé existe : `src/app/api/integrations/upmind/webhook/route.ts` (`verifyUpmindWebhook`). Au retour de connexion, le client Upmind est relié au profil TAKATAK par le même courriel : `src/app/auth/callback/route.ts`, `src/lib/web-hosting/upmind-session-customer.ts`. Depuis la première version, la PR #472 envoie les imports Upmind dans l'espace de facturation lié (`src/lib/integrations/upmind/billing-workspace.ts`), et la PR #477 synchronise chaque contrat d'hébergement séparément. |
+| Étape de paiement manquante | **Encore vrai pour les forfaits de site web** de la marketplace. Réglé pour les autres produits. | Vérifié dans le code, **pas en direct** : le texte n'apparaît qu'avec un forfait choisi dans le navigateur, et il n'est pas dans le HTML servi. `/checkout` envoie une commande sans payer. Le texte affiché est « Aucun paiement maintenant. Le prix final est confirmé sur votre facture. » : `src/components/website/checkout/checkout-client.tsx`. La **PR #456** (autre session, en cours) ajoute Stripe Checkout pour ces forfaits, désactivé par défaut. Les domaines et l'hébergement se paient sur la page de facturation Upmind. Les autres produits ont déjà un paiement Stripe (section 2.2). |
 
 ### 1.1 Petite remarque sur les demandes de domaine
 
@@ -51,14 +53,14 @@ Mes anciennes notes ne s'appliquent plus. Elles parlaient de réutiliser le code
 - Il n'y a aucun drapeau `phoneVerifiedAt` dans `prisma/schema.prisma`. Les seules preuves sont `phone_confirmed_at` côté Supabase et `MasterIdentity.primaryPhoneVerified`.
 - Les points d'entrée de paiement sur `main` aujourd'hui :
   - `startSocialStripeCheckout` : `src/lib/billing/social/stripe-service.ts:344`
-  - `startPlanCheckout` (Growth) : `src/lib/billing/growth/stripe.ts:30`. La **PR #461** modifie ce fichier.
+  - `startPlanCheckout` (Growth) : `src/lib/billing/growth/stripe.ts:41`. La PR #461, fusionnée, a modifié ce fichier.
   - `startCreditCheckout` (crédits IA) : `src/lib/billing/ai-credits/stripe.ts:29`
   - `startHockeyMembershipCheckout` : `src/lib/billing/hockey/stripe-service.ts:143`
   - `startFacturationsInvoiceCheckout` : `src/lib/billing/client-invoices/facturations-checkout.ts:29`
   - `startMonitoringCheckout` : `src/lib/monitoring/billing.ts:16`. Il est **nouveau** depuis mes premières notes.
   - Le paiement des forfaits de site web arrive avec la **PR #456**. Il faudra aussi le protéger.
   - Les domaines et l'hébergement se paient chez Upmind. TAKATAK ne peut pas y ajouter de contrôle.
-- Piste proposée : ajouter un contrôle commun appelé au début de chacune de ces fonctions. Ajouter le téléphone avec `supabase.auth.updateUser({ phone })`, puis le confirmer avec `verifyOtp({ type: "phone_change" })`. Cela demande que le fournisseur SMS de Supabase (Twilio) soit actif. Le faire **après** la fusion de #456 et #461, pour ne pas toucher leurs fichiers.
+- Piste proposée : ajouter un contrôle commun appelé au début de chacune de ces fonctions. Ajouter le téléphone avec `supabase.auth.updateUser({ phone })`, puis le confirmer avec `verifyOtp({ type: "phone_change" })`. Cela demande que le fournisseur SMS de Supabase (Twilio) soit actif. Le faire **après** la fusion de #456, pour ne pas toucher ses fichiers. La PR #461 est déjà fusionnée.
 
 ### 2.3 Étape 3, passkey après paiement : **pas commencée**
 
@@ -82,4 +84,4 @@ C'est une décision à prendre par le propriétaire (voir section 3).
 ## 3. Ce qui attend le propriétaire
 
 - **Anciens comptes téléphone seulement :** les laisser bloqués pour l'instant, ou rouvrir le SMS pour eux seulement avec `TAKATAK_PHONE_LOGIN` ?
-- **Étapes 2 et 3 :** feu vert pour commencer, une fois les PR #456 et #461 fusionnées ?
+- **Étapes 2 et 3 :** feu vert pour commencer, une fois la PR #456 fusionnée ?

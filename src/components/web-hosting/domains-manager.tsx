@@ -212,14 +212,14 @@ export function DomainsManager({
             return (
               <article key={kpi.label} className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
                 <div className="flex items-start justify-between">
-                  <p className="text-sm text-slate-500">{kpi.label}</p>
+                  <p className="text-sm text-slate-500">{w(kpi.label)}</p>
                   <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${kpi.iconClass}`}>
                     <Icon className="h-4 w-4" />
                   </span>
                 </div>
                 <p className="mt-2 text-2xl font-semibold text-slate-900">{kpi.value}</p>
                 <Sparkline values={[]} color={kpi.color} />
-                {kpi.hint ? <p className="text-[11px] text-slate-400">{kpi.hint}</p> : null}
+                {kpi.hint ? <p className="text-[11px] text-slate-400">{w(kpi.hint)}</p> : null}
               </article>
             );
           })}
@@ -453,7 +453,7 @@ export function DomainsManager({
             <h3 className="text-sm font-semibold text-slate-900">{fr ? "Performance DNS" : "DNS Performance"}</h3>
             <p className="mt-1 text-xs text-slate-400">{fr ? "Temps de propagation moyen" : "Average propagation time"}</p>
             <div className="mt-3">
-              <LineChart values={[]} emptyLabel="DNS monitoring is not connected" />
+              <LineChart values={[]} emptyLabel={w("DNS monitoring is not connected")} />
             </div>
           </article>
 
@@ -465,7 +465,7 @@ export function DomainsManager({
                   <li key={step.id} className="flex gap-2 text-sm">
                     <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-slate-300" />
                     <div>
-                      <p className="text-slate-800">{step.title}</p>
+                      <p className="text-slate-800">{w(step.title)}</p>
                       <p className="text-[11px] text-slate-400">
                         {step.groupName}
                         {step.completedAt || step.startedAt || step.plannedAt
@@ -482,7 +482,7 @@ export function DomainsManager({
           </article>
         </section>
 
-        <p className="text-[11px] text-slate-400">{sourceLabel}</p>
+        <p className="text-[11px] text-slate-400">{w(sourceLabel)}</p>
       </div>
 
       {selected && selectedStatus ? (
@@ -491,7 +491,7 @@ export function DomainsManager({
           subtitle={websiteUrl(selected)}
           badge={
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${selectedStatus.className}`}>
-              {selectedStatus.label}
+              {w(selectedStatus.label)}
             </span>
           }
           onClose={() => setSelectedId(null)}
@@ -515,7 +515,7 @@ export function DomainsManager({
               <p>
                 <span className="text-slate-400">{fr ? "Statut" : "Status"}</span>
                 <br />
-                {selectedStatus.label}
+                {w(selectedStatus.label)}
               </p>
               <p>
                 <span className="text-slate-400">{fr ? "Renouvellement automatique" : "Auto-renew"}</span>
@@ -535,7 +535,7 @@ export function DomainsManager({
               <p>
                 <span className="text-slate-400">{w("DNS / SSL")}</span>
                 <br />
-                {dnsStatusLabel(selected.dnsStatus).label} ·{" "}
+                {w(dnsStatusLabel(selected.dnsStatus).label)} ·{" "}
                 {w(SSL_STATUS_LABELS[selected.sslStatus] ?? selected.sslStatus)}
               </p>
             </div>
