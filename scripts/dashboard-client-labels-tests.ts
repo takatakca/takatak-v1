@@ -94,6 +94,13 @@ for (const path of clientPages) {
 }
 assert.deepEqual(offenders, [], `developer notes on client screens:\n${offenders.join("\n")}`);
 
+const hostedPages = readFileSync(join(ROOT, "src/app/dashboard/web-hosting/pages/page.tsx"), "utf8");
+assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/web-hosting/pages"), "Authorized clients can open Pages");
+assert.match(hostedPages, /requireWorkspacePermission\("view_reports"/);
+assert.match(hostedPages, /clientId: access\.activeClientId, \.\.\.businessBrandIdFilter\(restriction\)/);
+assert.match(hostedPages, /active: true, domainVerifiedAt: \{ not: null \}/);
+assert.match(hostedPages, /readPublishedSitemap\(site\.domain\)/);
+
 // 4. Screens that duplicate a working one lead to it instead of a placeholder.
 for (const [page, target] of [
   ["src/app/dashboard/web-hosting/analytics/page.tsx", "/dashboard/growth/analytics"],
@@ -262,7 +269,7 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     const source = readFileSync(join(ROOT, file), "utf8");
     assert.ok(source.includes(`<AccountText text="${text}`), `${file}: French first, one language shown`);
   }
-  for (const key of ["files", "hosting-email", "web-backups", "web-pages", "web-staging"]) {
+  for (const key of ["files", "hosting-email", "web-backups", "web-staging"]) {
     const def = MODULE_PLACEHOLDERS[key];
     assert.equal(def.title.split(" · ").length, 2, `${key}: title in French and English`);
     assert.equal(def.purpose.split(" · ").length, 2, `${key}: purpose in French and English`);
