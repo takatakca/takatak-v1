@@ -515,6 +515,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:growth-backend
 
+      - name: Production scheduler reservations on ephemeral DB
+        env:
+          NODE_ENV: development
+        run: npm run qa:production-scheduler-db
+
       - name: AI File Organizer policy database constraints on ephemeral DB
         env:
           NODE_ENV: development

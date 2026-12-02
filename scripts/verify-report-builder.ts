@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { nextContainerSchedulerTick } from "./ops/production-scheduler-time.mjs";
 
 import { buildableMonths, isBuildableMonth, monthlyReportPlan, REPORT_BUILDER_SOURCE, type BuilderNumbers } from "../src/lib/reports/monthly-builder";
 import { isDue, monthCoveredBy, nextMonthlyRun } from "../src/lib/reports/monthly-schedule";
@@ -87,23 +88,57 @@ assert.ok(cron.indexOf("cronAuthorized(") < cron.indexOf("runDueMonthlySchedules
 assert.match(readFileSync(".github/workflows/production-scheduler.yml", "utf8"), /run-production-scheduler\.mjs/);
 assert.match(readFileSync("scripts/ops/run-production-scheduler.mjs", "utf8"), /\/api\/cron\/monthly-reports/);
 const schedulerProbe = `
-globalThis.fetch = async (url) => Response.json({
-  ok: true,
-  schedulerRecorded: url.endsWith("/monthly-reports") ||
-    (url.endsWith("/growth-reviews-sync") && process.env.REVIEW_RESULT_RECORDED === "1"),
-});`;
-for (const [scope, reviewsRecorded, expectedExit] of [["hourly", "1", 0], ["hourly", "0", 1], ["regular", "0", 0]] as const) {
+globalThis.fetch = async (url, options) => {
+  if (url.endsWith("/scheduler-claim")) {
+    const mode = process.env.CLAIM_MODE;
+    if (mode === "missing") return new Response(null, { status: 404 });
+    if (mode === "wrong-release") return new Response(null, { status: 409 });
+    if (mode === "unavailable") return new Response(null, { status: 503 });
+    return Response.json({
+      ok: true,
+      runRegular: mode === "granted",
+      runHourly: mode === "hourly-only" || (mode === "granted" && options.headers["x-takatak-scheduler-scope"] === "hourly"),
+    });
+  }
+  return Response.json({
+    ok: true,
+    schedulerRecorded: url.endsWith("/monthly-reports") ||
+      (url.endsWith("/growth-reviews-sync") && process.env.REVIEW_RESULT_RECORDED === "1"),
+  });
+};`;
+for (const [scope, claimMode, native, reviewsRecorded, expectedExit, workerCount] of [
+  ["hourly", "granted", false, "1", 0, 5],
+  ["hourly", "granted", true, "0", 1, 5],
+  ["regular", "granted", false, "0", 0, 3],
+  ["hourly", "hourly-only", false, "1", 0, 2],
+  ["hourly", "occupied", false, "1", 0, 0],
+  ["hourly", "wrong-release", true, "1", 0, 0],
+  ["hourly", "missing", true, "1", 0, 0],
+  ["hourly", "missing", false, "1", 0, 5],
+  ["hourly", "unavailable", false, "1", 1, 0],
+] as const) {
   const tick = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(schedulerProbe)}`,
-    "scripts/ops/run-production-scheduler.mjs", scope], {
+    "scripts/ops/run-production-scheduler.mjs", scope, ...(native ? ["--require-serving-release"] : [])], {
     encoding: "utf8", timeout: 5000,
-    env: { NODE_ENV: "development", CRON_SECRET: "local-verification", GITHUB_EVENT_NAME: "schedule", REVIEW_RESULT_RECORDED: reviewsRecorded },
+    env: {
+      NODE_ENV: "development", CRON_SECRET: "local-verification", CLAIM_MODE: claimMode,
+      GITHUB_EVENT_NAME: native ? "" : "schedule", TAKATAK_SCHEDULER_SOURCE: native ? "host_schedule" : "",
+      REVIEW_RESULT_RECORDED: reviewsRecorded, SOURCE_COMMIT: "a".repeat(40),
+    },
   });
   assert.equal(tick.status, expectedExit, `${scope}: ${tick.error?.message ?? tick.stderr}`);
-  if (expectedExit === 1) {
+  assert.equal(tick.stdout.match(/ -> HTTP 200/g)?.length ?? 0, workerCount, `${scope}, ${claimMode}`);
+  if (reviewsRecorded === "0" && scope === "hourly") {
     assert.match(tick.stderr, /growth-reviews-sync did not record a dashboard entry/);
     assert.match(tick.stdout, /monthly-reports -> HTTP 200/);
   }
 }
+assert.deepEqual(nextContainerSchedulerTick(Date.parse("2026-12-02T23:52:05Z")), {
+  at: Date.parse("2026-12-03T00:07:05Z"), scope: "hourly",
+});
+assert.deepEqual(nextContainerSchedulerTick(Date.parse("2026-12-03T00:07:05Z")), {
+  at: Date.parse("2026-12-03T00:22:05Z"), scope: "regular",
+});
 const scheduleAction = readFileSync("src/app/dashboard/reports/schedules/actions.ts", "utf8");
 assert.match(scheduleAction, /const clientId = access\.activeClientId/);
 assert.match(scheduleAction, /hasEffectivePermission\(access, "create_content"\)/);

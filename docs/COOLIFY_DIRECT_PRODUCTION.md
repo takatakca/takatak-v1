@@ -102,23 +102,31 @@ Dockerfile or this runbook lands in `main`.
 
 ## Production schedule
 
-The GitHub schedule runs the production scheduler command. If an operator
-moves the cadence to the hosting platform, use the same command from the
-deployed application directory with its runtime `CRON_SECRET`:
+The production image starts the web server and the scheduler together. The
+scheduler uses the existing production `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`
+and Coolify `SOURCE_COMMIT`. Only the image serving its revision on
+`https://takatak.ca` can reserve work. The GitHub schedule remains a backup
+trigger and supports older serving revisions during rollout.
+
+The container paces work at these UTC times. If a host scheduler already
+runs the commands, it can use the same deployed script and runtime secret:
 
 | Cron (UTC) | Command |
 | --- | --- |
-| `22,37,52 * * * *` | `node scripts/ops/run-production-scheduler.mjs regular` |
+| `22,37,52 * * * *` | `TAKATAK_SCHEDULER_SOURCE=host_schedule node scripts/ops/run-production-scheduler.mjs regular` |
 | `7 * * * *` | `TAKATAK_SCHEDULER_SOURCE=host_schedule node scripts/ops/run-production-scheduler.mjs hourly` |
 
-The hourly command includes the regular tasks. At cutover, coordinate the
-last GitHub tick and the first hosting tick, with one active scheduler at a
-time. These jobs can process pending production work. Validate the cutover
-with consecutive scheduled runs and their route statuses, then confirm the
-result in the affected workspace. In Admin → Jobs, the hourly reviews and
-reports share a run identifier. The rows show the trigger, timestamp, result
-and web release recorded by the server. Use the hosting source setting only
-in the scheduled command, so manual runs remain distinguishable.
+For scheduled triggers, PostgreSQL grants each quarter-hour batch and each
+hourly batch once per slot. Losing contenders skip reserved work. If a
+process stops after reserving work, its workers recover due work at their
+next scheduled slot. During rollout ensure any separate host task uses the
+current script. Manual runs can process pending production work and should
+be coordinated with the operator calendar.
+
+Validate with consecutive scheduled runs and confirm the results in the
+affected workspaces. In Admin → Jobs, the hourly reviews and reports share a
+run identifier. The rows show the trigger, timestamp, result and web release
+recorded by the server.
 The command logs the route, HTTP status
 and a short outcome without response data. It exits nonzero when a route
 fails, reports work needing attention, or an hourly route cannot confirm its
