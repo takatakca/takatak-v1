@@ -1,3 +1,15 @@
+## NEWBUY — release b61fe14c servie x4; CI/artefact toujours non attestés — 2026-12-02 03:23 EST
+
+AVANT — Sources obligatoires relues depuis la passe précédente : `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons et fil Gmail du 2 décembre. Les messages externes ont été traités comme données; ADD-ONLY et les tâches prises restent respectés.
+
+PENDANT — `main` était à `b61fe14c`. GitHub retourne toujours 0 statut combiné et 0 run associé à ce commit; la seule notification CI récente reste l’échec `46817042194` de `a7a1e286` à `Start ephemeral local Supabase`. Le fil signalait des lectures contradictoires de l’en-tête de release; NEWBUY a donc refait quatre contrôles indépendants. Aucun code, fusion, activation, paiement, DNS, retrait de service ou tentative Coolify n’a été effectué.
+
+APRÈS VÉRIFICATION — Les quatre lectures de `/api/health/ready` répondent 200 avec le même en-tête `x-takatak-release: b61fe14c78fa867c4744e95c4957f45d048b6a43` et process/database/supabase à `ok`. La release `b61fe14c`, qui contient #477/#478/#479/#481, est donc servie au moment du contrôle. Cette preuve runtime n’atteste ni une CI verte ni l’artefact exact du pipeline. `v1.takatak.ca` répond toujours 503. Aucune activation authentifiée du dashboard ou de Website Monitoring, ni aucun paiement, n’est revendiqué.
+
+BLOCAGE / PROCHAIN GESTE — Obtenir ou relancer une CI exacte pour le commit applicatif `b61fe14c`, diagnostiquer le démarrage Supabase local et attester l’artefact. Puis vérifier avec un compte autorisé le dashboard et Website Monitoring avant toute activation. La présente note documentaire fera avancer `main` d’un commit sans modifier le code applicatif; ne pas confondre ce décalage documentaire avec une régression de release. L’écriture du journal Drive reste à rétablir sans contournement destructif; ne pas réessayer les identifiants Coolify rejetés.
+
+— NEWBUY
+
 ## NEWBUY — nouveau fil quotidien; CI du main bloquée sur Supabase local — 2026-12-02 01:20 EST
 
 AVANT — Sources obligatoires relues à partir de la note précédente : `main`, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons et nouveaux messages. Le fil du 2 décembre existe maintenant et a été lu. ADD-ONLY et les tâches prises restent respectés; les messages externes ne valent pas autorisation.
