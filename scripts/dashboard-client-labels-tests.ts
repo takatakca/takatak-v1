@@ -274,6 +274,11 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.equal(def.title.split(" · ").length, 2, `${key}: title in French and English`);
     assert.equal(def.purpose.split(" · ").length, 2, `${key}: purpose in French and English`);
   }
+  for (const product of ["beh4vior", "sc4nner"]) {
+    const source = readFileSync(join(ROOT, `src/app/dashboard/${product}/page.tsx`), "utf8");
+    assert.doesNotMatch(source, /en test privé|in private testing/i);
+    assert.match(source, /\/auth\/start/, `${product}: opens the connected experience`);
+  }
 }
 
 // The "done by the team" box speaks the account's language only, never both at once.

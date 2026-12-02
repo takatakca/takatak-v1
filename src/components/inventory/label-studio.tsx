@@ -830,7 +830,7 @@ export function LabelStudio({
               </section>
               <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
                 <h2 className="flex items-center gap-2 font-bold">
-                  <ScanLine size={18} />{" "}{w("6. Test the printed barcode")}
+                  <ScanLine size={18} />{" "}{w("6. Verify the printed barcode")}
                 </h2>
                 <p className="text-xs leading-5 text-slate-500">
                   {fr ? "Branchez un lecteur USB en mode clavier, cliquez ci-dessous et lisez l’étiquette. Cela vérifie le numéro de produit lu, pas la qualité d’impression ni l’inscription chez le détaillant." : "Plug in a USB keyboard scanner, click below and scan the label. This checks the decoded product number, not print quality or retailer listing."}

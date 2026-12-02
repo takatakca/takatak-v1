@@ -141,19 +141,19 @@ export const ADMIN_FR: Record<string, string> = {
   // AI provider keys (lib/ai-providers/catalog.ts, store.ts, admin/ai-providers/actions.ts)
   "The provider accepted the key.": "Le fournisseur a accepté la clé.",
   "The provider refused the key. Check that it is correct and active.": "Le fournisseur a refusé la clé. Vérifiez qu’elle est exacte et active.",
-  "The provider is rate limiting this key. Try the test again in a minute.":
-    "Le fournisseur limite cette clé pour l’instant. Refaites le test dans une minute.",
+  "The provider is rate limiting this key. Retry verification in a minute.":
+    "Le fournisseur limite cette clé pour l’instant. Relancez la vérification dans une minute.",
   "The provider did not answer correctly. Try again later.": "Le fournisseur n’a pas répondu correctement. Réessayez plus tard.",
   "The provider could not be reached from the server.": "Le serveur n’a pas pu joindre le fournisseur.",
   "Only a signed-in platform owner or admin can change AI provider keys.":
     "Seul un propriétaire ou un administrateur connecté de la plateforme peut changer les clés des fournisseurs IA.",
   "Unknown AI provider.": "Fournisseur IA inconnu.",
-  "Saved. Run the test to confirm the key works.": "Enregistrée. Lancez le test pour confirmer que la clé fonctionne.",
+  "Saved. Verify the key with the provider.": "Enregistrée. Vérifiez la clé auprès du fournisseur.",
   "Saved.": "Enregistrée.",
   "Key removed.": "Clé retirée.",
   "No saved key to remove.": "Aucune clé enregistrée à retirer.",
   "The key could not be saved. Try again.": "La clé n’a pas pu être enregistrée. Réessayez.",
-  "The test could not run. Try again.": "Le test n’a pas pu se faire. Réessayez.",
+  "Verification could not run. Try again.": "La vérification a échoué. Réessayez.",
   "The key could not be removed. Try again.": "La clé n’a pas pu être retirée. Réessayez.",
   "The database is not available.": "La base de données n’est pas disponible.",
   "Key storage is not set up on this server (GROWTH_TOKEN_ENCRYPTION_KEY_V1).":

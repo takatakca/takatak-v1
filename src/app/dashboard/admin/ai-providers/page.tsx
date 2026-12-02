@@ -14,10 +14,10 @@ export const dynamic = "force-dynamic";
 
 const STATE_BADGES: Record<ProviderKeyState, { label: string; labelFr: string; tone: "success" | "warning" | "muted" | "neutral" | "danger" }> = {
   verified: { label: "Key works", labelFr: "La clé fonctionne", tone: "success" },
-  saved_untested: { label: "Saved, not tested", labelFr: "Enregistrée, non testée", tone: "warning" },
-  check_failed: { label: "Test failed", labelFr: "Test échoué", tone: "danger" },
-  no_automatic_check: { label: "Saved, no automatic test", labelFr: "Enregistrée, sans test automatique", tone: "neutral" },
-  env_only: { label: "Server variable, not tested", labelFr: "Variable du serveur, non testée", tone: "neutral" },
+  saved_untested: { label: "Saved, verification pending", labelFr: "Enregistrée, à vérifier", tone: "warning" },
+  check_failed: { label: "Verification failed", labelFr: "Vérification échouée", tone: "danger" },
+  no_automatic_check: { label: "Saved, automatic verification unavailable", labelFr: "Enregistrée, vérification automatique indisponible", tone: "neutral" },
+  env_only: { label: "Server variable, verification pending", labelFr: "Variable du serveur, à vérifier", tone: "neutral" },
   not_configured: { label: "No key", labelFr: "Aucune clé", tone: "muted" },
 };
 
@@ -50,7 +50,7 @@ function ProviderCard({ provider, canWrite, fr }: { provider: ProviderKeyView; c
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-slate-500">
           <dt>{fr ? "Clé enregistrée" : "Saved key"}</dt>
           <dd className="font-mono text-slate-700">{provider.keyHint ? `••••${provider.keyHint}` : fr ? "Aucune" : "None"}</dd>
-          <dt>{fr ? "Dernier test" : "Last test"}</dt>
+          <dt>{fr ? "Dernière vérification" : "Last verification"}</dt>
           <dd className="text-slate-700">
             {provider.lastCheckedAt && provider.lastCheckOutcome
               ? `${dateTime.format(new Date(provider.lastCheckedAt))}${fr ? " :" : ":"} ${adminFr(OUTCOME_MESSAGES[provider.lastCheckOutcome], fr)}`
@@ -126,8 +126,8 @@ export default async function AiProviderKeysPage() {
         <>
           <p className="text-sm text-slate-600">
             {fr
-              ? `${verified} des ${providers.length} fournisseurs ont une clé qui a réussi son test. Une clé est marquée « fonctionne » seulement après un vrai test avec le fournisseur.`
-              : `${verified} of ${providers.length} providers have a key that passed its test. A key is only marked as working after a real test with the provider.`}
+              ? `${verified} des ${providers.length} fournisseurs ont une clé vérifiée. La vérification confirme que le fournisseur accepte la clé.`
+              : `${verified} of ${providers.length} providers have a verified key. Verification confirms that the provider accepts the key.`}
           </p>
           {CATEGORY_ORDER.map((category) => {
             const group = providers.filter((p) => p.category === category);
