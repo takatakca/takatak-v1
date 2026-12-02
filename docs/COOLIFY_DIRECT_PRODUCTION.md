@@ -109,13 +109,17 @@ deployed application directory with its runtime `CRON_SECRET`:
 | Cron (UTC) | Command |
 | --- | --- |
 | `22,37,52 * * * *` | `node scripts/ops/run-production-scheduler.mjs regular` |
-| `7 * * * *` | `node scripts/ops/run-production-scheduler.mjs hourly` |
+| `7 * * * *` | `TAKATAK_SCHEDULER_SOURCE=host_schedule node scripts/ops/run-production-scheduler.mjs hourly` |
 
 The hourly command includes the regular tasks. At cutover, coordinate the
 last GitHub tick and the first hosting tick, with one active scheduler at a
 time. These jobs can process pending production work. Validate the cutover
 with consecutive scheduled runs and their route statuses, then confirm the
-result in the affected workspace. The command logs the route, HTTP status
+result in the affected workspace. In Admin → Jobs, the hourly reviews and
+reports share a run identifier. The rows show the trigger, timestamp, result
+and web release recorded by the server. Use the hosting source setting only
+in the scheduled command, so manual runs remain distinguishable.
+The command logs the route, HTTP status
 and a short outcome without response data. It exits nonzero when a route
 fails or reports work needing attention, even if the HTTP status is 200.
 

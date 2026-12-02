@@ -1,3 +1,4 @@
+- 2026-12-01 | Codex | codex/hourly-scheduler-visibility | PR | Display authenticated hourly cron outcomes with the production revision and trigger in Admin Jobs | Verify CI, the serving revision and a natural hourly run
 - 2026-12-01 | Codex | codex/monthly-report-retry | PR | Commit monthly report, notification and schedule dates together so failed months retry | Verify CI and inspect natural hourly delivery after rollout
 - 2026-12-01 | Codex | codex/production-dashboard-data-status | PR | Require persistent Food Hub storage in production and show Studio Organizer access without rollout wording | Verify CI and the configured production workspace
 - 2026-12-01 | Codex | codex/dashboard-action-labels | PR | Name the real PageSpeed analysis and review-link actions in French and English | Verify CI and review the labels on takatak.ca after rollout
