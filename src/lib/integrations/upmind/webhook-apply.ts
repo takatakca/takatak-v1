@@ -2,7 +2,7 @@ import "server-only";
 import type { DomainStatus, Prisma } from "@prisma/client";
 
 import { getPrisma } from "@/lib/db/prisma";
-import { ensurePersonalClientWorkspace } from "@/lib/auth/profile-sync";
+import { resolveUpmindBillingWorkspace } from "./billing-workspace";
 import { extractHostingPlan, upsertHostingFromUpmindRecord } from "./upmind-hosting-sync";
 import {
   domainStatusForHook,
@@ -26,44 +26,6 @@ function eventTypeKey(envelope: UpmindWebhookEnvelope): string {
     return `upmind_webhook:${envelope.webhookEventId}`;
   }
   return `upmind_webhook:${envelope.hookCode}:${envelope.objectId ?? "none"}`;
-}
-
-async function findTakataClientId(
-  prisma: NonNullable<ReturnType<typeof getPrisma>>,
-  upmindClientId: string,
-): Promise<string | null> {
-  const profile = await prisma.profile.findUnique({
-    where: { upmindClientId },
-    select: {
-      id: true,
-      email: true,
-      displayName: true,
-    },
-  });
-  if (!profile) {
-    return null;
-  }
-
-  await ensurePersonalClientWorkspace(
-    profile.id,
-    profile.email,
-    profile.displayName || profile.email || "TAKATAK user",
-  );
-
-  const membership = await prisma.clientMembership.findFirst({
-    where: { profileId: profile.id, status: "active" },
-    orderBy: { createdAt: "asc" },
-    select: { clientId: true },
-  });
-  if (membership) {
-    return membership.clientId;
-  }
-
-  const personal = await prisma.client.findUnique({
-    where: { id: profile.id },
-    select: { id: true },
-  });
-  return personal?.id ?? profile.id;
 }
 
 export async function applyUpmindWebhookEvent(
@@ -164,8 +126,8 @@ export async function applyUpmindWebhookEvent(
     };
   }
 
-  const clientId = await findTakataClientId(prisma, upmindClientId);
-  if (!clientId) {
+  const workspace = await resolveUpmindBillingWorkspace(prisma, upmindClientId);
+  if (!workspace) {
     await prisma.integrationEvent.create({
       data: {
         provider: "upmind",
@@ -189,6 +151,7 @@ export async function applyUpmindWebhookEvent(
     };
   }
 
+  const { clientId } = workspace;
   let hostingApplied = false;
   if (hostingPlan) {
     hostingApplied = await upsertHostingFromUpmindRecord({

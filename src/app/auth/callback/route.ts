@@ -16,6 +16,7 @@ import { bindActiveClientCookie } from "@/lib/security/authenticated-identity";
 import { clearWorkspaceCookiesOnResponse } from "@/lib/auth/workspace-session-cookies";
 import { sanitizeNextPath } from "@/lib/security/safe-redirect";
 import { acceptWorkspaceInvitation } from "@/lib/team/accept-invitation";
+import { isValidInvitationToken } from "@/lib/team/invitation-token";
 import { scheduleUpmindCustomerLink } from "@/lib/web-hosting/upmind-session-customer";
 
 export const runtime = "nodejs";
@@ -100,6 +101,14 @@ export async function GET(request: NextRequest) {
     requestUrl.searchParams.get("next"),
   );
 
+  const isInvitationFlow = otpType === "invite" || (otpType === "magiclink" && invitationToken !== null);
+  if (isInvitationFlow && !invitationToken) {
+    return redirectWithoutCache(`${applicationOrigin}/login?error=invitation_token_missing`);
+  }
+  if (isInvitationFlow && invitationToken && !isValidInvitationToken(invitationToken)) {
+    return redirectWithoutCache(`${applicationOrigin}/login?error=invalid_invitation_link`);
+  }
+
   const supabase = await createSupabaseServerClient();
 
   if (!supabase) {
@@ -140,19 +149,6 @@ export async function GET(request: NextRequest) {
     if (!verifiedUser) {
       return redirectWithoutCache(
         `${applicationOrigin}/login?error=auth_callback_failed`,
-      );
-    }
-
-    const isInvitationFlow =
-    Boolean(invitationToken) &&
-    (otpType === "invite" ||
-    otpType === "magiclink");
-
-    if (isInvitationFlow && !invitationToken) {
-      await supabase.auth.signOut();
-
-      return redirectWithoutCache(
-        `${applicationOrigin}/login?error=invitation_token_missing`,
       );
     }
 

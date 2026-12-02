@@ -14,14 +14,15 @@ const GRADE: Record<Grade, { dot: string; label: string; fr: string }> = {
   poor: { dot: "bg-rose-500", label: "Poor", fr: "Faible" },
 };
 
-// Google's real-user categories and this test's messages, in French.
+// Google's real-user categories and PageSpeed messages, in French.
 const FIELD_FR: Record<string, string> = { FAST: "rapide", AVERAGE: "moyenne", SLOW: "lente", NONE: "aucune donnée" };
 const ERROR_FR: Array<[RegExp, string]> = [
-  [/^Performance tests need a Google PageSpeed API key/, "Le test de vitesse Google n’est pas encore activé pour ce compte ; l’équipe TAKATAK l’active sur demande."],
-  [/^Google's PageSpeed quota is used up for now\. Try again later\.$/, "Le quota de tests PageSpeed de Google est épuisé pour le moment. Réessayez plus tard."],
-  [/^Google could not test this page \(HTTP (\d+)\)\.$/, "Google n’a pas pu tester cette page (HTTP $1)."],
+  [/^PageSpeed analysis is unavailable for this account\. Contact TAKATAK to enable it\.$/, "L’analyse PageSpeed est indisponible pour ce compte. Communiquez avec TAKATAK pour l’activer."],
+  [/^Google's PageSpeed quota is used up for now\. Try again later\.$/, "Le quota d’analyses PageSpeed de Google est épuisé pour le moment. Réessayez plus tard."],
+  [/^Google could not analyze this page \(HTTP (\d+)\)\.$/, "Google n’a pas pu analyser cette page (HTTP $1)."],
   [/^Google returned an unexpected response\.$/, "Google a renvoyé une réponse inattendue."],
-  [/^The performance test timed out\. Try again\.$/, "Le test de vitesse a pris trop de temps. Réessayez."],
+  [/^The analysis timed out\. Try again\.$/, "L’analyse a pris trop de temps. Réessayez."],
+  [/^Sign in to analyze page performance\.$/, "Connectez-vous pour analyser la performance de la page."],
   [/^Invalid address\.$/, "Adresse invalide."],
 ];
 function frenchError(text: string): string {
@@ -53,14 +54,14 @@ export function PageSpeedForm({ configured }: { configured: boolean }) {
           <option value="desktop">{fr ? "Ordinateur" : "Desktop"}</option>
         </select>
         <button type="submit" disabled={!configured || pending} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
-          {pending ? (fr ? "Test en cours… (jusqu’à une minute)" : "Testing… (up to a minute)") : fr ? "Tester la vitesse" : "Test speed"}
+          {pending ? (fr ? "Analyse en cours…" : "Analyzing…") : fr ? "Analyser la vitesse" : "Analyze speed"}
         </button>
       </form>
       {!configured ? (
         <p className="text-xs text-slate-500">
           {fr
-            ? "Le test de vitesse Google n’est pas encore activé pour ce compte ; l’équipe TAKATAK l’active sur demande."
-            : "Google speed tests are not turned on for this account yet; the TAKATAK team turns them on on request."}
+            ? "L’analyse PageSpeed est indisponible pour ce compte. Communiquez avec TAKATAK pour l’activer."
+            : "PageSpeed analysis is unavailable for this account. Contact TAKATAK to enable it."}
         </p>
       ) : null}
       {state.ok === false ? (
@@ -81,7 +82,7 @@ export function PageSpeedForm({ configured }: { configured: boolean }) {
             </div>
             <div className="text-xs text-slate-600">
               <p className="font-medium text-slate-900">{report.url}</p>
-              <p>{fr ? "Score de performance Lighthouse (test en laboratoire de Google)." : "Lighthouse performance score (lab test by Google)."}</p>
+              <p>{fr ? "Score de performance Lighthouse mesuré en laboratoire par Google." : "Lighthouse performance score measured in Google's lab."}</p>
               {report.fieldCategory ? <p>{fr ? `Expérience des vrais utilisateurs (Chrome UX Report) : ${FIELD_FR[report.fieldCategory] ?? report.fieldCategory.toLowerCase()}` : `Real-user experience (Chrome UX Report): ${report.fieldCategory.toLowerCase()}`}</p> : <p>{fr ? "Pas encore assez de données d’utilisateurs réels de Chrome." : "Not enough real-user data from Chrome yet."}</p>}
             </div>
           </div>

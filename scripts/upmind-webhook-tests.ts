@@ -1,10 +1,13 @@
 import { createHmac } from "node:crypto";
+import type { PrismaClient } from "@prisma/client";
+import { resolveUpmindBillingWorkspace } from "../src/lib/integrations/upmind/billing-workspace";
 
 import { verifyUpmindWebhook } from "../src/lib/integrations/upmind/webhook";
 import {
   domainStatusForHook,
   extractDomainName,
   extractUpmindClientId,
+  hostingStatusForUpmindRecord,
   isLikelyDomainName,
   parseUpmindWebhookPayload,
   webhookAppliesToDomain,
@@ -44,7 +47,7 @@ const contractBody = JSON.stringify({
   },
 });
 
-function main() {
+async function main() {
   console.log("[upmind-webhook] signature + payload tests");
 
   const verified = verifyUpmindWebhook(
@@ -103,6 +106,14 @@ function main() {
   assert("rejects emails as domains", !isLikelyDomainName("owner@example.com"));
   assert("rejects .local hostnames", !isLikelyDomainName("brand.upmind.local"));
 
+  assert("an unpaid order does not activate hosting", hostingStatusForUpmindRecord({ status: "unpaid" }) === null);
+  assert("a paid order alone does not activate hosting", hostingStatusForUpmindRecord({ status: "paid" }) === null);
+  assert("an inactive contract is pending", hostingStatusForUpmindRecord({ state: "inactive" }) === "pending_setup");
+  assert("explicit provisioning success activates hosting", hostingStatusForUpmindRecord({ status: "paid", provision_status: "success" }) === "active_internal");
+  assert("an activated contract event marks hosting active", hostingStatusForUpmindRecord({}, "contract_product_activated_hook") === "active_internal");
+  assert("billing events do not set hosting state", hostingStatusForUpmindRecord({ status: "cancelled" }, "invoice_cancelled_hook") === null);
+  assert("a cancelled contract event overrides old provider state", hostingStatusForUpmindRecord({ state: "active" }, "contract_product_cancelled_hook") === "cancelled");
+
   const named = parseUpmindWebhookPayload(
     JSON.stringify({
       hook_category: "invoice",
@@ -115,6 +126,34 @@ function main() {
     named ? extractDomainName(named) === "studio.takatak.ca" : false,
   );
 
+  const accountId = "upmind-client-9";
+  const profileId = "profile-owner";
+  const activeOwner = { clientId: "own-workspace", role: "owner", status: "active", client: { status: "active" } };
+  const activeViewer = { ...activeOwner, clientId: "first-membership", role: "viewer" };
+  const personal = { ...activeOwner, clientId: profileId };
+  const cases = [
+    { name: "the first collaborative membership does not capture the purchase", memberships: [activeViewer, activeOwner], expected: activeOwner.clientId },
+    { name: "personal workspace wins over another owned workspace", memberships: [activeOwner, personal], expected: profileId },
+    { name: "multiple owners without a personal workspace are ambiguous", memberships: [activeOwner, { ...activeOwner, clientId: "other-owner" }], expected: null },
+    { name: "a paused personal workspace keeps the purchase from moving", memberships: [activeOwner, { ...personal, client: { status: "paused" } }], expected: null },
+    { name: "viewer-only membership does not qualify for billing imports", memberships: [activeViewer], expected: null },
+    { name: "suspended owner membership does not qualify", memberships: [{ ...activeOwner, status: "suspended" }], expected: null },
+    { name: "disabled profile does not qualify", memberships: [activeOwner], profileStatus: "disabled", expected: null },
+  ];
+  for (const scenario of cases) {
+    let lookedUpId: string | undefined;
+    const prisma = {
+      profile: {
+        findUnique: async ({ where }: { where: { upmindClientId: string } }) => {
+          lookedUpId = where.upmindClientId;
+          return { id: profileId, status: scenario.profileStatus ?? "active", memberships: scenario.memberships };
+        },
+      },
+    } as unknown as PrismaClient;
+    const workspace = await resolveUpmindBillingWorkspace(prisma, accountId);
+    assert(scenario.name, lookedUpId === accountId && (workspace?.clientId ?? null) === scenario.expected);
+  }
+
   if (failed) {
     console.error(`[upmind-webhook] ${failed} failed`);
     process.exit(1);
@@ -122,4 +161,7 @@ function main() {
   console.log("[upmind-webhook] all checks passed");
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
