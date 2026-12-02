@@ -1,3 +1,5 @@
+import type { HostingStatus } from "@prisma/client";
+
 export type UpmindWebhookEnvelope = {
   webhookEventId: string | null;
   hookCategory: string;
@@ -6,6 +8,51 @@ export type UpmindWebhookEnvelope = {
   objectId: string | null;
   object: Record<string, unknown>;
 };
+
+const HOSTING_HOOK_STATUS: ReadonlyMap<string, HostingStatus> = new Map([
+  ["contract_product_created", "pending_setup"],
+  ["contract_product_awaiting_activation", "pending_setup"],
+  ["contract_product_activated", "active_internal"],
+  ["contract_product_setup_failed", "failed"],
+  ["contract_product_cancelled", "cancelled"],
+  ["contract_product_canceled", "cancelled"],
+  ["provision_result_success", "active_internal"],
+  ["provision_result_error", "failed"],
+]);
+
+const HOSTING_RECORD_STATUS: ReadonlyMap<string, HostingStatus> = new Map([
+  ["active", "active_internal"],
+  ["activated", "active_internal"],
+  ["provisioned", "active_internal"],
+  ["inactive", "pending_setup"],
+  ["awaiting_activation", "pending_setup"],
+  ["suspended", "paused"],
+  ["paused", "paused"],
+  ["cancelled", "cancelled"],
+  ["canceled", "cancelled"],
+  ["refunded", "cancelled"],
+  ["failed", "failed"],
+  ["setup_failed", "failed"],
+  ["error", "failed"],
+]);
+
+function statusKey(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase().replace(/[-\s]+/g, "_") : "";
+}
+
+export function hostingStatusForUpmindRecord(record: Record<string, unknown>, hookCode?: string): HostingStatus | null {
+  const hook = statusKey(hookCode).replace(/_hook$/, "");
+  const hookStatus = HOSTING_HOOK_STATUS.get(hook);
+  if (hookStatus) return hookStatus;
+  if (hook.startsWith("invoice_")) return null;
+
+  const provisioning = statusKey(record.provision_status);
+  if (provisioning === "success" || provisioning === "complete" || provisioning === "completed") return "active_internal";
+  return HOSTING_RECORD_STATUS.get(provisioning) ??
+    HOSTING_RECORD_STATUS.get(statusKey(record.state)) ??
+    HOSTING_RECORD_STATUS.get(statusKey(record.status)) ??
+    null;
+}
 
 const DOMAIN_KEY_HINTS = [
   "domain",
