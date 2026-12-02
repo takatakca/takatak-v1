@@ -217,7 +217,7 @@ export function NotifyPanel({ settings, update, onClose }: { settings: NotifySet
       <div className="fh-col-form">
         <label className="fh-row"><input type="checkbox" checked={settings.sound} onChange={(e) => update({ sound: e.target.checked })} />{" "}{w("Sound for new orders")}</label>
         <label className="fh-row small">{w("Tone")}{" "}<select value={settings.tone} onChange={(e) => update({ tone: e.target.value as NotifySettings['tone'] })}><option value="chime">{fr ? "Carillon" : "Chime"}</option><option value="bell">{fr ? "Cloche" : "Bell"}</option><option value="beep">{fr ? "Bip" : "Beep"}</option></select>
-          <button className="btn-sm btn-light" onClick={() => playTone(settings.tone)}>{fr ? "Tester" : "Test"}</button></label>
+          <button className="btn-sm btn-light" onClick={() => playTone(settings.tone)}>{fr ? "Écouter la sonnerie" : "Play tone"}</button></label>
         <label className="fh-row"><input type="checkbox" checked={settings.repeat} onChange={(e) => update({ repeat: e.target.checked })} />{" "}{w("Repeat every 20 s until every new order is handled")}</label>
         <label className="fh-row"><input type="checkbox" checked={settings.cancellations} onChange={(e) => update({ cancellations: e.target.checked })} />{" "}{w("Alert when a platform cancels an order")}</label>
         <label className="fh-row"><input type="checkbox" checked={settings.critical} onChange={(e) => update({ critical: e.target.checked })} />{" "}{w("Alert on critical problems (Clover down, store deactivated)")}</label>

@@ -1498,7 +1498,7 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "Custom roll — up to 104 mm print width": "Rouleau sur mesure — jusqu’à 104 mm de largeur d’impression",
   "Download PDF": "Télécharger le PDF",
   "Open print PDF": "Ouvrir le PDF à imprimer",
-  "6. Test the printed barcode": "6. Tester le code-barres imprimé",
+  "6. Verify the printed barcode": "6. Vérifier le code-barres imprimé",
   "Scan printed label": "Lire l’étiquette imprimée",
   "Click here, then scan…": "Cliquez ici, puis lisez le code…",
   "trial credits for your workspace, once.": "crédits d’essai pour votre espace, une seule fois.",

@@ -369,7 +369,7 @@ export function HostingEnvironmentsView({
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li className="flex justify-between"><span>{w("Incidents")}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
             <li className="flex justify-between"><span>{fr ? "Sauvegardes" : "Backups"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
-            <li className="flex justify-between"><span>{fr ? "Tests de restauration" : "Restore tests"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
+            <li className="flex justify-between"><span>{fr ? "Vérification de la restauration" : "Recovery verification"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
             <li className="flex justify-between"><span>{fr ? "Déploiements" : "Deployments"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
           </ul>
           <div className="mt-4 flex gap-2">
@@ -377,7 +377,7 @@ export function HostingEnvironmentsView({
               {w("Opérations · Open operations")}
             </Link>
             <Link href="/dashboard/web-hosting/backups" className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-blue-300">
-              {w("Sauvegardes · Restore tests")}
+              {fr ? "Sauvegardes" : "Backups"}
             </Link>
           </div>
         </article>
