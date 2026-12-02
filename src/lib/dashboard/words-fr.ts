@@ -2328,6 +2328,20 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "Review sources & delivery channels": "Sources d’avis et canaux d’envoi",
   // Last French pass (batch D): chart labels for screen readers
   "trend chart": "courbe de tendance",
+  // Accented English sentences (Montréal, Québec) and ALKAO setup note
+  "Orders by day of week and hour (Montréal time)": "Commandes par jour de la semaine et par heure (heure de Montréal)",
+  "Opening hours per location, brand exceptions and holidays — published to every platform with the menu. Times are Montréal time.": "Heures d’ouverture par emplacement, exceptions par marque et jours fériés — publiées sur chaque plateforme avec le menu. Heures de Montréal.",
+  "Scheduled reports go out every day after 8:00 (Montréal time).": "Les rapports planifiés partent chaque jour après 8 h (heure de Montréal).",
+  "“Français / English” shows both, e.g. “Poulet grillé / Grilled chicken”. Items without a French name keep their English name.": "« Français / English » affiche les deux, p. ex. « Poulet grillé / Grilled chicken ». Les articles sans nom français gardent leur nom anglais.",
+  "Prices checked October 20, 2026, in CAD before tax, shipping, labels and replacement ink/toner. Recheck price, stock, Québec delivery and return terms before buying. These are researched candidates, not hardware tested with this app.": "Prix vérifiés le 20 octobre 2026, en dollars canadiens avant taxes, livraison, étiquettes et encre ou toner de rechange. Revérifiez le prix, le stock, la livraison au Québec et les conditions de retour avant d’acheter. Ce sont des candidats recherchés, pas du matériel testé avec cette app.",
+  "Select the USB variant; the default Bluetooth version costs more. Marketplace shipment from China; verify keyboard mode, barcode support, returns and Québec delivery.": "Choisissez la version USB ; la version Bluetooth par défaut coûte plus cher. Expédition depuis la Chine par une place de marché ; vérifiez le mode clavier, la lecture des codes-barres, les retours et la livraison au Québec.",
+  "The TAKATAK team connects ALKAO to your workspace. Write to support if you are waiting for it.": "L’équipe TAKATAK branche ALKAO à votre espace. Écrivez au soutien si vous l’attendez.",
+  // Server page buttons
+  "Set active brand": "Choisir comme marque active",
+  "Add workspace": "Ajouter un espace",
+  "All locations": "Tous les emplacements",
+  "Open brand": "Ouvrir la marque",
+  Sections: "Sections",
 };
 
 /**

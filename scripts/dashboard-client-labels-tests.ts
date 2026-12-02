@@ -378,14 +378,24 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.doesNotMatch(rentauto, /\{(money|when|dateRange|sentenceStatus)\([^{}]*[^g]\)\}/, "Rentauto: every date, amount and status gets the account's language");
 }
 
-// Every client screen using w(): every fixed text given to w() is a pair or has its French.
+// Every client screen: every fixed text given to w() or say() is a pair or has its French.
 {
   const FRENCH = /[àâçéèêëîïôûùüÿœæ«»]|\b(le|la|les|des|du|une|et|pour|avec|vos|votre|aucun|aucune|pas|est|sont|dans|sur|aux|ici|cette|ces)\b/i;
+  // An English sentence with an accented name ("Montréal time") still needs its French.
+  const READS_ENGLISH = (text: string) =>
+    (text.match(/\b(the|and|your|with|by|of|to|for|from|before|after|is|are|not|this|each|every|per|in|on)\b/gi) ?? []).length >= 2 &&
+    !/\b(le|la|les|des|du|une|et|pour|avec|vos|votre|est|sont|dans|sur|aux)\b/i.test(text);
+  // Names that read the same in both languages (brands, products, models).
+  const PROPER_NAMES = new Set([
+    "GROUPE TAKATAK / LEARNING HUB", "TAKATAK Academy", "TAKATAK ADS", "AI Studio", "GROUPE TAKATAK / FAMILY",
+    "TAKATAK Community Content Engine", "TAK-TAK", "Aofa USB plug-and-play scanner variant", "U20 USB/2.4 GHz 2D scanner",
+    "Canon PIXMA TR4720", "Brother HL-L2405W", "MUNBYN RW403B", "Rentauto", "Stripe Connect", "GROUPE TAKATAK / ATELIER", "← TAKATAKSTUDIO", "ALKAO — Billetterie",
+  ]);
   const missing: string[] = [];
   for (const path of [...files(join(ROOT, "src/components")), ...files(join(ROOT, "src/app/dashboard"))]) {
-    for (const match of readFileSync(path, "utf8").matchAll(/\bw\(("(?:[^"\\]|\\.)*")\)/g)) {
+    for (const match of readFileSync(path, "utf8").matchAll(/\b(?:w|say)\(("(?:[^"\\]|\\.)*")\)/g)) {
       const text = JSON.parse(match[1]) as string;
-      if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || FRENCH.test(text)) continue;
+      if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || NAV_FR[text] || PROPER_NAMES.has(text) || (FRENCH.test(text) && !READS_ENGLISH(text))) continue;
       missing.push(`${relative(ROOT, path)}: ${text}`);
     }
   }

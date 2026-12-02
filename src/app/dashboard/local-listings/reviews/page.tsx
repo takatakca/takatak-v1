@@ -24,13 +24,13 @@ export default async function ReviewsPage() {
         href="/dashboard/growth/reviews"
         className="inline-flex min-h-11 items-center rounded-xl bg-[#1565D8] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        {say("Ouvrir le dashboard Review : boîte de réception et réponses IA →")}
+        {say("Ouvrir le dashboard Review : boîte de réception et réponses IA → · Open the Review dashboard: inbox and AI replies →")}
       </Link>
       <LocalSourceBanner source={data.source} label={data.sourceLabel} />
       <Card>
         <CardHeader
-          title={say("Répondre à un avis QMAPS")}
-          subtitle={say("La réponse n'est publiée que si QMAPS l'accepte. Sinon elle reste un brouillon dans cet espace.")}
+          title={say("Répondre à un avis QMAPS · Reply to a QMAPS review")}
+          subtitle={say("La réponse n'est publiée que si QMAPS l'accepte. Sinon elle reste un brouillon dans cet espace. · The reply is published only if QMAPS accepts it. Otherwise it stays a draft in this workspace.")}
         />
         <CardBody>
           <QmapsReplyForm />

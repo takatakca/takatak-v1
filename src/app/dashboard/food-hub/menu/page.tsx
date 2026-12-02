@@ -194,7 +194,7 @@ export default function MenuPage() {
                       <td className="fh-row">{editable && <><button className="btn-sm btn-light" disabled={idx === 0} onClick={() => moveCategory(c.ref, -1)} aria-label={w("Move up")}>↑</button><button className="btn-sm btn-light" disabled={idx === cats.length - 1} onClick={() => moveCategory(c.ref, 1)} aria-label={w("Move down")}>↓</button></>}</td>
                       <td>
                         <input value={c.name} disabled={!editable} onChange={(e) => update((m) => ({ ...m, categories: m.categories.map((x) => (x.ref === c.ref ? { ...x, name: e.target.value } : x)) }))} aria-label={w("Category name (English)")} />
-                        <input value={c.nameFr ?? ''} placeholder={w("Nom en français")} disabled={!editable} onChange={(e) => update((m) => ({ ...m, categories: m.categories.map((x) => (x.ref === c.ref ? { ...x, nameFr: e.target.value || undefined } : x)) }))} aria-label={w("Category name (French)")} style={{ marginLeft: 6 }} />
+                        <input value={c.nameFr ?? ''} placeholder={w("Nom en français · French name")} disabled={!editable} onChange={(e) => update((m) => ({ ...m, categories: m.categories.map((x) => (x.ref === c.ref ? { ...x, nameFr: e.target.value || undefined } : x)) }))} aria-label={w("Category name (French)")} style={{ marginLeft: 6 }} />
                       </td>
                       <td>{n}</td>
                       <td>{c.hours && Object.values(c.hours).some((d) => d.length) ? <span className="badge badge-blue">{fr ? "Horaire sur mesure" : "Custom schedule"}</span> : <span className="small">{fr ? "Comme les heures du magasin" : "Same as store hours"}</span>} {editable && <button className="btn-sm btn-light" onClick={() => setEditHours(c.ref)}>{fr ? "Modifier" : "Edit"}</button>}</td>
@@ -367,9 +367,9 @@ function ItemDialog({ item, groups, editable, onChange, onClose }: { item: Item;
       <div className="grid grid-2">
         <div className="fh-col-form">
           <label>{fr ? "Nom (anglais)" : "Name (English)"}<input style={{ width: '100%' }} value={item.name} disabled={!editable} onChange={(e) => onChange({ name: e.target.value })} /></label>
-          <label>{w("Nom (français)")}<input style={{ width: '100%' }} value={item.nameFr ?? ''} disabled={!editable} onChange={(e) => onChange({ nameFr: e.target.value || undefined })} placeholder={w("Ex. Poulet grillé")} /></label>
+          <label>{w("Nom (français) · Name (French)")}<input style={{ width: '100%' }} value={item.nameFr ?? ''} disabled={!editable} onChange={(e) => onChange({ nameFr: e.target.value || undefined })} placeholder={w("Ex. Poulet grillé · E.g. Poulet grillé")} /></label>
           <label>{fr ? "Description (anglais)" : "Description (English)"}<textarea rows={3} style={{ width: '100%' }} value={item.description ?? ''} disabled={!editable} onChange={(e) => onChange({ description: e.target.value })} /></label>
-          <label>{w("Description (français)")}<textarea rows={3} style={{ width: '100%' }} value={item.descriptionFr ?? ''} disabled={!editable} onChange={(e) => onChange({ descriptionFr: e.target.value || undefined })} /></label>
+          <label>{w("Description (français) · Description (French)")}<textarea rows={3} style={{ width: '100%' }} value={item.descriptionFr ?? ''} disabled={!editable} onChange={(e) => onChange({ descriptionFr: e.target.value || undefined })} /></label>
           <label>{w("Photo URL (https, at least 1200×800 recommended)")}<input style={{ width: '100%' }} value={item.imageUrl ?? ''} disabled={!editable} onChange={(e) => onChange({ imageUrl: e.target.value.trim() || undefined })} placeholder="https://…" /></label>
           {item.imageUrl && <img src={item.imageUrl} alt={item.name} style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 10, objectFit: 'cover' }} />}
           <div className="small">{w("Clover item:")}{" "}<span className="fh-mono">{item.posItemRef || 'not linked — reaches Clover as a custom line'}</span></div>

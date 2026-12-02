@@ -34,18 +34,18 @@ function ConnectionRow({
             {connection.city ? ` · ${connection.city}` : ""}
           </h3>
           <p className="mt-1 text-xs text-slate-500">
-            {w("Dernière lecture API :")}{" "}
+            {w("Dernière lecture API : · Last API read:")}{" "}
             {connection.lastPulledAt
               ? new Date(connection.lastPulledAt).toLocaleString("fr-CA", {
                   timeZone: "America/Toronto",
                 })
-              : w("aucune lecture confirmée")}
+              : w("aucune lecture confirmée · no confirmed read")}
           </p>
         </div>
         <Badge>
           {connection.linkConfirmed
-            ? w("Lien entreprise confirmé")
-            : w("Lien enregistré dans TAKATAK")}
+            ? w("Lien entreprise confirmé · Business link confirmed")
+            : w("Lien enregistré dans TAKATAK · Link saved in TAKATAK")}
         </Badge>
       </div>
       <form
@@ -61,7 +61,7 @@ function ConnectionRow({
           className="inline-flex items-center gap-2 rounded-lg bg-[#1565D8] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
         >
           <RefreshCw aria-hidden className="h-4 w-4" />
-          {pending ? w("Lecture… · Reading…") : w("Actualiser les avis")}
+          {pending ? w("Lecture… · Reading…") : w("Actualiser les avis · Refresh reviews")}
         </button>
         <button
           name="mode"
@@ -76,7 +76,7 @@ function ConnectionRow({
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40"
         >
           <Download aria-hidden className="h-4 w-4" />
-          {w("Charger les avis plus anciens")}
+          {w("Charger les avis plus anciens · Load older reviews")}
         </button>
         <button
           name="mode"
@@ -84,7 +84,7 @@ function ConnectionRow({
           disabled={!canManage || pending}
           className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
         >
-          {w("Vérifier les avis retirés")}
+          {w("Vérifier les avis retirés · Check removed reviews")}
         </button>
       </form>
       {state.ok === true && "checked" in state && (
@@ -124,11 +124,11 @@ export function QmapsReviewConnection({
     <Card>
       <CardHeader
         title={w("QMAPS · synchronisation API")}
-        subtitle={w("Lire les avis de chaque entreprise liée, puis répondre depuis la boîte d'avis TAKATAK.")}
+        subtitle={w("Lire les avis de chaque entreprise liée, puis répondre depuis la boîte d'avis TAKATAK. · Read the reviews of each linked business, then reply from the TAKATAK review inbox.")}
       />
       <CardBody className="space-y-4">
         <p className="text-xs leading-6 text-slate-500">
-          {w("Une lecture récupère jusqu’à 25 avis visibles de l’entreprise autorisée. La vérification des retraits contrôle jusqu’à 100 avis déjà suivis par appel; une absence dans une page ne suffit jamais à retirer un avis. L’accès aux avis et la publication sont contrôlés sur les deux plateformes.")}
+          {w("Une lecture récupère jusqu’à 25 avis visibles de l’entreprise autorisée. La vérification des retraits contrôle jusqu’à 100 avis déjà suivis par appel; une absence dans une page ne suffit jamais à retirer un avis. L’accès aux avis et la publication sont contrôlés sur les deux plateformes. · One read fetches up to 25 visible reviews of the authorized business. The removal check verifies up to 100 tracked reviews per call; a review missing from one page is never enough to remove it. Review access and publishing are checked on both platforms.")}
         </p>
         {connections.map((connection) => (
           <ConnectionRow
@@ -139,12 +139,12 @@ export function QmapsReviewConnection({
         ))}
         {!connections.length && (
           <p className="text-sm text-slate-600">
-            {w("Aucune entreprise QMAPS liée à cet espace. Un administrateur peut créer le lien dans Admin → QMAPS.")}
+            {w("Aucune entreprise QMAPS liée à cet espace. Un administrateur peut créer le lien dans Admin → QMAPS. · No QMAPS business is linked to this workspace. An administrator can create the link in Admin → QMAPS.")}
           </p>
         )}
         {!canManage && (
           <p className="text-xs text-slate-500">
-            {w("Le rôle de gestion de réputation est requis pour lancer une synchronisation.")}
+            {w("Le rôle de gestion de réputation est requis pour lancer une synchronisation. · The reputation management role is required to start a sync.")}
           </p>
         )}
       </CardBody>

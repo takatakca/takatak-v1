@@ -588,7 +588,7 @@ export function ReviewCockpit({
                       <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-xs font-semibold text-blue-900">
-                            {w("Réponse IA liée à cet avis")}
+                            {w("Réponse IA liée à cet avis · AI reply linked to this review")}
                           </p>
                           <Badge>
                             {REVIEW_TREATMENT_LABELS[selectedTreatment.status] ||
@@ -597,8 +597,8 @@ export function ReviewCockpit({
                         </div>
                         <p className="mt-2 text-xs leading-6 text-slate-600">
                           {selectedTreatment.publishedAt
-                            ? w("La publication de cette réponse est confirmée par la source.")
-                            : w("Consultez le traitement, relisez le brouillon et choisissez la prochaine action dans le studio.")}
+                            ? w("La publication de cette réponse est confirmée par la source. · This reply’s publication is confirmed by the source.")
+                            : w("Consultez le traitement, relisez le brouillon et choisissez la prochaine action dans le studio. · Open the run, reread the draft and choose the next action in the studio.")}
                         </p>
                         <Link
                           href={reviewApprovalHash(selectedTreatment.id)}
@@ -611,7 +611,7 @@ export function ReviewCockpit({
                           className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#1565D8] px-3 py-2 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                         >
                           <Sparkles aria-hidden className="h-3.5 w-3.5" />
-                          {w("Ouvrir cette réponse")}
+                          {w("Ouvrir cette réponse · Open this reply")}
                           <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
                         </Link>
                       </div>

@@ -142,7 +142,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
                       <span className="text-slate-700">{action ? `${takbotActionLabel(action, "fr")} · ${action.label}` : e.actionKey ?? e.reason}</span>
                       {e.note ? <span className="text-slate-400">· {e.note}</span> : null}
                       <span className="ml-auto text-slate-400">
-                        {e.createdAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })}{" "}{say("· solde")}{" "}{e.balanceAfter}
+                        {e.createdAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })}{" · "}{say(`solde ${e.balanceAfter} · balance ${e.balanceAfter}`)}
                       </span>
                     </li>
                   );
@@ -197,7 +197,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
           </ol>
           {showSetupDetails ? (
             <p className="font-mono text-[10px] text-slate-400">
-              {say("Passerelle externe : · External gateway :")}{" "}{status.gateway.configured ? say("configurée · configured") : `non utilisée (TAK-TAK intégré) · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`}{" "}{say("· moteurs TAK-TAK branchés")}{" "}{enginesConnected}/{TAKBOT_ENGINES.length}
+              {say("Passerelle externe : · External gateway :")}{" "}{status.gateway.configured ? say("configurée · configured") : say(`non utilisée (TAK-TAK intégré) ; réglages facultatifs ${AI_GATEWAY_ENV.join(", ")} · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`)}{" — "}{say(`moteurs TAK-TAK branchés : ${enginesConnected}/${TAKBOT_ENGINES.length} · TAK-TAK engines connected: ${enginesConnected}/${TAKBOT_ENGINES.length}`)}
             </p>
           ) : null}
         </CardBody>
