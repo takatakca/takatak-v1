@@ -22,8 +22,8 @@ export default async function HostingPackagesPage() {
   const sourceLabel =
     hosting.source === "database"
       ? liveHosting.length
-        ? "Upmind — hosting recorded from paid or provisioned events."
-        : "No Upmind hosting yet. Demo placeholders are hidden until a real plan lands."
+        ? "Hébergements enregistrés depuis Upmind · Hosting recorded from Upmind"
+        : "Aucun hébergement Upmind n’est lié à cet espace · No Upmind hosting linked to this workspace"
       : hosting.sourceLabel;
 
   return (
