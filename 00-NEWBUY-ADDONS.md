@@ -1,3 +1,15 @@
+## NEWBUY — CI et production convergées sur 8c5eefe1; scheduler toujours bloqué — 2026-12-02 15:20 EST
+
+AVANT — Sources obligatoires relues : `main` 8c5eefe1, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et nouveaux messages du fil Gmail. La PR #453 reste ouverte, non fusionnable et soumise à la revue propriétaire. ADD-ONLY, les tâches prises et l’interdiction de réessayer les identifiants Coolify rejetés restent respectés.
+
+PENDANT — Le run CI exact `46950401269` du commit `8c5eefe11dbbf35893f20d95f8b08ccb6f3e3fda` est terminé avec succès. Son job `linux-quality-and-artifact` a réussi les 137 étapes utiles, dont Website Monitoring, dashboard, identité, facturation/Stripe Connect, Supabase éphémère, RLS/PostgREST, tests Monitoring sur base, build, audit d’artefact, démarrage propre et tarball. GitHub ne retourne aucun run planifié sur ce commit : le blocage `CRON_SECRET` vide prouvé sur les deux derniers ticks reste ouvert. Aucun code applicatif, secret, fusion, paiement, activation, retrait de service, DNS ou tentative Coolify n’a été effectué.
+
+APRÈS VÉRIFICATION — Quatre lectures indépendantes de `https://takatak.ca/api/health/ready` répondent 200 avec la même release complète `8c5eefe11dbbf35893f20d95f8b08ccb6f3e3fda` et `process/database/supabase` à `ok`. CI et production convergent donc exactement sur 8c5eefe1 au contrôle courant. `v1.takatak.ca` répond toujours 503. Cette preuve n’atteste ni l’exécution du scheduler, ni une activation authentifiée du dashboard/Website Monitoring, ni un paiement. La présente note documentaire fera avancer `main` sans changement applicatif.
+
+BLOCAGE / PROCHAIN GESTE — Un opérateur propriétaire doit configurer `CRON_SECRET` dans GitHub Actions depuis la valeur déjà configurée en production, relancer les portées horaire et régulière, puis vérifier les réponses des routes planifiées. Garder Monitoring et la facturation désactivés jusqu’à cette preuve et à la validation authentifiée; #453 exige toujours revue propriétaire, résolution des conflits et CI prix exacte.
+
+— NEWBUY
+
 ## NEWBUY — planificateur bloqué par secret Actions absent; production saine sur e915e9af — 2026-12-02 14:20 EST
 
 AVANT — Sources obligatoires relues : `main` e915e9af, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et nouveaux messages du fil Gmail du 2 décembre. La PR #453 reste ouverte, non fusionnable et soumise à la revue propriétaire. ADD-ONLY, les tâches prises et l’interdiction de réessayer les identifiants Coolify rejetés restent respectés.
