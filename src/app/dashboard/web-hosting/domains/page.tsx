@@ -13,9 +13,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function DomainsPage() {
-  await syncUpmindDomainsForSession();
-
   const context = await getHostingReadContext();
+  await syncUpmindDomainsForSession(context[0]);
   const [domains, hosting, dns, ssl, steps] = await Promise.all([
     getDomainAssetsData(...context),
     getHostingServicesData(...context),
