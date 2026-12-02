@@ -2,6 +2,7 @@
 // the workspace's own numbers. Pure checks plus source guards; no database.
 // Run: npm run qa:report-builder
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 import { buildableMonths, isBuildableMonth, monthlyReportPlan, REPORT_BUILDER_SOURCE, type BuilderNumbers } from "../src/lib/reports/monthly-builder";
@@ -85,6 +86,24 @@ const cron = readFileSync("src/app/api/cron/monthly-reports/route.ts", "utf8");
 assert.ok(cron.indexOf("cronAuthorized(") < cron.indexOf("runDueMonthlySchedules("), "the cron route checks the secret first");
 assert.match(readFileSync(".github/workflows/production-scheduler.yml", "utf8"), /run-production-scheduler\.mjs/);
 assert.match(readFileSync("scripts/ops/run-production-scheduler.mjs", "utf8"), /\/api\/cron\/monthly-reports/);
+const schedulerProbe = `
+globalThis.fetch = async (url) => Response.json({
+  ok: true,
+  schedulerRecorded: url.endsWith("/monthly-reports") ||
+    (url.endsWith("/growth-reviews-sync") && process.env.REVIEW_RESULT_RECORDED === "1"),
+});`;
+for (const [scope, reviewsRecorded, expectedExit] of [["hourly", "1", 0], ["hourly", "0", 1], ["regular", "0", 0]] as const) {
+  const tick = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(schedulerProbe)}`,
+    "scripts/ops/run-production-scheduler.mjs", scope], {
+    encoding: "utf8", timeout: 5000,
+    env: { CRON_SECRET: "local-verification", GITHUB_EVENT_NAME: "schedule", REVIEW_RESULT_RECORDED: reviewsRecorded },
+  });
+  assert.equal(tick.status, expectedExit, `${scope}: ${tick.error?.message ?? tick.stderr}`);
+  if (expectedExit === 1) {
+    assert.match(tick.stderr, /growth-reviews-sync did not record a dashboard entry/);
+    assert.match(tick.stdout, /monthly-reports -> HTTP 200/);
+  }
+}
 const scheduleAction = readFileSync("src/app/dashboard/reports/schedules/actions.ts", "utf8");
 assert.match(scheduleAction, /const clientId = access\.activeClientId/);
 assert.match(scheduleAction, /hasEffectivePermission\(access, "create_content"\)/);
