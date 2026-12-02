@@ -78,9 +78,10 @@ function FilterSelect({
   onChange: (value: string) => void;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <label className="relative w-full min-w-[140px] shrink-0 sm:w-40">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{w(label)}</span>
       {disabled ? (
         <span
           aria-disabled="true"

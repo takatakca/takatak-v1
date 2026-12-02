@@ -11,10 +11,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Utilisation et coût",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Utilisation et coût · Usage and cost"), robots: { index: false, follow: false } };
+}
 
 export default async function AiUsagePage() {
   const say = await accountSay();

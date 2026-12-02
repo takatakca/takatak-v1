@@ -103,7 +103,7 @@ export function CitationAuditWorkbench({
               if (match) setReference({ ...match.nap });
             }}>
             <option value="">{fr ? "Saisir les informations à la main" : "Enter information manually"}</option>
-            {profileChoices.map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
+            {profileChoices.map(choice => <option key={choice.id} value={choice.id}>{w(choice.label)}</option>)}
           </select>
           <span className="mt-1 block text-xs font-normal text-slate-500">{fr ? "Les profils sont des instantanés TAKATAK ou Google déjà enregistrés, pas des données d’annuaire vérifiées en direct." : "Profiles are previously stored TAKATAK or connected Google snapshots, not newly verified live publisher data."}</span>
           {hasSameNameProfiles && <span role="status" className="mt-2 block text-xs font-normal text-amber-800">{fr ? "Plusieurs profils enregistrés ont le même nom d’entreprise. Comparez la source, l’adresse et la référence avant de choisir. Aucune fiche n’a été fusionnée ni supprimée." : "More than one saved profile shares a business name. Compare the source, address and reference before selecting. No record has been merged or deleted."}</span>}
@@ -193,7 +193,7 @@ export function CitationAuditWorkbench({
           ].map(([label, number]) => (
             <div key={label} className="rounded-lg bg-slate-50 p-3 text-center">
               <p className="text-xl font-bold text-slate-900">{number}</p>
-              <p className="text-xs text-slate-600">{label}</p>
+              <p className="text-xs text-slate-600">{w(String(label))}</p>
             </div>
           ))}
         </div>

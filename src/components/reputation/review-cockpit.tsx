@@ -441,7 +441,7 @@ export function ReviewCockpit({
                   <option value="all">{fr ? "Tous les emplacements" : "All locations"}</option>
                   {locations.map((group) => (
                     <option key={group.key} value={group.key}>
-                      {group.label}
+                      {w(group.label)}
                     </option>
                   ))}
                 </select>

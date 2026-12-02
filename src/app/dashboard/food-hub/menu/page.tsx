@@ -213,7 +213,7 @@ export default function MenuPage() {
                 <thead>
                   <tr>
                     <th>{fr ? "Article" : "Item"}</th><th>{fr ? "Catégorie" : "Category"}</th><th>{fr ? "Prix de base" : "Base price"}</th>
-                    {PRICE_CHANNELS.map(([, l]) => <th key={l}>{l} price</th>)}
+                    {PRICE_CHANNELS.map(([, l]) => <th key={l}>{w(`Prix ${l} · ${l} price`)}</th>)}
                     <th>{fr ? "Détails" : "Details"}</th><th>{fr ? "En vente" : "On sale"}</th><th></th>
                   </tr>
                 </thead>
@@ -379,7 +379,7 @@ function ItemDialog({ item, groups, editable, onChange, onClose }: { item: Item;
             <div className="small" style={{ marginBottom: 4 }}>{fr ? "Étiquettes alimentaires" : "Dietary tags"}</div>
             <div className="fh-row">
               {TAGS.map(([k, l]) => (
-                <label key={k} className="fh-row small"><input type="checkbox" disabled={!editable} checked={(item.tags ?? []).includes(k)} onChange={(e) => onChange({ tags: e.target.checked ? [...(item.tags ?? []), k] : (item.tags ?? []).filter((t) => t !== k) })} /> {l}</label>
+                <label key={k} className="fh-row small"><input type="checkbox" disabled={!editable} checked={(item.tags ?? []).includes(k)} onChange={(e) => onChange({ tags: e.target.checked ? [...(item.tags ?? []), k] : (item.tags ?? []).filter((t) => t !== k) })} /> {w(l)}</label>
               ))}
             </div>
           </div>

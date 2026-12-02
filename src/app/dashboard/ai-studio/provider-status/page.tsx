@@ -6,7 +6,8 @@ import { Card, CardBody } from "@/components/ui/card";
 import { TAKBOT_ENGINES, type TakbotMode } from "@/lib/takbot/catalog";
 import { connectedEngines } from "@/lib/takbot/server";
 import { getServerAccessContext } from "@/lib/security/access-context";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
+import { engineBestFor, engineName } from "@/lib/takbot/copy";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ const MODE_LABELS: Record<TakbotMode, string> = {
 /** The AI engines behind AI Studio and TAK-TAK, as they are right now. Names and states only. */
 export default async function ProviderStatusPage() {
   const say = await accountSay();
+  const lang = await getAccountLanguage();
   const [{ access }, connected] = await Promise.all([
     getServerAccessContext(),
     connectedEngines().catch(() => new Set<string>()),
@@ -35,7 +37,7 @@ export default async function ProviderStatusPage() {
     <div className="space-y-5">
       <AiHeader
         title={say("Moteurs IA · AI engines")}
-        subtitle={`${live} moteur${live > 1 ? "s" : ""} sur ${engines.length} branché${live > 1 ? "s" : ""} en ce moment. TAK-TAK choisit le meilleur moteur branché pour chaque tâche · ${live} of ${engines.length} engines connected right now. TAK-TAK picks the best connected engine for each task.`}
+        subtitle={say(`${live} moteur${live > 1 ? "s" : ""} sur ${engines.length} branché${live > 1 ? "s" : ""} en ce moment. TAK-TAK choisit le meilleur moteur branché pour chaque tâche · ${live} of ${engines.length} engines connected right now. TAK-TAK picks the best connected engine for each task.`)}
         actions={
           access.mode === "platform_admin" ? (
             <Link href="/dashboard/admin/ai" className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
@@ -51,10 +53,10 @@ export default async function ProviderStatusPage() {
             <Card key={engine.key}>
               <CardBody className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900">{engine.name}</h3>
+                  <h3 className="text-sm font-semibold text-slate-900">{engineName(engine.name, lang)}</h3>
                   <Badge tone={on ? "success" : "neutral"}>{on ? say("Branché · Connected") : say("Pas branché · Not connected")}</Badge>
                 </div>
-                <p className="text-xs text-slate-500">{engine.bestFor}</p>
+                <p className="text-xs text-slate-500">{engineBestFor(engine.key, engine.bestFor, lang)}</p>
                 <p className="text-[11px] text-slate-400">{engine.modes.map((mode) => say(MODE_LABELS[mode])).join(" · ")}</p>
               </CardBody>
             </Card>

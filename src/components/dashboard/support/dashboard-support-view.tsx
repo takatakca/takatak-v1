@@ -64,8 +64,7 @@ export function DashboardSupportView({ email, defaultMessage }: { email: string 
               >
                 <item.icon size={16} className="text-blue-700" aria-hidden />
                 <span>
-                  <span className="block font-medium text-slate-800">{item.fr}</span>
-                  <span className="block text-xs text-slate-500">{item.en}</span>
+                  <span className="block font-medium text-slate-800">{fr ? item.fr : item.en}</span>
                 </span>
               </Link>
             ))}

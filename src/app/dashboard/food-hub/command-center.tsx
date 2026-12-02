@@ -67,7 +67,7 @@ function countdown(deadline: string, now: number) {
   const s = Math.round((new Date(deadline).getTime() - now) / 1000);
   if (s <= 0) return { text: 'deadline passed', cls: 'late' };
   const m = Math.floor(s / 60); const r = s % 60;
-  return { text: `${m}:${String(r).padStart(2, '0')} left`, cls: s < 180 ? 'late' : 'soon' };
+  return { text: `${m}:${String(r).padStart(2, '0')} restantes · ${m}:${String(r).padStart(2, '0')} left`, cls: s < 180 ? 'late' : 'soon' };
 }
 
 export default function CommandCenter() {
@@ -264,7 +264,7 @@ export default function CommandCenter() {
                     <Link href={`/dashboard/food-hub/orders/${o.id}`}><strong>#{o.displayId}</strong></Link>
                     <span className="small">{o.brandName ?? w("Unmapped store")} · {shortLoc(o.locationCode, locName)} · {o.fulfillment}</span>
                     <span className="cc-grow" />
-                    {cd && <span className={`cc-cd ${cd.cls}`}>{cd.text}</span>}
+                    {cd && <span className={`cc-cd ${cd.cls}`}>{w(cd.text)}</span>}
                     {o.waitingScheduled && o.scheduledFor && <span className="cc-sched" title={w("Scheduled order — the kitchen ticket prints at the fire time")}>{w("⏰ for")}{" "}{hhmm(o.scheduledFor)}{o.fireAt ? ` · kitchen ${hhmm(o.fireAt)}` : ''}</span>}
                     {!o.waitingScheduled && o.status === 'accepted' && o.readyTarget && <span className="small" title={w("Prep time sent to the platform")}>{w("ready by")}{" "}{hhmm(o.readyTarget)}</span>}
                     {o.courier && <span className={`cc-courier c-${o.courier.status}`} title={[o.courier.name, o.courier.vehicle, o.courier.etaAt ? `ETA ${hhmm(o.courier.etaAt)}` : ''].filter(Boolean).join(' · ')}>🛵 {COURIER[o.courier.status] ?? o.courier.status}{o.courier.name ? ` · ${o.courier.name}` : ''}{o.courier.etaAt && ['assigned', 'arriving'].includes(o.courier.status) ? ` · ${hhmm(o.courier.etaAt)}` : ''}</span>}

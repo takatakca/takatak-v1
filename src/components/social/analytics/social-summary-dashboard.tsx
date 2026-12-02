@@ -56,16 +56,17 @@ function EducationCard({
   imageAlt: string;
   icon: LucideIcon;
 }) {
+  const w = useWord();
   return (
     <article className="flex min-h-[440px] flex-col overflow-hidden bg-white px-8 pt-9">
       <div className="flex items-start justify-between gap-5">
         <div className="min-w-0">
           <h2 className="text-[20px] font-medium leading-7 text-[#30343a]">
-            {title}
+            {w(title)}
           </h2>
 
           <p className="mt-2 max-w-[370px] text-[15px] leading-6 text-[#68717a]">
-            {description}
+            {w(description)}
           </p>
         </div>
 
@@ -512,7 +513,7 @@ export function SocialSummaryDashboard({
                       : "text-[#6B7280] hover:text-[#20242A]"
                   }`}
                 >
-                  {item.label}
+                  {w(item.label)}
 
                   {selected ? (
                     <span className="absolute inset-x-3 bottom-0 h-[2px] bg-[#20242A]" />

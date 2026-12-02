@@ -89,21 +89,19 @@ function ConnectionRow({
       </form>
       {state.ok === true && "checked" in state && (
         <p role="status" className="mt-3 text-xs leading-6 text-slate-600">
-          {state.checked}{" "}{w("identifiants vérifiés auprès de QMAPS ·")}{" "}
-          {state.archived}{" "}{w("avis retirés archivés dans TAKATAK.")}{" "}
+          {w(`${state.checked} identifiants vérifiés auprès de QMAPS ; ${state.archived} avis retirés archivés dans TAKATAK. · ${state.checked} IDs checked with QMAPS; ${state.archived} removed reviews archived in TAKATAK.`)}{" "}
           {state.hasMore
-            ? w("Relancez pour contrôler la prochaine tranche.")
-            : w("Fin de cette série de vérification.")}
+            ? w("Relancez pour contrôler la prochaine tranche. · Run again to check the next batch.")
+            : w("Fin de cette série de vérification. · This check run is complete.")}
         </p>
       )}
       {state.ok === true && "fetched" in state && (
         <p role="status" className="mt-3 text-xs leading-6 text-slate-600">
-          {state.fetched}{" "}{w("avis lus · · reviews read ·")}{" "}{state.created}{" "}{w("ajoutés ·")}{" "}{state.updated}{" "}
-          {w("actualisés ·")}{" "}{state.skipped}{" "}{w("versions anciennes ignorées.")}{" "}
+          {w(`${state.fetched} avis lus ; ${state.created} ajoutés ; ${state.updated} actualisés ; ${state.skipped} versions anciennes ignorées. · ${state.fetched} reviews read; ${state.created} added; ${state.updated} updated; ${state.skipped} older versions skipped.`)}{" "}
           {state.hasMore
-            ? w("Une autre page est disponible.")
-            : w("Fin des pages disponibles.")}{" "}
-          {w("Les autres avis déjà suivis restent conservés.")}
+            ? w("Une autre page est disponible. · Another page is available.")
+            : w("Fin des pages disponibles. · No more pages are available.")}{" "}
+          {w("Les autres avis déjà suivis restent conservés. · Other reviews already tracked are kept.")}
         </p>
       )}
       {state.ok === false && (

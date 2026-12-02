@@ -4,13 +4,14 @@ import {
   readMyTasksTab,
 } from "@/lib/social/my-tasks-data";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "My tasks",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("My tasks"), robots: { index: false, follow: false } };
+}
 
 export default async function SocialApprovalsPage({
   searchParams,

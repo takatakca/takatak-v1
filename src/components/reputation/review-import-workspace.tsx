@@ -161,7 +161,7 @@ export function ReviewImportWorkspace({
                 className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${mode === id ? "border-[#1565D8] bg-blue-50 text-[#1565D8]" : "border-slate-200 text-slate-600"}`}
               >
                 <Icon aria-hidden className="h-4 w-4" />
-                {label}
+                {w(label)}
               </button>
             ))}
           </div>

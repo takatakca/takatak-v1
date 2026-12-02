@@ -480,7 +480,7 @@ function ReviewEditor({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Badge tone={status.tone}>{status.label}</Badge>
+            <Badge tone={status.tone}>{w(status.label)}</Badge>
             {confirmed && <Badge tone="success">{w("Source confirmée")}</Badge>}
           </div>
         </div>
@@ -922,7 +922,7 @@ export function ReviewApprovalCenter({
                 className="min-w-0 rounded-xl border border-white/15 bg-white/5 px-3 py-3 sm:px-4"
               >
                 <p className="break-words text-[10px] leading-4 text-slate-300 sm:text-[11px]">
-                  {item.label}
+                  {w(item.label)}
                 </p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums">
                   {unavailable ? "—" : item.value}
@@ -1081,7 +1081,7 @@ export function ReviewApprovalCenter({
                             </span>
                             <span className="mt-1 block text-[10px] font-medium leading-5 text-slate-600">
                               {reviewSource(run.source)?.name || run.source} ·{" "}
-                              {status.label}
+                              {w(status.label)}
                             </span>
                             {dirty && (
                               <span className="mt-1 block text-[10px] font-semibold text-amber-900">

@@ -55,7 +55,7 @@ export default function ReconciliationPage() {
         <button className="btn-sm btn-light" onClick={exportCsv} disabled={!rows.length}>{fr ? "Télécharger le CSV" : "Download CSV"}</button>
       </>} />
       <div className="fh-tabs" role="tablist">
-        {VIEWS.map(([k, l]) => <button key={k} role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l} ({count(k)})</button>)}
+        {VIEWS.map(([k, l]) => <button key={k} role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{w(l)} ({count(k)})</button>)}
       </div>
 
       {view === 'statement' ? <StatementOnly data={data} /> : (

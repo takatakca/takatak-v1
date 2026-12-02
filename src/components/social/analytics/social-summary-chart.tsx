@@ -411,7 +411,7 @@ export function SocialSummaryChart({
                 style={{ backgroundColor: seriesColor }}
               />
               <span>
-                {seriesLabel}:{" "}
+                {w(seriesLabel)}:{" "}
                 {activePoint.value == null
                   ? "—"
                   : formatMetric(activePoint.point.value)}
@@ -423,7 +423,7 @@ export function SocialSummaryChart({
       ) : null}
 
       <table className="sr-only">
-        <caption>{seriesLabel}{" "}{w("daily values")}</caption>
+        <caption>{w(seriesLabel)}{" "}{w("daily values")}</caption>
         <thead>
           <tr>
             <th>{w("Date")}</th>

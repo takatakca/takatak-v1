@@ -6,7 +6,10 @@ import { listSeoManagedSites, getSeoEvidenceSummary, getSeoOpportunities, getSeo
 import { createBacklinkProspect, changeBacklinkProspectStatus, changeSeoDomainVerification, createSeoContentBrief, reviewSeoContentBrief } from "./actions";
 import { accountSay } from "@/lib/dashboard/account-language";
 export const dynamic="force-dynamic";
-export const metadata={title:"SEO Evidence — TAKATAK",robots:{index:false,follow:false}};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Preuves SEO — TAKATAK · SEO Evidence — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 /** Editorial prospect statuses, French first (same words as the status menu). */
 const PROSPECT_STATUS_FR: Record<string, string> = { identified: "identifié", researching: "en recherche", contacted: "contacté à la main", declined: "refusé" };

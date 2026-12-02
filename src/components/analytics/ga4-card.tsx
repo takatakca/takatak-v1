@@ -24,7 +24,7 @@ export function Ga4Card({ siteName, days, result }: { siteName: string; days: nu
             <DailyChart data={result.data.daily.map((d) => ({ day: d.date, value: d.sessions }))} label={w("Sessions")} />
           </div>
         ) : (
-          <p className="text-sm text-slate-500">{w("Données GA4 indisponibles (")}{result.reason.replace(/_/g, " ")}{w(") ; rien n’est estimé · GA4 data is unavailable; nothing is estimated.")}</p>
+          <p className="text-sm text-slate-500">{w(`Données GA4 indisponibles (${result.reason.replace(/_/g, " ")}) ; rien n’est estimé. · GA4 data is unavailable (${result.reason.replace(/_/g, " ")}); nothing is estimated.`)}</p>
         )}
       </CardBody>
     </Card>

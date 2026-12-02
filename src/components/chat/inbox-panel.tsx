@@ -69,7 +69,7 @@ export function InboxPanel({
                       <p className="truncate text-xs text-slate-600">{c.preview ?? "—"}</p>
                     </div>
                     {c.leadId ? <Badge tone="success">{w("Prospect · Lead")}</Badge> : null}
-                    {c.unread > 0 ? <Badge tone="danger">{c.unread} nouveau{c.unread > 1 ? "x" : ""}{" "}{w("· new")}</Badge> : null}
+                    {c.unread > 0 ? <Badge tone="danger">{w(`${c.unread} nouveau${c.unread > 1 ? "x" : ""} · ${c.unread} new`)}</Badge> : null}
                     <span className="text-xs text-slate-400">{c.lastMessageAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })}</span>
                   </Link>
                 </li>

@@ -539,7 +539,7 @@ export function BrandSettingsConnections({
                   className="h-6 w-6 shrink-0"
                 />
                 <h3 className="truncate text-[17px] font-normal text-slate-950">
-                  {card.label}
+                  {w(card.label)}
                 </h3>
               </div>
 

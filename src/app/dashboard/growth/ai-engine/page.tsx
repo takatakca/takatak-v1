@@ -18,11 +18,15 @@ import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { TAKBOT_ENGINES, TAKBOT_MODULE_FR as MODULE_FR, takbotActionLabel } from "@/lib/takbot/catalog";
 import { connectedEngines } from "@/lib/takbot/server";
 import { buyCreditsAction } from "./actions";
+import { engineBestFor } from "@/lib/takbot/copy";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Moteur IA et crédits · AI Engine & Credits" };
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Moteur IA et crédits · AI Engine & Credits") };
+}
 
 const cad = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" });
 
@@ -211,7 +215,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
                 <p className="text-sm font-semibold text-slate-900">{p.name}</p>
                 <Badge tone={isConnected(p.key) ? "success" : "muted"}>{bi(isConnected(p.key) ? "Branché · Connected" : "Non branché · Not connected", fr)}</Badge>
               </div>
-              <p className="mt-0.5 text-xs text-slate-600">{p.bestFor}</p>
+              <p className="mt-0.5 text-xs text-slate-600">{engineBestFor(p.key, p.bestFor, fr ? "fr" : "en")}</p>
               <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">{p.capabilities.map((c) => CAPABILITY_FR[c] ?? c).join(" · ")}</p>
               {showSetupDetails && !isConnected(p.key) ? <p className="mt-1 font-mono text-[10px] text-slate-400">{p.env}</p> : null}
             </div>

@@ -157,7 +157,7 @@ export default function ImportsPage() {
       <section className="card">
         <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Où télécharger chaque relevé" : "Where to download each statement"}</h2>
         <div className="fin-help">
-          {WHERE.map(([t, d]) => <div key={t}><h3>{t}</h3>{d}</div>)}
+          {WHERE.map(([t, d]) => <div key={t}><h3>{t}</h3>{w(d)}</div>)}
         </div>
         <p className="small">{w("Menu names in the platform portals change from time to time — look for “payments”, “payouts”, “statements” or “financials”, and choose the CSV / Excel export with one line per order.")}</p>
       </section>

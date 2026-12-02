@@ -345,7 +345,7 @@ export function LabelStudio({
     rows = 1,
   ) => (
     <label className="block text-sm text-slate-700" key={key}>
-      <span>{label}</span>
+      <span>{w(label)}</span>
       {rows > 1 ? (
         <textarea
           className={input}
@@ -472,7 +472,7 @@ export function LabelStudio({
                   ] as const
                 ).map(([k, label]) => (
                   <label className="text-xs text-slate-700" key={k}>
-                    {label}
+                    {w(label)}
                     <input
                       className={input}
                       type="number"

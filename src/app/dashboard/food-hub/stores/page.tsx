@@ -112,7 +112,7 @@ export default function StoresPage() {
     setPrep((p) => ({ ...p, [code]: d.prep }));
     setMsg('Prep time saved — applies to new orders.');
   });
-  const hint = CHANNELS.find(([k]) => k === form.channel)?.[2];
+  const hint = w(CHANNELS.find(([k]) => k === form.channel)?.[2] ?? "");
 
   return (
     <div>
@@ -124,7 +124,7 @@ export default function StoresPage() {
         <div className="fh-row">
           <a className="button btn-ok" href="/api/food-hub/uber-connect/start">{fr ? "Brancher les magasins Uber Eats" : "Connect Uber Eats stores"}</a>
           <span className="small">{fr ? "Durée de la pause" : "Pause length"}</span>
-          <select value={pause} onChange={(e) => setPause(Number(e.target.value))}>{PAUSES.map(([l, v]) => <option key={l} value={v}>{l}</option>)}</select>
+          <select value={pause} onChange={(e) => setPause(Number(e.target.value))}>{PAUSES.map(([l, v]) => <option key={l} value={v}>{w(l)}</option>)}</select>
         </div>
       </div>
       <ModeBanner mode={mode} />

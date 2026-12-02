@@ -75,8 +75,8 @@ export default function ActivityPage() {
             {shown.map((e, i) => (
               <tr key={e.id ?? i}>
                 <td className="small">{new Date(e.at).toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'medium' })}</td>
-                <td>{e.actor}<div className="small">{SOURCE[e.source] ?? e.source}</div></td>
-                <td className="small">{KINDS.find(([k]) => k === e.kind)?.[1] ?? e.kind}</td>
+                <td>{e.actor}<div className="small">{w(SOURCE[e.source] ?? e.source)}</div></td>
+                <td className="small">{w(KINDS.find(([k]) => k === e.kind)?.[1] ?? e.kind)}</td>
                 <td style={{ whiteSpace: 'normal', minWidth: 280 }}>{e.summary}</td>
                 <td className="small">{[e.channel ? MK_LABEL[e.channel] ?? e.channel : null, e.brandName, e.locationCode ? locName(e.locationCode) : null].filter(Boolean).join(' · ') || '—'}</td>
                 <td><span className={`badge ${STATUS_CLS[e.status] ?? 'badge-blue'}`}>{e.status}</span></td>

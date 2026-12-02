@@ -60,11 +60,11 @@ export function QuebecReviewEditor({
                 className="space-y-2 border-t border-slate-100 pt-3"
               >
                 <legend className="text-sm font-semibold text-slate-900">
-                  {item.title}
+                  {w(item.title)}
                 </legend>
                 <p className="text-xs text-slate-500">{item.kind}</p>
                 <label className="block text-xs text-slate-700">
-                  {w("Statut — · Status —")}{" "}{item.title}
+                  {w("Statut — · Status —")}{" "}{w(item.title)}
                   <select
                     aria-label={`Statut — ${item.title}`}
                     className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
@@ -83,7 +83,7 @@ export function QuebecReviewEditor({
                   </select>
                 </label>
                 <label className="block text-xs text-slate-700">
-                  {w("Référence —")}{" "}{item.title}
+                  {w("Référence —")}{" "}{w(item.title)}
                   <textarea
                     aria-label={`Référence — ${item.title}`}
                     className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"

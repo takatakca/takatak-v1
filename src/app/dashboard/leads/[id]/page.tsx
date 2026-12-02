@@ -20,10 +20,10 @@ import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Lead",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Lead"), robots: { index: false, follow: false } };
+}
 
 const KIND_LABELS: Record<string, string> = {
   domain_request: "Demande de domaine · Domain request",

@@ -202,6 +202,7 @@ function MetricCard({
   selected?: boolean;
   onSelect?: () => void;
 }) {
+  const w = useWord();
   return (
     <button
       type="button"
@@ -214,7 +215,7 @@ function MetricCard({
       <strong className="text-[28px] font-medium leading-none text-[#20242A]">
         {formatCount(value)}
       </strong>
-      <span className="mt-1.5 text-[13px] font-medium text-[#30343A]">{label}</span>
+      <span className="mt-1.5 text-[13px] font-medium text-[#30343A]">{w(label)}</span>
     </button>
   );
 }
@@ -232,11 +233,12 @@ function ChartBlock({
   seriesLabel: string;
   seriesColor: string;
 }) {
+  const w = useWord();
   return (
     <section className="rounded-[14px] border border-[#E6E8EC] bg-white px-5 pb-2 pt-4 sm:px-6">
       <div className="relative">
         <h2 className="absolute left-0 top-[26px] z-20 text-[16px] font-medium text-[#20242A]">
-          {title}
+          {w(title)}
         </h2>
         <div className="absolute right-0 top-0 z-20 flex max-w-[calc(100%-8rem)] justify-end gap-3 overflow-x-auto">
           {cards}
@@ -460,7 +462,7 @@ function PublishedPosts({
             <strong className="text-[28px] font-medium leading-none">
               {rate ? formatRate(value) : formatCount(value)}
             </strong>
-            <span className="mt-1.5 text-[13px] text-[#505761]">{label}</span>
+            <span className="mt-1.5 text-[13px] text-[#505761]">{w(label)}</span>
           </div>
         ))}
       </div>
@@ -505,7 +507,7 @@ function PublishedPosts({
                       checked={checked}
                       onChange={(event) => setChecked(event.target.checked)}
                     />
-                    {label}
+                    {w(label)}
                   </label>
                 ))}
               </div>
@@ -685,7 +687,7 @@ export function BlueskySubscribedDashboard({
                     : "border-transparent text-[#9AA1A9]"
                 }`}
               >
-                {label}
+                {w(label)}
               </button>
             );
           })}
@@ -823,7 +825,7 @@ export function BlueskySubscribedDashboard({
               <strong className="text-[28px] font-medium leading-none">
                 {formatCount(value)}
               </strong>
-              <span className="mt-1.5 text-[13px] text-[#505761]">{label}</span>
+              <span className="mt-1.5 text-[13px] text-[#505761]">{w(label)}</span>
             </div>
           ))}
         </div>

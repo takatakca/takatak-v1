@@ -65,7 +65,7 @@ export default function DisputesPage() {
       </div>
       <div className="fh-filters">
         <div className="fh-tabs" role="tablist" style={{ marginBottom: 0 }}>
-          {TABS.map(([k, l, st]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l} ({cases.filter((c) => !st.length || st.includes(c.status)).length})</button>)}
+          {TABS.map(([k, l, st]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{w(l)} ({cases.filter((c) => !st.length || st.includes(c.status)).length})</button>)}
         </div>
         <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={w("Platform")}>
           <option value="">{fr ? "Toutes les plateformes" : "All platforms"}</option>
@@ -100,7 +100,7 @@ export default function DisputesPage() {
 
       <section className="card">
         <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Comment contester" : "How to dispute"}</h2>
-        <div className="fin-help">{HOW.map(([t, d]) => <div key={t}><h3>{t}</h3>{d}</div>)}</div>
+        <div className="fin-help">{HOW.map(([t, d]) => <div key={t}><h3>{t}</h3>{w(d)}</div>)}</div>
         <p className="small">{w("Dispute quickly — platforms only accept disputes for a limited time after the order. Write the platform’s case number here so anyone can follow up.")}</p>
       </section>
 

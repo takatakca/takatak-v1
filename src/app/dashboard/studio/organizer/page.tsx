@@ -6,10 +6,10 @@ import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Studio — AI File Organizer",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Studio — Classement de fichiers IA · Studio — AI File Organizer"), robots: { index: false, follow: false } };
+}
 
 export default async function StudioOrganizerPage() {
   const say = await accountSay();
