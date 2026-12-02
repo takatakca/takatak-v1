@@ -133,6 +133,7 @@ const S = {
   delivery_not_built: { en: "Review only: TAKATAK does not publish on this network yet", fr: "Révision seulement : TAKATAK ne publie pas encore sur ce réseau" },
   delivery_media_required: { en: "Review only: this network needs an image or a video", fr: "Révision seulement : ce réseau exige une image ou une vidéo" },
   delivery_page_access_missing: { en: "Review only: reconnect the Facebook Page with publishing access", fr: "Révision seulement : reconnectez la Page Facebook avec l’accès de publication" },
+  delivery_permission_missing: { en: "Review only: Threads publishing permission is not granted yet", fr: "Révision seulement : la permission de publication Threads n’est pas encore accordée" },
   delivery_not_selected: { en: "Review only: select this account in Social › Accounts", fr: "Révision seulement : sélectionnez ce compte dans Social › Comptes" },
   drafts_empty: { en: "Your generated drafts will appear here. Older drafts are always available in ", fr: "Vos brouillons générés apparaîtront ici. Les plus anciens restent disponibles dans " },
   saved_outputs: { en: "Saved AI Outputs", fr: "Résultats IA enregistrés" },

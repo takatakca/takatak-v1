@@ -23,8 +23,8 @@ export async function POST(request:NextRequest){
   const {statusCode,...body}=result;
   // Tell the operator now whether TAKATAK can publish this draft on that account after approval
   // (same rule as the publishing engine). Review still happens either way; nothing is published here.
-  const account=result.ok?await db.socialAccount.findFirst({where:{id:raw.accountId as string,clientId},select:{platform:true,accountType:true,accessStatus:true,metadata:true}}):null;
-  const verdict=account?textDraftDeliveryReadiness(account):null;
+  const account=result.ok?await db.socialAccount.findFirst({where:{id:raw.accountId as string,clientId},select:{platform:true,accountType:true,accessStatus:true,metadata:true,providerConnection:{select:{scopes:true}}}}):null;
+  const verdict=account?textDraftDeliveryReadiness({...account,connectionScopes:account.providerConnection?.scopes??null}):null;
   return jsonResponse({...body,publishing:false,...(verdict?{delivery:{publishReady:verdict.ready,reason:verdict.reason}}:{})},statusCode);
  }catch(e){return handleApiError("studio-handoff",e,"The draft could not be sent to review.");}
 }

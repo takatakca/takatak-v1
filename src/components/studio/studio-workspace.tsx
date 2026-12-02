@@ -13,9 +13,9 @@ type Project = StudioBrief & { id: string; createdAt: string };
 type Output = { id:string;title:string;content:string;status?:string;createdAt?:string;metadata:{projectId?:string;track?:string;socialPostId?:string} };
 /** Whitelisted server view (see src/lib/studio/agent-jobs.ts): no identity, lease or recovery text. */
 type Job = { id:string;status:string;scheduledFor:string|null;errorMessage:string|null;projectId:string|null;track:string|null;day:number|null;reconciliationRequired:boolean;hasRecoveryText:boolean };
-type DeliveryReason = "ready"|"not_built"|"media_required"|"page_access_missing"|"not_selected";
+type DeliveryReason = "ready"|"not_built"|"media_required"|"page_access_missing"|"not_selected"|"permission_missing";
 type Account = { id:string;platform:string;displayName:string|null;businessBrandId:string|null;delivery?:{publishReady:boolean;reason:DeliveryReason} };
-const DELIVERY_TEXT:Record<DeliveryReason,StudioTextKey>={ready:"delivery_ready",not_built:"delivery_not_built",media_required:"delivery_media_required",page_access_missing:"delivery_page_access_missing",not_selected:"delivery_not_selected"};
+const DELIVERY_TEXT:Record<DeliveryReason,StudioTextKey>={ready:"delivery_ready",not_built:"delivery_not_built",media_required:"delivery_media_required",page_access_missing:"delivery_page_access_missing",not_selected:"delivery_not_selected",permission_missing:"delivery_permission_missing"};
 type View = "create"|"projects"|"library"|"agent"|"schedule"|"apps";
 const emptyBrief:StudioBrief={title:"",brief:"",language:"en",audience:"",characters:[]};
 const formats:Record<StudioTrack,{name:StudioTextKey;detail:StudioTextKey;symbol:string;verb:StudioTextKey;eyebrow:StudioTextKey;placeholder:StudioTextKey}>={

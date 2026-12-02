@@ -20,12 +20,13 @@ type AccountRow = {
   accountType: string | null;
   accessStatus: string | null;
   metadata: unknown;
+  providerConnection?: { scopes: string[] } | null;
 };
 
 /** Client-safe account list, publish-ready accounts first (stable order otherwise). */
 export function studioDeliveryAccounts(rows: AccountRow[]): StudioDeliveryAccount[] {
   const mapped = rows.map((row) => {
-    const verdict = textDraftDeliveryReadiness(row);
+    const verdict = textDraftDeliveryReadiness({ ...row, connectionScopes: row.providerConnection?.scopes ?? null });
     return {
       id: row.id,
       platform: row.platform,

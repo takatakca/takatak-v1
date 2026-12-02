@@ -26,7 +26,8 @@ billing or connection system.
 | Instagram adapter (container → status poll → media_publish → permalink, reconcile by caption) | `src/lib/social/publishing/instagram-publisher.ts` | IMPLEMENTED AND TESTED with a fake transport (2026-11-14); **not yet VERIFIED LIVE**; gated on `instagram_business_content_publish` |
 | Instagram "Grant publishing" (incremental authorization on the existing connection) | `startInstagramPublishingAuthorization`, `POST /api/social/connections/[connectionId]/instagram/publishing`, button in the Accounts manager | IMPLEMENTED; browser QA pending; Meta app review of the permission is an owner step |
 | Studio → Social delivery verdict (2026-12-01): one rule, `textDraftDeliveryReadiness`, shared by Studio, AI Studio and the engine; each Studio account shows "TAKATAK can publish after approval" or "Review only" with the reason; the handoff answer carries `delivery` | `src/lib/social/publishing/publication-model.ts`, `src/lib/studio/delivery.ts`, `GET /api/studio/projects`, `POST /api/studio/handoff`, Studio workspace | IMPLEMENTED AND TESTED (pure rule + source guards + browser fixture); real DB and live publication pending |
-| Other networks (Threads, TikTok, YouTube, Pinterest, X, LinkedIn, Google Business) | — | NOT BUILT for publishing (connectors exist for OAuth, sync and analytics only); the capability profile states the exact missing scope or blocker per provider |
+| Threads adapter (2026-12-02): text and text + one image; container → status → threads_publish → permalink; reconcile by text; gated on `threads_content_publish` | `src/lib/social/publishing/threads-publisher.ts`; provider switch in `publication-jobs.ts`; capability profile; Studio and AI Studio use the connection's scopes | IMPLEMENTED AND TESTED with a fake transport; **not yet VERIFIED LIVE**; Meta app review of `threads_content_publish` and its request on the Threads connection are next |
+| Other networks (TikTok, YouTube, Pinterest, X, LinkedIn, Google Business) | — | NOT BUILT for publishing (connectors exist for OAuth, sync and analytics only); the capability profile states the exact missing scope or blocker per provider |
 
 
 No Prisma schema change. Job type `approve_post` with `metadata.source = "social_publication_v1"`
@@ -89,6 +90,6 @@ Rules enforced in code (`publication-model.ts`, re-checked under the job lease i
 2. Studio → Social (P0-D): **done in code on 2026-12-01**. Studio uses the engine's own rule to tell, per account, whether a draft can be published after approval. Remaining step: one real run, Studio draft → approval → publication on the owner's Facebook Page, with a verified receipt.
 3. Instagram: owner app review + first live post (above).
 4. Bluesky follow-ups: image posts (`com.atproto.repo.uploadBlob` + `app.bsky.embed.images`), external-link card embed, and ~~letting `chooseHandoffAccount` treat a connected Bluesky account as publish-ready~~ (done 2026-12-01 through the shared rule).
-5. Threads on the same receipt/job contract with a separate adapter.
+5. Threads on the same receipt/job contract: **adapter done in code on 2026-12-02**. Remaining: Meta app review of `threads_content_publish` (owner step); then request it on the Threads connection, through its default scopes or an incremental "Grant publishing" like Instagram; then a first live post with a verified receipt.
 6. Calendar view with scheduled posts, bulk scheduling, per-network captions.
 

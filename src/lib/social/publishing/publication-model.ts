@@ -21,6 +21,8 @@ export const INSTAGRAM_CAPTION_LIMIT = 2_200;
 /** Bluesky posts (app.bsky.feed.post) accept at most 300 graphemes and 3,000 UTF-8 bytes. */
 export const BLUESKY_POST_GRAPHEME_LIMIT = 300;
 export const BLUESKY_POST_BYTE_LIMIT = 3_000;
+/** Threads posts accept at most 500 characters of text. */
+export const THREADS_TEXT_LIMIT = 500;
 /** Reconciliation looks this far back before the attempt start for a matching post. */
 export const SOCIAL_RECONCILE_LOOKBACK_MS = 10 * 60_000;
 
@@ -42,19 +44,22 @@ export type PublicationErrorCategory =
   | "unknown";
 
 /** Provider connections that own a publishing adapter. */
-export type PublicationProvider = "meta" | "instagram" | "bluesky";
+export type PublicationProvider = "meta" | "instagram" | "bluesky" | "threads";
 /** SocialPost.platform values that can be published automatically. */
-export type PublicationPlatform = "facebook" | "instagram" | "bluesky";
+export type PublicationPlatform = "facebook" | "instagram" | "bluesky" | "threads";
 
 const PLATFORM_PROVIDER: Record<PublicationPlatform, PublicationProvider> = {
   facebook: "meta",
   instagram: "instagram",
   bluesky: "bluesky",
+  threads: "threads",
 };
 
 /** The provider connection a publishable platform is delivered through, or null. */
 export function publicationProviderForPlatform(platform: string): PublicationProvider | null {
-  return platform === "facebook" || platform === "instagram" || platform === "bluesky" ? PLATFORM_PROVIDER[platform] : null;
+  return platform === "facebook" || platform === "instagram" || platform === "bluesky" || platform === "threads"
+    ? PLATFORM_PROVIDER[platform]
+    : null;
 }
 
 export function isPublishablePlatform(platform: string): platform is PublicationPlatform {
@@ -68,8 +73,9 @@ export function isPublishablePlatform(platform: string): platform is Publication
  * - `media_required`: the network refuses text-only posts (Instagram needs an image or a video).
  * - `page_access_missing`: a Facebook account that is not a Page, or whose Page access lacks publishing.
  * - `not_selected`: the account is not selected for TAKATAK on its connection.
+ * - `permission_missing`: the connection lacks the network's publish permission (Threads: threads_content_publish).
  */
-export type DraftDeliveryReason = "ready" | "not_built" | "media_required" | "page_access_missing" | "not_selected";
+export type DraftDeliveryReason = "ready" | "not_built" | "media_required" | "page_access_missing" | "not_selected" | "permission_missing";
 
 /**
  * Shared answer for Studio, AI Studio and Social screens. Pure: it reads stored
@@ -81,6 +87,8 @@ export function textDraftDeliveryReadiness(account: {
   accountType: string | null;
   accessStatus: string | null;
   metadata: unknown;
+  /** Scopes granted on the account's provider connection, when the caller read them. */
+  connectionScopes?: readonly string[] | null;
 }): { ready: boolean; reason: DraftDeliveryReason } {
   if (!isPublishablePlatform(account.platform)) return { ready: false, reason: "not_built" };
   if (account.platform === "instagram") return { ready: false, reason: "media_required" };
@@ -94,12 +102,20 @@ export function textDraftDeliveryReadiness(account: {
       return { ready: false, reason: "page_access_missing" };
     }
   }
+  if (account.platform === "threads" && !(account.connectionScopes ?? []).includes(THREADS_PUBLISH_SCOPE)) {
+    return { ready: false, reason: "permission_missing" };
+  }
   return { ready: true, reason: "ready" };
 }
 
+/** Threads permission the publishing adapter needs on the connection. */
+export const THREADS_PUBLISH_SCOPE = "threads_content_publish" as const;
+
 /** Caption limit enforced before dispatch, per platform. */
 export function publicationCaptionLimit(platform: PublicationPlatform): number {
-  return platform === "instagram" ? INSTAGRAM_CAPTION_LIMIT : FACEBOOK_FEED_MESSAGE_LIMIT;
+  if (platform === "instagram") return INSTAGRAM_CAPTION_LIMIT;
+  if (platform === "threads") return THREADS_TEXT_LIMIT;
+  return FACEBOOK_FEED_MESSAGE_LIMIT;
 }
 
 /** Public https media URLs stored on the post (at most one is used today). */

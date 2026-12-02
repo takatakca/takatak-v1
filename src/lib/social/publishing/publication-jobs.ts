@@ -40,11 +40,17 @@ import {
   type InstagramPublishTransport,
 } from "@/lib/social/publishing/instagram-publisher";
 import {
+  publishThreadsPost,
+  reconcileThreadsPost,
+  type ThreadsPublishTransport,
+} from "@/lib/social/publishing/threads-publisher";
+import {
   SOCIAL_PUBLICATION_JOB_SOURCE,
   SOCIAL_PUBLICATION_LEASE_MS,
   SOCIAL_PUBLICATION_MAX_ATTEMPTS,
   SOCIAL_PUBLICATION_RECEIPT_VERSION,
   SOCIAL_RECONCILE_LOOKBACK_MS,
+  THREADS_PUBLISH_SCOPE,
   assessPublicationReadiness,
   canQueuePublication,
   isPublishablePlatform,
@@ -144,6 +150,8 @@ export type PublicationWorkerDependencies = {
   blueskyTransportFor?: (target: BlueskyPublicationTarget) => Promise<BlueskyPublishTransport>;
   /** Instagram Graph transport; same request shape as `transport`. */
   instagramTransport?: InstagramPublishTransport;
+  /** Threads API transport; same request shape as `transport`. */
+  threadsTransport?: ThreadsPublishTransport;
   /** Container status polling wait; tests inject an instant one. */
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
@@ -496,13 +504,55 @@ type ResolvedCredential =
   | { ok: true; kind: "facebook"; pageId: string; accessToken: string }
   | { ok: true; kind: "instagram"; igUserId: string; accessToken: string }
   | { ok: true; kind: "bluesky"; target: BlueskyPublicationTarget }
+  | { ok: true; kind: "threads"; threadsUserId: string; accessToken: string }
   | { ok: false; message: string };
 
 /** Pick the provider credential for the post's platform. */
 function resolveCredential(post: LoadedPost): ResolvedCredential {
   if (post.platform === "bluesky") return resolveBlueskyCredential(post);
   if (post.platform === "instagram") return resolveInstagramCredential(post);
+  if (post.platform === "threads") return resolveThreadsCredential(post);
   return resolvePageCredential(post);
+}
+
+/** Resolve the user token for a connected Threads profile (Threads Login) with publishing permission. */
+function resolveThreadsCredential(post: LoadedPost): ResolvedCredential {
+  const account = post.socialAccount;
+  if (!account || account.platform !== "threads" || account.status !== "connected") {
+    return { ok: false, message: "The Threads account is not connected." };
+  }
+  const connection = account.providerConnection;
+  if (!connection || connection.provider !== "threads" || connection.status !== "connected" || !connection.credential || connection.credential.status !== "active") {
+    return { ok: false, message: "Threads authorization is missing. Reconnect to continue." };
+  }
+  if (connection.clientId !== post.clientId) {
+    return { ok: false, message: "The connection does not belong to this workspace." };
+  }
+  if (!connection.scopes.includes(THREADS_PUBLISH_SCOPE)) {
+    return { ok: false, message: `Publishing permission (${THREADS_PUBLISH_SCOPE}) was not granted on this Threads connection. Reconnect Threads with publishing access to continue.` };
+  }
+  let payload;
+  try {
+    payload = decryptSocialTokenPayload(
+      {
+        ciphertext: connection.credential.encryptedPayload,
+        iv: connection.credential.iv,
+        authTag: connection.credential.authTag,
+        keyVersion: connection.credential.keyVersion,
+      },
+      buildSocialCredentialAad({ clientId: connection.clientId, connectionId: connection.id, provider: connection.provider }),
+    );
+  } catch {
+    return { ok: false, message: "Threads credentials could not be read. Reconnect to continue." };
+  }
+  const threadsUserId = account.externalAccountId?.trim() ?? "";
+  if (!threadsUserId || !payload.accessToken?.trim()) {
+    return { ok: false, message: "The Threads credential is missing. Reconnect to continue." };
+  }
+  if (payload.providerAccountId && payload.providerAccountId !== threadsUserId) {
+    return { ok: false, message: "The Threads credential belongs to another account. Reconnect to continue." };
+  }
+  return { ok: true, kind: "threads", threadsUserId, accessToken: payload.accessToken };
 }
 
 /**
@@ -689,8 +739,8 @@ export async function processSocialPublicationJob(
   const previous = readiness.receipt;
   const platform: PublicationPlatform = isPublishablePlatform(post.platform) ? post.platform : "facebook";
   const provider: PublicationProvider = publicationProviderForPlatform(platform) ?? "meta";
-  const providerLabel = platform === "bluesky" ? "Bluesky" : platform === "instagram" ? "Instagram" : "Facebook";
-  const logStage = platform === "bluesky" ? "bluesky_post" : platform === "instagram" ? "instagram_media" : "facebook_feed";
+  const providerLabel = platform === "bluesky" ? "Bluesky" : platform === "instagram" ? "Instagram" : platform === "threads" ? "Threads" : "Facebook";
+  const logStage = platform === "bluesky" ? "bluesky_post" : platform === "instagram" ? "instagram_media" : platform === "threads" ? "threads_post" : "facebook_feed";
 
   if (!credential.ok) {
     const receipt: PublicationReceipt = {
@@ -748,6 +798,7 @@ export async function processSocialPublicationJob(
   }
 
   const instagramTransport = dependencies.instagramTransport ?? (transport as InstagramPublishTransport | undefined);
+  const threadsTransport = dependencies.threadsTransport ?? (transport as ThreadsPublishTransport | undefined);
 
   // Reconcile an ambiguous earlier attempt before sending anything new.
   if (previous && receiptNeedsReconciliation(previous) && previous.contentHash === contentHash) {
@@ -759,6 +810,11 @@ export async function processSocialPublicationJob(
           ? await reconcileInstagramMedia(
               { igUserId: credential.igUserId, accessToken: credential.accessToken, caption: post.caption, since },
               instagramTransport,
+            )
+          : credential.kind === "threads"
+          ? await reconcileThreadsPost(
+              { threadsUserId: credential.threadsUserId, accessToken: credential.accessToken, text: post.caption, since },
+              threadsTransport,
             )
           : credential.kind === "facebook"
           ? await reconcileFacebookPagePost(
@@ -832,6 +888,14 @@ export async function processSocialPublicationJob(
             instagramTransport,
             dependencies.sleep,
           )
+        : credential.kind === "threads"
+        ? mediaUrls[0] && isVideoMediaUrl(mediaUrls[0])
+          ? ({ ok: false, category: "invalid_content", retryable: false, message: "Threads video posts are not supported by TAKATAK yet.", ambiguous: false } as const)
+          : await publishThreadsPost(
+              { threadsUserId: credential.threadsUserId, accessToken: credential.accessToken, text: post.caption, imageUrl: mediaUrls[0] ?? null },
+              threadsTransport,
+              dependencies.sleep,
+            )
         : credential.kind === "facebook"
         ? await publishFacebookPagePost(
             { pageId: credential.pageId, pageAccessToken: credential.accessToken, message: post.caption, link, photoUrl: mediaUrls[0] ?? null },

@@ -22,6 +22,7 @@ export function accountPublishReady(account: {
   accountType: string | null;
   accessStatus: string | null;
   metadata: unknown;
+  connectionScopes?: readonly string[] | null;
 }): boolean {
   return textDraftDeliveryReadiness(account).ready;
 }
@@ -233,6 +234,7 @@ export async function commitSavedOutputHandoff(
           accessStatus: true,
           metadata: true,
           updatedAt: true,
+          providerConnection: { select: { scopes: true } },
         },
         orderBy: { updatedAt: "desc" },
         take: 50,
@@ -243,7 +245,7 @@ export async function commitSavedOutputHandoff(
           platform: candidate.platform,
           status: candidate.status,
           businessBrandId: candidate.businessBrandId,
-          publishReady: accountPublishReady(candidate),
+          publishReady: accountPublishReady({ ...candidate, connectionScopes: candidate.providerConnection?.scopes ?? null }),
           updatedAt: candidate.updatedAt,
         })),
         input.socialAccountId ?? null,
