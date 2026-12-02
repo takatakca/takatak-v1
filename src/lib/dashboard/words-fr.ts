@@ -2342,6 +2342,8 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "All locations": "Tous les emplacements",
   "Open brand": "Ouvrir la marque",
   Sections: "Sections",
+  // Label printer note (updated on main)
+  "Prices checked October 20, 2026, in CAD before tax, shipping, labels and replacement ink/toner. Recheck price, stock, Québec delivery and return terms before buying. These options are based on product specifications. Confirm compatibility before buying.": "Prix vérifiés le 20 octobre 2026, en dollars canadiens avant taxes, livraison, étiquettes et encre ou toner de rechange. Revérifiez le prix, le stock, la livraison au Québec et les conditions de retour avant d’acheter. Ces choix reposent sur les fiches techniques des produits. Confirmez la compatibilité avant d’acheter.",
 };
 
 /**
