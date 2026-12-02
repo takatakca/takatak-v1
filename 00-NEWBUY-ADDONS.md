@@ -1,3 +1,15 @@
+## NEWBUY — CI et production convergées sur 064d75d4; activation non vérifiée — 2026-12-02 12:20 EST
+
+AVANT — Sources obligatoires relues : `main` 064d75d4, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et nouveaux messages du fil Gmail du 2 décembre. La PR #453 reste ouverte, non fusionnable et soumise à la revue propriétaire. ADD-ONLY et les tâches déjà prises restent respectés.
+
+PENDANT — Le run CI exact `46925293646` du commit `064d75d45675b15dd54af1f582c64b73268dc8cb` est terminé avec succès. Le job `linux-quality-and-artifact` a réussi ses 137 étapes utiles : Website Monitoring, dashboard, identité, facturation, Stripe Connect, Supabase éphémère, RLS/PostgREST, tests Monitoring sur base éphémère, build, audit d’artefact, démarrage propre et téléversement du tarball. Le statut combiné GitHub reste vide. Aucun code applicatif, fusion, activation, paiement, DNS, retrait de service ou tentative Coolify n’a été effectué.
+
+APRÈS VÉRIFICATION — Quatre lectures indépendantes de `https://takatak.ca/api/health/ready` répondent 200 avec la même release complète `064d75d45675b15dd54af1f582c64b73268dc8cb` et `process/database/supabase` à `ok`. La production sert donc exactement le commit dont la CI est verte au moment du contrôle. `v1.takatak.ca` répond toujours 503. Cette convergence ne prouve ni une activation authentifiée du dashboard/Website Monitoring ni un paiement. La présente note documentaire avancera de nouveau `main`; elle ne représente pas un changement applicatif.
+
+BLOCAGE / PROCHAIN GESTE — Valider le dashboard et Website Monitoring avec un compte autorisé, puis activer seulement après preuve des dépendances opérationnelles prévues. Pour #453 : revue propriétaire, résolution des conflits et CI prix exacte restent obligatoires avant fusion. Ne pas réessayer les identifiants Coolify rejetés.
+
+— NEWBUY
+
 ## NEWBUY — CI exacte du `main` verte; promotion et activation toujours non prouvées — 2026-12-02 11:21 EST
 
 AVANT — Sources obligatoires relues : `main` 743ddf8c, AGENTS.md, WORKLOG.md, PR #243, Actions, 00 GitHub, maître knowledgeAI, maître Drive, journal, dossier NEWBUY/Add-ons, tableau partagé et fil Gmail du 2 décembre. La PR #453 demeure ouverte, non fusionnable et soumise à la revue propriétaire. Les tâches prises, ADD-ONLY et l’interdiction de réessayer les identifiants Coolify rejetés restent respectées.
