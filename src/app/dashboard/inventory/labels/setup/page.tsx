@@ -49,16 +49,16 @@ export default async function InventoryRetailSetupPage() {
       </Link>
       <section className="space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-5">
         <h2 className="font-bold text-[#0B1B3D]">
-          {say("Vendre au Québec : dossier des exigences")}
+          {say("Vendre au Québec : dossier des exigences · Selling in Québec: requirements file")}
         </h2>
         <p className="text-sm leading-6 text-slate-700">
-          {say("Permis selon les activités, salubrité, étiquette en français, poids net, nutrition et traçabilité doivent être examinés avec les pièces de l’entreprise. Le code-barres et l’admission en magasin ont leur propre processus. Le studio permet de référencer ces vérifications par produit.")}
+          {say("Permis selon les activités, salubrité, étiquette en français, poids net, nutrition et traçabilité doivent être examinés avec les pièces de l’entreprise. Le code-barres et l’admission en magasin ont leur propre processus. Le studio permet de référencer ces vérifications par produit. · Permits by activity, food safety, French labelling, net weight, nutrition and traceability must be reviewed with the business’s documents. Barcodes and store listing have their own process. The studio lets you reference these checks per product.")}
         </p>
         <Link
           href="/dashboard/inventory/quebec"
           className="inline-block text-sm text-blue-700 underline"
         >
-          {say("Ouvrir le dossier Québec et ses sources officielles")}
+          {say("Ouvrir le dossier Québec et ses sources officielles · Open the Québec file and its official sources")}
         </Link>
       </section>
       <div className="grid gap-4 lg:grid-cols-2">

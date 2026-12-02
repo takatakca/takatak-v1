@@ -1,3 +1,4 @@
+import { AccountWord } from "@/components/dashboard/account-word";
 import Link from "next/link";
 import {
   ExternalLink,
@@ -144,7 +145,7 @@ export function LocationList({
       rowKey={(location) =>
         location.id
       }
-      caption="Workspace business locations"
+      caption={<AccountWord text="Workspace business locations" />}
     />
   );
 }

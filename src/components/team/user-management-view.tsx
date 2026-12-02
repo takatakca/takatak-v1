@@ -189,13 +189,14 @@ function RoleIdentity({
 }
 
 function PermissionHoverRow({ label }: { label: string }) {
+  const w = useWord();
   return (
     <li className="flex items-center gap-2 text-[13px] leading-5 text-[#374151]">
       <Check
         className="h-3.5 w-3.5 shrink-0 text-[#22c55e]"
         strokeWidth={2.75}
       />
-      {label}
+      {w(label)}
     </li>
   );
 }
@@ -217,9 +218,10 @@ function FilterSelect({
   widthClass?: string;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <label className={`relative w-full shrink-0 ${widthClass}`}>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{w(label)}</span>
       {disabled ? (
         <span
           aria-disabled="true"
@@ -326,7 +328,7 @@ export function UserManagementView({
                 }`}
               >
                 {!data.teamManagement ? <PremiumMark /> : null}
-                {label}
+                {w(label)}
               </Link>
             );
           })}
@@ -1117,7 +1119,7 @@ function SidePanel({
       <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-[0_12px_36px_rgba(15,23,42,0.18)]">
         <header className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h2 className="truncate text-lg font-semibold text-[#1d1d1f]">
-            {title}
+            {w(title)}
           </h2>
           <button
             type="button"

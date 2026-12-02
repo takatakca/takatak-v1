@@ -100,6 +100,9 @@ export function asDashboardLanguage(value: unknown): DashboardLanguage {
 
 /** French for the dashboard home and its quick actions, keyed by the English text. */
 export const HOME_FR: Record<string, string> = {
+  // Section names read by screen readers
+  Overview: "Vue d’ensemble",
+  Details: "Détails",
   // Quick actions
   "Quick Actions": "Actions rapides",
   "Add Business / Brand": "Ajouter une entreprise ou une marque",

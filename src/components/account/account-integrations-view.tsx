@@ -105,7 +105,7 @@ export function AccountIntegrationsView({
                         className="h-3.5 w-3.5"
                       />
                     ) : null}
-                    {chip.label}
+                    {w(chip.label)}
                   </li>
                 ))}
               </ul>

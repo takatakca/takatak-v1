@@ -333,6 +333,7 @@ function EmptyPostsState({
   title: string;
   description: string;
 }) {
+  const w = useWord();
   return (
     <div className="flex flex-col items-center justify-center rounded-[12px] border border-[#e8eaed] bg-[#fafbfc] px-6 py-16 text-center">
       <svg
@@ -362,9 +363,9 @@ function EmptyPostsState({
         />
       </svg>
 
-      <p className="text-[16px] font-semibold text-[#30343a]">{title}</p>
+      <p className="text-[16px] font-semibold text-[#30343a]">{w(title)}</p>
       <p className="mt-2 max-w-md text-sm leading-6 text-[#6b7280]">
-        {description}
+        {w(description)}
       </p>
     </div>
   );

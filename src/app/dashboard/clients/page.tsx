@@ -30,7 +30,7 @@ export default async function ClientsPage() {
           access.enforced ? (
             <Button href="/dashboard/clients/new">
               <Plus className="h-4 w-4" />
-              Add workspace
+              {say("Add workspace")}
             </Button>
           ) : null
         }

@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
@@ -24,6 +26,7 @@ export function SocialBillingBanner({
   banner: SocialBillingBannerModel | null;
   className?: string;
 }) {
+  const w = useWord();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -45,7 +48,7 @@ export function SocialBillingBanner({
       className={`mb-4 flex flex-col gap-3 rounded-[12px] border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${TONE_CLASS[banner.tone]} ${className}`}
     >
       <div className="min-w-0">
-        <p className="text-sm font-semibold">{banner.title}</p>
+        <p className="text-sm font-semibold">{w(banner.title)}</p>
         <p className="mt-0.5 text-sm opacity-90">{banner.body}</p>
       </div>
       <Link

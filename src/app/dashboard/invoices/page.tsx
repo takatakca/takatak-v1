@@ -71,9 +71,9 @@ export default async function InvoicesPage({
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">
           {say("GROUPE TAKATAK")}
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-950">{say("Factures")}</h1>
+        <h1 className="mt-1 text-2xl font-bold text-slate-950">{say("Factures · Invoices")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          {say("Les factures que GROUPE TAKATAK vous a envoyées pour vos abonnements et services. Payez en ligne ou téléchargez le PDF.")}
+          {say("Les factures que GROUPE TAKATAK vous a envoyées pour vos abonnements et services. Payez en ligne ou téléchargez le PDF. · The invoices GROUPE TAKATAK sent you for your subscriptions and services. Pay online or download the PDF.")}
         </p>
       </div>
 
@@ -84,10 +84,10 @@ export default async function InvoicesPage({
       ) : null}
 
       {result.status === "ok" ? (
-        <section className="grid gap-3 sm:grid-cols-3" aria-label={say("Résumé")}>
+        <section className="grid gap-3 sm:grid-cols-3" aria-label={say("Résumé · Summary")}>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">{say("Solde à payer")}</p>
+              <p className="text-xs font-medium text-slate-500">{say("Solde à payer · Balance due")}</p>
               <p className="mt-2 text-xl font-bold text-slate-950">
                 {formatMinor(summary.outstandingMinor, summary.currency)}
               </p>
@@ -95,7 +95,7 @@ export default async function InvoicesPage({
           </Card>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">{say("Factures en retard")}</p>
+              <p className="text-xs font-medium text-slate-500">{say("Factures en retard · Overdue invoices")}</p>
               <p className={`mt-2 text-xl font-bold ${summary.overdueCount > 0 ? "text-rose-600" : "text-slate-950"}`}>
                 {summary.overdueCount}
               </p>
@@ -103,7 +103,7 @@ export default async function InvoicesPage({
           </Card>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">{say("Dernier paiement")}</p>
+              <p className="text-xs font-medium text-slate-500">{say("Dernier paiement · Last payment")}</p>
               <p className="mt-2 text-xl font-bold text-slate-950">{day(summary.lastPaidAt)}</p>
             </CardBody>
           </Card>
@@ -112,33 +112,33 @@ export default async function InvoicesPage({
 
       <Card>
         <CardHeader
-          title={say("Historique des factures")}
+          title={say("Historique des factures · Invoice history")}
           subtitle={
             result.status === "ok" && result.partial
-              ? say("Une partie de l’historique n’a pas pu être chargée. Réessayez dans quelques minutes.")
-              : say("Les 24 dernières factures par compte de facturation.")
+              ? say("Une partie de l’historique n’a pas pu être chargée. Réessayez dans quelques minutes. · Part of the history could not be loaded. Try again in a few minutes.")
+              : say("Les 24 dernières factures par compte de facturation. · The last 24 invoices per billing account.")
           }
         />
         <CardBody className="overflow-x-auto p-0">
           {result.status === "no_billing_account" ? (
             <p className="px-5 py-6 text-sm text-slate-500">
-              {say("Aucun compte de facturation n’est encore associé à cet espace. Vos factures apparaîtront ici dès votre premier abonnement payant.")}
+              {say("Aucun compte de facturation n’est encore associé à cet espace. Vos factures apparaîtront ici dès votre premier abonnement payant. · No billing account is linked to this workspace yet. Your invoices will show here from your first paid subscription.")}
             </p>
           ) : result.status === "unavailable" ? (
             <p className="px-5 py-6 text-sm text-slate-500">
-              {say("Vos factures sont temporairement indisponibles. Réessayez dans quelques minutes.")}
+              {say("Vos factures sont temporairement indisponibles. Réessayez dans quelques minutes. · Your invoices are temporarily unavailable. Try again in a few minutes.")}
             </p>
           ) : invoices.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-slate-500">{say("Aucune facture pour le moment.")}</p>
+            <p className="px-5 py-6 text-sm text-slate-500">{say("Aucune facture pour le moment. · No invoice yet.")}</p>
           ) : (
             <table className="min-w-full divide-y divide-slate-100 text-sm">
               <thead className="bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-2">{say("Facture")}</th>
+                  <th className="px-5 py-2">{say("Facture · Invoice")}</th>
                   <th className="px-5 py-2">{say("Date")}</th>
-                  <th className="px-5 py-2">{say("Échéance")}</th>
+                  <th className="px-5 py-2">{say("Échéance · Due")}</th>
                   <th className="px-5 py-2 text-right">{say("Total")}</th>
-                  <th className="px-5 py-2">{say("Statut")}</th>
+                  <th className="px-5 py-2">{say("Statut · Status")}</th>
                   <th className="px-5 py-2" />
                 </tr>
               </thead>
@@ -146,7 +146,7 @@ export default async function InvoicesPage({
                 {invoices.map((invoice) => (
                   <tr key={invoice.id} className="align-top">
                     <td className="px-5 py-3">
-                      <div className="font-medium text-slate-900">{invoice.number ?? say("Facture")}</div>
+                      <div className="font-medium text-slate-900">{invoice.number ?? say("Facture · Invoice")}</div>
                       <div className="text-xs text-slate-400">{SOURCE_LABELS[invoice.source]}</div>
                       {invoice.description ? (
                         <div className="max-w-xs truncate text-xs text-slate-500">{invoice.description}</div>
@@ -158,7 +158,7 @@ export default async function InvoicesPage({
                       {formatMinor(invoice.totalMinor, invoice.currency)}
                       {invoice.amountDueMinor > 0 && invoice.amountDueMinor !== invoice.totalMinor ? (
                         <div className="text-xs font-normal text-amber-700">
-                          {say("Reste")}{" "}{formatMinor(invoice.amountDueMinor, invoice.currency)}
+                          {say("Reste · Remaining")}{" "}{formatMinor(invoice.amountDueMinor, invoice.currency)}
                         </div>
                       ) : null}
                     </td>
@@ -177,7 +177,7 @@ export default async function InvoicesPage({
                             rel="noopener noreferrer"
                             className="font-medium text-indigo-600 hover:text-indigo-500"
                           >
-                            {invoice.status === "paid" ? say("Voir") : say("Payer")}
+                            {invoice.status === "paid" ? say("Voir · View") : say("Payer · Pay")}
                           </a>
                         ) : null}
                         {invoice.pdfUrl ? (
@@ -201,7 +201,7 @@ export default async function InvoicesPage({
       </Card>
 
       <p className="text-xs text-slate-500">
-        {say("Paiements sécurisés par Stripe. Une facture de services passe à « Payée » seulement après la confirmation du paiement par Stripe.")}
+        {say("Paiements sécurisés par Stripe. Une facture de services passe à « Payée » seulement après la confirmation du paiement par Stripe. · Payments secured by Stripe. A service invoice turns “Paid” only after Stripe confirms the payment.")}
       </p>
     </div>
   );

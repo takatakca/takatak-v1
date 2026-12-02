@@ -51,6 +51,7 @@ export function StatusDot({
   tone: "success" | "warning" | "muted" | "danger";
   label: string;
 }) {
+  const w = useWord();
   const dot =
     tone === "success"
       ? "bg-emerald-500"
@@ -71,7 +72,7 @@ export function StatusDot({
   return (
     <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${text}`}>
       <span className={`h-2 w-2 rounded-full ${dot}`} />
-      {label}
+      {w(label)}
     </span>
   );
 }
@@ -321,10 +322,10 @@ export function SideDrawer({
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-sm font-semibold text-slate-900">{title}</h2>
+            <h2 className="truncate text-sm font-semibold text-slate-900">{w(title)}</h2>
             {badge}
           </div>
-          {subtitle ? <p className="mt-0.5 truncate text-xs text-slate-400">{subtitle}</p> : null}
+          {subtitle ? <p className="mt-0.5 truncate text-xs text-slate-400">{w(subtitle)}</p> : null}
         </div>
         <button
           type="button"
@@ -378,9 +379,10 @@ export function Field({
   label: string;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <label className="block text-xs font-medium text-slate-600">
-      {label}
+      {w(label)}
       <div className="mt-1">{children}</div>
     </label>
   );

@@ -139,14 +139,14 @@ export function ContentGeneratorForm({
     <div className="space-y-4">
       <Card>
         <CardHeader
-          title={title}
+          title={w(title)}
           subtitle={`${engineLabel}. Chaque résultat est gardé comme brouillon « généré par IA » à relire ; rien n’est publié · Every result is saved as an AI-generated draft for review; nothing is published. Maximum ${dailyLimit} par jour · per day.${cost}`}
         />
         <CardBody>
           {trialOpen && trialCredits !== null && creditsPerDraft !== null && (balance ?? 0) < creditsPerDraft ? (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
               <span>
-                {w("Essayez gratuitement : · Try it free:")}{" "}{trialCredits}{" "}{w("crédits d’essai offerts à votre espace, une seule fois · Try it free:")}{" "}{trialCredits}{" "}{w("trial credits for your workspace, once.")}
+                {w(`Essayez gratuitement : ${trialCredits} crédits d’essai offerts à votre espace, une seule fois · Try it free: ${trialCredits} trial credits for your workspace, once.`)}
               </span>
               <button
                 type="button"
@@ -165,7 +165,7 @@ export function ContentGeneratorForm({
                 <select value={kind} onChange={(e) => setKind(e.target.value as GenerationKind)} className={field}>
                   {choices.map((value) => (
                     <option key={value} value={value}>
-                      {GENERATION_KINDS[value].labelFr} · {GENERATION_KINDS[value].label}
+                      {GENERATION_KINDS[value].labelFr} · {w(GENERATION_KINDS[value].label)}
                     </option>
                   ))}
                 </select>
@@ -213,7 +213,7 @@ export function ContentGeneratorForm({
                 {busy ? w("Création… · Generating…") : w("Créer le brouillon · Generate draft")}
               </button>
               {creditsPerDraft !== null && balance !== null ? (
-                <span className="text-xs text-slate-500">{w("Solde · Balance :")}{" "}{balance}{" "}{w("crédit")}{balance > 1 ? "s" : ""}</span>
+                <span className="text-xs text-slate-500">{w(`Solde : ${balance} crédit${balance > 1 ? "s" : ""} · Balance: ${balance} credit${balance > 1 ? "s" : ""}`)}</span>
               ) : null}
               {error ? (
                 <p role="alert" className="text-xs text-rose-700">

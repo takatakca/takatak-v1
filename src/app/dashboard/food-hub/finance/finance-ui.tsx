@@ -24,7 +24,7 @@ export function FinanceTabs() {
   const path = usePathname();
   return (
     <nav className="fh-tabs fin-tabs" aria-label={w("Payouts & reconciliation")}>
-      {TABS.map(([href, label]) => <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
+      {TABS.map(([href, label]) => <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}>{w(label)}</Link>)}
     </nav>
   );
 }
@@ -82,8 +82,9 @@ const RECON_STYLE: Record<ReconStatus, [string, string]> = {
   missing: ['badge-red', '✕'], pending: ['badge-yellow', '◷'], cancelled: ['badge-blue', '–'], not_covered: ['badge-yellow', '?'],
 };
 export function ReconBadge({ status }: { status: ReconStatus }) {
+  const w = useWord();
   const [cls, icon] = RECON_STYLE[status] ?? ['badge-blue', '·'];
-  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{RECON_LABEL[status] ?? status}</span>;
+  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{w(RECON_LABEL[status] ?? status)}</span>;
 }
 export const PROBLEM: ReconStatus[] = ['missing', 'short_paid', 'error_charge', 'refunded', 'over_paid'];
 
@@ -110,15 +111,17 @@ export type CaseStatus = 'open' | 'disputed' | 'recovered' | 'written_off' | 're
 export const RECOVERABLE = ['short_paid', 'missing', 'error_charge', 'refunded'];
 export const CASE_STATUS_LABEL: Record<CaseStatus, string> = { open: 'To check', disputed: 'Disputed with platform', recovered: 'Recovered', written_off: 'Written off', resolved: 'Fixed by a later payout', ignored: 'Ignored' };
 export function CaseBadge({ status }: { status: CaseStatus }) {
+  const w = useWord();
   const cls = status === 'open' ? 'badge-red' : status === 'disputed' ? 'badge-yellow' : status === 'recovered' || status === 'resolved' ? 'badge-green' : 'badge-blue';
   const icon = status === 'open' ? '!' : status === 'disputed' ? '◷' : status === 'recovered' || status === 'resolved' ? '✓' : '–';
-  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{CASE_STATUS_LABEL[status]}</span>;
+  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{w(CASE_STATUS_LABEL[status])}</span>;
 }
 
 /** Shown instead of the page when the API refuses (location-limited users). */
 export function FinanceError({ message }: { message: string }) {
+  const w = useWord();
   if (!message) return null;
-  return <div className="fh-banner warn" role="alert">{message}</div>;
+  return <div className="fh-banner warn" role="alert">{w(message)}</div>;
 }
 
 export function toBase64(file: File): Promise<string> {

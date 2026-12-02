@@ -5,7 +5,10 @@ import { SeoFreeToolsClient } from "./tools-client";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
-export const metadata={ title:"Outils SEO gratuits · Free SEO tools — TAKATAK",robots:{index:false,follow:false} };
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Outils SEO gratuits — TAKATAK · Free SEO tools — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 export default async function FreeSeoToolsPage(){
   const {access}=await requireGrowthAccess("/dashboard/seo/free-tools");

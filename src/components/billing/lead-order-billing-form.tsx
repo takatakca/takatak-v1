@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -16,6 +18,7 @@ function cad(cents: number): string {
 }
 
 export function LeadOrderBillingForm({ leadId, totalCents }: { leadId: string; totalCents: number }) {
+  const w = useWord();
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
   const [dueInDays, setDueInDays] = useState(30);
@@ -58,18 +61,18 @@ export function LeadOrderBillingForm({ leadId, totalCents }: { leadId: string; t
   return (
     <div className="space-y-3 text-sm">
       <fieldset>
-        <legend className="text-xs font-medium text-slate-500">Taxes (choose explicitly)</legend>
+        <legend className="text-xs font-medium text-slate-500">{w("Taxes (choose explicitly)")}</legend>
         <div className="mt-1 flex flex-wrap gap-3">
           {TAX_PRESETS.map((tax) => (
             <label key={tax.code} className="inline-flex items-center gap-1.5">
               <input type="checkbox" checked={selected.includes(tax.code)} onChange={() => toggle(tax.code)} />
-              {tax.label}
+              {w(tax.label)}
             </label>
           ))}
         </div>
       </fieldset>
       <label className="block">
-        <span className="text-xs font-medium text-slate-500">Due in (days)</span>
+        <span className="text-xs font-medium text-slate-500">{w("Due in (days)")}</span>
         <input
           type="number"
           min={0}
@@ -80,7 +83,7 @@ export function LeadOrderBillingForm({ leadId, totalCents }: { leadId: string; t
         />
       </label>
       <p className="text-xs text-slate-500">
-        Estimate: {cad(totalCents)} + taxes {cad(taxCents)} = <strong>{cad(totalCents + taxCents)}</strong>. Facturations recalculates the final amounts.
+        {w("Estimate:")}{" "}{cad(totalCents)}{" "}{w("+ taxes")}{" "}{cad(taxCents)} = <strong>{cad(totalCents + taxCents)}</strong>{w(". Facturations recalculates the final amounts.")}
       </p>
       <button
         type="button"
@@ -88,9 +91,9 @@ export function LeadOrderBillingForm({ leadId, totalCents }: { leadId: string; t
         disabled={pending}
         className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
       >
-        {pending ? "Creating…" : "Create invoice request"}
+        {pending ? w("Creating…") : w("Create invoice request")}
       </button>
-      {error ? <p role="alert" className="text-xs text-rose-600">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-rose-600">{w(error)}</p> : null}
     </div>
   );
 }

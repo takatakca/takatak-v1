@@ -35,13 +35,14 @@ function UpgradeButton({
   href: string;
   label: string;
 }) {
+  const w = useWord();
   return (
     <Link
       href={href}
       className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#2a1728] px-4 text-[13px] font-semibold text-[#dfff32] transition hover:bg-[#3b2438]"
     >
       <GemCircle />
-      {label}
+      {w(label)}
     </Link>
   );
 }
@@ -202,10 +203,11 @@ function FeatureCard({
   imageAlt: string;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[17px] font-semibold text-[#1d1d1f]">{title}</h2>
+        <h2 className="text-[17px] font-semibold text-[#1d1d1f]">{w(title)}</h2>
         <span
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconClass}`}
         >
@@ -213,7 +215,7 @@ function FeatureCard({
         </span>
       </div>
       <p className="mt-2 min-h-[64px] text-[13px] leading-5 text-slate-500">
-        {description}
+        {w(description)}
       </p>
       <div className="mt-4">{children}</div>
       <div className="mt-6 flex flex-1 items-end justify-center">

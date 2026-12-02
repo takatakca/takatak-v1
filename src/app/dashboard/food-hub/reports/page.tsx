@@ -87,7 +87,7 @@ export default function ReportsPage() {
             {schedules.length === 0 && <tr><td colSpan={6} className="small">{w("No scheduled reports. Use “Schedule” on any report.")}</td></tr>}
           </tbody>
         </table>
-        <p className="small">{w("Scheduled reports go out after 8:00 (Montréal) via the daily /api/food-hub/cron/reports job (server cron with Authorization: Bearer CRON_SECRET — see docs/FOOD_HUB.md).")}</p>
+        <p className="small">{w("Scheduled reports go out every day after 8:00 (Montréal time).")}</p>
       </Section>
 
       {preview && (

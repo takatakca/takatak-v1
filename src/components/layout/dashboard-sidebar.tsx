@@ -80,7 +80,7 @@ function NavRow({
     return (
       <div className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-white/35">
         <Icon className="h-4 w-4 shrink-0" />
-        <span className="truncate" title={item.label}>{label}</span>
+        <span className="truncate" title={label}>{label}</span>
         <Lock className="ml-auto h-3 w-3" />
       </div>
     );
@@ -97,7 +97,7 @@ function NavRow({
         <span
           className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? "bg-[#29C3FF]" : "bg-transparent"}`}
         />
-        <span className={active ? "font-medium text-white" : "text-white/60"} title={item.label}>{label}</span>
+        <span className={active ? "font-medium text-white" : "text-white/60"} title={label}>{label}</span>
       </Link>
     );
   }
@@ -126,13 +126,13 @@ function NavRow({
           }`}
         >
           <Icon className={`h-4 w-4 shrink-0 ${active || childActive ? "text-white" : "text-white/55"}`} />
-          <span className="truncate" title={item.label}>{label}</span>
+          <span className="truncate" title={label}>{label}</span>
         </Link>
         {hasChildren ? (
           <button
             type="button"
             aria-expanded={open}
-            aria-label={open ? `Collapse ${label}` : `Expand ${label}`}
+            aria-label={language === "fr" ? (open ? `Replier ${label}` : `Déplier ${label}`) : open ? `Collapse ${label}` : `Expand ${label}`}
             onClick={() => setOpen((current) => !current)}
             className="px-2 py-2 text-white/45 hover:text-white"
           >
