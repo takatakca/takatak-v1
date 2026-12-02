@@ -35,7 +35,7 @@ export function QmapsReplyForm({
         />
       </label>
       <label className="space-y-1 text-xs font-medium text-slate-700">
-        {w("Avis TAKATAK suivi dans cet espace")}
+        {w("Avis TAKATAK suivi dans cet espace · TAKATAK review tracked in this workspace")}
         <input
           name="listingReviewId"
           defaultValue={listingReviewId}
@@ -46,7 +46,7 @@ export function QmapsReplyForm({
         />
       </label>
       <label className="space-y-1 text-xs font-medium text-slate-700">
-        {w("Réponse")}
+        {w("Réponse · Reply")}
         <textarea
           disabled={pending}
           name="comment"
@@ -62,7 +62,7 @@ export function QmapsReplyForm({
           disabled={pending}
           className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {pending ? w("Envoi… · Sending…") : w("Répondre sur QMAPS")}
+          {pending ? w("Envoi… · Sending…") : w("Répondre sur QMAPS · Reply on QMAPS")}
         </button>
         {state.ok === true ? (
           <p

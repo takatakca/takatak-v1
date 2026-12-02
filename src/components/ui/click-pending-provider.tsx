@@ -334,17 +334,22 @@ export function ClickPendingProvider({ children }: { children: ReactNode }) {
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/30 backdrop-blur-[2px]"
           role="status"
           aria-live="polite"
-          aria-label="Loading"
+          aria-label={pageReadsEnglish() ? "Loading" : "Chargement"}
         >
           <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-xl">
             <span
               className="h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-500"
               aria-hidden="true"
             />
-            <span className="text-sm font-medium text-slate-700">Loading…</span>
+            <span className="text-sm font-medium text-slate-700">{pageReadsEnglish() ? "Loading…" : "Chargement…"}</span>
           </div>
         </div>
       ) : null}
     </>
   );
+}
+
+/** The overlay follows the page's own language (French unless the page says English). */
+function pageReadsEnglish(): boolean {
+  return typeof document !== "undefined" && document.documentElement.lang.toLowerCase().startsWith("en");
 }

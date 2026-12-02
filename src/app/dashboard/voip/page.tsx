@@ -111,12 +111,12 @@ export default async function VoipOverviewPage() {
             aria-hidden="true"
           />
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-slate-900">{status.label}</p>
-            <p className="text-sm text-slate-600">{status.detail}</p>
+            <p className="text-sm font-semibold text-slate-900">{say(status.label)}</p>
+            <p className="text-sm text-slate-600">{say(status.detail)}</p>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{say("La suite · What happens next")}</p>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">
               {OWNER_STEPS.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{say(step)}</li>
               ))}
             </ol>
           </div>
@@ -129,8 +129,8 @@ export default async function VoipOverviewPage() {
           return (
             <Card key={s.title}>
               <CardHeader
-                title={s.title}
-                subtitle={s.subtitle}
+                title={say(s.title)}
+                subtitle={say(s.subtitle)}
                 action={<Badge tone="muted">{say("Aucune donnée · No data")}</Badge>}
               />
               <CardBody className="flex items-center gap-3">
@@ -144,7 +144,7 @@ export default async function VoipOverviewPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">{EMPTY_STATE}.</p>
+                  <p className="text-sm text-slate-500">{say(EMPTY_STATE)}.</p>
                 )}
               </CardBody>
             </Card>

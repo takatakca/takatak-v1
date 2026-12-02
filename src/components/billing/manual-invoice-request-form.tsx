@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -51,6 +53,7 @@ const INPUT =
   "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100";
 
 export function ManualInvoiceRequestForm() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const [sourceReference, setSourceReference] = useState(newReference);
@@ -155,8 +158,8 @@ export function ManualInvoiceRequestForm() {
       setResult({
         tone: "ok",
         text: body.created
-          ? "Invoice request queued. Review it below, then create the Facturations draft."
-          : "This request was already queued.",
+          ? w("Invoice request queued. Review it below, then create the Facturations draft.")
+          : w("This request was already queued."),
       });
       setSourceReference(newReference());
       setCustomerName("");
@@ -168,7 +171,7 @@ export function ManualInvoiceRequestForm() {
       router.refresh();
     } catch {
       // Same sourceReference on retry: the server returns the existing request.
-      setResult({ tone: "error", text: "Network error. It is safe to retry." });
+      setResult({ tone: "error", text: w("Network error. It is safe to retry.") });
     } finally {
       setSaving(false);
     }
@@ -212,7 +215,7 @@ export function ManualInvoiceRequestForm() {
         {lines.map((line, index) => (
           <div key={index} className="grid grid-cols-12 items-end gap-2">
             <label className="col-span-12 space-y-1 text-xs text-slate-600 sm:col-span-6">
-              Description
+              {w("Description")}
               <input className={INPUT} value={line.description} maxLength={250} onChange={(e) => updateLine(index, { description: e.target.value })} />
             </label>
             <label className="col-span-3 space-y-1 text-xs text-slate-600 sm:col-span-1">
@@ -220,12 +223,12 @@ export function ManualInvoiceRequestForm() {
               <input className={INPUT} inputMode="numeric" value={line.quantity} onChange={(e) => updateLine(index, { quantity: e.target.value })} />
             </label>
             <label className="col-span-5 space-y-1 text-xs text-slate-600 sm:col-span-2">
-              Unit price $
+              {w("Unit price $")}
               <input className={INPUT} inputMode="decimal" placeholder="0.00" value={line.unitPrice} onChange={(e) => updateLine(index, { unitPrice: e.target.value })} />
             </label>
             <label className="col-span-3 flex items-center gap-1.5 pb-2 text-xs text-slate-600 sm:col-span-2">
               <input type="checkbox" checked={line.taxable} onChange={(e) => updateLine(index, { taxable: e.target.checked })} />
-              Taxable
+              {w("Taxable")}
             </label>
             <button
               type="button"
@@ -244,18 +247,18 @@ export function ManualInvoiceRequestForm() {
           disabled={lines.length >= 50}
           onClick={() => setLines((current) => [...current, { ...EMPTY_LINE }])}
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden /> Add line
+          <Plus className="h-3.5 w-3.5" aria-hidden />{" "}{w("Add line")}
         </button>
       </fieldset>
 
       <fieldset className="space-y-2">
         <legend className="text-xs font-semibold text-slate-700">
-          Taxes — explicit rates only, reviewed by the owner
+          {w("Taxes — explicit rates only, reviewed by the owner")}
         </legend>
         {taxes.map((tax, index) => (
           <div key={index} className="grid grid-cols-12 items-end gap-2">
             <label className="col-span-3 space-y-1 text-xs text-slate-600">
-              Code
+              {w("Code")}
               <input className={INPUT} value={tax.code} maxLength={20} onChange={(e) => updateTax(index, { code: e.target.value })} />
             </label>
             <label className="col-span-5 space-y-1 text-xs text-slate-600">
@@ -263,7 +266,7 @@ export function ManualInvoiceRequestForm() {
               <input className={INPUT} value={tax.label} maxLength={80} onChange={(e) => updateTax(index, { label: e.target.value })} />
             </label>
             <label className="col-span-3 space-y-1 text-xs text-slate-600">
-              Rate %
+              {w("Rate %")}
               <input className={INPUT} inputMode="decimal" value={tax.ratePercent} onChange={(e) => updateTax(index, { ratePercent: e.target.value })} />
             </label>
             <button
@@ -285,7 +288,7 @@ export function ManualInvoiceRequestForm() {
               disabled={taxes.length >= 3 || taxes.some((tax) => tax.code === preset.code)}
               onClick={() => setTaxes((current) => [...current, { ...preset }])}
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden /> {preset.label} {preset.ratePercent}%
+              <Plus className="h-3.5 w-3.5" aria-hidden /> {w(preset.label)} {preset.ratePercent}%
             </button>
           ))}
           <button
@@ -294,7 +297,7 @@ export function ManualInvoiceRequestForm() {
             disabled={taxes.length >= 3}
             onClick={() => setTaxes((current) => [...current, { code: "", label: "", ratePercent: "" }])}
           >
-            <Plus className="h-3.5 w-3.5" aria-hidden /> Custom tax
+            <Plus className="h-3.5 w-3.5" aria-hidden />{" "}{w("Custom tax")}
           </button>
         </div>
       </fieldset>
@@ -308,10 +311,10 @@ export function ManualInvoiceRequestForm() {
         <div className="text-xs text-slate-600">
           {estimate ? (
             <>
-              Estimate: subtotal {formatCad(estimate.subtotalCents)} · taxes{" "}
+              {w("Estimate: subtotal")}{" "}{formatCad(estimate.subtotalCents)}{" "}{w("· taxes")}{" "}
               {formatCad(estimate.taxTotalCents)} ·{" "}
               <span className="font-semibold text-slate-900">total {formatCad(estimate.totalCents)}</span>
-              <span className="ml-1 text-slate-400">(Facturations recalculates)</span>
+              <span className="ml-1 text-slate-400">{w("(Facturations recalculates)")}</span>
             </>
           ) : (
             "Complete the form to see the estimate."
@@ -323,13 +326,13 @@ export function ManualInvoiceRequestForm() {
           className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-          Queue invoice request
+          {w("Queue invoice request")}
         </button>
       </div>
 
       {result ? (
         <p role="status" className={`text-sm ${result.tone === "ok" ? "text-emerald-700" : "text-rose-600"}`}>
-          {result.text}
+          {w(result.text)}
         </p>
       ) : null}
       {errorEntries.length ? (

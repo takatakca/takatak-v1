@@ -204,6 +204,7 @@ function MetricCard({
   active: boolean;
   onClick: () => void;
 }) {
+  const w = useWord();
   return (
     <button
       type="button"
@@ -219,7 +220,7 @@ function MetricCard({
         {formatValue(value)}
       </strong>
       <span className="mt-2 text-[14px] font-medium text-[#30343A]">
-        {label}
+        {w(label)}
       </span>
     </button>
   );
@@ -391,7 +392,7 @@ function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
                     checked={checked}
                     onChange={(event) => setChecked(event.target.checked)}
                   />
-                  {label}
+                  {w(label)}
                 </label>
               ))}
             </div>
@@ -546,7 +547,7 @@ function ReviewList({ items }: { items: GoogleBusinessReview[] }) {
             <button
               key={label}
               type="button"
-              aria-label={label}
+              aria-label={w(label)}
               onClick={action}
               disabled={disabled || !filtered.length}
               className="flex h-8 w-8 items-center justify-center rounded-full text-[#9AA1A9] disabled:opacity-40"
@@ -648,7 +649,7 @@ function MediaList({
 
   return (
     <section className="rounded-[14px] border border-[#E8EAED] bg-white px-5 py-6 sm:px-7">
-      <h3 className="text-[18px] font-medium text-[#20242A]">{title}</h3>
+      <h3 className="text-[18px] font-medium text-[#20242A]">{w(title)}</h3>
       <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9AA1A9]" />
@@ -685,7 +686,7 @@ function MediaList({
                     checked={checked}
                     onChange={(event) => setChecked(event.target.checked)}
                   />
-                  {label}
+                  {w(label)}
                 </label>
               ))}
             </div>
@@ -711,7 +712,7 @@ function MediaList({
             <thead>
               <tr className="border-b border-[#EEF0F2] text-[#8B939C]">
                 {showDate ? <th className="py-3 pr-4 font-medium">{w("Date")}</th> : null}
-                {showViews ? <th className="py-3 pr-4 font-medium">{valueLabel}</th> : null}
+                {showViews ? <th className="py-3 pr-4 font-medium">{w(valueLabel)}</th> : null}
                 {showType ? <th className="py-3 font-medium">{w("Type")}</th> : null}
               </tr>
             </thead>
@@ -1007,7 +1008,7 @@ export function GoogleBusinessLocationDashboard({
                   selected ? 'text-[#20242A]' : 'text-[#6B7280]'
                 }`}
               >
-                {label}
+                {w(label)}
                 {selected ? (
                   <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#20242A]" />
                 ) : null}

@@ -5,13 +5,14 @@ import {
   getUserManagementCapabilities,
   readUserManagementTab,
 } from "@/lib/team/user-management-capabilities";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "User management",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("User management"), robots: { index: false, follow: false } };
+}
 
 export default async function SocialUserManagementPage({
   searchParams,

@@ -261,7 +261,7 @@ function CampaignList({
                       checked={visible.includes(column.key)}
                       onChange={() => toggleColumn(column.key)}
                     />
-                    {column.label}
+                    {w(column.label)}
                   </label>
                 ))}
               </div>
@@ -308,7 +308,7 @@ function CampaignList({
                 <th className="py-2 pr-4 font-medium">{fr ? "Campagne" : "Campaign"}</th>
                 {visible.map((column) => (
                   <th key={column} className="py-2 pr-4 font-medium">
-                    {CAMPAIGN_COLUMNS.find((item) => item.key === column)?.label}
+                    {w(CAMPAIGN_COLUMNS.find((item) => item.key === column)?.label ?? column)}
                   </th>
                 ))}
               </tr>
@@ -356,6 +356,7 @@ function MetricCard({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const w = useWord();
   return (
     <button
       type="button"
@@ -367,12 +368,13 @@ function MetricCard({
       <span className="text-[30px] font-medium leading-none tracking-tight">
         {formatAmount(value)}
       </span>
-      <span className="mt-1.5 text-[13px] font-medium">{label}</span>
+      <span className="mt-1.5 text-[13px] font-medium">{w(label)}</span>
     </button>
   );
 }
 
 function ChartWatermark() {
+  const w = useWord();
   return (
     <div
       aria-hidden="true"
@@ -380,7 +382,7 @@ function ChartWatermark() {
     >
       {["takatak", "takatak", "takatak"].map((label, index) => (
         <span key={index} className="select-none text-[28px] font-medium text-[#E7E9ED]">
-          {label}
+          {w(label)}
         </span>
       ))}
     </div>
@@ -402,11 +404,12 @@ function ChartBlock({
   seriesColor: string;
   tooltipSeries?: ChartTooltipSeries[];
 }) {
+  const w = useWord();
   return (
     <section className="rounded-[14px] border border-[#E6E8EC] bg-white px-5 pb-2 pt-4 sm:px-6">
       <div className="relative">
         <h2 className="absolute left-0 top-[26px] z-20 text-[16px] font-medium text-[#20242A]">
-          {title}
+          {w(title)}
         </h2>
         <div className="absolute right-0 top-0 z-20 flex max-w-[calc(100%-7.5rem)] justify-end gap-3 overflow-x-auto">
           {cards}
@@ -653,7 +656,7 @@ export function MetaAdsSubscribedDashboard({
                     : "border-transparent text-[#9AA1A9]"
                 }`}
               >
-                {label}
+                {w(label)}
               </button>
             );
           })}

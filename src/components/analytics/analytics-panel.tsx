@@ -74,12 +74,12 @@ export function AnalyticsPanel({
       </Card>
 
       <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <TopList title={w("Pages les plus vues · Top pages")} rows={data.topPages} empty="Aucune page vue pour l’instant · No page views yet." />
-        <TopList title={w("Sources de trafic · Traffic sources")} rows={data.topReferrers} empty="Aucun référent pour l’instant (accès direct seulement) · No referrers yet." />
-        <TopList title={w("Conversions")} rows={data.conversions} empty="Aucune conversion pour l’instant · No conversions yet." />
-        <TopList title={w("Campagnes (utm_campaign) · Campaigns")} rows={data.campaigns} empty="Ajoutez utm_campaign à vos liens d’annonces pour les voir ici · Tag ad links with utm_campaign." />
+        <TopList title={w("Pages les plus vues · Top pages")} rows={data.topPages} empty={w("Aucune page vue pour l’instant · No page views yet.")} />
+        <TopList title={w("Sources de trafic · Traffic sources")} rows={data.topReferrers} empty={w("Aucun référent pour l’instant (accès direct seulement) · No referrers yet.")} />
+        <TopList title={w("Conversions")} rows={data.conversions} empty={w("Aucune conversion pour l’instant · No conversions yet.")} />
+        <TopList title={w("Campagnes (utm_campaign) · Campaigns")} rows={data.campaigns} empty={w("Ajoutez utm_campaign à vos liens d’annonces pour les voir ici · Tag ad links with utm_campaign.")} />
         <TopList title={w("Appareils · Devices")} rows={data.devices} empty="—" />
-        <TopList title={w("Pays · Countries")} rows={data.countries} empty="Le pays s’affiche quand le site passe par un réseau qui l’indique (ex. : Cloudflare) · Shown when a CDN provides it." />
+        <TopList title={w("Pays · Countries")} rows={data.countries} empty={w("Le pays s’affiche quand le site passe par un réseau qui l’indique (ex. : Cloudflare) · Shown when a CDN provides it.")} />
       </section>
 
       <Card>
@@ -146,11 +146,11 @@ export function AnalyticsPanel({
                   <div className="mt-3 space-y-2">
                     <div className="space-y-2 rounded-lg bg-slate-50 p-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[11px] font-semibold text-slate-700">{w("1. Prouvez que · 1. Prove that")}{" "}{s.domain}{" "}{w("vous appartient · Prove you own it")}</p>
+                        <p className="text-[11px] font-semibold text-slate-700">{w(`1. Prouvez que ${s.domain} vous appartient · 1. Prove you own ${s.domain}`)}</p>
                         <Badge tone={s.domainVerifiedAt ? "success" : "warning"}>{s.domainVerifiedAt ? w("Vérifié · Verified") : w("Non vérifié · Not verified")}</Badge>
                       </div>
                       <p className="text-[11px] text-slate-500">
-                        {w("Ajoutez cet enregistrement TXT au DNS de · Add this TXT record to the DNS of")}{" "}{s.domain}{w(", ou la balise meta dans le <head> de sa page d’accueil, puis vérifiez. Les données Google ne s’affichent que pour les sites vérifiés · Add the TXT record or the meta tag, then verify.")}
+                        {w(`Ajoutez cet enregistrement TXT au DNS de ${s.domain}, ou la balise meta dans le <head> de sa page d’accueil, puis vérifiez. Les données Google ne s’affichent que pour les sites vérifiés. · Add this TXT record to the DNS of ${s.domain}, or the meta tag in the <head> of its homepage, then verify. Google data only shows for verified sites.`)}
                       </p>
                       <CopySnippet code={verificationTxtValue(s.verificationToken)} hint={`Option A — enregistrement DNS TXT sur ${s.domain}`} />
                       <CopySnippet code={verificationMetaTag(s.verificationToken)} hint={`Option B — dans le <head> de https://${s.domain}/`} />
@@ -159,7 +159,7 @@ export function AnalyticsPanel({
                     <p className="text-[11px] font-semibold text-slate-700">{w("2. Branchez Google · Connect Google")}</p>
                     {googleEmail ? (
                       <p className="text-[11px] text-slate-500">
-                        {w("Dans GA4 (Lecteur) et Search Console (Utilisateur restreint), ajoutez")}{" "}<span className="font-mono text-slate-700">{googleEmail}</span>{w(", puis collez les identifiants ici · Add this address in GA4 (Viewer) and Search Console (Restricted user), then paste the IDs.")}
+                        {w(`Dans GA4 (Lecteur) et Search Console (Utilisateur restreint), ajoutez ${googleEmail}, puis collez les identifiants ici. · In GA4 (Viewer) and Search Console (Restricted user), add ${googleEmail}, then paste the IDs here.`)}
                       </p>
                     ) : (
                       <p className="text-[11px] text-amber-700">
@@ -170,7 +170,7 @@ export function AnalyticsPanel({
                       <LinkGoogleForm siteId={s.id} ga4PropertyId={s.ga4PropertyId} searchConsoleProperty={s.searchConsoleProperty} />
                     ) : (
                       <p className="text-[11px] text-slate-500">
-                        {w("Disponible dès que")}{" "}{s.domain}{" "}{w("est vérifié. La propriété GA4 doit avoir un flux Web sur")}{" "}{s.domain}{w(", et la propriété Search Console doit être sc-domain:")}{s.domain}{" "}{w("ou https:// · or https://")}{s.domain}/ · Available once the domain is verified.
+                        {w(`Disponible dès que ${s.domain} est vérifié. La propriété GA4 doit avoir un flux Web sur ${s.domain}, et la propriété Search Console doit être sc-domain:${s.domain} ou https://${s.domain}/ · Available once ${s.domain} is verified. The GA4 property needs a web stream on ${s.domain}, and the Search Console property must be sc-domain:${s.domain} or https://${s.domain}/`)}
                       </p>
                     )}
                   </div>

@@ -15,8 +15,8 @@ export function VisibilitySnapshotCard({ snapshot }: { snapshot: LocalVisibility
   return (
     <Card>
       <CardHeader
-        title={snapshot.listingName ?? "Portfolio snapshot"}
-        subtitle={`Captured ${snapshot.capturedAt}`}
+        title={snapshot.listingName ?? <AccountWord text="Portfolio snapshot" />}
+        subtitle={<AccountWord text={`Relevé le ${snapshot.capturedAt} · Captured ${snapshot.capturedAt}`} />}
         action={<Badge tone={localToneForStatus(snapshot.source)}><AccountWord text={VISIBILITY_SOURCE_LABELS[snapshot.source] ?? snapshot.source} /></Badge>}
       />
       <CardBody className="space-y-2">
@@ -24,7 +24,7 @@ export function VisibilitySnapshotCard({ snapshot }: { snapshot: LocalVisibility
           {stats.map((s) => (
             <div key={s.label} className="rounded-lg border border-slate-100 bg-slate-50/60 px-2 py-1.5 text-center">
               <p className="text-sm font-semibold text-slate-900">{s.value}</p>
-              <p className="text-[10px] text-slate-400">{s.label}</p>
+              <p className="text-[10px] text-slate-400"><AccountWord text={s.label} /></p>
             </div>
           ))}
         </div>

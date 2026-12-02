@@ -279,7 +279,7 @@ export function WebsitesManager({
               { title: fr ? "Principales sources de trafic" : "Top traffic sources", rows: topSources },
             ].map(({ title, rows }) => (
               <section key={title}>
-                <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
+                <h4 className="text-sm font-semibold text-slate-900">{w(title)}</h4>
                 {rows.length ? (
                   <ul className="mt-2 divide-y divide-slate-100 text-sm text-slate-700">
                     {rows.map((row) => (
@@ -306,7 +306,7 @@ export function WebsitesManager({
           subtitle={websiteUrl(selected)}
           badge={
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${selectedStatus.className}`}>
-              {selectedStatus.label}
+              {w(selectedStatus.label)}
             </span>
           }
           onClose={() => setSelectedId(null)}

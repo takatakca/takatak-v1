@@ -3,7 +3,10 @@ import { DashboardSupportView } from "@/components/dashboard/support/dashboard-s
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { accountSay } from "@/lib/dashboard/account-language";
 
-export const metadata = { title: "Soutien · Support" };
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Soutien · Support") };
+}
 
 /** Ready-made requests other screens can open (only these keys; free text is never taken from the URL). */
 const PREFILLED_REQUESTS: Record<string, string> = {

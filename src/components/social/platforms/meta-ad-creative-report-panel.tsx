@@ -145,7 +145,7 @@ export function MetaAdCreativeReportPanel({ start, end, locale }: { start: strin
                 <thead className="bg-[#F8FAFC] text-[#475569]">
                   <tr>
                     {(fr ? ["Publicité", "Nom de la création", "Format", "Impressions", "CTR", "CPC", "CPM", "Dépenses"] : ["Ad", "Creative name", "Format", "Impressions", "CTR", "CPC", "CPM", "Spent"]).map((heading) =>
-                      <th key={heading} scope="col" className="p-3 font-semibold">{heading}</th>)}
+                      <th key={heading} scope="col" className="p-3 font-semibold">{w(heading)}</th>)}
                   </tr>
                 </thead>
                 <tbody className="text-[#10213A]">

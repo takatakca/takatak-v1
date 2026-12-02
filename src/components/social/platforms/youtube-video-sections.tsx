@@ -182,7 +182,7 @@ function VideoList({
               <label key={column.key} className="flex cursor-pointer items-center gap-2 py-1.5 text-xs text-slate-800">
                 <input type="checkbox" checked={columns.includes(column.key)} onChange={() => changeColumn(column.key)}
                   className="accent-[#1565D8]" />
-                {column.label}
+                {w(column.label)}
               </label>
             ))}
           </fieldset>}
@@ -218,7 +218,7 @@ function VideoList({
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr><th scope="col" className="px-3 py-3">{fr ? "Vidéo" : "Video"}</th>
                 {TABLE_COLUMNS.filter((column) => columns.includes(column.key)).map((column) =>
-                  <th scope="col" key={column.key} className="whitespace-nowrap px-3 py-3 text-right">{column.label}</th>)}
+                  <th scope="col" key={column.key} className="whitespace-nowrap px-3 py-3 text-right">{w(column.label)}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -281,7 +281,7 @@ export function YoutubeVideoSectionView({
                 selected === column.key ? "border-[#1565D8] bg-[#EAF4FF]" : "border-slate-200 bg-slate-50 hover:bg-slate-100"
               )}>
               <span className="block text-xl font-semibold tabular-nums">{column.key === "videos" ? formatNumber(data?.count) : formatNumber(totals[column.key])}</span>
-              <span className="mt-1 block text-xs text-slate-600">{column.label}</span>
+              <span className="mt-1 block text-xs text-slate-600">{w(column.label)}</span>
             </button>)}
         </div>
         {!locked && data && data.periodAvailable ? <VideoTrend daily={data.daily} selected={selected} kind={kind} uploads={data.videos} /> :
@@ -289,7 +289,7 @@ export function YoutubeVideoSectionView({
             <SearchX aria-hidden="true" className="h-9 w-9 text-slate-400" />
             <span>{locked ? w("YouTube Analytics requires an active Social subscription.") :
               busy ? w("Loading verified video activity…") :
-              error ?? (isPublished ? "No videos published in the selected period." : "No viewed-video analytics available for the selected period.")}</span>
+              w(error ?? (isPublished ? "No videos published in the selected period." : "No viewed-video analytics available for the selected period."))}</span>
           </div>}
       </div>
       {!locked ? (

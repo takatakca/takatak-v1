@@ -74,9 +74,10 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
+  const w = useWord();
   return (
     <section className="card" style={{ marginBottom: 16 }}>
-      <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 17 }}>{title}</h2>{right}</div>
+      <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 17 }}>{w(title)}</h2>{right}</div>
       {children}
     </section>
   );
@@ -116,8 +117,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
   return (
     <div className="fh-modal-back" onClick={onClose}>
-      <div className={`fh-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 18 }}>{title}</h2><button className="btn-sm btn-light" onClick={onClose} aria-label={w("Close")}>×</button></div>
+      <div className={`fh-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={w(title)} onClick={(e) => e.stopPropagation()}>
+        <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 18 }}>{w(title)}</h2><button className="btn-sm btn-light" onClick={onClose} aria-label={w("Close")}>×</button></div>
         {children}
       </div>
     </div>
@@ -141,10 +142,10 @@ export function ReasonDialog({ title, note, onPick, onClose }: { title: string; 
   const [details, setDetails] = useState('');
   return (
     <Modal title={title} onClose={onClose}>
-      {note && <p className="small">{note}</p>}
+      {note && <p className="small">{w(note)}</p>}
       <div className="fh-reasons">
         {REASONS.map(([k, label]) => (
-          <label key={k} className={`fh-reason ${code === k ? 'on' : ''}`}><input type="radio" name="reason" checked={code === k} onChange={() => setCode(k)} /> {label}</label>
+          <label key={k} className={`fh-reason ${code === k ? 'on' : ''}`}><input type="radio" name="reason" checked={code === k} onChange={() => setCode(k)} /> {w(label)}</label>
         ))}
       </div>
       <input style={{ width: '100%', marginTop: 8 }} placeholder={w("Details (optional)")} value={details} onChange={(e) => setDetails(e.target.value)} />

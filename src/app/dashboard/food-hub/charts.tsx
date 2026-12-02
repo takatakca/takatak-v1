@@ -79,8 +79,8 @@ export function ChartCard({ title, subtitle, legend, table, children, loading }:
     <section className={`card viz-card ${loading ? 'viz-loading' : ''}`}>
       <div className="viz-head">
         <div>
-          <h2>{title}</h2>
-          {subtitle && <div className="small">{subtitle}</div>}
+          <h2>{w(title)}</h2>
+          {subtitle && <div className="small">{w(subtitle)}</div>}
         </div>
         <div className="fh-row">
           {legend}
@@ -94,7 +94,7 @@ export function ChartCard({ title, subtitle, legend, table, children, loading }:
         <div>
           <div className="fh-table-wrap viz-table">
             <table>
-              <thead><tr>{table.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+              <thead><tr>{table.columns.map((c) => <th key={c}>{w(c)}</th>)}</tr></thead>
               <tbody>
                 {table.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={typeof v === 'number' ? 'num' : ''}>{typeof v === 'number' ? fmtInt(v) : v}</td>)}</tr>)}
                 {table.rows.length === 0 && <tr><td colSpan={table.columns.length} className="small">{fr ? "Aucune donnée." : "No data."}</td></tr>}
@@ -109,9 +109,10 @@ export function ChartCard({ title, subtitle, legend, table, children, loading }:
 }
 
 export function LineLegend({ items }: { items: Array<{ label: string; color: string; dash?: boolean }> }) {
+  const w = useWord();
   return (
     <span className="viz-legend">
-      {items.map((i) => <span key={i.label}><span className="viz-key" style={{ borderTopColor: i.color, borderTopStyle: i.dash ? 'dashed' : 'solid' }} />{i.label}</span>)}
+      {items.map((i) => <span key={i.label}><span className="viz-key" style={{ borderTopColor: i.color, borderTopStyle: i.dash ? 'dashed' : 'solid' }} />{w(i.label)}</span>)}
     </span>
   );
 }
@@ -184,13 +185,14 @@ export function CompareLine({ points, format, axisFormat, curLabel, prevLabel, h
 export function HBars({ rows, format, empty = 'No data for this period.' }: {
   rows: Array<{ label: string; value: number; detail?: string }>; format: (n: number) => string; empty?: string;
 }) {
+  const w = useWord();
   const [tip, setTip] = useState<Tip>(null);
   const max = Math.max(1, ...rows.map((r) => r.value));
   const box = useRef<HTMLDivElement>(null);
-  if (!rows.length) return <div className="viz-empty">{empty}</div>;
+  if (!rows.length) return <div className="viz-empty">{w(empty)}</div>;
   const show = (r: { label: string; value: number; detail?: string }, el: HTMLElement) => {
     const b = box.current?.getBoundingClientRect(); const e = el.getBoundingClientRect();
-    setTip({ x: Math.min((b ? e.left - b.left : 0) + 140, (b?.width ?? 400) - 200), y: (b ? e.top - b.top : 0) - 6, title: r.label, rows: [{ value: format(r.value), label: r.detail ?? '' }] });
+    setTip({ x: Math.min((b ? e.left - b.left : 0) + 140, (b?.width ?? 400) - 200), y: (b ? e.top - b.top : 0) - 6, title: r.label, rows: [{ value: format(r.value), label: w(r.detail ?? '') }] });
   };
   return (
     <div className="viz-wrap" ref={box}>
@@ -286,14 +288,14 @@ export function StatTile({ label, value, change, previous, upIsGood = true, hero
   const good = dir === 0 ? null : (dir > 0) === upIsGood;
   return (
     <div className={`viz-stat ${hero ? 'hero' : ''}`}>
-      <div className="viz-stat-label">{label}</div>
+      <div className="viz-stat-label">{w(label)}</div>
       <div className="viz-stat-value">{value}</div>
       {change !== undefined && (
         <div className="viz-stat-delta" style={{ color: good === null ? VIZ.ink2 : good ? VIZ.good : VIZ.bad }}>
           {dir > 0 ? '▲' : dir < 0 ? '▼' : '■'} {change > 0 ? '+' : ''}{change.toFixed(1)}% <span className="viz-stat-prev">vs {previous ?? w("previous period")}</span>
         </div>
       )}
-      {note && <div className="viz-stat-prev">{note}</div>}
+      {note && <div className="viz-stat-prev">{w(note)}</div>}
     </div>
   );
 }

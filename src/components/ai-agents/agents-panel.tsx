@@ -245,7 +245,7 @@ export function AgentsPanel({
                   <Badge tone={STATUS_LABEL[r.status].tone}>{w(STATUS_LABEL[r.status].label)}</Badge>
                   {r.summary ? <span className="max-w-md truncate text-slate-600">{r.summary}</span> : r.brief ? <span className="max-w-md truncate text-slate-400">« {r.brief} »</span> : null}
                   {r.error ? <span className="text-rose-700">{w(runError(r.error))}</span> : null}
-                  {r.creditsDebited ? <span className="text-slate-500">{r.creditsDebited}{" "}{w("crédit")}{r.creditsDebited > 1 ? "s" : ""}</span> : null}
+                  {r.creditsDebited ? <span className="text-slate-500">{r.creditsDebited}{" "}{w("crédit · credit")}{r.creditsDebited > 1 ? "s" : ""}</span> : null}
                   <span className="ml-auto text-slate-400">{when(r.createdAt)}</span>
                   {canRun && (r.status === "queued" || r.status === "approved") ? (
                     <form action={cancelAgentRunAction}>
