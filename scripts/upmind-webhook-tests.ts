@@ -1,16 +1,20 @@
 import { createHmac } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { resolveUpmindBillingWorkspace } from "../src/lib/integrations/upmind/billing-workspace";
+import { extractHostingPlan } from "../src/lib/integrations/upmind/upmind-hosting-sync";
+import { UPMIND_HOSTING_PLANS } from "../src/lib/website/upmind-config";
 
 import { verifyUpmindWebhook } from "../src/lib/integrations/upmind/webhook";
 import {
   domainStatusForHook,
   extractDomainName,
+  extractHostingContractProduct,
   extractUpmindClientId,
   hostingStatusForUpmindRecord,
   isLikelyDomainName,
   parseUpmindWebhookPayload,
   webhookAppliesToDomain,
+  webhookAppliesToHosting,
 } from "../src/lib/integrations/upmind/webhook-payload";
 
 let failed = 0;
@@ -113,6 +117,18 @@ async function main() {
   assert("an activated contract event marks hosting active", hostingStatusForUpmindRecord({}, "contract_product_activated_hook") === "active_internal");
   assert("billing events do not set hosting state", hostingStatusForUpmindRecord({ status: "cancelled" }, "invoice_cancelled_hook") === null);
   assert("a cancelled contract event overrides old provider state", hostingStatusForUpmindRecord({ state: "active" }, "contract_product_cancelled_hook") === "cancelled");
+  assert("a current suspension overrides earlier provisioning success", hostingStatusForUpmindRecord({ status: { code: "suspended" }, provision_status: "success" }) === "paused");
+  const hostingContract = parseUpmindWebhookPayload(JSON.stringify({
+    hook_category: "contract_product", object_type: "contract_product", hook_code: "contract_product_suspended_hook",
+    object_id: "301", object: { id: 301, product_id: UPMIND_HOSTING_PLANS[0].id },
+  }));
+  const identified = hostingContract ? extractHostingContractProduct(hostingContract) : null;
+  assert("a suspension resolves its own hosting contract", Boolean(hostingContract && webhookAppliesToHosting(hostingContract) && identified?.id === "301"));
+  assert("hosting catalog IDs resolve the plan without conflating it with the contract", Boolean(identified && extractHostingPlan(identified.record)?.productId === UPMIND_HOSTING_PLANS[0].id));
+  assert("conflicting contract IDs are rejected", Boolean(hostingContract && !extractHostingContractProduct({ ...hostingContract, objectId: "other-contract" })));
+  assert("invoice IDs are not hosting contract IDs", Boolean(hostingContract && !extractHostingContractProduct({ ...hostingContract, objectType: "invoice" })));
+  assert("the contract client ID works for numeric Upmind IDs", Boolean(hostingContract && extractUpmindClientId({ ...hostingContract, object: { contract: { client_id: 42 } } }) === "42"));
+  assert("unrelated catalog IDs in account metadata are ignored", extractHostingPlan({ product_name: "Domain registration", metadata: { offer: UPMIND_HOSTING_PLANS[0].id } }) === null);
 
   const named = parseUpmindWebhookPayload(
     JSON.stringify({
