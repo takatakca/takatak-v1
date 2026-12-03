@@ -120,7 +120,9 @@ check("every route that receives a brand id checks it before doing anything", ()
   const list = read("src/app/api/social/connections/route.ts");
   assert.match(list, /requestedBrandId && !isBrandAllowed\(restriction, requestedBrandId\)/);
   assert.match(list, /\.filter\(\(connection\) => isBrandAllowed\(restriction, connection\.brandId\)\)/);
-  assert.match(read("src/app/dashboard/growth/analytics/actions.ts"), /!\(await canAccessBrand\(access, brand\)\)/);
+  const analyticsActions = read("src/app/dashboard/growth/analytics/actions.ts");
+  assert.match(analyticsActions, /createAnalyticsSite\(access\.activeClientId, \{[\s\S]*?businessBrandId: brand \|\| null,\s*\}, await loadBrandRestriction\(access\)\)/);
+  assert.match(read("src/lib/analytics/service.ts"), /!isBrandAllowed\(restriction, input\.businessBrandId\)/);
   assert.match(read("src/app/dashboard/growth/conversations/actions.ts"), /!\(await canAccessBrand\(access, brand\)\)/);
 });
 
