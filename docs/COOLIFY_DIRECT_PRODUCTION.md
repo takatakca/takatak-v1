@@ -124,6 +124,15 @@ and a short outcome without response data. It exits nonzero when a route
 fails, reports work needing attention, or an hourly route cannot confirm its
 admin history entry, even if the HTTP status is 200.
 
+## Workspace file storage
+
+From a checkout of this revision on the hosting environment, run
+`node scripts/ops/provision-workspace-file-storage.mjs` with the existing
+application runtime Supabase server credentials. The command verifies the configured
+bucket, or creates it as private with a 10 MiB file limit if it is missing.
+It uses the same bucket as website attachments, with a distinct workspace
+files prefix. Complete the approved Prisma migration before accepting uploads.
+
 ## Passive post-deployment inspection (safe default)
 
 From an authorized operator environment, run:
