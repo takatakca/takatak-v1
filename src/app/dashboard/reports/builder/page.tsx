@@ -8,6 +8,7 @@ import { monthRange } from "@/lib/growth/report";
 import { buildableMonths, REPORT_BUILDER_SOURCE } from "@/lib/reports/monthly-builder";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 import { buildMonthlyReport } from "./actions";
 import { accountSay } from "@/lib/dashboard/account-language";
@@ -37,12 +38,13 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
   const params = await searchParams;
   const built = Array.isArray(params.built) ? params.built[0] : params.built;
   const access = await requireWorkspacePermission("view_reports", "/dashboard/reports/builder");
-  const canBuild = hasEffectivePermission(access, "create_content");
+  const restriction = await loadBrandRestriction(access);
+  const canBuild = restriction === null && hasEffectivePermission(access, "create_content");
   const prisma = getPrisma();
   const reports = prisma
     ? await prisma.report
         .findMany({
-          where: { clientId: access.activeClientId, type: "monthly_business", status: { not: "archived" }, metadata: { path: ["source"], equals: REPORT_BUILDER_SOURCE } },
+          where: { clientId: access.activeClientId, type: "monthly_business", status: { not: "archived" }, metadata: { path: ["source"], equals: REPORT_BUILDER_SOURCE }, ...businessBrandIdFilter(restriction) },
           orderBy: { periodStart: "desc" },
           take: 12,
           select: { id: true, title: true, updatedAt: true },
@@ -95,7 +97,9 @@ export default async function ReportBuilderPage({ searchParams }: { searchParams
         </Card>
       ) : (
         <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
-          {say("Votre rôle permet de lire les rapports, pas d’en créer · Your role can read reports, not build them.")}
+          {restriction === null
+            ? say("Votre rôle permet de lire les rapports, pas d’en créer · Your role can read reports, not build them.")
+            : say("La création d’un rapport mensuel nécessite l’accès à toutes les marques de l’espace. · Building a monthly report requires access to every brand in the workspace.")}
         </p>
       )}
 

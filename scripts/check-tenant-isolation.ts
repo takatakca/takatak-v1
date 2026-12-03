@@ -41,9 +41,9 @@ function assert(name: string, ok: boolean, detail = "") {
   else { failures++; console.error(`  FAIL ${name} ${detail}`); }
 }
 
-const scopedAccess = (clientId: string): TenantAccess => ({
+const scopedAccess = (clientId: string, profileId: string): Extract<TenantAccess, { mode: "client_scoped" }> => ({
   mode: "client_scoped",
-  profileId: "test",
+  profileId,
   role: "manager",
   allowedClientIds: [clientId],
   activeClientId: clientId,
@@ -152,8 +152,8 @@ async function main() {
     role: "owner",
   });
 
-  const asA = scopedAccess(A.client.id);
-  const asB = scopedAccess(B.client.id);
+  const asA = scopedAccess(A.client.id, profileA.id);
+  const asB = scopedAccess(B.client.id, profileB.id);
   const membershipA: TenantAccessInput["memberships"] = [
     {
       clientId: A.client.id,
@@ -371,6 +371,41 @@ async function main() {
   const bReport = await prisma.report.findFirst({ where: { title: "SECRET-BBB-REPORT" }, select: { id: true } });
   const stolen = await getReportPreviewData(bReport!.id, asA);
   assert("A requesting B report id gets NOTHING", stolen.report === null && !JSON.stringify(stolen).includes("SECRET-BBB"));
+
+  console.log("[tenant-isolation] Reports within a brand-restricted workspace:");
+  const otherBrand = await prisma.businessBrand.create({
+    data: { clientId: A.client.id, name: "Another brand", status: "active" },
+  });
+  const allowedReport = await prisma.report.findFirstOrThrow({ where: { clientId: A.client.id, businessBrandId: A.brand.id } });
+  const otherReport = await prisma.report.create({
+    data: { clientId: A.client.id, businessBrandId: otherBrand.id, type: "client_summary", title: "Other brand report" },
+  });
+  const workspaceReport = await prisma.report.create({
+    data: { clientId: A.client.id, type: "monthly_business", title: "Whole workspace report" },
+  });
+  await prisma.reportMetric.createMany({ data: [allowedReport, otherReport, workspaceReport].map((report) => ({
+    reportId: report.id, key: report.id, label: report.title, value: "1", source: "internal",
+  })) });
+  await prisma.reportSchedule.createMany({ data: [allowedReport, otherReport, workspaceReport].map((report) => ({
+    clientId: A.client.id, businessBrandId: report.businessBrandId, name: report.title,
+  })) });
+  const membership = await prisma.clientMembership.findFirstOrThrow({ where: { clientId: A.client.id, profileId: profileA.id } });
+  await prisma.clientMembership.update({ where: { id: membership.id }, data: { role: "manager" } });
+  await prisma.clientMembershipBrandAccess.create({
+    data: { membershipId: membership.id, clientId: A.client.id, businessBrandId: A.brand.id },
+  });
+  const brandReports = await getReportsOverviewData(asA);
+  assert("A limited member sees only reports, metrics, and schedules for the assigned brand",
+    brandReports.drafts.length === 1 && brandReports.drafts[0]?.id === allowedReport.id &&
+    brandReports.metrics.length === 1 && brandReports.metrics[0]?.key === allowedReport.id &&
+    brandReports.schedules.length === 1 && brandReports.schedules[0]?.brandName === A.brand.name);
+  assert("Report preview follows the brand assignment",
+    (await getReportPreviewData(allowedReport.id, asA)).report?.id === allowedReport.id &&
+    (await getReportPreviewData(otherReport.id, asA)).report === null &&
+    (await getReportPreviewData(workspaceReport.id, asA)).report === null);
+  const unrestrictedReports = await getReportsOverviewData({ ...asA, role: "admin" });
+  assert("An unrestricted workspace admin sees branded and workspace-wide reports",
+    unrestrictedReports.drafts.length === 3 && unrestrictedReports.metrics.length === 3 && unrestrictedReports.schedules.length === 3);
 
   console.log("[tenant-isolation] Platform admin (global, labeled):");
   const dashAdmin = await getDashboardOverviewData(adminAccess);

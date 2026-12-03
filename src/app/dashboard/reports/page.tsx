@@ -12,6 +12,8 @@ import { getPrisma } from "@/lib/db/prisma";
 import { runDueMonthlySchedules } from "@/lib/reports/build-monthly";
 import { getReportsOverviewData } from "@/lib/reports/reporting-data";
 import { getServerAccessContext } from "@/lib/security/access-context";
+import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
@@ -27,10 +29,11 @@ export default async function ReportsOverviewPage({
   // Catch-up: an automatic monthly report that came due is built on the next visit.
   const { access } = await getServerAccessContext();
   const prisma = getPrisma();
-  if (access.mode === "client_scoped" && prisma) {
+  const canReadWorkspaceReports = access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports") && (await loadBrandRestriction(access)) === null;
+  if (access.mode === "client_scoped" && canReadWorkspaceReports && prisma) {
     await runDueMonthlySchedules(prisma, { clientId: access.activeClientId, max: 1 }).catch(() => []);
   }
-  const data = await getReportsOverviewData();
+  const data = await getReportsOverviewData(access);
   const canExport = data.source === "database";
   const kpis = [
     { label: say("Rapports · Reports"), value: data.kpis.reports, icon: FileText },
@@ -45,11 +48,11 @@ export default async function ReportsOverviewPage({
         title={say("Rapports · Reports")}
         subtitle={say("Les rapports de cet espace : PDF privé et remise dans le tableau de bord · This workspace's reports: private PDF and in-dashboard delivery.")}
         badges={[{ label: "PDF" }, { label: say("Remise dans le tableau de bord · In-dashboard delivery") }]}
-        actions={
+        actions={canReadWorkspaceReports ? (
           <Link href="/dashboard/reports/builder" className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700">
             {say("Bâtir un rapport mensuel · Build a monthly report")}
           </Link>
-        }
+        ) : undefined}
       />
 
       {raw === "sent" ? (
