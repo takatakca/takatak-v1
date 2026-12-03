@@ -3,6 +3,7 @@
 // Run: npm run qa:social-publishing
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { Provider } from "@prisma/client";
 
 // Deterministic key so the worker can decrypt a credential it encrypted itself
 // (the dispatch path is exercised end to end; no provider is contacted).
@@ -897,7 +898,10 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
     const { db, jobs } = fakeDb({ posts: [instagramPostRow({ status: "approved", scheduledAt: null })] });
     const queued = await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: "pr-1", scheduledFor: NOW }, { db, now: () => NOW });
     assert.equal(queued.ok, true);
-    assert.equal(jobs[0].provider, "instagram");
+    // Job.provider is the Prisma Provider enum: a social network name there is rejected by PostgreSQL.
+    assert.ok((Object.values(Provider) as string[]).includes(String(jobs[0].provider)), `Job.provider ${String(jobs[0].provider)} must be a Provider enum value`);
+    assert.equal(jobs[0].provider, "internal");
+    assert.equal((jobs[0].metadata as Record<string, unknown>).publicationProvider, "instagram");
     const tiktok = fakeDb({ posts: [postRow({ platform: "tiktok" })] });
     assert.deepEqual(await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: null, scheduledFor: NOW }, { db: tiktok.db, now: () => NOW }), { ok: false, reason: "unsupported_platform" });
   });
@@ -1126,7 +1130,8 @@ const blueskyDeps = (db: PublicationDb, transport: BlueskyPublishTransport, rest
     const queued = await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-b", requestedByProfileId: "pr-1", scheduledFor: NOW }, { db, now: () => NOW });
     assert.equal(queued.ok, true);
     assert.equal(posts[0].status, "scheduled");
-    assert.equal(jobs[0].provider, "bluesky");
+    assert.equal(jobs[0].provider, "internal");
+    assert.equal((jobs[0].metadata as Record<string, unknown>).publicationProvider, "bluesky");
     assert.equal(jobs[0].type, "approve_post");
     const ig = fakeDb({ posts: [blueskyPostRow({ platform: "tiktok" })] });
     assert.deepEqual(await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-b", requestedByProfileId: null, scheduledFor: NOW }, { db: ig.db, now: () => NOW }), { ok: false, reason: "unsupported_platform" });
