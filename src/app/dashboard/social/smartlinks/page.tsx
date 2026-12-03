@@ -4,13 +4,14 @@ import { resolveBrandSessionContextFromRequest } from "@/lib/security/brand-requ
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { listSmartLinks, smartLinksActivated, type SmartLinkView } from "@/lib/social/smartlinks/store";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "SmartLinks",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("SmartLinks"), robots: { index: false, follow: false } };
+}
 
 export default async function SocialSmartLinksPage() {
   const access = await requireWorkspacePermission("view_social", "/dashboard/social/smartlinks");

@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -73,6 +75,7 @@ function BrandMark() {
 }
 
 export function WebDomainShell({ children }: { children: ReactNode }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const pathname = usePathname();
 
@@ -117,7 +120,7 @@ export function WebDomainShell({ children }: { children: ReactNode }) {
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{w(item.label)}</span>
                 </Link>
               );
             })}
@@ -140,7 +143,7 @@ export function WebDomainShell({ children }: { children: ReactNode }) {
               href={item.href}
               className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-slate-600"
             >
-              {item.label}
+              {w(item.label)}
             </Link>
           ))}
         </div>

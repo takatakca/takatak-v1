@@ -7,7 +7,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata = { title: "Portail des domaines · Domain provider portal | TAKATAK", robots: { index: false, follow: false } };
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Portail des domaines — TAKATAK · Domain provider portal — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 /**
  * Handoff to the existing provider while TAKATAK and the customer coordinate

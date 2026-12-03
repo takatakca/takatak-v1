@@ -345,7 +345,7 @@ export function LabelStudio({
     rows = 1,
   ) => (
     <label className="block text-sm text-slate-700" key={key}>
-      <span>{label}</span>
+      <span>{w(label)}</span>
       {rows > 1 ? (
         <textarea
           className={input}
@@ -374,7 +374,7 @@ export function LabelStudio({
           {fr ? "Installation et équipement de vente" : "Retail setup & equipment"}
         </Link>
         <Link href="/dashboard/inventory/quebec" className={button}>
-          {w("Exigences de vente au Québec")}
+          {w("Exigences de vente au Québec · Québec sales requirements")}
         </Link>
       </div>
       {error ? (
@@ -472,7 +472,7 @@ export function LabelStudio({
                   ] as const
                 ).map(([k, label]) => (
                   <label className="text-xs text-slate-700" key={k}>
-                    {label}
+                    {w(label)}
                     <input
                       className={input}
                       type="number"
@@ -486,9 +486,9 @@ export function LabelStudio({
                 ))}
               </div>
               <label className="block text-sm text-slate-700">
-                {w("PSE vérifiée (cm²)")}
+                {w("PSE vérifiée (cm²) · Verified PDS (cm²)")}
                 <input
-                  aria-label={w("PSE vérifiée (cm²)")}
+                  aria-label={w("PSE vérifiée (cm²) · Verified PDS (cm²)")}
                   className={input}
                   type="number"
                   min="0"
@@ -500,7 +500,7 @@ export function LabelStudio({
                   }
                 />
                 <span className="text-xs">
-                  {w("Surface principale d’exposition déterminée selon les règles du contenant; elle ne correspond pas automatiquement à toute la surface de l’étiquette. Une valeur inconnue conserve le statut d’épreuve.")}
+                  {w("Surface principale d’exposition déterminée selon les règles du contenant; elle ne correspond pas automatiquement à toute la surface de l’étiquette. Une valeur inconnue conserve le statut d’épreuve. · Principal display surface set by the container rules; it is not automatically the whole label area. An unknown value keeps the proof status.")}
                 </span>
               </label>
               <label className="block text-sm text-slate-700">
@@ -551,7 +551,7 @@ export function LabelStudio({
                   <option value="mono">{w("Black and white — lowest cost")}</option>
                   <option value="blue">{w("Blue accent — colour printer")}</option>
                   <option value="honey">
-                    {w("Signature miel — ivoire, noir et or")}
+                    {w("Signature miel — ivoire, noir et or · Honey signature — ivory, black and gold")}
                   </option>
                 </select>
               </label>
@@ -830,7 +830,7 @@ export function LabelStudio({
               </section>
               <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
                 <h2 className="flex items-center gap-2 font-bold">
-                  <ScanLine size={18} />{" "}{w("6. Test the printed barcode")}
+                  <ScanLine size={18} />{" "}{w("6. Verify the printed barcode")}
                 </h2>
                 <p className="text-xs leading-5 text-slate-500">
                   {fr ? "Branchez un lecteur USB en mode clavier, cliquez ci-dessous et lisez l’étiquette. Cela vérifie le numéro de produit lu, pas la qualité d’impression ni l’inscription chez le détaillant." : "Plug in a USB keyboard scanner, click below and scan the label. This checks the decoded product number, not print quality or retailer listing."}

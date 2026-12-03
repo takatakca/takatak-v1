@@ -26,11 +26,11 @@ export default async function SavedOutputsPage({
     <div className="space-y-5">
       <AiHeader
         title={say("Saved Outputs")}
-        subtitle={say("Brouillons enregistrés, avec leur origine indiquée : modèle TAKATAK, texte manuel ou brouillon généré par IA. Un envoi crée une publication en attente d'approbation. Rien n'est publié tout seul.")}
+        subtitle={say("Brouillons enregistrés, avec leur origine indiquée : modèle TAKATAK, texte manuel ou brouillon généré par IA. Un envoi crée une publication en attente d'approbation. Rien n'est publié tout seul. · Saved drafts, with their origin shown: TAKATAK template, manual text or AI-generated draft. Sending one creates a post awaiting approval. Nothing is published on its own.")}
         badges={[{ label: "Origine indiquée" }, { label: "Jamais publié tout seul" }]}
         actions={
           <Link href="/dashboard/ai-studio/usage" className="text-sm font-medium text-indigo-700 hover:text-indigo-500">
-            Utilisation et coût
+            {say("Utilisation et coût · Usage and cost")}
           </Link>
         }
       />
@@ -57,7 +57,7 @@ export default async function SavedOutputsPage({
         <EmptyState title={say("No saved outputs yet")} description={say("Templates and saved content appear here.")} />
       )}
       <p className="text-xs text-slate-400">
-        {say("Les brouillons de la base peuvent être envoyés à l’approbation sociale. Les modèles hors base restent locaux. Database drafts can be sent to social approval. Mock templates stay local.")}
+        {say("Les brouillons de la base peuvent être envoyés à l’approbation sociale. Les modèles hors base restent locaux. · Database drafts can be sent to social approval. Templates outside the database stay local.")}
       </p>
     </div>
   );

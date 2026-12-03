@@ -67,7 +67,7 @@ export function SecurityCheckForm({ suggestions }: { suggestions: string[] }) {
                 <li key={check.key} className="flex items-start gap-3 py-2.5">
                   {ICON[check.status]}
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-900">{check.label}</p>
+                    <p className="text-sm font-medium text-slate-900">{w(check.label)}</p>
                     <p className="text-xs text-slate-500">{check.detail}</p>
                   </div>
                   <span className="shrink-0 text-[11px] font-semibold text-slate-500">{STATUS_TEXT[check.status]}</span>

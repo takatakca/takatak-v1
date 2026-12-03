@@ -54,7 +54,8 @@ for (const route of routes) {
       continue;
     }
     if (tracked && result.schedulerRecorded !== true) {
-      console.warn(`${route} did not record a dashboard entry for run ${runId}.`);
+      console.error(`${route} did not record a dashboard entry for run ${runId}.`);
+      process.exitCode = 1;
     }
     if (result.state === "disabled") {
       console.log(`${route} worker disabled.`);

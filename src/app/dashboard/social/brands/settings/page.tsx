@@ -4,13 +4,14 @@ import type { BrandSettingsTab } from "@/lib/brands/brand-settings-data";
 import { resolveBrandSessionContextFromRequest } from "@/lib/security/brand-request";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Brand settings",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Brand settings"), robots: { index: false, follow: false } };
+}
 
 function readTab(value: string | string[] | undefined): BrandSettingsTab {
   const tab = Array.isArray(value) ? value[0] : value;

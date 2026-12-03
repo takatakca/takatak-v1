@@ -1372,7 +1372,7 @@ export function ManageConnectionsModal({
         return;
       }
 
-      const displayName = result.selection?.displayName ?? 'Instagram account';
+      const displayName = result.selection?.displayName ?? w('Instagram account');
 
       setConnections((current) =>
         current.map((item) =>
@@ -1403,7 +1403,7 @@ export function ManageConnectionsModal({
 
       setNotice({
         tone: 'success',
-        message: result.message ?? `${displayName} is connected.`,
+        message: result.message ?? `${displayName} est branché. · ${displayName} is connected.`,
       });
 
       requestSocialBrandSelectorRefresh();
@@ -1882,7 +1882,7 @@ export function ManageConnectionsModal({
                   <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 )}
 
-                <span>{notice.message}</span>
+                <span>{w(notice.message)}</span>
               </div>
             ) : null}
 
@@ -2324,7 +2324,7 @@ export function ManageConnectionsModal({
                       />
 
                       <h3 className="truncate text-[17px] font-normal text-slate-950">
-                        {card.label}
+                        {w(card.label)}
                       </h3>
                     </div>
 
@@ -3040,15 +3040,15 @@ export function ManageConnectionsModal({
         }
         description={
           accountConfirmation?.type === 'facebook-page'
-            ? `Remove ${accountConfirmation.label}? You can pick another Facebook Page without reconnecting Meta.`
+            ? w(`Retirer ${accountConfirmation.label} ? Vous pourrez choisir une autre page Facebook sans rebrancher Meta. · Remove ${accountConfirmation.label}? You can pick another Facebook Page without reconnecting Meta.`)
             : accountConfirmation
-              ? `Disconnect ${accountConfirmation.label}? Facebook Page stays connected.`
+              ? w(`Débrancher ${accountConfirmation.label} ? La page Facebook reste branchée. · Disconnect ${accountConfirmation.label}? Facebook Page stays connected.`)
               : ''
         }
         proceedLabel={
           accountConfirmation?.type === 'facebook-page'
-            ? 'Remove Facebook Page'
-            : 'Disconnect account'
+            ? w('Remove Facebook Page')
+            : w('Disconnect account')
         }
         loading={
           accountConfirmation !== null &&
@@ -3091,7 +3091,7 @@ export function ManageConnectionsModal({
             setPageSelectionConnectionId(null);
             setNotice({
               tone: 'success',
-              message: `${selection.pageName} is connected.`,
+              message: `${selection.pageName} est branchée. · ${selection.pageName} is connected.`,
             });
 
             // Optimistic local consistency from the selection response only —
@@ -3145,7 +3145,7 @@ export function ManageConnectionsModal({
             setWebConnectOpen(false);
             setNotice({
               tone: 'success',
-              message: `${host} is connected.`,
+              message: `${host} est branché. · ${host} is connected.`,
             });
             void (async () => {
               await refreshConnectionsFromServer();
@@ -3164,7 +3164,7 @@ export function ManageConnectionsModal({
             setBlogConnectOpen(false);
             setNotice({
               tone: 'success',
-              message: `The blog page for ${host} is ready.`,
+              message: `La page de blogue de ${host} est prête. · The blog page for ${host} is ready.`,
             });
             void (async () => {
               await refreshConnectionsFromServer();

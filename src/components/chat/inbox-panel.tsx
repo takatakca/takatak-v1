@@ -39,10 +39,10 @@ export function InboxPanel({
           action={
             <div className="flex gap-2 text-xs font-medium">
               <Link href="?status=open" className={status === "open" ? "text-indigo-700" : "text-slate-500 hover:text-slate-800"}>
-                Ouvertes · Open
+                {w("Ouvertes · Open")}
               </Link>
               <Link href="?status=closed" className={status === "closed" ? "text-indigo-700" : "text-slate-500 hover:text-slate-800"}>
-                Fermées · Closed
+                {w("Fermées · Closed")}
               </Link>
             </div>
           }
@@ -69,7 +69,7 @@ export function InboxPanel({
                       <p className="truncate text-xs text-slate-600">{c.preview ?? "—"}</p>
                     </div>
                     {c.leadId ? <Badge tone="success">{w("Prospect · Lead")}</Badge> : null}
-                    {c.unread > 0 ? <Badge tone="danger">{c.unread} nouveau{c.unread > 1 ? "x" : ""}{" "}{w("· new")}</Badge> : null}
+                    {c.unread > 0 ? <Badge tone="danger">{w(`${c.unread} nouveau${c.unread > 1 ? "x" : ""} · ${c.unread} new`)}</Badge> : null}
                     <span className="text-xs text-slate-400">{c.lastMessageAt.toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })}</span>
                   </Link>
                 </li>

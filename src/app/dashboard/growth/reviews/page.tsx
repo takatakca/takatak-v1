@@ -154,7 +154,7 @@ export default async function ReputationPage({
             href="/dashboard/local-listings/reviews"
             className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300"
           >
-            Tracked reviews →
+            {say("Tracked reviews →")}
           </Link>
         }
       />
@@ -195,8 +195,7 @@ export default async function ReputationPage({
             />
           ) : (
             <HonestyNote>
-              Sélectionnez un espace client autorisé pour consulter ses réponses
-              IA.
+              {say("Sélectionnez un espace client autorisé pour consulter ses réponses IA. · Select an authorized client workspace to see its AI replies.")}
             </HonestyNote>
           )
         }
@@ -246,9 +245,9 @@ export default async function ReputationPage({
             )
           ) : (
             <HonestyNote>
-              {scoped
+              {say(scoped
                 ? "Managing reputation is required to import reviews into this workspace."
-                : "Select an authorized client workspace to import reviews."}
+                : "Select an authorized client workspace to import reviews.")}
             </HonestyNote>
           )
         }
@@ -281,15 +280,15 @@ export default async function ReputationPage({
               />
             ) : (
               <HonestyNote>
-                {scoped
-                  ? "Les liens QMAPS sont temporairement indisponibles."
-                  : "Sélectionnez un espace autorisé pour consulter ses connexions QMAPS."}
+                {say(scoped
+                  ? "Les liens QMAPS sont temporairement indisponibles. · QMAPS links are temporarily unavailable."
+                  : "Sélectionnez un espace autorisé pour consulter ses connexions QMAPS. · Select an authorized workspace to see its QMAPS connections.")}
               </HonestyNote>
             )}
             <ReviewSourceDirectory />
             <section className="space-y-3">
               <h2 className="text-sm font-semibold text-slate-900">
-                Review sources & delivery channels
+                {say("Review sources & delivery channels")}
               </h2>
               <ConnectorGrid fr={fr}
                 connectors={connectors}

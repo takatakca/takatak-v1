@@ -926,6 +926,7 @@ function ScheduledPublishedPanel({
   now: Date;
   canPublish: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const groups = groupPlanningPosts(posts, now);
   const total = groups.upcoming.length + groups.attention.length + groups.published.length + groups.inProgress.length;
@@ -961,12 +962,12 @@ function ScheduledPublishedPanel({
       {sections
         .filter((section) => section.posts.length > 0)
         .map((section) => (
-          <section key={section.key} aria-label={section.title}>
+          <section key={section.key} aria-label={w(section.title)}>
             <h3 className="px-2 text-sm font-semibold text-[#1d1d1f]">
-              {section.title}
+              {w(section.title)}
               <span className="ml-2 text-xs font-normal text-slate-400">{section.posts.length}</span>
             </h3>
-            <p className="px-2 text-xs text-slate-400">{section.hint}</p>
+            <p className="px-2 text-xs text-slate-400">{w(section.hint)}</p>
             <ul className="mt-2 divide-y divide-slate-100">
               {section.posts.map((post) => {
                 const platform = asPlatform(post.platform);

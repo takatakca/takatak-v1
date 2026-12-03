@@ -42,7 +42,7 @@ export async function saveProviderKeyAction(_prev: ProviderKeyActionState, formD
   }
   revalidatePath(PAGE);
   const checkable = providerEntry(provider)?.check.kind !== "none";
-  return { ok: true, message: checkable ? "Saved. Run the test to confirm the key works." : "Saved." };
+  return { ok: true, message: checkable ? "Saved. Verify the key with the provider." : "Saved." };
 }
 
 export async function checkProviderKeyAction(_prev: ProviderKeyActionState, formData: FormData): Promise<ProviderKeyActionState> {
@@ -56,7 +56,7 @@ export async function checkProviderKeyAction(_prev: ProviderKeyActionState, form
     revalidatePath(PAGE);
     return outcome === "verified" ? { ok: true, message: OUTCOME_MESSAGES.verified } : { ok: false, error: OUTCOME_MESSAGES[outcome] };
   } catch (error) {
-    return failure(error, "The test could not run. Try again.");
+    return failure(error, "Verification could not run. Try again.");
   }
 }
 

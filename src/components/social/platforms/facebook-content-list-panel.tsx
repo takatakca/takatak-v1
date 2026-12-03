@@ -166,7 +166,7 @@ export function FacebookContentListPanel({
     <section className="rounded-[14px] border border-[#e8eaed] bg-white px-5 py-6 sm:px-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-[18px] font-semibold text-[#20242A]">{title}</h3>
+          <h3 className="text-[18px] font-semibold text-[#20242A]">{w(title)}</h3>
           <p className="mt-1 text-sm text-[#6b7280]">
             {displayDate(start)} – {displayDate(end)}
           </p>
@@ -209,7 +209,7 @@ export function FacebookContentListPanel({
               className="rounded-[10px] border border-[#eef0f2] bg-[#fafbfc] px-3 py-2.5"
             >
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
-                {label}
+                {w(label)}
               </p>
               <p className="mt-1 text-[18px] font-semibold text-[#20242A]">
                 {label === "Count"
@@ -306,12 +306,12 @@ export function FacebookContentListPanel({
                       const hint = metricHint(item.metricStatus, key);
                       return (
                         <span key={key}>
-                          {label}:{" "}
+                          {w(label)}:{" "}
                           <span className="font-semibold text-[#30343a]">
                             {formatMetric(value)}
                           </span>
                           {hint ? (
-                            <span className="ml-1 text-[#9aa1a9]">({hint})</span>
+                            <span className="ml-1 text-[#9aa1a9]">({w(hint)})</span>
                           ) : null}
                         </span>
                       );

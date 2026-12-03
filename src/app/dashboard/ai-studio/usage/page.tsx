@@ -11,10 +11,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Utilisation et coût",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Utilisation et coût · Usage and cost"), robots: { index: false, follow: false } };
+}
 
 export default async function AiUsagePage() {
   const say = await accountSay();
@@ -25,7 +25,7 @@ export default async function AiUsagePage() {
   return (
     <div className="space-y-5">
       <AiHeader
-        title={say("Utilisation et coût")}
+        title={say("Utilisation et coût · Usage and cost")}
         subtitle={`Solde de crédits de cet espace et coût estimé au tarif publié du forfait Starter (${rate}). Ceci n'est pas une facture.`}
         badges={[{ label: "Crédits" }]}
         actions={
@@ -40,22 +40,22 @@ export default async function AiUsagePage() {
       <AiSourceBanner source={data.source === "database" ? "database" : "unavailable"} label={data.label} />
 
       {data.source === "database" ? (
-        <section className="grid gap-3 sm:grid-cols-3" aria-label={say("Soldes")}>
+        <section className="grid gap-3 sm:grid-cols-3" aria-label={say("Soldes · Balances")}>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">{say("Solde")}</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.balance}{" "}{say("crédits")}</p>
+              <p className="text-xs font-medium text-slate-500">{say("Solde · Balance")}</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.balance}{" "}{say("crédits · credits")}</p>
             </CardBody>
           </Card>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">{say("Utilisés ce mois")}</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.spentThisMonth}{" "}{say("crédits")}</p>
+              <p className="text-xs font-medium text-slate-500">{say("Utilisés ce mois · Used this month")}</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{data.spentThisMonth}{" "}{say("crédits · credits")}</p>
             </CardBody>
           </Card>
           <Card>
             <CardBody>
-              <p className="text-xs font-medium text-slate-500">{say("Coût estimé")}</p>
+              <p className="text-xs font-medium text-slate-500">{say("Coût estimé · Estimated cost")}</p>
               <p className="mt-1 text-2xl font-semibold text-slate-900">{formatCad(data.estimatedCadCents ?? 0, lang)}</p>
             </CardBody>
           </Card>
@@ -63,13 +63,13 @@ export default async function AiUsagePage() {
       ) : (
         <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
           {data.source === "selection_required"
-            ? say("Sélectionnez un espace client pour voir son solde. Les tarifs ci-dessous sont le catalogue, pas une dépense.")
-            : say("Le solde de cet espace n'est pas disponible. Les tarifs ci-dessous restent le catalogue publié.")}
+            ? say("Sélectionnez un espace client pour voir son solde. Les tarifs ci-dessous sont le catalogue, pas une dépense. · Select a client workspace to see its balance. The prices below are the catalogue, not a charge.")
+            : say("Le solde de cet espace n'est pas disponible. Les tarifs ci-dessous restent le catalogue publié. · This workspace’s balance is not available. The prices below are still the published catalogue.")}
         </p>
       )}
 
       <Card>
-        <CardHeader title={say("Mouvements récents")} subtitle={say("Les 25 dernières écritures de cet espace.")} />
+        <CardHeader title={say("Mouvements récents · Recent activity")} subtitle={say("Les 25 dernières écritures de cet espace. · The last 25 entries of this workspace.")} />
         <CardBody className="space-y-2">
           {data.entries.length ? (
             data.entries.map((entry) => (
@@ -81,18 +81,18 @@ export default async function AiUsagePage() {
                   <p className="text-[11px] text-slate-400">{entry.createdAt}</p>
                 </div>
                 <p className="text-xs font-medium text-slate-700">
-                  {entry.delta > 0 ? `+${entry.delta}` : entry.delta}{" "}{say("· solde")}{" "}{entry.balanceAfter}
+                  {entry.delta > 0 ? `+${entry.delta}` : entry.delta}{" · "}{say(`solde ${entry.balanceAfter} · balance ${entry.balanceAfter}`)}
                 </p>
               </div>
             ))
           ) : (
-            <p className="text-xs text-slate-500">{say("Aucune écriture de crédit pour cet affichage.")}</p>
+            <p className="text-xs text-slate-500">{say("Aucune écriture de crédit pour cet affichage. · No credit entry for this view.")}</p>
           )}
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title={say("Tarifs des actions")} subtitle={`Estimation au forfait Starter (${rate}).`} />
+        <CardHeader title={say("Tarifs des actions · Action prices")} subtitle={`Estimation au forfait Starter (${rate}).`} />
         <CardBody className="space-y-2">
           {data.actions.map((action) => (
             <div key={action.key} className="flex items-center justify-between gap-3 text-xs">
@@ -100,7 +100,7 @@ export default async function AiUsagePage() {
                 {takbotActionLabel(action, lang)} <span className="text-slate-400">· {takbotModuleLabel(action.module, lang)}</span>
               </span>
               <span className="font-medium text-slate-900">
-                {action.credits}{" "}{say("crédit")}{action.credits > 1 ? "s" : ""} · {formatCad(estimateCadCents(action.credits), lang)}
+                {action.credits}{" "}{say("crédit · credit")}{action.credits > 1 ? "s" : ""} · {formatCad(estimateCadCents(action.credits), lang)}
               </span>
             </div>
           ))}

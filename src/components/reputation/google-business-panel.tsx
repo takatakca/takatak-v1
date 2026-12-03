@@ -46,9 +46,9 @@ export function GoogleBusinessPanel({ data, canManage, notice }: { data: GoogleB
         subtitle={w("Import every Google review automatically and answer it from TAKATAK (Google Business Profile).")}
         action={
           connected ? (
-            <Badge tone={data.connection!.status === "active" ? "success" : "danger"}>{data.connection!.status === "active" ? "Connected" : "Needs attention"}</Badge>
+            <Badge tone={data.connection!.status === "active" ? "success" : "danger"}>{data.connection!.status === "active" ? w("Connected") : w("Needs attention")}</Badge>
           ) : (
-            <Badge tone={data.configured ? "warning" : "muted"}>{data.configured ? "Not connected" : "Not configured"}</Badge>
+            <Badge tone={data.configured ? "warning" : "muted"}>{data.configured ? w("Not connected") : w("Not configured")}</Badge>
           )
         }
       />

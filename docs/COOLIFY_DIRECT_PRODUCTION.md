@@ -121,7 +121,8 @@ and web release recorded by the server. Use the hosting source setting only
 in the scheduled command, so manual runs remain distinguishable.
 The command logs the route, HTTP status
 and a short outcome without response data. It exits nonzero when a route
-fails or reports work needing attention, even if the HTTP status is 200.
+fails, reports work needing attention, or an hourly route cannot confirm its
+admin history entry, even if the HTTP status is 200.
 
 ## Workspace file storage
 

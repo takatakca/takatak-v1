@@ -1,3 +1,4 @@
+import { AccountText } from "@/components/dashboard/account-text";
 import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
@@ -24,9 +25,9 @@ export function LocalListingCard({ listing }: { listing: LocalListingSummary }) 
           <span>NAP:</span>
           <Badge tone={localToneForStatus(listing.napStatus)}><AccountWord text={NAP_STATUS_LABELS[listing.napStatus] ?? listing.napStatus} /></Badge>
           <span>{[listing.city, listing.region, listing.country].filter(Boolean).join(", ")}</span>
-          {listing.lastCheckedAt ? <span>· Checked {listing.lastCheckedAt}</span> : <span>· Never checked</span>}
-          {listing.qmapsLinkState === "confirmed_on_qmaps" ? <Badge tone="success">Confirmé sur QMAPS</Badge> : null}
-          {listing.qmapsLinkState === "saved_in_takatak" ? <Badge tone="warning">Enregistré dans TAKATAK seulement</Badge> : null}
+          {listing.lastCheckedAt ? <span>· <AccountText text={`Vérifiée le ${listing.lastCheckedAt} · Checked ${listing.lastCheckedAt}`} /></span> : <span>· <AccountText text="Jamais vérifiée · Never checked" /></span>}
+          {listing.qmapsLinkState === "confirmed_on_qmaps" ? <Badge tone="success"><AccountText text="Confirmé sur QMAPS · Confirmed on QMAPS" /></Badge> : null}
+          {listing.qmapsLinkState === "saved_in_takatak" ? <Badge tone="warning"><AccountText text="Enregistré dans TAKATAK seulement · Saved in TAKATAK only" /></Badge> : null}
         </div>
       </CardBody>
     </Card>
