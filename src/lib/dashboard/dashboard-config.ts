@@ -241,7 +241,6 @@ export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
   "/dashboard/hosting/email",
-  "/dashboard/web-hosting/backups",
   "/dashboard/web-hosting/staging",
 ]);
 
@@ -530,12 +529,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     purpose: "URL redirects and canonical rules.",
     status: "planned",
     functions: ["301 / 302 rules", "Bulk import", "Broken-link checks"],
-  },
-  "web-backups": {
-    title: "Sauvegardes et restauration · Backups & Restore",
-    purpose: "Calendrier des sauvegardes, points de restauration et vérifications de récupération · Backup schedule, restore points, and recovery checks.",
-    status: "planned",
-    functions: ["Latest backup", "Retention", "Recovery verification", "Download"],
   },
   "web-staging": {
     title: "Préproduction · Staging",
