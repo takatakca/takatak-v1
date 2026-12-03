@@ -22,8 +22,9 @@ header against the `PHONE2_WEBHOOK_SECRET` environment variable
 (constant-time comparison). The secret value lives only in the takatak-v1
 Coolify env and in the Zap — never in code.
 
-- Secret not configured → receipt recorded as `ignored`, HTTP 202.
-- Missing/wrong secret → receipt recorded as `failed`, HTTP 401.
+- Secret unavailable → HTTP 503. Missing or unmatched secret → HTTP 401. The receiver checks the secret before reading the body or storing an event.
+- Send a JSON object with `Content-Type: application/json`. The body cap is 100,000 bytes.
+- HTTP 200 confirms the event is stored or was already recorded. HTTP 503 also covers a temporary database failure. Configure delivery retries or replay the failed Zap run when service is restored.
 
 ## Zapier setup (operator)
 
@@ -46,6 +47,6 @@ call, incoming message, recording completed, transcript completed, …):
 ## After deploy
 
 1. Set `PHONE2_WEBHOOK_SECRET` in the takatak-v1 Coolify env and redeploy.
-2. Turn the Zap(s) on and place a test call/text to (833) 825-2825.
+2. Turn the Zap(s) on and confirm delivery from an authorized call or message to (833) 825-2825.
 3. Confirm the row in `/dashboard/admin/integration-events`
    (provider `internal`, eventType starting with `phone2:`).

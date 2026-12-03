@@ -173,44 +173,15 @@ export function phone2EventTypeKey(
   return `phone2:${event.eventType}:hash:${hash}`;
 }
 
-export async function recordPhone2Receipt(
-  state: string,
-  status: "ignored" | "failed",
-): Promise<{ recorded: boolean }> {
-  const prisma = getPrisma();
-  if (!prisma) return { recorded: false };
-  try {
-    await prisma.integrationEvent.create({
-      data: {
-        provider: "internal",
-        eventType: "phone2:webhook_received",
-        status,
-        payload: { source: "phone2", via: "zapier", verificationState: state },
-      },
-    });
-    return { recorded: true };
-  } catch {
-    return { recorded: false };
-  }
-}
-
 export async function storePhone2Event(
   event: Phone2NormalizedEvent,
   rawBody: string,
   rawPayload: Record<string, unknown>,
 ): Promise<{ recorded: boolean; duplicate: boolean }> {
   const prisma = getPrisma();
-  if (!prisma) return { recorded: false, duplicate: false };
+  if (!prisma) throw new Error("database_unavailable");
 
   const typeKey = phone2EventTypeKey(event, rawBody);
-  const already = await prisma.integrationEvent.findFirst({
-    where: { provider: "internal", eventType: typeKey },
-    select: { id: true },
-  });
-  if (already) {
-    return { recorded: false, duplicate: true };
-  }
-
   const payload: Record<string, unknown> = {
     source: "phone2",
     via: "zapier",
@@ -227,13 +198,23 @@ export async function storePhone2Event(
   if (event.recordingUrl) payload.recordingUrl = event.recordingUrl;
   if (event.transcriptUrl) payload.transcriptUrl = event.transcriptUrl;
 
-  await prisma.integrationEvent.create({
-    data: {
-      provider: "internal",
-      eventType: typeKey,
-      status: "received",
-      payload: payload as Prisma.InputJsonValue,
-    },
-  });
-  return { recorded: true, duplicate: false };
+  return prisma.$transaction(async (tx) => {
+    // Serialize repeated deliveries of the same event across app instances.
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${typeKey}, 0))`;
+    const already = await tx.integrationEvent.findFirst({
+      where: { provider: "internal", eventType: typeKey },
+      select: { id: true },
+    });
+    if (already) return { recorded: false, duplicate: true };
+
+    await tx.integrationEvent.create({
+      data: {
+        provider: "internal",
+        eventType: typeKey,
+        status: "received",
+        payload: payload as Prisma.InputJsonValue,
+      },
+    });
+    return { recorded: true, duplicate: false };
+  }, { isolationLevel: "ReadCommitted" });
 }
