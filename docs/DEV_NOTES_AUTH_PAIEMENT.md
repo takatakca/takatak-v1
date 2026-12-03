@@ -1,8 +1,8 @@
 # Notes pour le dev : connexion, paiement, Upmind
 
-Signé : Claude (session cloud festive-newton). Première version le 2026-12-01 contre `main` `20e3a47`. **Revérifié le 2026-12-02 contre `main` `400eb6e`** (après les PR #460, #461, #472, #474 et #477) et contre takatak.ca en ligne le même jour.
+Signé : Claude (session cloud festive-newton). Première version le 2026-12-01 contre `main` `20e3a47`, revérifiée le 2026-12-02 contre `400eb6e`. **Dernière revérification le 2026-12-03 contre `main` `62c03a7c`**, et contre takatak.ca en ligne le même jour.
 
-takatak.ca ne sert pas d'en-tête `X-Takatak-Release`. La révision servie n'est donc pas prouvée : « en ligne » veut dire ici « page servie et lue en entier », pas « même commit que `main` ».
+**Révision servie :** `https://takatak.ca/api/health/ready` renvoie l'en-tête `X-TAKATAK-Release: 62c03a7c0c17f76f857da9c5b17475e16a6e611d`, lu le 2026-12-03. Main et la production sont donc sur le même commit. La version du 2026-12-02 disait que le site n'envoyait pas cet en-tête. C'était faux : il n'est envoyé que sur `/api/health/ready`, pas sur `/`.
 
 Ce fichier ne contient que des constats. Aucun code n'a été changé.
 
@@ -12,7 +12,7 @@ Les PR #453 et #456 sont encore ouvertes. Les PR #460 et #461 ont été fusionn�
 
 Ces quatre constats viennent de la coordination. Je ne les retrouve pas dans mes propres notes de session. Ils viennent sans doute de l'inventaire d'une autre session. Je les ai quand même revérifiés un par un.
 
-| Constat | État sur `main` 400eb6e | Preuve |
+| Constat | État sur `main` 62c03a7c | Preuve |
 | --- | --- | --- |
 | Vérification par code cassée : le code est gardé en `localStorage` | **Faux aujourd'hui.** Aucun code de vérification n'est gardé dans le navigateur. | Le code courriel est envoyé et vérifié par Supabase : `POST /api/auth/email-code` (`signInWithOtp`), puis `supabase.auth.verifyOtp({ email, token, type: "email" })`. Le navigateur garde seulement, en `sessionStorage`, l'adresse en cours de vérification et un compteur d'essais pour l'affichage : `src/components/auth/otp-form.tsx:57-64` et `email-google-auth-form.tsx:76-78`. Le `localStorage` ne sert qu'à la langue, aux promos déjà vues, au panier de la marketplace et aux demandes de domaine (voir 1.1). Le seul « code » gardé côté navigateur est un code de campagne promo public, en `sessionStorage`, revalidé par le serveur (`src/components/website/funnel/Campaign.tsx`). |
 | Pas de vraie authentification | **Réglé.** | Supabase Auth, connexion par code courriel ou par Google : `docs/EMAIL_GOOGLE_ONLY_LOGIN.md`, `src/components/auth/email-google-auth-form.tsx`. En ligne le 2026-12-01, `https://takatak.ca/register` affiche « code envoyé à votre courriel » et « Continuer avec Google ». `/api/health` répond 200. |
@@ -85,3 +85,24 @@ C'est une décision à prendre par le propriétaire (voir section 3).
 
 - **Anciens comptes téléphone seulement :** les laisser bloqués pour l'instant, ou rouvrir le SMS pour eux seulement avec `TAKATAK_PHONE_LOGIN` ?
 - **Étapes 2 et 3 :** feu vert pour commencer, une fois la PR #456 fusionnée ?
+
+## 4. Journal avant – pendant – après (2026-12-03)
+
+Signé : Claude (session cloud festive-newton).
+
+- **Avant.** État lu :
+  - `main` `62c03a7c`, soit 8 commits depuis `400eb6e`, tous de documentation `docs(newbuy)`. Aucun ne touche l'authentification, `/checkout`, Upmind, la facturation ou `prisma/schema.prisma`.
+  - PR #453 et #456 ouvertes, #460 et #461 fusionnées.
+  - Plan : revérifier chaque constat sur ce commit et en ligne, sans écrire de code et sans toucher ces quatre PR.
+- **Pendant.** Les vérifications, de l'état d'avant à l'état d'après :
+  - Code de vérification dans le navigateur : aucun → aucun.
+  - `/register` et `/login` : courriel et Google → inchangé. Vu en ligne : « code envoyé à votre courriel », « Continuer avec Google ».
+  - Routes SMS : réponse 410 → inchangé.
+  - `/checkout` : script `upmind.app` chargé en ligne → inchangé.
+  - Liaison Upmind par courriel seulement (« Never creates one ») → inchangé.
+  - « Aucun paiement maintenant » dans le code → inchangé. Ce texte reste non vérifié en direct : il ne s'affiche qu'avec un forfait choisi dans le navigateur.
+  - Fonctions de paiement : 6, aux mêmes lignes → inchangé.
+  - Contrôle « téléphone vérifié » : 0 → 0.
+  - Passkey : 0 → 0.
+  - Repli local des demandes de domaine → inchangé.
+- **Après.** Aucun constat n'a changé d'état depuis le 2026-12-02. Une erreur de cette note a été corrigée : l'en-tête de révision existe bien sur `/api/health/ready`. Ce qui reste est dans la section 3.
