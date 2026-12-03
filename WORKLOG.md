@@ -1,3 +1,4 @@
+- 2026-12-03 | Codex @ Work, signé | codex/live-analytics-brand-actions | PR | Appliquer les droits par marque aux actions, aux publics et aux connexions analytiques | Vérifier les droits sur PostgreSQL et la révision réellement servie. Base de départ et révision de production concordantes à `62c03a7`.
 - 2026-12-02 | Codex | codex/dashboard-live-wording → PR #478 | PR #478 | Name real dashboard actions and update external experience and admin job descriptions | Verify CI and the published French and English labels
 - 2026-12-02 | Codex | codex/upmind-hosting-contracts → PR #477 | PR #477 | Import and update hosting by purchased Upmind contract product ID | Verify exact CI, deployed revision and the active provider inventory
 - 2026-12-02 | Codex | codex/hourly-scheduler-proof → PR #476 | PR #476 | Require the hourly scheduler to confirm both durable admin activity records | Verify scheduler outcomes and the next natural production tick

@@ -29,7 +29,7 @@ assert.match(privatePage,/access.mode!=="client_scoped"/,"Dashboard requires a s
 assert.match(publicPage,/href="\/register"/,"Public directory links to TAKATAK registration");
 assert.match(action,/access.mode!=="client_scoped"/,"Server action rechecks tenant");
 assert.match(action,/fetchPublicPage\(/,"Live scanning reuses pinned-address fetch");
-assert.match(action,/listGoogleLinkedSites\(access.activeClientId\)/,"Google inspection uses scoped verified properties");
+assert.match(action,/listGoogleLinkedSites\(access.activeClientId, await loadBrandRestriction\(access\)\)/,"Google inspection uses verified properties scoped to the workspace and brands");
 assert.match(portfolio,/tenant_id:input.tenantId/,"SEO API token derives tenant from trusted access");
 assert.match(portfolio,/manage_integrations/,"Portfolio writes require authorization");
 const portfolioActions=source("src/app/dashboard/seo/portfolio/actions.ts");
@@ -39,7 +39,7 @@ const csvRoute=source("src/app/api/seo/sites/[siteId]/opportunities.csv/route.ts
 assert.match(portfolio,/permissions:input.ingest\?\["seo:import"\]/,"Ingest-only scope is separate from a manager token");
 assert.match(portfolio,/getSeoEvidenceSummary/,"Evidence is requested from server-side backend");
 assert.match(portfolio,/downloadSeoOpportunities/,"CSV download stays server side");
-assert.match(portfolioActions,/listGoogleLinkedSites\(access.activeClientId\)/,"Google queries scoped to active client");
+assert.match(portfolioActions,/listGoogleLinkedSites\(access.activeClientId, await loadBrandRestriction\(access\)\)/,"Google queries scoped to active client and brands");
 assert.match(portfolioActions,/fetchSearchQueries\(/,"Importer reads actual Google Search Console");
 assert.match(portfolioActions,/hostname\(s.domain\)===hostname\(site.domain\)/,"Imported property must match managed site domain");
 assert.match(portfolioPage,/importSeoSearchConsoleQueries/,"Portfolio exposes real import action");
