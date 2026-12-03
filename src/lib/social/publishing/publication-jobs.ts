@@ -9,7 +9,7 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import { Prisma } from "@prisma/client";
+import { Prisma, type Provider } from "@prisma/client";
 
 import { loadClientSocialEntitlementContext } from "@/lib/billing/social/entitlement-gates";
 import { evaluateWorkspaceWriteAccess } from "@/lib/billing/social/entitlement-gates-policy";
@@ -71,7 +71,17 @@ export type SocialPublicationJobMetadata = {
   socialPostId: string;
   requestedByProfileId: string | null;
   requestedAt: string;
+  /** Social network delivering the post (meta, instagram, bluesky). Job.provider stays "internal". */
+  publicationProvider?: PublicationProvider;
 };
+
+/**
+ * Job.provider is the Prisma `Provider` enum (metricool, upmind, …, internal):
+ * it has no social-network values. A publication job is TAKATAK's own work, so
+ * it is "internal"; the network is kept in metadata.publicationProvider.
+ * Writing "meta"/"instagram"/"bluesky" there is rejected by PostgreSQL.
+ */
+export const SOCIAL_PUBLICATION_JOB_PROVIDER = "internal" as const satisfies Provider;
 
 export function publicationContentHash(input: {
   caption: string;
@@ -263,18 +273,20 @@ export async function queueSocialPostPublication(
       socialPostId: post.id as string,
       requestedByProfileId: input.requestedByProfileId,
       requestedAt: at().toISOString(),
+      publicationProvider: provider,
     };
     const job = await tx.job.create({
       data: {
         clientId: input.clientId,
         type: "approve_post",
         status: "queued",
-        provider,
+        provider: SOCIAL_PUBLICATION_JOB_PROVIDER,
         attempts: 0,
         maxAttempts: SOCIAL_PUBLICATION_MAX_ATTEMPTS,
         scheduledFor: input.scheduledFor,
         metadata: metadata as unknown as Prisma.InputJsonObject,
-      },
+        // Checked against the real Prisma input type: the structural test DB cannot catch enum mismatches.
+      } satisfies Prisma.JobUncheckedCreateInput,
     });
     await jobLog(tx, job.id, "info", "Publication queued.", { socialPostId: post.id, scheduledFor: input.scheduledFor.toISOString() });
     return { ok: true, jobId: job.id, replayed: false, scheduledFor: input.scheduledFor.toISOString() } as const;
