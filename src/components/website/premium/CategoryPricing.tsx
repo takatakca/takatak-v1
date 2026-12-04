@@ -57,6 +57,9 @@ function TierCard({
               {tier.suffixKey ? ` ${tk(tier.suffixKey)}` : ""}
             </span>
           </p>
+          {tier.orMonthly ? (
+            <p className="mt-1 text-sm font-semibold text-white/75">{tk("cat.price.orMonthly", { price: money(lang, tier.orMonthly) })}</p>
+          ) : null}
           <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-white/40">CAD</p>
         </>
       )}

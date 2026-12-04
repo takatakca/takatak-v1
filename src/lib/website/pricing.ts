@@ -33,11 +33,12 @@ export const pricing = {
     { key: "gold", name: "Gold", amount: 40, cadence: "monthly", description: "Businesses, agencies and online stores.", features: ["Up to 5 websites", "Unlimited SSD storage", "Unlimited bandwidth", "Unlimited email accounts"] },
   ] as const,
   // Website creation, sold in the billing catalog (category "Création de site web")
-  // as a yearly recurring plan. Custom sites are priced on request.
+  // as a yearly recurring plan, or monthly (`monthly`: the catalog's 1-month
+  // price). Custom sites are priced on request.
   websites: [
-    { key: "portfolio", name: "Portfolio Website", amount: 499, cadence: "yearly", description: "One page: a landing page or portfolio." },
-    { key: "services", name: "Services Website", amount: 899, cadence: "yearly", description: "5 pages for a service business." },
-    { key: "ecommerce", name: "E-Commerce Website", amount: 1299, cadence: "yearly", description: "5 pages with an online store included." },
+    { key: "portfolio", name: "Portfolio Website", amount: 499, cadence: "yearly", monthly: 41.58, description: "One page: a landing page or portfolio." },
+    { key: "services", name: "Services Website", amount: 899, cadence: "yearly", monthly: 74.92, description: "5 pages for a service business." },
+    { key: "ecommerce", name: "E-Commerce Website", amount: 1299, cadence: "yearly", monthly: 108.25, description: "5 pages with an online store included." },
     { key: "custom", name: "Custom Website", amount: 0, cadence: "custom", description: "Priced on request." },
   ] as const,
   apps: [

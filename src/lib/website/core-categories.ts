@@ -133,6 +133,8 @@ export interface PriceTier {
   priceLabelKey?: string;
   /** This tier's own button, instead of the category's primary button. */
   cta?: CategoryCta;
+  /** The same plan paid monthly, shown as "or X/month" under the price. */
+  orMonthly?: number;
 }
 
 export type CategoryPricing =
@@ -207,7 +209,7 @@ const tier = (
   cadence: Cadence,
   detailKeys: readonly string[],
   source: string,
-  extra: Partial<Pick<PriceTier, "featured" | "suffixKey" | "priceLabelKey" | "cta">> = {},
+  extra: Partial<Pick<PriceTier, "featured" | "suffixKey" | "priceLabelKey" | "cta" | "orMonthly">> = {},
 ): PriceTier => ({ nameKey, amount, cadence, detailKeys, source, ...extra });
 
 const plan = SOCIAL_PLAN_CATALOG;
@@ -258,6 +260,7 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
             ? { priceLabelKey: "cat.price.onRequest", cta: { labelKey: "cat.website.tier.custom.cta", to: "/contact" } }
             : {
                 featured: w.key === "services",
+                orMonthly: "monthly" in w ? w.monthly : undefined,
                 cta: { labelKey: "cat.price.choose", to: upmindProductOrderUrl(UPMIND_WEBSITE_PRODUCTS[w.key].id) },
               },
         ),

@@ -24,6 +24,8 @@ interface Card {
   cadence: Cadence;
   /** Shown instead of the amount (a plan priced on request). */
   priceLabel?: string;
+  /** The same plan paid monthly ("or X/month"). */
+  orMonthly?: number;
   suffix?: string;
   lines: readonly string[];
   featured?: boolean;
@@ -64,6 +66,7 @@ export function PricingTabs() {
             amount: w.amount,
             cadence: w.cadence,
             priceLabel: w.key === "custom" ? tk("cat.price.onRequest") : undefined,
+            orMonthly: "monthly" in w ? w.monthly : undefined,
             lines: [tk(`cat.website.tier.${w.key}`)],
             featured: w.key === "services",
             badge: w.key === "services" ? { en: "Recommended", fr: "Recommandé" } : w.key === "ecommerce" ? { en: "To sell online", fr: "Pour vendre en ligne" } : undefined,
@@ -166,6 +169,9 @@ export function PricingTabs() {
                       <span className={`text-[14px] ${dark ? "text-white/60" : "hp-ink-2"}`}>{cadenceSuffix(tk, card.cadence)}</span>
                     </p>
                   )}
+                  {card.orMonthly ? (
+                    <p className={`mt-1.5 text-[14px] font-semibold ${dark ? "text-white/75" : "hp-ink-2"}`}>{tk("cat.price.orMonthly", { price: money(lang, card.orMonthly) })}</p>
+                  ) : null}
                   {card.suffix && <p className={`mt-1 text-[13px] ${dark ? "text-white/50" : "hp-ink-3"}`}>{card.suffix}</p>}
                   <ul className={`mt-6 grid gap-2.5 border-t pt-6 text-[14px] ${dark ? "border-white/10 text-white/80" : "hp-line hp-ink-2"}`}>
                     {card.lines.map((line) => (
