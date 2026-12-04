@@ -32,20 +32,17 @@ function catalogName(planName: string): string {
   );
 }
 
-function envStatus(service: HostingServiceSummary): { label: string; className: string } {
-  if (service.serverStatus === "healthy" || service.status === "active_internal") {
-    return { label: "Healthy", className: "bg-emerald-50 text-emerald-700" };
-  }
-  if (service.serverStatus === "warning") {
-    return { label: "Attention", className: "bg-amber-50 text-amber-700" };
-  }
-  if (service.serverStatus === "error" || service.status === "failed") {
-    return { label: "Alert", className: "bg-rose-50 text-rose-700" };
-  }
-  if (service.status === "pending_setup") {
-    return { label: "Staging", className: "bg-blue-50 text-blue-700" };
-  }
-  return { label: displayHostingStatus(service.status).label, className: "bg-slate-100 text-slate-500" };
+const UNKNOWN_SERVER_HEALTH = { key: "unknown", label: "Non mesurée · Not measured", className: "bg-slate-100 text-slate-500" };
+const SERVER_HEALTH = [
+  { key: "healthy", label: "Healthy", className: "bg-emerald-50 text-emerald-700" },
+  { key: "warning", label: "Attention", className: "bg-amber-50 text-amber-700" },
+  { key: "error", label: "Alerte · Alert", className: "bg-rose-50 text-rose-700" },
+  { key: "pending", label: "Relevé en attente · Reading pending", className: "bg-slate-100 text-slate-500" },
+  UNKNOWN_SERVER_HEALTH,
+] as const;
+
+function serverHealth(service: HostingServiceSummary) {
+  return SERVER_HEALTH.find(({ key }) => key === service.serverStatus) ?? UNKNOWN_SERVER_HEALTH;
 }
 
 function MiniBar({ value }: { value: number | null }) {
@@ -75,7 +72,9 @@ export function HostingEnvironmentsView({
   const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [serviceFilter, setServiceFilter] = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
+  const [healthFilter, setHealthFilter] = useState("all");
   const [planFilter, setPlanFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(services[0]?.id ?? null);
   const [assistantOpen, setAssistantOpen] = useState(true);
@@ -84,25 +83,28 @@ export function HostingEnvironmentsView({
     () => Array.from(new Set(services.map((service) => catalogName(service.planName)))),
     [services],
   );
+  const stages = useMemo(() => Array.from(new Set(services.map((service) => service.status))), [services]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     return services.filter((service) => {
-      const status = envStatus(service);
+      const health = serverHealth(service);
       const plan = catalogName(service.planName);
       const matchesQuery =
         !query ||
         (service.primaryDomain ?? "").toLowerCase().includes(query) ||
         service.planName.toLowerCase().includes(query) ||
         (service.brandName ?? "").toLowerCase().includes(query);
-      const matchesStatus = statusFilter === "all" || status.label.toLowerCase() === statusFilter;
+      const matchesService = serviceFilter === "all" || service.status === serviceFilter;
+      const matchesSource = sourceFilter === "all" || service.fromUpmind === (sourceFilter === "takatak");
+      const matchesHealth = healthFilter === "all" || health.key === healthFilter;
       const matchesPlan = planFilter === "all" || plan === planFilter;
-      return matchesQuery && matchesStatus && matchesPlan;
+      return matchesQuery && matchesService && matchesSource && matchesHealth && matchesPlan;
     });
-  }, [services, search, statusFilter, planFilter]);
+  }, [services, search, serviceFilter, sourceFilter, healthFilter, planFilter]);
 
-  const selected = services.find((service) => service.id === selectedId) ?? services[0] ?? null;
-  const selectedStatus = selected ? envStatus(selected) : null;
+  const selected = filtered.find((service) => service.id === selectedId) ?? filtered[0] ?? null;
+  const selectedStatus = selected ? serverHealth(selected) : null;
   const selectedSsl = selected
     ? certificates.find((certificate) => certificate.domainName === selected.primaryDomain)
     : null;
@@ -144,7 +146,7 @@ export function HostingEnvironmentsView({
       </div>
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-6">
-        <Metric label={w("Hosted Websites")} value={String(hosted)} hint={`${hosted} production`} />
+        <Metric label={w("Hébergements avec domaine · Hosting services with a domain")} value={String(hosted)} hint={w("Domaine principal enregistré · Primary domain recorded")} />
         <Metric label={w("Uptime")} value="—" hint={w("Observed availability is not connected")} />
         <Metric
           label={w("Resource Alerts")}
@@ -154,7 +156,7 @@ export function HostingEnvironmentsView({
         />
         <Metric label={w("Backup Coverage")} value="—" hint={w("Backups are not connected")} />
         <Metric
-          label={w("Open Incidents")}
+          label={w("Serveurs en erreur · Servers reporting errors")}
           value={String(services.filter((service) => service.serverStatus === "error").length)}
           hint={w("From server status only")}
         />
@@ -163,29 +165,46 @@ export function HostingEnvironmentsView({
 
       <div className="flex flex-wrap items-center gap-2">
         <input
+          aria-label={w("Rechercher un hébergement · Find a hosting service")}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={w("Search website or environment...")}
           className="h-9 min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm"
         />
-        <select className="h-9 rounded-lg border border-slate-200 px-3 text-sm">
-          <option>{fr ? "Tous les environnements" : "All environments"}</option>
-        </select>
-        <select className="h-9 rounded-lg border border-slate-200 px-3 text-sm">
-          <option>{fr ? "Tous les fournisseurs" : "All providers"}</option>
-        </select>
         <select
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
+          aria-label={w("État du service · Service status")}
+          value={serviceFilter}
+          onChange={(event) => setServiceFilter(event.target.value)}
           className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
         >
-          <option value="all">{fr ? "Tous les statuts" : "All statuses"}</option>
-          <option value="healthy">{fr ? "En bonne santé" : "Healthy"}</option>
-          <option value="attention">{w("Attention")}</option>
-          <option value="alert">{fr ? "Alerte" : "Alert"}</option>
-          <option value="staging">{fr ? "Préproduction" : "Staging"}</option>
+          <option value="all">{w("Tous les états de service · All service statuses")}</option>
+          {stages.map((stage) => (
+            <option key={stage} value={stage}>{w(displayHostingStatus(stage).label)}</option>
+          ))}
         </select>
         <select
+          aria-label={w("Origine de la fiche · Record source")}
+          value={sourceFilter}
+          onChange={(event) => setSourceFilter(event.target.value)}
+          className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
+        >
+          <option value="all">{w("Toutes les sources · All sources")}</option>
+          <option value="takatak">TAKATAK</option>
+          <option value="other">{w("Autres fiches · Other records")}</option>
+        </select>
+        <select
+          aria-label={w("Santé du serveur · Server health")}
+          value={healthFilter}
+          onChange={(event) => setHealthFilter(event.target.value)}
+          className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
+        >
+          <option value="all">{w("Tous les relevés de santé · All health readings")}</option>
+          {SERVER_HEALTH.map(({ key, label }) => (
+            <option key={key} value={key}>{w(label)}</option>
+          ))}
+        </select>
+        <select
+          aria-label={w("Forfait d’hébergement · Hosting plan")}
           value={planFilter}
           onChange={(event) => setPlanFilter(event.target.value)}
           className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
@@ -208,14 +227,14 @@ export function HostingEnvironmentsView({
         <article className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
           <div className="px-5 py-4">
             <h3 className="text-sm font-semibold text-slate-900">{fr ? "Environnements d’hébergement" : "Hosting Environments"}</h3>
-            <p className="text-xs text-slate-400">{fr ? "Inventaire de production et de préproduction tiré des fiches d’hébergement suivies." : "Production and staging inventory from tracked hosting records."}</p>
+            <p className="text-xs text-slate-400">{w("État des services et derniers relevés des serveurs. · Service status and the latest server readings.")}</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead>
                 <tr className="border-y border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                   <th className="px-5 py-2">{fr ? "Site Web" : "Website"}</th>
-                  <th className="px-3 py-2">{w("Env")}</th>
+                  <th className="px-3 py-2">{w("État du service · Service status")}</th>
                   <th className="px-3 py-2">{fr ? "Forfait" : "Plan"}</th>
                   <th className="px-3 py-2">{fr ? "Disponibilité" : "Uptime"}</th>
                   <th className="px-3 py-2">CPU</th>
@@ -223,13 +242,13 @@ export function HostingEnvironmentsView({
                   <th className="px-3 py-2">{fr ? "Stockage" : "Storage"}</th>
                   <th className="px-3 py-2">{fr ? "Déployer" : "Deploy"}</th>
                   <th className="px-3 py-2">{fr ? "Sauvegarde" : "Backup"}</th>
-                  <th className="px-3 py-2">{fr ? "Statut" : "Status"}</th>
+                  <th className="px-3 py-2">{w("Santé du serveur · Server health")}</th>
                   <th className="px-3 py-2">{w("Action")}</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((service) => {
-                  const status = envStatus(service);
+                  const status = serverHealth(service);
                   const cpu = usageNumber(service.usageSummary, ["cpu"]);
                   const mem = usageNumber(service.usageSummary, ["memory"]);
                   const storage = usagePair(
@@ -248,7 +267,7 @@ export function HostingEnvironmentsView({
                         {service.primaryDomain ?? service.brandName ?? service.planName}
                       </td>
                       <td className="px-3 py-3 text-slate-600">
-                        {service.status === "pending_setup" ? w("Staging") : w("Prod")}
+                        {w(displayHostingStatus(service.status).label)}
                       </td>
                       <td className="px-3 py-3 text-slate-600">{catalogName(service.planName)}</td>
                       <td className="px-3 py-3 text-slate-400">—</td>
@@ -268,7 +287,7 @@ export function HostingEnvironmentsView({
                           onClick={(event) => event.stopPropagation()}
                           className="text-sm font-medium text-blue-600"
                         >
-                          {status.label === "Alert" || status.label === "Attention" ? w("Review") : w("Manage")}
+                          {status.key === "error" || status.key === "warning" ? w("Review") : w("Manage")}
                         </Link>
                       </td>
                     </tr>
@@ -277,7 +296,9 @@ export function HostingEnvironmentsView({
                 {filtered.length === 0 ? (
                   <tr>
                     <td colSpan={11} className="px-5 py-8 text-sm text-slate-400">
-                      {fr ? "Aucun environnement d’hébergement pour l’instant." : "No hosting environments yet."}
+                      {services.length
+                        ? w("Aucun hébergement ne correspond aux filtres. · No hosting services match these filters.")
+                        : w("Aucun hébergement enregistré. · No hosting services recorded.")}
                     </td>
                   </tr>
                 ) : null}
