@@ -28,11 +28,16 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      EXPECTED_RELEASE: ${{ inputs.expected_release }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22.23.2
+      - name: Verify the production release before opening pages
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_release != '' }}
+        run: node scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha "$EXPECTED_RELEASE"
       - name: Install Chromium (Playwright) in a temporary folder
         run: |
           mkdir -p /tmp/browser-smoke
@@ -44,8 +49,6 @@ jobs:
         run: |
           cp scripts/public-browser-smoke.cjs /tmp/browser-smoke/
           node /tmp/browser-smoke/public-browser-smoke.cjs https://takatak.ca
-      - name: Verify the exact public production release
+      - name: Confirm the production release after opening pages
         if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.expected_release != '' }}
-        env:
-          EXPECTED_RELEASE: ${{ inputs.expected_release }}
         run: node scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha "$EXPECTED_RELEASE"
