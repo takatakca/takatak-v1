@@ -817,6 +817,7 @@ export const en = {
   "cat.price.recommended": "Recommended",
   "cat.price.choose": "Get started",
   "cat.price.onRequest": "Price on request",
+  "cat.price.orMonthly": "or {price}/month",
   "cat.price.quoteTitle": "Priced to your business",
   "cat.price.quoteBody": "This service is quoted after a short conversation: we confirm scope, volume and timeline, then send a clear price before anything starts.",
   "cat.price.quoteCta": "Request a quote",
