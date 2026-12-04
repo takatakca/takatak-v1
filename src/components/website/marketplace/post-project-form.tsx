@@ -81,7 +81,7 @@ const COPY = {
   m13: { fr: "1 à 3 mois", en: "1–3 months" },
   flexible: { fr: "Flexible", en: "Flexible" },
   skills: { fr: "Compétences recherchées", en: "Required skills" },
-  skillsPh: { fr: "ex. : WordPress, SEO, rédaction en français", en: "e.g. WordPress, SEO, French copywriting" },
+  skillsPh: { fr: "ex. : site web, SEO, rédaction en français", en: "e.g. website, SEO, French copywriting" },
   visibility: { fr: "4. Visibilité", en: "4. Visibility" },
   openLabel: { fr: "Ouvert à TAKATAK", en: "Open to TAKATAK" },
   openDesc: { fr: "TAKATAK examine et organise le projet.", en: "TAKATAK reviews and organizes the project." },

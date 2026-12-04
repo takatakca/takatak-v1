@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { CheckoutClient } from "@/components/website/checkout/checkout-client";
+import { isPackagePaymentEnabled } from "@/lib/website-leads/package-payment";
 import { getWebsiteSession } from "@/lib/website/website-session";
 import { getUpmindSessionCustomer } from "@/lib/web-hosting/upmind-session-customer";
 
@@ -26,6 +27,7 @@ export default async function CheckoutPage() {
     <CheckoutClient
       upmindClientId={customer.clientId}
       isAuthenticated={session.isAuthenticated}
+      paymentEnabled={isPackagePaymentEnabled()}
     />
   );
 }
