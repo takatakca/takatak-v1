@@ -685,7 +685,11 @@ export function HostingOverview({
                 </div>
                 <div className="divide-y divide-slate-100">
                   <SwitchRow label={w("Enabled")} on={selected.status === "active_internal"} />
-                  <SwitchRow label={w("Staging Environment")} on={false} />
+                  {selected.status === "active_internal" && (
+                    <Link href={`/dashboard/support?demande=hosting-staging&hosting=${encodeURIComponent(selected.id)}`} className="block py-2 text-sm font-semibold text-blue-700 hover:underline">
+                      {w("Demander un environnement de préproduction · Request a staging environment")}
+                    </Link>
+                  )}
                 </div>
                 <label className="block text-xs font-medium text-slate-500">
                   {w("Notes")}

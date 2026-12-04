@@ -30,6 +30,7 @@ async function verifySupportReturnPaths() {
   const support = "/dashboard/support";
   const hostingId = "abcdef00-0000-4000-8000-000000000001";
   const backup = `${support}?demande=hosting-backup&hosting=${hostingId}`;
+  const staging = `${support}?demande=hosting-staging&hosting=${hostingId}`;
   const headers = { host: "takatak.ca", "x-forwarded-proto": "https" };
   const authEnv = {
     NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
@@ -41,6 +42,8 @@ async function verifySupportReturnPaths() {
   try {
     const redirects = [
       ["valid backup retains canonical service reference", `${support}?demande=hosting-backup&hosting=${hostingId.toUpperCase()}`, backup],
+      ["staging keeps a valid service reference through sign-in", `${staging}&message=ignored`, staging],
+      ["staging ignores a malformed service reference", `${support}?demande=hosting-staging&hosting=foreign`, `${support}?demande=hosting-staging`],
       ["restore ignores free text", `${support}?demande=hosting-restore&message=ignored`, `${support}?demande=hosting-restore`],
       ["other support links keep only the predefined kind", `${support}?demande=website-connect&hosting=${hostingId}`, `${support}?demande=website-connect`],
       ["ambiguous hosting reference is dropped", `${backup}&hosting=${hostingId}`, `${support}?demande=hosting-backup`],
