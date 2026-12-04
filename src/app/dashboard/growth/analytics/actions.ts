@@ -8,7 +8,7 @@ import { createAnalyticsSite, createAudience, deleteAudience, setAnalyticsSiteAc
 import { isValidGa4PropertyId, normalizeSearchConsoleProperty } from "@/lib/integrations/google/parse";
 import { clientHasGrowthFeature, FEATURE_UPSELL } from "@/lib/billing/growth/entitlements";
 import { getServerAccessContext } from "@/lib/security/access-context";
-import { canAccessBrand } from "@/lib/security/member-brand-access";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 
 const BASE = "/dashboard/growth/analytics";
@@ -26,15 +26,15 @@ export async function createSiteAction(_prev: AnalyticsFormState, formData: Form
   const access = await canManage();
   if (!access) return { ok: false, error: "You do not have permission to add websites." };
   const brand = String(formData.get("businessBrandId") ?? "");
-  if (UUID.test(brand) && !(await canAccessBrand(access, brand))) {
+  if (brand && !UUID.test(brand)) {
     return { ok: false, error: "Cette marque est introuvable · This brand was not found." };
   }
   try {
     const result = await createAnalyticsSite(access.activeClientId, {
       name: String(formData.get("name") ?? ""),
       domain: String(formData.get("domain") ?? ""),
-      businessBrandId: UUID.test(brand) ? brand : null,
-    });
+      businessBrandId: brand || null,
+    }, await loadBrandRestriction(access));
     if ("error" in result) return { ok: false, error: result.error };
   } catch {
     console.error("[analytics] create site failed");
@@ -48,7 +48,7 @@ export async function toggleSiteAction(formData: FormData): Promise<void> {
   const access = await canManage();
   const id = String(formData.get("siteId") ?? "");
   if (!access || !UUID.test(id)) return;
-  await setAnalyticsSiteActive(access.activeClientId, id, formData.get("active") === "true");
+  await setAnalyticsSiteActive(access.activeClientId, id, formData.get("active") === "true", await loadBrandRestriction(access));
   revalidatePath(BASE);
 }
 
@@ -61,7 +61,7 @@ export async function createAudienceAction(_prev: AnalyticsFormState, formData: 
   const parsed = parseAudienceRule(Object.fromEntries(formData.entries()));
   if (!parsed.ok) return parsed;
   try {
-    const result = await createAudience(access.activeClientId, siteId, parsed.value);
+    const result = await createAudience(access.activeClientId, siteId, parsed.value, await loadBrandRestriction(access));
     if ("error" in result) return { ok: false, error: result.error };
   } catch {
     console.error("[analytics] create audience failed");
@@ -76,7 +76,7 @@ export async function deleteAudienceAction(formData: FormData): Promise<void> {
   const access = await canManage();
   const id = String(formData.get("audienceId") ?? "");
   if (!access || !UUID.test(id)) return;
-  await deleteAudience(access.activeClientId, id);
+  await deleteAudience(access.activeClientId, id, await loadBrandRestriction(access));
   revalidatePath(BASE);
   revalidatePath("/dashboard/growth/audiences");
 }
@@ -94,7 +94,7 @@ export async function linkGoogleAction(_prev: AnalyticsFormState, formData: Form
   if (scRaw && !sc) return { ok: false, error: "Use the Search Console property exactly as listed: sc-domain:example.com or https://www.example.com/." };
   let saved: Awaited<ReturnType<typeof linkVerifiedGoogleSources>>;
   try {
-    saved = await linkVerifiedGoogleSources(access.activeClientId, siteId, { ga4PropertyId: ga4Raw || null, searchConsoleProperty: sc });
+    saved = await linkVerifiedGoogleSources(access.activeClientId, siteId, { ga4PropertyId: ga4Raw || null, searchConsoleProperty: sc }, undefined, await loadBrandRestriction(access));
   } catch {
     console.error("[analytics] link google failed");
     return { ok: false, error: "The Google connections could not be saved. Try again." };
@@ -112,7 +112,7 @@ export async function verifySiteAction(_prev: AnalyticsFormState, formData: Form
   if (!UUID.test(siteId)) return { ok: false, error: "Choose a website." };
   let result: Awaited<ReturnType<typeof verifySiteDomain>>;
   try {
-    result = await verifySiteDomain(access.activeClientId, siteId);
+    result = await verifySiteDomain(access.activeClientId, siteId, undefined, await loadBrandRestriction(access));
   } catch {
     console.error("[analytics] verify site failed");
     return { ok: false, error: "Verification could not run. Try again." };

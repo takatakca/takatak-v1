@@ -352,7 +352,6 @@ export const MARKETPLACE_PACKAGES: MarketplacePackage[] =
       ],
       tags: [
         "website",
-        "wordpress",
         "business",
         "web development",
       ],

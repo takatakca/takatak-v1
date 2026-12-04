@@ -33,7 +33,13 @@ assert.match(readFileSync("src/app/(website)/login/page.tsx", "utf8"), /authSwit
 assert.deepEqual(STEPS, ["website", "hosting", "social", "marketing", "reviews", "phone", "credits"]);
 const website = stepOffer("website");
 assert.ok(website.kind === "tiers");
-assert.deepEqual(website.tiers.map((t) => t.amount), pricing.websites.map((w) => w.amount));
+assert.deepEqual(website.tiers.map((t) => t.amount), pricing.websites.filter((w) => w.cadence !== "custom").map((w) => w.amount));
+assert.ok(website.tiers.every((t) => t.amount > 0 && t.cadence === "yearly"), "websites are sold yearly; Custom is priced on request, not sold here");
+// The monthly option is the billing catalog's 1-month price: the yearly price over 12 months, rounded to the cent.
+for (const w of pricing.websites) {
+  if ("monthly" in w) assert.equal(w.monthly, Math.round((w.amount / 12) * 100) / 100, `${w.key}: monthly = yearly / 12`);
+}
+assert.deepEqual(pricing.websites.filter((w) => "monthly" in w).map((w) => w.key), ["portfolio", "services", "ecommerce"]);
 const hosting = stepOffer("hosting");
 assert.ok(hosting.kind === "tiers" && hosting.tiers.every((t) => t.cadence === "monthly"));
 assert.equal(stepOffer("reviews").kind, "quote");
@@ -42,7 +48,8 @@ assert.equal(ADD_ONS.domain.tier().amount, pricing.domain.register.amount);
 
 // Recommendation: business pick first, else the catalog's featured tier.
 assert.ok(website.kind === "tiers");
-assert.equal(recommendedIndex("website", website.tiers, "shop"), 3);
+assert.equal(recommendedIndex("website", website.tiers, "shop"), 2);
+assert.equal(website.tiers[2].nameKey, "tier.websites.ecommerce", "a shop gets the E-Commerce website");
 assert.equal(website.tiers[recommendedIndex("website", website.tiers, null)].featured, true);
 
 // Totals: first payment vs recurring; quotes and wait lists add no money.
@@ -60,7 +67,7 @@ const totals = funnelTotals(state);
 assert.equal(totals.count, 5);
 assert.equal(totals.quotes, 1);
 assert.equal(totals.monthly, pricing.hosting[1].amount);
-assert.equal(totals.yearly, pricing.domain.register.amount);
+assert.equal(totals.yearly, Math.round((pricing.websites[0].amount + pricing.domain.register.amount) * 100) / 100);
 assert.equal(totals.first, Math.round((pricing.websites[0].amount + pricing.hosting[1].amount + pricing.domain.register.amount) * 100) / 100);
 assert.deepEqual(funnelTotals(EMPTY_FUNNEL), { first: 0, monthly: 0, yearly: 0, quotes: 0, count: 0 });
 assert.deepEqual(planKeys(state), ["website", "domains", "hosting", "reviews", "voip"]);
