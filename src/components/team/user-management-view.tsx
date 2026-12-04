@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   Check,
   ChevronDown,
@@ -60,12 +61,13 @@ function PremiumMark() {
 }
 
 function SystemRoleShield({ className }: { className: string }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <span className="peer/shield group/shield relative inline-flex shrink-0">
       <span
         tabIndex={0}
-        aria-label="System role"
+        aria-label={w("System role")}
         className="inline-flex outline-none"
       >
         <Shield className={className} />
@@ -187,13 +189,14 @@ function RoleIdentity({
 }
 
 function PermissionHoverRow({ label }: { label: string }) {
+  const w = useWord();
   return (
     <li className="flex items-center gap-2 text-[13px] leading-5 text-[#374151]">
       <Check
         className="h-3.5 w-3.5 shrink-0 text-[#22c55e]"
         strokeWidth={2.75}
       />
-      {label}
+      {w(label)}
     </li>
   );
 }
@@ -215,9 +218,10 @@ function FilterSelect({
   widthClass?: string;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <label className={`relative w-full shrink-0 ${widthClass}`}>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{w(label)}</span>
       {disabled ? (
         <span
           aria-disabled="true"
@@ -273,6 +277,7 @@ export function UserManagementView({
   basePath: string;
   capabilities: UserManagementCapabilities;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
 
@@ -304,7 +309,7 @@ export function UserManagementView({
       <div className="px-5 sm:px-6">
 
       <div className="mt-6 flex items-end justify-between border-b border-slate-300">
-        <nav className="-mb-px flex gap-8" aria-label="User management">
+        <nav className="-mb-px flex gap-8" aria-label={w("User management")}>
           {(
             [
               ["users", "Users"],
@@ -323,7 +328,7 @@ export function UserManagementView({
                 }`}
               >
                 {!data.teamManagement ? <PremiumMark /> : null}
-                {label}
+                {w(label)}
               </Link>
             );
           })}
@@ -347,6 +352,7 @@ function UsersPanel({
   data: Extract<WorkspaceTeamData, { source: "database" }>;
   capabilities: UserManagementCapabilities;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
@@ -472,13 +478,13 @@ function UsersPanel({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
+            placeholder={w("Search")}
             className="h-11 w-full rounded-full border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#4b8bf5] focus:ring-2 focus:ring-[#4b8bf5]/20"
           />
         </label>
 
         <FilterSelect
-          label="Filter by state"
+          label={w("Filter by state")}
           displayValue="States"
           value={stateFilter}
           disabled={!teamUnlocked}
@@ -490,7 +496,7 @@ function UsersPanel({
         </FilterSelect>
 
         <FilterSelect
-          label="Filter by brand"
+          label={w("Filter by brand")}
           displayValue="Any brand"
           value={brandId}
           disabled={!teamUnlocked}
@@ -506,7 +512,7 @@ function UsersPanel({
         </FilterSelect>
 
         <FilterSelect
-          label="Filter by role"
+          label={w("Filter by role")}
           displayValue="Any role"
           value={roleFilter}
           disabled={!teamUnlocked}
@@ -557,8 +563,8 @@ function UsersPanel({
         {rows.members.length === 0 && rows.invitations.length === 0 ? (
           <p className="px-5 py-12 text-center text-sm text-slate-500">
             {query.trim()
-              ? "No users match that search."
-              : "No team members in this workspace yet."}
+              ? w("No users match that search.")
+              : w("No team members in this workspace yet.")}
           </p>
         ) : (
           <ul>
@@ -714,12 +720,12 @@ function UsersPanel({
 
       {addOpen ? (
         <SidePanel
-          title="Add user"
+          title={w("Add user")}
           onClose={() => setAddOpen(false)}
         >
           <p className="text-sm text-slate-500">
-            Send a workspace invitation by email. They will join{" "}
-            {data.clientName} with the role you choose.
+            {w("Send a workspace invitation by email. They will join")}{" "}
+            {data.clientName}{" "}{w("with the role you choose.")}
           </p>
           <div className="mt-5">
             <InvitationForm allowedRoles={capabilities.allowedRoles} />
@@ -789,6 +795,7 @@ function RolesPanel({
 }: {
   data: Extract<WorkspaceTeamData, { source: "database" }>;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
@@ -846,7 +853,7 @@ function RolesPanel({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
+            placeholder={w("Search")}
             className="h-11 w-full rounded-full border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#4b8bf5] focus:ring-2 focus:ring-[#4b8bf5]/20"
           />
         </label>
@@ -854,7 +861,7 @@ function RolesPanel({
         <div className="flex overflow-hidden rounded-md border border-slate-200">
           <button
             type="button"
-            aria-label="Grid view"
+            aria-label={w("Grid view")}
             aria-pressed={view === "grid"}
             onClick={() => setView("grid")}
             className={`flex h-9 w-9 items-center justify-center transition ${
@@ -867,7 +874,7 @@ function RolesPanel({
           </button>
           <button
             type="button"
-            aria-label="List view"
+            aria-label={w("List view")}
             aria-pressed={view === "list"}
             onClick={() => setView("list")}
             className={`flex h-9 w-9 items-center justify-center transition ${
@@ -1044,7 +1051,7 @@ function RolesPanel({
           onClose={() => setDetailRole(null)}
         >
           <p className="text-sm text-slate-500">
-            Rôle intégré de l’espace : ses permissions ci-dessous sont fixes · Built-in workspace role with the fixed permissions below.
+            {w("Rôle intégré de l’espace : ses permissions ci-dessous sont fixes · Built-in workspace role with the fixed permissions below.")}
           </p>
           <ul className="mt-4 space-y-1.5">
             {ROLE_PERMISSIONS[detailRole].map((permission) => (
@@ -1058,7 +1065,7 @@ function RolesPanel({
 
       {addNoticeOpen ? (
         <SidePanel
-          title="Add role"
+          title={w("Add role")}
           onClose={() => setAddNoticeOpen(false)}
         >
           <p className="text-sm leading-6 text-slate-600">
@@ -1100,22 +1107,23 @@ function SidePanel({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <div className="fixed inset-0 z-[80]">
       <button
         type="button"
-        aria-label="Close panel"
+        aria-label={w("Close panel")}
         onClick={onClose}
         className="absolute inset-0 bg-slate-950/20"
       />
       <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-[0_12px_36px_rgba(15,23,42,0.18)]">
         <header className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h2 className="truncate text-lg font-semibold text-[#1d1d1f]">
-            {title}
+            {w(title)}
           </h2>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={w("Close")}
             onClick={onClose}
             className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
           >
@@ -1143,6 +1151,7 @@ function MemberDetail({
   isSelf: boolean;
   canShowMemberActions: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <div className="space-y-5">
@@ -1175,7 +1184,7 @@ function MemberDetail({
           </dt>
           <dd className="mt-1 text-slate-800">
             {member.role === "owner"
-              ? "All access, granted by the Owner role."
+              ? w("All access, granted by the Owner role.")
               : `${member.customPermissions.length} extra grants, ${member.deniedPermissions.length} denials.`}
           </dd>
         </div>
@@ -1241,6 +1250,7 @@ function InvitationDetail({
   invitation: WorkspaceInvitationSummary;
   canInvite: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <div className="space-y-5">
@@ -1258,7 +1268,7 @@ function InvitationDetail({
             {fr ? "Invité par" : "Invited by"}
           </dt>
           <dd className="mt-1 text-slate-800">
-            {invitation.invitedBy ?? "Unknown"}
+            {invitation.invitedBy ?? w("Unknown")}
           </dd>
         </div>
       </dl>

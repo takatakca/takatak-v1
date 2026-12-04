@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Building2 } from "lucide-react";
@@ -14,6 +15,7 @@ export function BrandSwitcher({
   activeBrandId: string | null;
   brands: BrandSessionOption[];
 }) {
+  const w = useWord();
   const pathname = usePathname();
 
   const formRef =
@@ -33,7 +35,7 @@ export function BrandSwitcher({
 
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-slate-700">
-          Active brand
+          {w("Active brand")}
         </span>
 
         <span className="relative block">
@@ -54,8 +56,8 @@ export function BrandSwitcher({
           >
             <option value="">
               {brands.length === 0
-                ? "No brands available"
-                : "All brands"}
+                ? w("No brands available")
+                : w("All brands")}
             </option>
 
             {brands.map((brand) => (

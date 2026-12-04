@@ -2,6 +2,12 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+export class FoodHubDatabaseUnavailableError extends Error {
+  constructor() {
+    super("Food Hub storage is temporarily unavailable.");
+  }
+}
+
 // Food Hub data lives in its own `foodhub` schema inside the shared TAKATAK
 // Supabase project (same pattern as Rentauto). Only the server-side service
 // role can read or write it: anon/authenticated have no grants and RLS is on.

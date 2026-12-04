@@ -13,7 +13,7 @@ export default async function LeadSourcesPage() {
   return (
     <div className="space-y-5">
       <LeadsHeader
-        title="Sources"
+        title={say("Sources")}
         subtitle={say("D’où viennent vos prospects : formulaires du site, commandes, campagnes et sources ajoutées par votre équipe. · Where your leads come from: website forms, orders, campaigns and the sources your team adds.")}
       />
       <LeadsSourceBanner source={data.source} label={data.sourceLabel} />

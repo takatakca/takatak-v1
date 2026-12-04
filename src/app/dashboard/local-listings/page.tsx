@@ -29,13 +29,13 @@ export default async function LocalListingsOverviewPage() {
   const citations = await getListingCitationsData();
   const kpis = [
     { label: say("Fiches · Listings"), value: data.kpis.listings, icon: MapPin },
-    { label: "Citations", value: data.kpis.citations, icon: Newspaper },
+    { label: say("Citations"), value: data.kpis.citations, icon: Newspaper },
     { label: say("Avis · Reviews"), value: data.kpis.reviews, icon: MessageSquare },
-    { label: "Photos", value: data.kpis.photos, icon: Camera },
+    { label: say("Photos"), value: data.kpis.photos, icon: Camera },
     { label: say("Instantanés · Snapshots"), value: data.kpis.snapshots, icon: LineChart },
   ];
   const health = [
-    { label: "Total", value: data.citationHealth.total },
+    { label: say("Total"), value: data.citationHealth.total },
     { label: say("Trouvées · Found"), value: data.citationHealth.foundInternal },
     { label: say("À mettre à jour · Needs update"), value: data.citationHealth.needsUpdate },
     { label: say("Manquantes · Missing"), value: data.citationHealth.missing },
@@ -47,14 +47,14 @@ export default async function LocalListingsOverviewPage() {
         subtitle={<AccountText text="Vos fiches d’entreprise, citations d’annuaires, avis et visibilité locale au même endroit · Your listings, citations, reviews and local visibility in one place." />}
       />
 
-      <section aria-label="Local listings KPIs">
+      <section aria-label={say("Local listings KPIs")}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {kpis.map((k) => <LocalListingsKpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} />)}
         </div>
         <div className="mt-2"><LocalSourceBanner source={data.source} label={data.sourceLabel} /></div>
       </section>
 
-      <section className="space-y-3" aria-label="Listings">
+      <section className="space-y-3" aria-label={say("Listings")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("État des fiches · Listing status")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.listings.map((l) => <LocalListingCard key={l.id} listing={l} />)}
@@ -73,7 +73,7 @@ export default async function LocalListingsOverviewPage() {
         </CardBody>
       </Card>
 
-      <section className="space-y-3" aria-label="Reviews">
+      <section className="space-y-3" aria-label={say("Reviews")}>
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-slate-900">{say("Suivi des avis · Review monitoring")}</h2>
           <Badge tone="muted">{say("Avis enregistrés · Stored reviews")}</Badge>
@@ -83,7 +83,7 @@ export default async function LocalListingsOverviewPage() {
         </div>
       </section>
 
-      <section className="space-y-3" aria-label="Visibility">
+      <section className="space-y-3" aria-label={say("Visibility")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Visibilité locale · Local visibility")}</h2>
         <p className="text-[11px] text-slate-400">{say("Instantanés enregistrés dans votre espace · Snapshots stored in your workspace.")}</p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -91,8 +91,8 @@ export default async function LocalListingsOverviewPage() {
         </div>
       </section>
 
-      <section className="space-y-3" aria-label="Citations preview">
-        <h2 className="text-sm font-semibold text-slate-900">Citations</h2>
+      <section className="space-y-3" aria-label={say("Citations preview")}>
+        <h2 className="text-sm font-semibold text-slate-900">{say("Citations")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {citations.citations.slice(0, 4).map((c) => <CitationCard key={c.id} citation={c} />)}
         </div>

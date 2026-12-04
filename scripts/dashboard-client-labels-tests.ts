@@ -94,6 +94,13 @@ for (const path of clientPages) {
 }
 assert.deepEqual(offenders, [], `developer notes on client screens:\n${offenders.join("\n")}`);
 
+const hostedPages = readFileSync(join(ROOT, "src/app/dashboard/web-hosting/pages/page.tsx"), "utf8");
+assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/web-hosting/pages"), "Authorized clients can open Pages");
+assert.match(hostedPages, /requireWorkspacePermission\("view_reports"/);
+assert.match(hostedPages, /clientId: access\.activeClientId, \.\.\.businessBrandIdFilter\(restriction\)/);
+assert.match(hostedPages, /active: true, domainVerifiedAt: \{ not: null \}/);
+assert.match(hostedPages, /readPublishedSitemap\(site\.domain\)/);
+
 // 4. Screens that duplicate a working one lead to it instead of a placeholder.
 for (const [page, target] of [
   ["src/app/dashboard/web-hosting/analytics/page.tsx", "/dashboard/growth/analytics"],
@@ -198,8 +205,9 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
 // Growth plans: draft prices and the developer note are never shown to a client.
 {
   const pricing = readFileSync(join(ROOT, "src/app/dashboard/growth/pricing/page.tsx"), "utf8");
-  assert.match(pricing, /if \(!exempt && !growthBillingEnabled\(\) && access\.mode !== "platform_admin" && active\.length === 0\) \{\s*return \(\s*<ModulePlaceholder/);
-  assert.ok(pricing.indexOf("<ModulePlaceholder") < pricing.indexOf("Prices are draft values"), "clients leave before the staff note");
+  assert.match(pricing, /if \(!exempt && !checkoutEnabled && access\.mode !== "platform_admin" && active\.length === 0\) \{\s*return \(\s*<ModulePlaceholder/);
+  assert.match(pricing, /const showPrices = checkoutEnabled \|\| access\.mode === "platform_admin"/);
+  assert.doesNotMatch(pricing, /During the pilot|Prices are draft values|Prix provisoires/);
 }
 
 // Growth: every text built from its data has French, and the pages show one language.
@@ -261,10 +269,15 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     const source = readFileSync(join(ROOT, file), "utf8");
     assert.ok(source.includes(`<AccountText text="${text}`), `${file}: French first, one language shown`);
   }
-  for (const key of ["files", "hosting-email", "web-backups", "web-pages", "web-staging"]) {
+  for (const key of ["files", "hosting-email", "web-backups", "web-staging"]) {
     const def = MODULE_PLACEHOLDERS[key];
     assert.equal(def.title.split(" · ").length, 2, `${key}: title in French and English`);
     assert.equal(def.purpose.split(" · ").length, 2, `${key}: purpose in French and English`);
+  }
+  for (const product of ["beh4vior", "sc4nner"]) {
+    const source = readFileSync(join(ROOT, `src/app/dashboard/${product}/page.tsx`), "utf8");
+    assert.doesNotMatch(source, /en test privé|in private testing/i);
+    assert.match(source, /\/auth\/start/, `${product}: opens the connected experience`);
   }
 }
 
@@ -370,14 +383,24 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.doesNotMatch(rentauto, /\{(money|when|dateRange|sentenceStatus)\([^{}]*[^g]\)\}/, "Rentauto: every date, amount and status gets the account's language");
 }
 
-// Web hosting and Social client screens: every fixed text given to w() is a pair or has its French.
+// Every client screen: every fixed text given to w() or say() is a pair or has its French.
 {
   const FRENCH = /[àâçéèêëîïôûùüÿœæ«»]|\b(le|la|les|des|du|une|et|pour|avec|vos|votre|aucun|aucune|pas|est|sont|dans|sur|aux|ici|cette|ces)\b/i;
+  // An English sentence with an accented name ("Montréal time") still needs its French.
+  const READS_ENGLISH = (text: string) =>
+    (text.match(/\b(the|and|your|with|by|of|to|for|from|before|after|is|are|not|this|each|every|per|in|on)\b/gi) ?? []).length >= 2 &&
+    !/\b(le|la|les|des|du|une|et|pour|avec|vos|votre|est|sont|dans|sur|aux)\b/i.test(text);
+  // Names that read the same in both languages (brands, products, models).
+  const PROPER_NAMES = new Set([
+    "GROUPE TAKATAK / LEARNING HUB", "TAKATAK Academy", "TAKATAK ADS", "AI Studio", "GROUPE TAKATAK / FAMILY",
+    "TAKATAK Community Content Engine", "TAK-TAK", "Aofa USB plug-and-play scanner variant", "U20 USB/2.4 GHz 2D scanner",
+    "Canon PIXMA TR4720", "Brother HL-L2405W", "MUNBYN RW403B", "Rentauto", "Stripe Connect", "GROUPE TAKATAK / ATELIER", "← TAKATAKSTUDIO", "ALKAO — Billetterie",
+  ]);
   const missing: string[] = [];
-  for (const path of [...files(join(ROOT, "src/components/web-hosting")), ...files(join(ROOT, "src/components/social"))]) {
-    for (const match of readFileSync(path, "utf8").matchAll(/\bw\(("(?:[^"\\]|\\.)*")\)/g)) {
+  for (const path of [...files(join(ROOT, "src/components")), ...files(join(ROOT, "src/app/dashboard"))]) {
+    for (const match of readFileSync(path, "utf8").matchAll(/\b(?:w|say)\(("(?:[^"\\]|\\.)*")\)/g)) {
       const text = JSON.parse(match[1]) as string;
-      if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || FRENCH.test(text)) continue;
+      if (text.split(" · ").length === 2 || DASHBOARD_WORDS_FR[text] || NAV_FR[text] || PROPER_NAMES.has(text) || (FRENCH.test(text) && !READS_ENGLISH(text))) continue;
       missing.push(`${relative(ROOT, path)}: ${text}`);
     }
   }
@@ -389,6 +412,28 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   // styled-jsx blocks stay template literals (never w(...)).
   for (const path of files(join(ROOT, "src/components"))) {
     assert.doesNotMatch(readFileSync(path, "utf8"), /<style jsx[^>]*>\{w\(/, `${relative(ROOT, path)}: CSS inside w()`);
+  }
+}
+
+// A sentence is never cut around a value into "français · English" pieces: the
+// French and English sides each stay one whole sentence (a template pair).
+{
+  const split: string[] = [];
+  for (const path of [...files(join(ROOT, "src/components")), ...files(join(ROOT, "src/app/dashboard"))]) {
+    const source = readFileSync(path, "utf8");
+    if (/\{(w|say)\("[^"]* · [^"]*"\)\}\{" "\}\{[^{}]+\}\{" "\}\{(w|say)\("[^"]* · /.test(source)) split.push(relative(ROOT, path));
+    if (/\{(w|say)\("[^"]*· ·[^"]*"\)\}/.test(source)) split.push(relative(ROOT, path));
+  }
+  assert.deepEqual(split, [], `pair split around a value:\n${split.join("\n")}`);
+  // Menu tooltips show the translated label, and dashboardWord() knows the menu names.
+  assert.doesNotMatch(readFileSync(join(ROOT, "src/components/layout/dashboard-sidebar.tsx"), "utf8"), /title=\{item\.label\}/);
+  assert.equal(dashboardWord("Analytics", "fr"), "Statistiques");
+  // No server setting name reaches a Food Hub client.
+  assert.doesNotMatch(readFileSync(join(ROOT, "src/app/dashboard/food-hub/layout.tsx"), "utf8"), /FOOD_HUB_OWNER_EMAILS/);
+  assert.doesNotMatch(readFileSync(join(ROOT, "src/lib/food-hub/access.ts"), "utf8"), /message: "[^"]*DATABASE_URL/);
+  // Browser tab titles follow the account's language ("Food Hub — TAKATAK" reads the same in both).
+  for (const path of files(join(ROOT, "src/app/dashboard")).filter((p) => !relative(ROOT, p).startsWith("src/app/dashboard/admin/") && !p.endsWith("food-hub/layout.tsx"))) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /export const metadata\s*=\s*\{[^}]*title:/, `${relative(ROOT, path)}: fixed tab title`);
   }
 }
 

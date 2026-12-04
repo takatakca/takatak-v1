@@ -199,6 +199,7 @@ function MetricCard({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const w = useWord();
   return (
     <button
       type="button"
@@ -210,12 +211,13 @@ function MetricCard({
       <span className="text-[30px] font-medium leading-none tracking-tight">
         {formatCount(value)}
       </span>
-      <span className="mt-1.5 text-[13px] font-medium">{label}</span>
+      <span className="mt-1.5 text-[13px] font-medium">{w(label)}</span>
     </button>
   );
 }
 
 function ChartWatermark() {
+  const w = useWord();
   return (
     <div
       aria-hidden="true"
@@ -226,7 +228,7 @@ function ChartWatermark() {
           key={index}
           className="select-none text-[28px] font-medium text-[#E7E9ED]"
         >
-          {label}
+          {w(label)}
         </span>
       ))}
     </div>
@@ -248,10 +250,11 @@ function ChartBlock({
   seriesColor: string;
   framed?: boolean;
 }) {
+  const w = useWord();
   const chart = (
     <div className="relative">
       <h2 className="absolute left-0 top-[26px] z-20 text-[16px] font-medium text-[#20242A]">
-        {title}
+        {w(title)}
       </h2>
       <div className="absolute right-0 top-0 z-20 flex max-w-[calc(100%-7.5rem)] justify-end gap-3 overflow-x-auto">
         {cards}
@@ -763,7 +766,7 @@ export function TikTokSubscribedDashboard({
                     : "border-transparent text-[#9AA1A9] hover:text-[#20242A]"
                 }`}
               >
-                {label}
+                {w(label)}
               </button>
             );
           })}

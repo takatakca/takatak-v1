@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Payouts & deposits — each platform payout from its statement, next to what reached the bank (RC9).
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StatTile, fmtInt } from '@/app/dashboard/food-hub/charts';
@@ -13,6 +14,7 @@ type Batch = {
 };
 
 export default function PayoutsPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { filters, set, query } = useFilters('last_month');
   const { activeLocations } = useCatalog();
@@ -41,15 +43,15 @@ export default function PayoutsPage() {
 
   return (
     <div>
-      <FinanceHead title="Payouts & deposits" intro="Each payout as the platform's statement describes it — sales, commission, tax on fees, promotions, refunds — and the amount that actually reached your bank account. Enter the deposit from your bank statement to close the loop." />
+      <FinanceHead title={w("Payouts & deposits")} intro="Each payout as the platform's statement describes it — sales, commission, tax on fees, promotions, refunds — and the amount that actually reached your bank account. Enter the deposit from your bank statement to close the loop." />
       <FinanceError message={err} />
       {msg && <div className="fh-banner info" role="status">{msg}</div>}
       <FinanceFilters filters={filters} set={set} locations={activeLocations} showLocations={false} extra={<button className="btn-sm btn-light" onClick={exportCsv} disabled={!rows.length}>{fr ? "Télécharger le CSV" : "Download CSV"}</button>} />
       <div className="viz-stats">
-        <StatTile hero label="Paid out (statements)" value={cad(t.net)} note={`${fmtInt(rows.length)} payout(s)`} />
-        <StatTile label="Reached the bank" value={cad(t.deposited)} note={`${t.waiting} payout(s) without a deposit entered`} />
-        <StatTile label="Deposits that differ" value={fmtInt(t.gaps.length)} note={t.gaps.length ? signed(t.gaps.reduce((s, b) => s + (b.gap ?? 0), 0)) : 'none'} />
-        <StatTile label="Commission + tax on fees" value={cad(t.fees)} note="tax on fees is recoverable (ITC / ITR)" />
+        <StatTile hero label={w("Paid out (statements)")} value={cad(t.net)} note={`${fmtInt(rows.length)} payout(s)`} />
+        <StatTile label={w("Reached the bank")} value={cad(t.deposited)} note={`${t.waiting} payout(s) without a deposit entered`} />
+        <StatTile label={w("Deposits that differ")} value={fmtInt(t.gaps.length)} note={t.gaps.length ? signed(t.gaps.reduce((s, b) => s + (b.gap ?? 0), 0)) : 'none'} />
+        <StatTile label={w("Commission + tax on fees")} value={cad(t.fees)} note={w("tax on fees is recoverable (ITC / ITR)")} />
       </div>
 
       <section className="card">
@@ -64,25 +66,25 @@ export default function PayoutsPage() {
                 return (
                   <tr key={b.key}>
                     <td>{b.payoutDate ? day(b.payoutDate) : ref.startsWith('week-') ? `Week of ${ref.slice(5)}` : '—'}{b.payoutRef && <div className="small fh-mono">{b.payoutRef}</div>}</td>
-                    <td>{CH_NAME[b.channel] ?? b.channel}{!b.hasBreakdown && <div className="small">net only</div>}</td>
+                    <td>{CH_NAME[b.channel] ?? b.channel}{!b.hasBreakdown && <div className="small">{w("net only")}</div>}</td>
                     <td className="num">{b.orders}</td>
                     <td className="num">{b.hasBreakdown ? cad(b.sales) : '—'}</td>
                     <td className="num">{b.hasBreakdown ? cad(b.tax) : '—'}</td>
                     <td className="num">{b.hasBreakdown ? (fees ? `−${cad(fees)}` : cad(0)) : '—'}</td>
-                    <td className="num" title="Promotions, adjustments, refunds, error charges, ads and other fees">{b.hasBreakdown ? signed(rest) : '—'}</td>
+                    <td className="num" title={w("Promotions, adjustments, refunds, error charges, ads and other fees")}>{b.hasBreakdown ? signed(rest) : '—'}</td>
                     <td className="num"><strong>{cad(b.net)}</strong></td>
                     <td className="num">
-                      {b.deposit ? <>{cad(b.deposit.amount)}<div className="small">{day(b.deposit.date)}</div>{b.gap !== null && Math.abs(b.gap) >= 0.01 ? <div className="small fin-bad">✕ {signed(b.gap)}</div> : <div className="small fin-good">✓ matches</div>}</> : !can('finance:edit') && <span className="small">not entered</span>}
-                      {can('finance:edit') && <button className="btn-sm btn-light" style={{ marginTop: b.deposit ? 4 : 0 }} onClick={() => setDep(b)}>{b.deposit ? 'Edit' : 'Enter deposit'}</button>}
+                      {b.deposit ? <>{cad(b.deposit.amount)}<div className="small">{day(b.deposit.date)}</div>{b.gap !== null && Math.abs(b.gap) >= 0.01 ? <div className="small fin-bad">✕ {signed(b.gap)}</div> : <div className="small fin-good">{w("✓ matches")}</div>}</> : !can('finance:edit') && <span className="small">{w("not entered")}</span>}
+                      {can('finance:edit') && <button className="btn-sm btn-light" style={{ marginTop: b.deposit ? 4 : 0 }} onClick={() => setDep(b)}>{b.deposit ? w("Edit") : w("Enter deposit")}</button>}
                     </td>
                   </tr>
                 );
               })}
-              {rows.length === 0 && <tr><td colSpan={9} className="small">{loaded ? 'No payout in this period. Import the statements in Statements.' : 'Loading…'}</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={9} className="small">{loaded ? w("No payout in this period. Import the statements in Statements.") : w("Loading…")}</td></tr>}
             </tbody>
           </table>
         </div>
-        <p className="small" style={{ marginTop: 8 }}>Food sales + tax − commission and its tax + everything else = net paid. “Everything else” is promotions, adjustments, refunds, error charges, ads and other fees (the CSV has each one). “Net only” means the statement had no breakdown — import the detailed report to split it.</p>
+        <p className="small" style={{ marginTop: 8 }}>{w("Food sales + tax − commission and its tax + everything else = net paid. “Everything else” is promotions, adjustments, refunds, error charges, ads and other fees (the CSV has each one). “Net only” means the statement had no breakdown — import the detailed report to split it.")}</p>
       </section>
 
       {dep && <DepositDialog b={dep} onClose={() => setDep(null)} onSaved={() => { setMsg('Deposit saved.'); setDep(null); load(); }} />}
@@ -91,6 +93,7 @@ export default function PayoutsPage() {
 }
 
 function DepositDialog({ b, onClose, onSaved }: { b: Batch; onClose: () => void; onSaved: () => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [amount, setAmount] = useState(b.deposit ? String(b.deposit.amount) : b.net.toFixed(2));
   const [date, setDate] = useState(b.deposit?.date ?? b.payoutDate ?? new Date().toISOString().slice(0, 10));
@@ -105,14 +108,14 @@ function DepositDialog({ b, onClose, onSaved }: { b: Batch; onClose: () => void;
   }
   return (
     <Modal title={`Bank deposit — ${CH_NAME[b.channel] ?? b.channel} ${b.payoutRef ?? day(b.payoutDate)}`} onClose={onClose}>
-      <p className="small">The statement says <strong>{cad(b.net)}</strong>. Enter what your bank statement shows for this payout.</p>
+      <p className="small">{w("The statement says")}{" "}<strong>{cad(b.net)}</strong>{w(". Enter what your bank statement shows for this payout.")}</p>
       <div style={{ display: 'grid', gap: 10 }}>
-        <label className="small">Amount received ($)<br /><input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <label className="small">{w("Amount received ($)")}<br /><input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
         <label className="small">{fr ? "Date du dépôt" : "Deposit date"}<br /><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label className="small">Note<br /><input value={note} onChange={(e) => setNote(e.target.value)} style={{ width: '100%' }} maxLength={200} placeholder="Bank reference…" /></label>
-        {Number.isFinite(gap) && Math.abs(gap) >= 0.01 && <div className="fh-banner warn">Differs from the statement by {signed(gap)} — the ledger entry will show a warning.</div>}
+        <label className="small">{w("Note")}<br /><input value={note} onChange={(e) => setNote(e.target.value)} style={{ width: '100%' }} maxLength={200} placeholder={w("Bank reference…")} /></label>
+        {Number.isFinite(gap) && Math.abs(gap) >= 0.01 && <div className="fh-banner warn">{w("Differs from the statement by")}{" "}{signed(gap)}{" "}{w("— the ledger entry will show a warning.")}</div>}
         {err && <div className="fh-banner warn">{err}</div>}
-        <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save deposit'}</button></div>
+        <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy} onClick={save}>{busy ? w("Saving…") : w("Save deposit")}</button></div>
       </div>
     </Modal>
   );

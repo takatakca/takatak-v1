@@ -13,7 +13,7 @@ export function pageSpeedConfigured(): boolean {
 export type PageSpeedResult = { ok: true; report: PageSpeedReport } | { ok: false; error: string };
 
 export async function runPageSpeed(rawUrl: string, strategy: "mobile" | "desktop"): Promise<PageSpeedResult> {
-  if (!pageSpeedConfigured()) return { ok: false, error: "Performance tests need a Google PageSpeed API key (PAGESPEED_API_KEY)." };
+  if (!pageSpeedConfigured()) return { ok: false, error: "PageSpeed analysis is unavailable for this account. Contact TAKATAK to enable it." };
   let url: URL;
   try {
     url = normalizeAuditUrl(rawUrl);
@@ -28,10 +28,10 @@ export async function runPageSpeed(rawUrl: string, strategy: "mobile" | "desktop
   try {
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(90_000), cache: "no-store" });
     if (response.status === 429) return { ok: false, error: "Google's PageSpeed quota is used up for now. Try again later." };
-    if (!response.ok) return { ok: false, error: `Google could not test this page (HTTP ${response.status}).` };
+    if (!response.ok) return { ok: false, error: `Google could not analyze this page (HTTP ${response.status}).` };
     const report = parsePageSpeed(await response.json(), strategy, url.toString());
     return report ? { ok: true, report } : { ok: false, error: "Google returned an unexpected response." };
   } catch {
-    return { ok: false, error: "The performance test timed out. Try again." };
+    return { ok: false, error: "The analysis timed out. Try again." };
   }
 }

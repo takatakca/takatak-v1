@@ -13,9 +13,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function DomainsPage() {
-  await syncUpmindDomainsForSession();
-
   const context = await getHostingReadContext();
+  await syncUpmindDomainsForSession(context[0]);
   const [domains, hosting, dns, ssl, steps] = await Promise.all([
     getDomainAssetsData(...context),
     getHostingServicesData(...context),
@@ -36,8 +35,8 @@ export default async function DomainsPage() {
   const sourceLabel =
     domains.source === "database"
       ? liveDomains.length
-        ? "Upmind — domains recorded from paid or provisioned events."
-        : "No Upmind domains yet. Demo placeholders are hidden until a real registration lands."
+        ? "Domaines enregistrés depuis Upmind · Domains recorded from Upmind"
+        : "Aucun domaine Upmind n’est lié à cet espace · No Upmind domains linked to this workspace"
       : domains.sourceLabel;
 
   // A server-side opt-in: no notices from demo/fallback data or unverified imports.

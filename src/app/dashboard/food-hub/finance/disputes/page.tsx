@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Disputes — every missing order, short payment, error charge and refund, from "to check" to "recovered" (RC9).
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -25,6 +26,7 @@ const HOW: Array<[string, string]> = [
 ];
 
 export default function DisputesPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { can } = useMe();
   const { locName } = useCatalog();
@@ -51,21 +53,21 @@ export default function DisputesPage() {
 
   return (
     <div>
-      <FinanceHead title="Disputes" intro="Problems found in the payouts open here by themselves and close by themselves when a later statement pays the order. Mark what you disputed with the platform and what came back — your decisions are never overwritten." />
+      <FinanceHead title={w("Disputes")} intro="Problems found in the payouts open here by themselves and close by themselves when a later statement pays the order. Mark what you disputed with the platform and what came back — your decisions are never overwritten." />
       <FinanceError message={err} />
       {msg && <div className="fh-banner info" role="status">{msg}</div>}
       <div className="viz-stats">
-        <StatTile hero label="To recover — not disputed yet" value={cad(sum((c) => owed(c) && c.status === 'open'))} note={`${cases.filter((c) => owed(c) && c.status === 'open').length} case(s) to dispute with the platforms`} />
-        <StatTile label="Disputed, waiting" value={cad(sum((c) => owed(c) && c.status === 'disputed'))} note={`${cases.filter((c) => owed(c) && c.status === 'disputed').length} case(s)`} />
-        <StatTile label="Recovered" value={cad(sum((c) => c.status === 'recovered', (c) => c.recoveredAmount ?? c.amount))} note={`${cases.filter((c) => c.status === 'recovered').length} case(s) · ${cad(sum((c) => c.status === 'resolved'))} fixed by later payouts`} />
-        <StatTile label="Written off" value={cad(sum((c) => c.status === 'written_off'))} />
-        <StatTile label="Paid orders not in Food Hub" value={String(unknownOpen)} note="not money lost — a missed webhook or an unmapped store" />
+        <StatTile hero label={w("To recover — not disputed yet")} value={cad(sum((c) => owed(c) && c.status === 'open'))} note={`${cases.filter((c) => owed(c) && c.status === 'open').length} case(s) to dispute with the platforms`} />
+        <StatTile label={w("Disputed, waiting")} value={cad(sum((c) => owed(c) && c.status === 'disputed'))} note={`${cases.filter((c) => owed(c) && c.status === 'disputed').length} case(s)`} />
+        <StatTile label={w("Recovered")} value={cad(sum((c) => c.status === 'recovered', (c) => c.recoveredAmount ?? c.amount))} note={`${cases.filter((c) => c.status === 'recovered').length} case(s) · ${cad(sum((c) => c.status === 'resolved'))} fixed by later payouts`} />
+        <StatTile label={w("Written off")} value={cad(sum((c) => c.status === 'written_off'))} />
+        <StatTile label={w("Paid orders not in Food Hub")} value={String(unknownOpen)} note={w("not money lost — a missed webhook or an unmapped store")} />
       </div>
       <div className="fh-filters">
         <div className="fh-tabs" role="tablist" style={{ marginBottom: 0 }}>
-          {TABS.map(([k, l, st]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l} ({cases.filter((c) => !st.length || st.includes(c.status)).length})</button>)}
+          {TABS.map(([k, l, st]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{w(l)} ({cases.filter((c) => !st.length || st.includes(c.status)).length})</button>)}
         </div>
-        <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="Platform">
+        <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={w("Platform")}>
           <option value="">{fr ? "Toutes les plateformes" : "All platforms"}</option>
           {Object.entries(CH_NAME).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
@@ -75,7 +77,7 @@ export default function DisputesPage() {
       <section className="card" style={{ marginBottom: 16 }}>
         <div className="fh-table-wrap">
           <table className="fin-table">
-            <thead><tr><th>{fr ? "Ouvert" : "Opened"}</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Problème" : "Problem"}</th><th>{fr ? "Commande" : "Order"}</th><th>Brand · location</th><th className="num">{fr ? "Montant" : "Amount"}</th><th>{fr ? "Statut" : "Status"}</th><th>{fr ? "Dossier plateforme" : "Platform case"}</th><th></th></tr></thead>
+            <thead><tr><th>{fr ? "Ouvert" : "Opened"}</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Problème" : "Problem"}</th><th>{fr ? "Commande" : "Order"}</th><th>{w("Brand · location")}</th><th className="num">{fr ? "Montant" : "Amount"}</th><th>{fr ? "Statut" : "Status"}</th><th>{fr ? "Dossier plateforme" : "Platform case"}</th><th></th></tr></thead>
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id}>
@@ -83,14 +85,14 @@ export default function DisputesPage() {
                   <td>{CH_NAME[c.channel] ?? c.channel}</td>
                   <td>{TYPE[c.type] ?? c.type}</td>
                   <td>{c.orderId ? <Link href={`/dashboard/food-hub/orders/${c.orderId}`}>#{c.ref}</Link> : <span className="fh-mono small">{c.ref}</span>}<div className="small">{day(c.orderDate)}</div></td>
-                  <td className="small">{c.brandName || c.locationCode ? `${c.brandName ?? '—'} · ${c.locationCode ? locName(c.locationCode) : '—'}` : 'Store not identified'}</td>
+                  <td className="small">{c.brandName || c.locationCode ? `${c.brandName ?? '—'} · ${c.locationCode ? locName(c.locationCode) : '—'}` : w("Store not identified")}</td>
                   <td className="num"><strong>{cad(c.amount)}</strong>{c.recoveredAmount !== undefined ? <div className="small fin-good">✓ {cad(c.recoveredAmount)} back</div> : null}</td>
                   <td><CaseBadge status={c.status} /></td>
                   <td className="small">{c.platformCaseId ?? '—'}</td>
-                  <td><button className="btn-sm btn-light" onClick={() => setEdit(c)}>{can('finance:edit') ? 'Update' : 'History'}</button></td>
+                  <td><button className="btn-sm btn-light" onClick={() => setEdit(c)}>{can('finance:edit') ? w("Update") : w("History")}</button></td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={9} className="small">{tab === 'active' ? 'Nothing to dispute right now. New problems appear here after each statement import and every day.' : 'No case here.'}</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={9} className="small">{tab === 'active' ? w("Nothing to dispute right now. New problems appear here after each statement import and every day.") : w("No case here.")}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -98,8 +100,8 @@ export default function DisputesPage() {
 
       <section className="card">
         <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Comment contester" : "How to dispute"}</h2>
-        <div className="fin-help">{HOW.map(([t, d]) => <div key={t}><h3>{t}</h3>{d}</div>)}</div>
-        <p className="small">Dispute quickly — platforms only accept disputes for a limited time after the order. Write the platform’s case number here so anyone can follow up.</p>
+        <div className="fin-help">{HOW.map(([t, d]) => <div key={t}><h3>{t}</h3>{w(d)}</div>)}</div>
+        <p className="small">{w("Dispute quickly — platforms only accept disputes for a limited time after the order. Write the platform’s case number here so anyone can follow up.")}</p>
       </section>
 
       {edit && <CaseDialog c={edit} canEdit={can('finance:edit')} onClose={() => setEdit(null)} onSaved={(text) => { setEdit(null); setMsg(text); load(); }} />}
@@ -108,6 +110,7 @@ export default function DisputesPage() {
 }
 
 function CaseDialog({ c, canEdit, onClose, onSaved }: { c: Case; canEdit: boolean; onClose: () => void; onSaved: (msg: string) => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [status, setStatus] = useState<CaseStatus>(c.status);
   const [platformCaseId, setPlatformCaseId] = useState(c.platformCaseId ?? '');
@@ -124,8 +127,8 @@ function CaseDialog({ c, canEdit, onClose, onSaved }: { c: Case; canEdit: boolea
   }
   return (
     <Modal title={`${TYPE[c.type] ?? c.type} — ${CH_NAME[c.channel] ?? c.channel} #${c.ref}`} onClose={onClose}>
-      <p><strong>{cad(c.amount)}</strong> <span className="small">· opened {day(c.openedAt)}{c.orderDate ? ` · order of ${day(c.orderDate)}` : ''}</span></p>
-      {c.type === 'unknown_order' && <div className="fh-banner info">Not money lost: the platform paid an order Food Hub never received — a missed webhook or a store that is not mapped. Check Food Hub → Stores, then set this case to “Ignored”.</div>}
+      <p><strong>{cad(c.amount)}</strong> <span className="small">{w("· opened")}{" "}{day(c.openedAt)}{c.orderDate ? ` · order of ${day(c.orderDate)}` : ''}</span></p>
+      {c.type === 'unknown_order' && <div className="fh-banner info">{w("Not money lost: the platform paid an order Food Hub never received — a missed webhook or a store that is not mapped. Check Food Hub → Stores, then set this case to “Ignored”.")}</div>}
       {canEdit && (
         <div style={{ display: 'grid', gap: 10, marginBottom: 12 }}>
           <label className="small">{fr ? "Statut" : "Status"}<br />
@@ -134,10 +137,10 @@ function CaseDialog({ c, canEdit, onClose, onSaved }: { c: Case; canEdit: boolea
             </select>
           </label>
           <label className="small">{fr ? "Numéro de dossier ou de billet de la plateforme" : "Platform case / ticket number"}<br /><input value={platformCaseId} onChange={(e) => setPlatformCaseId(e.target.value)} style={{ width: '100%' }} maxLength={80} /></label>
-          {status === 'recovered' && <label className="small">Amount recovered ($)<br /><input type="number" step="0.01" min="0" value={recovered} onChange={(e) => setRecovered(e.target.value)} placeholder={c.amount.toFixed(2)} /></label>}
-          <label className="small">Note<br /><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} style={{ width: '100%' }} maxLength={500} placeholder="What you sent, who you spoke to…" /></label>
+          {status === 'recovered' && <label className="small">{w("Amount recovered ($)")}<br /><input type="number" step="0.01" min="0" value={recovered} onChange={(e) => setRecovered(e.target.value)} placeholder={c.amount.toFixed(2)} /></label>}
+          <label className="small">{w("Note")}<br /><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} style={{ width: '100%' }} maxLength={500} placeholder={w("What you sent, who you spoke to…")} /></label>
           {err && <div className="fh-banner warn">{err}</div>}
-          <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button></div>
+          <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy} onClick={save}>{busy ? w("Saving…") : w("Save")}</button></div>
         </div>
       )}
       <strong className="small">{fr ? "Historique" : "History"}</strong>

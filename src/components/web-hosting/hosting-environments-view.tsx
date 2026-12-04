@@ -198,7 +198,7 @@ export function HostingEnvironmentsView({
         <div className="ml-auto flex flex-wrap gap-1">
           {["Deployments", "Backups", "Incidents", "Usage Report", "Export"].map((label) => (
             <span key={label} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500">
-              {label}
+              {w(label)}
             </span>
           ))}
         </div>
@@ -369,7 +369,7 @@ export function HostingEnvironmentsView({
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li className="flex justify-between"><span>{w("Incidents")}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
             <li className="flex justify-between"><span>{fr ? "Sauvegardes" : "Backups"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
-            <li className="flex justify-between"><span>{fr ? "Tests de restauration" : "Restore tests"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
+            <li className="flex justify-between"><span>{fr ? "Vérification de la restauration" : "Recovery verification"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
             <li className="flex justify-between"><span>{fr ? "Déploiements" : "Deployments"}</span><span className="text-slate-400">{fr ? "Non branché" : "Not connected"}</span></li>
           </ul>
           <div className="mt-4 flex gap-2">
@@ -377,7 +377,7 @@ export function HostingEnvironmentsView({
               {w("Opérations · Open operations")}
             </Link>
             <Link href="/dashboard/web-hosting/backups" className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-blue-300">
-              {w("Sauvegardes · Restore tests")}
+              {fr ? "Sauvegardes" : "Backups"}
             </Link>
           </div>
         </article>
@@ -422,29 +422,32 @@ function Metric({
   hint: string;
   tone?: "warn";
 }) {
+  const w = useWord();
   return (
     <article className="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-      <p className="text-sm text-slate-500">{label}</p>
+      <p className="text-sm text-slate-500">{w(label)}</p>
       <p className={`mt-1 text-2xl font-semibold ${tone === "warn" ? "text-amber-600" : "text-slate-900"}`}>{value}</p>
-      <p className={`mt-1 text-[11px] ${tone === "warn" ? "text-amber-600" : "text-slate-400"}`}>{hint}</p>
+      <p className={`mt-1 text-[11px] ${tone === "warn" ? "text-amber-600" : "text-slate-400"}`}>{w(hint)}</p>
     </article>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const w = useWord();
   return (
     <div className="flex justify-between gap-3">
-      <span className="text-slate-400">{label}</span>
+      <span className="text-slate-400">{w(label)}</span>
       <span className="text-right font-medium text-slate-800">{value}</span>
     </div>
   );
 }
 
 function Gauge({ label, value }: { label: string; value: number | null }) {
+  const w = useWord();
   return (
     <div>
       <div className="flex justify-between text-xs text-slate-500">
-        <span>{label}</span>
+        <span>{w(label)}</span>
         <span>{value == null ? "—" : `${value}%`}</span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">

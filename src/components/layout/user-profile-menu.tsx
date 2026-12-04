@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import {
   Building2,
@@ -54,6 +55,7 @@ export function UserProfileMenu({
 }: {
   session: SessionSnapshot;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const menuReference = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -167,7 +169,7 @@ export function UserProfileMenu({
             </p>
 
             <p className="mt-1 truncate text-xs text-slate-500">
-              {session.email ?? "No email available"}
+              {session.email ?? w("No email available")}
             </p>
 
             {session.activeClientName ? (
@@ -179,7 +181,7 @@ export function UserProfileMenu({
                 <p className="mt-0.5 text-[11px] text-slate-500">
                   {session.role
                     ? ROLE_LABELS[session.role]
-                    : "Role unavailable"}
+                    : w("Role unavailable")}
                 </p>
               </div>
             ) : null}

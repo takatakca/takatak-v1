@@ -54,17 +54,17 @@ export default async function ReportsOverviewPage({
 
       {raw === "sent" ? (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          Rapport remis dans le tableau de bord. Aucun courriel n&apos;a été envoyé.
+          {say("Rapport remis dans le tableau de bord. Aucun courriel n’a été envoyé. · Report delivered in the dashboard. No email was sent.")}
         </p>
       ) : null}
       {raw === "already" ? (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          Ce rapport est déjà remis dans le tableau de bord.
+          {say("Ce rapport est déjà remis dans le tableau de bord. · This report is already delivered in the dashboard.")}
         </p>
       ) : null}
       {raw === "refused" || raw === "denied" || raw === "unavailable" ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          Ce rapport ne peut pas être remis depuis cet espace.
+          {say("Ce rapport ne peut pas être remis depuis cet espace. · This report cannot be delivered from this workspace.")}
         </p>
       ) : null}
 
@@ -75,7 +75,7 @@ export default async function ReportsOverviewPage({
         <div className="mt-2"><ReportSourceBanner source={data.source} label={data.sourceLabel} /></div>
       </section>
 
-      <section className="space-y-3" aria-label="Templates">
+      <section className="space-y-3" aria-label={say("Templates")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Modèles · Templates")}</h2>
         <div className="grid gap-3 lg:grid-cols-3 sm:grid-cols-2">
           {data.templates.map((t) => <ReportTemplateCard key={t.id} template={t} />)}
@@ -89,12 +89,12 @@ export default async function ReportsOverviewPage({
         </div>
       </section>
 
-      <section className="space-y-3" aria-label="Metrics snapshot">
+      <section className="space-y-3" aria-label={say("Metrics snapshot")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Indicateurs · Metrics")}</h2>
         <ReportMetricList metrics={data.metrics} />
       </section>
 
-      <section className="space-y-3" aria-label="Schedules">
+      <section className="space-y-3" aria-label={say("Schedules")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Rapports planifiés · Scheduled reports")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.schedules.map((s) => <ReportScheduleCard key={s.id} schedule={s} />)}

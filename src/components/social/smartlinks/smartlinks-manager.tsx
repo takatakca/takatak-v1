@@ -317,7 +317,7 @@ export function SmartLinksManager({
               <ul className="space-y-1 text-xs text-slate-600">
                 {link.buttons.map((button) => (
                   <li key={button.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate">{button.label}</span>
+                    <span className="truncate">{w(button.label)}</span>
                     <span className="shrink-0 tabular-nums text-slate-500">
                       {button.clicks30d} {fr ? "clics" : "clicks"}
                     </span>

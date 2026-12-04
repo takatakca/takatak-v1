@@ -63,7 +63,7 @@ export function DnsCheckForm({ suggestions }: { suggestions: string[] }) {
                   <li key={check.key} className="flex items-start gap-3 py-2.5">
                     {ICON[check.status]}
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900">{check.label}</p>
+                      <p className="text-sm font-medium text-slate-900">{w(check.label)}</p>
                       <p className="break-words text-xs text-slate-500">{check.detail}</p>
                     </div>
                   </li>

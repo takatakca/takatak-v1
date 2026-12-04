@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
@@ -43,7 +44,7 @@ export function ModeBanner({ mode }: { mode?: string }) {
   if (mode !== 'memory') return null;
   return (
     <div className="fh-banner warn">
-      {fr ? "Mode test : la base de données Food Hub est injoignable, les données restent en mémoire et se perdent au redémarrage. Vérifiez les clés Supabase de TAKATAK et appliquez les migrations (npm run db:deploy)." : "Test mode: the Food Hub database is not reachable, so data is kept in memory and lost on restart. Check the TAKATAK Supabase keys and apply the migrations (npm run db:deploy)."}
+      {fr ? "Les données de cet environnement local sont temporaires et disparaissent au redémarrage." : "Data in this local environment is temporary and is cleared on restart."}
     </div>
   );
 }
@@ -73,9 +74,10 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
+  const w = useWord();
   return (
     <section className="card" style={{ marginBottom: 16 }}>
-      <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 17 }}>{title}</h2>{right}</div>
+      <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 17 }}>{w(title)}</h2>{right}</div>
       {children}
     </section>
   );
@@ -107,6 +109,7 @@ export function useMe() {
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const w = useWord();
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', k);
@@ -114,8 +117,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   }, [onClose]);
   return (
     <div className="fh-modal-back" onClick={onClose}>
-      <div className={`fh-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 18 }}>{title}</h2><button className="btn-sm btn-light" onClick={onClose} aria-label="Close">×</button></div>
+      <div className={`fh-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={w(title)} onClick={(e) => e.stopPropagation()}>
+        <div className="fh-head" style={{ marginBottom: 10 }}><h2 style={{ margin: 0, fontSize: 18 }}>{w(title)}</h2><button className="btn-sm btn-light" onClick={onClose} aria-label={w("Close")}>×</button></div>
         {children}
       </div>
     </div>
@@ -133,18 +136,19 @@ export const REASONS: Array<[string, string]> = [
 
 /** Reject / cancel with a standard reason (mapped to each platform's own codes on the server). */
 export function ReasonDialog({ title, note, onPick, onClose }: { title: string; note?: string; onPick: (code: string, details: string) => void; onClose: () => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [code, setCode] = useState('out_of_stock');
   const [details, setDetails] = useState('');
   return (
     <Modal title={title} onClose={onClose}>
-      {note && <p className="small">{note}</p>}
+      {note && <p className="small">{w(note)}</p>}
       <div className="fh-reasons">
         {REASONS.map(([k, label]) => (
-          <label key={k} className={`fh-reason ${code === k ? 'on' : ''}`}><input type="radio" name="reason" checked={code === k} onChange={() => setCode(k)} /> {label}</label>
+          <label key={k} className={`fh-reason ${code === k ? 'on' : ''}`}><input type="radio" name="reason" checked={code === k} onChange={() => setCode(k)} /> {w(label)}</label>
         ))}
       </div>
-      <input style={{ width: '100%', marginTop: 8 }} placeholder="Details (optional)" value={details} onChange={(e) => setDetails(e.target.value)} />
+      <input style={{ width: '100%', marginTop: 8 }} placeholder={w("Details (optional)")} value={details} onChange={(e) => setDetails(e.target.value)} />
       <div className="fh-row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
         <button className="btn-light" onClick={onClose}>{fr ? "Retour" : "Back"}</button>
         <button className="btn-danger" onClick={() => onPick(code, details)}>{fr ? "Confirmer" : "Confirm"}</button>
@@ -206,20 +210,21 @@ export function useNotify() {
 }
 
 export function NotifyPanel({ settings, update, onClose }: { settings: NotifySettings; update: (p: Partial<NotifySettings>) => void; onClose: () => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
-    <Modal title="Alerts on this screen" onClose={onClose}>
+    <Modal title={w("Alerts on this screen")} onClose={onClose}>
       <div className="fh-col-form">
-        <label className="fh-row"><input type="checkbox" checked={settings.sound} onChange={(e) => update({ sound: e.target.checked })} /> Sound for new orders</label>
-        <label className="fh-row small">Tone <select value={settings.tone} onChange={(e) => update({ tone: e.target.value as NotifySettings['tone'] })}><option value="chime">{fr ? "Carillon" : "Chime"}</option><option value="bell">{fr ? "Cloche" : "Bell"}</option><option value="beep">{fr ? "Bip" : "Beep"}</option></select>
-          <button className="btn-sm btn-light" onClick={() => playTone(settings.tone)}>{fr ? "Tester" : "Test"}</button></label>
-        <label className="fh-row"><input type="checkbox" checked={settings.repeat} onChange={(e) => update({ repeat: e.target.checked })} /> Repeat every 20 s until every new order is handled</label>
-        <label className="fh-row"><input type="checkbox" checked={settings.cancellations} onChange={(e) => update({ cancellations: e.target.checked })} /> Alert when a platform cancels an order</label>
-        <label className="fh-row"><input type="checkbox" checked={settings.critical} onChange={(e) => update({ critical: e.target.checked })} /> Alert on critical problems (Clover down, store deactivated)</label>
-        <label className="fh-row"><input type="checkbox" checked={settings.desktop} onChange={(e) => update({ desktop: e.target.checked })} /> Desktop notifications when this tab is in the background</label>
-        <label className="fh-row"><input type="checkbox" checked={settings.keepAwake} onChange={(e) => update({ keepAwake: e.target.checked })} /> Keep this screen on (kitchen tablet / wall screen)</label>
-        <p className="small">Install as an app: on iPad, Share → <em>{fr ? "Ajouter à l’écran d’accueil" : "Add to Home Screen"}</em>; on Android / Chrome, menu → <em>{fr ? "Installer l’app" : "Install app"}</em>.</p>
-        <p className="small">These settings are saved on this device only — set them on each screen (kitchen tablet, office PC).</p>
+        <label className="fh-row"><input type="checkbox" checked={settings.sound} onChange={(e) => update({ sound: e.target.checked })} />{" "}{w("Sound for new orders")}</label>
+        <label className="fh-row small">{w("Tone")}{" "}<select value={settings.tone} onChange={(e) => update({ tone: e.target.value as NotifySettings['tone'] })}><option value="chime">{fr ? "Carillon" : "Chime"}</option><option value="bell">{fr ? "Cloche" : "Bell"}</option><option value="beep">{fr ? "Bip" : "Beep"}</option></select>
+          <button className="btn-sm btn-light" onClick={() => playTone(settings.tone)}>{fr ? "Écouter la sonnerie" : "Play tone"}</button></label>
+        <label className="fh-row"><input type="checkbox" checked={settings.repeat} onChange={(e) => update({ repeat: e.target.checked })} />{" "}{w("Repeat every 20 s until every new order is handled")}</label>
+        <label className="fh-row"><input type="checkbox" checked={settings.cancellations} onChange={(e) => update({ cancellations: e.target.checked })} />{" "}{w("Alert when a platform cancels an order")}</label>
+        <label className="fh-row"><input type="checkbox" checked={settings.critical} onChange={(e) => update({ critical: e.target.checked })} />{" "}{w("Alert on critical problems (Clover down, store deactivated)")}</label>
+        <label className="fh-row"><input type="checkbox" checked={settings.desktop} onChange={(e) => update({ desktop: e.target.checked })} />{" "}{w("Desktop notifications when this tab is in the background")}</label>
+        <label className="fh-row"><input type="checkbox" checked={settings.keepAwake} onChange={(e) => update({ keepAwake: e.target.checked })} />{" "}{w("Keep this screen on (kitchen tablet / wall screen)")}</label>
+        <p className="small">{w("Install as an app: on iPad, Share →")}{" "}<em>{fr ? "Ajouter à l’écran d’accueil" : "Add to Home Screen"}</em>{w("; on Android / Chrome, menu →")}{" "}<em>{fr ? "Installer l’app" : "Install app"}</em>.</p>
+        <p className="small">{w("These settings are saved on this device only — set them on each screen (kitchen tablet, office PC).")}</p>
       </div>
     </Modal>
   );
@@ -284,10 +289,11 @@ export function useFilters(defaultPreset: RangePreset = '7d') {
 }
 
 export function MultiPick({ label, options, value, onChange }: { label: string; options: Array<[string, string]>; value: string[]; onChange: (v: string[]) => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   return (
     <details className="fh-pick">
-      <summary>{label}: {value.length === 0 ? 'All' : value.length === 1 ? options.find(([k]) => k === value[0])?.[1] ?? value[0] : `${value.length} selected`}</summary>
+      <summary>{label}: {value.length === 0 ? w("All") : value.length === 1 ? options.find(([k]) => k === value[0])?.[1] ?? value[0] : `${value.length} selected`}</summary>
       <div className="fh-pick-menu">
         <button className="btn-sm btn-light" onClick={() => onChange([])}>{fr ? "Tous" : "All"}</button>
         {options.map(([k, l]) => (
@@ -301,21 +307,22 @@ export function MultiPick({ label, options, value, onChange }: { label: string; 
 export const CHANNEL_OPTIONS: Array<[string, string]> = [['uber_eats', 'Uber Eats'], ['doordash', 'DoorDash'], ['skip', 'SkipTheDishes'], ['tgtg', 'Too Good To Go']];
 
 export function FilterBar({ filters, set, brands, locations, extra }: { filters: Filters; set: (p: Partial<Filters>) => void; brands: string[]; locations: CatalogLocation[]; extra?: ReactNode }) {
+  const w = useWord();
   return (
     <div className="fh-filters">
-      <select value={filters.preset} onChange={(e) => set({ preset: e.target.value as RangePreset })} aria-label="Date range">
+      <select value={filters.preset} onChange={(e) => set({ preset: e.target.value as RangePreset })} aria-label={w("Date range")}>
         {(Object.keys(RANGE_LABELS) as RangePreset[]).map((k) => <option key={k} value={k}>{RANGE_LABELS[k]}</option>)}
       </select>
       {filters.preset === 'custom' && (
         <>
-          <input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value, preset: 'custom' })} aria-label="From" />
+          <input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value, preset: 'custom' })} aria-label={w("From")} />
           <span className="small">to</span>
-          <input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value, preset: 'custom' })} aria-label="To" />
+          <input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value, preset: 'custom' })} aria-label={w("To")} />
         </>
       )}
-      <MultiPick label="Locations" options={locations.map((l) => [l.code, l.name])} value={filters.locations} onChange={(v) => set({ locations: v })} />
-      <MultiPick label="Platforms" options={CHANNEL_OPTIONS} value={filters.channels} onChange={(v) => set({ channels: v })} />
-      <MultiPick label="Brands" options={brands.map((b) => [b, b])} value={filters.brands} onChange={(v) => set({ brands: v })} />
+      <MultiPick label={w("Locations")} options={locations.map((l) => [l.code, l.name])} value={filters.locations} onChange={(v) => set({ locations: v })} />
+      <MultiPick label={w("Platforms")} options={CHANNEL_OPTIONS} value={filters.channels} onChange={(v) => set({ channels: v })} />
+      <MultiPick label={w("Brands")} options={brands.map((b) => [b, b])} value={filters.brands} onChange={(v) => set({ brands: v })} />
       {extra}
     </div>
   );
@@ -358,6 +365,7 @@ export function weekProblems(week: Week): string[] {
 
 /** One row per day, several open/close slots per day. A slot that closes after midnight (18:00–02:00) is allowed. */
 export function WeekEditor({ value, onChange, disabled }: { value: Week; onChange: (w: Week) => void; disabled?: boolean }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const setDay = (day: string, slots: Slot[]) => onChange({ ...value, [day]: slots });
   const copyToAll = (day: string) => onChange(Object.fromEntries(WEEK_DAYS.map(([d]) => [d, (value[day] ?? []).map((s) => ({ ...s }))])));
@@ -375,16 +383,16 @@ export function WeekEditor({ value, onChange, disabled }: { value: Week; onChang
                   <input type="time" value={s.open} disabled={disabled} aria-label={`${label} opens`} onChange={(e) => setDay(day, slots.map((x, j) => (j === i ? { ...x, open: e.target.value } : x)))} />
                   –
                   <input type="time" value={s.close} disabled={disabled} aria-label={`${label} closes`} onChange={(e) => setDay(day, slots.map((x, j) => (j === i ? { ...x, close: e.target.value } : x)))} />
-                  {s.close <= s.open && s.close !== s.open && <span className="small">(+1 day)</span>}
-                  {!disabled && <button className="btn-sm btn-light" aria-label="Remove slot" onClick={() => setDay(day, slots.filter((_, j) => j !== i))}>×</button>}
+                  {s.close <= s.open && s.close !== s.open && <span className="small">{w("(+1 day)")}</span>}
+                  {!disabled && <button className="btn-sm btn-light" aria-label={w("Remove slot")} onClick={() => setDay(day, slots.filter((_, j) => j !== i))}>×</button>}
                 </span>
               ))}
             </div>
             {!disabled && (
               <span className="fh-row">
-                <button className="btn-sm btn-light" onClick={() => setDay(day, [...slots, slots.length ? { open: '17:00', close: '22:00' } : { open: '11:00', close: '23:00' }])}>+ slot</button>
-                <button className="btn-sm btn-light" onClick={() => setDay(day, [{ open: '00:00', close: '23:59' }])} title="Open all day">24 h</button>
-                <button className="btn-sm btn-light" onClick={() => copyToAll(day)} title="Copy this day to every day">{fr ? "Copier partout" : "Copy to all"}</button>
+                <button className="btn-sm btn-light" onClick={() => setDay(day, [...slots, slots.length ? { open: '17:00', close: '22:00' } : { open: '11:00', close: '23:00' }])}>{w("+ slot")}</button>
+                <button className="btn-sm btn-light" onClick={() => setDay(day, [{ open: '00:00', close: '23:59' }])} title={w("Open all day")}>24 h</button>
+                <button className="btn-sm btn-light" onClick={() => copyToAll(day)} title={w("Copy this day to every day")}>{fr ? "Copier partout" : "Copy to all"}</button>
               </span>
             )}
           </div>

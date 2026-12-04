@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { Inbox, Send, Upload, PlugZap, ClipboardCheck } from "lucide-react";
 import {
@@ -75,6 +76,7 @@ export function ReviewWorkspaceNavigation({
   connections: ReactNode;
   initialSection?: SectionId;
 }) {
+  const w = useWord();
   const hash = useReviewWorkspaceHash();
   const active = reviewSectionFromHash(hash) || initialSection;
   useEffect(() => {
@@ -90,12 +92,12 @@ export function ReviewWorkspaceNavigation({
   return (
     <div className="space-y-5">
       <nav
-        aria-label="Review workspace"
+        aria-label={w("Review workspace")}
         className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
       >
         <div
           role="group"
-          aria-label="Review workspace sections"
+          aria-label={w("Review workspace sections")}
           className="grid grid-cols-2 gap-2 lg:grid-cols-5"
         >
           {SECTIONS.map((section) => (
@@ -108,7 +110,7 @@ export function ReviewWorkspaceNavigation({
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-sm ${active === section.id ? "bg-[#1565D8] text-white" : "text-slate-600 hover:bg-slate-50"}`}
             >
               <section.icon aria-hidden className="h-4 w-4 shrink-0" />
-              {section.label}
+              {w(section.label)}
             </button>
           ))}
         </div>
@@ -117,7 +119,7 @@ export function ReviewWorkspaceNavigation({
         <section
           key={section.id}
           id={section.hash}
-          aria-label={section.label}
+          aria-label={w(section.label)}
           hidden={active !== section.id}
           className="scroll-mt-24 space-y-5"
         >

@@ -142,7 +142,7 @@ export default async function ActivityPage() {
           </h1>
 
           <p className="mt-2 text-sm text-slate-600">
-            Security and administrative history for{" "}
+            {say("Security and administrative history for")}{" "}
             <span className="font-medium text-slate-800">
               {data.clientName}
             </span>
@@ -281,7 +281,7 @@ export default async function ActivityPage() {
                     </div>
 
                     <p className="mt-2 text-xs text-slate-500">
-                      Performed by{" "}
+                      {say("Performed by")}{" "}
                       <span className="font-medium text-slate-700">
                         {entry.actorName}
                       </span>

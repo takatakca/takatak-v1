@@ -17,7 +17,7 @@ export default async function FoodHubUsersPage() {
     <>
       <div className="fh-head">
         <div>
-          <h1>Users &amp; Roles</h1>
+          <h1>{say("Users & Roles")}</h1>
           <div className="small" style={{ maxWidth: 760 }}>
             {say("Chacun se connecte avec son propre compte TAKATAK. Pour ajouter quelqu’un, invitez-le dans cet espace sous TAKATAK → Équipe et autorisations ; son rôle dans l’espace décide de ce qu’il peut faire dans Food Hub. · Everyone signs in with their own TAKATAK account. To add someone, invite them to this workspace in TAKATAK → Team & Permissions; their workspace role decides what they can do in Food Hub.")}
           </div>
@@ -26,7 +26,7 @@ export default async function FoodHubUsersPage() {
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
-        <h2 style={{ marginTop: 0, fontSize: 16 }}>People in {access.workspaceName ?? 'this workspace'}</h2>
+        <h2 style={{ marginTop: 0, fontSize: 16 }}>{say("People in")}{" "}{access.workspaceName ?? say("this workspace")}</h2>
         {team.length === 0 ? <div className="small">{say("Aucun membre trouvé. · No members found.")}</div> : (
           <table>
             <thead><tr><th>{say("Nom · Name")}</th><th>{say("Courriel · Email")}</th><th>{say("Rôle TAKATAK · TAKATAK role")}</th><th>{say("Dans Food Hub · In Food Hub")}</th><th>{say("Statut · Status")}</th></tr></thead>

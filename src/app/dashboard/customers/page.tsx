@@ -47,7 +47,7 @@ export default async function CustomerDatabasePage({
   return (
     <div className="space-y-5">
       <ModuleHeader
-        title="Customer Database"
+        title={say("Customer Database")}
         description={<AccountText text="Une fiche par client, avec ses coordonnées, l’historique des réservations, les échanges et la source de chaque donnée. Chaque espace ne voit que ses propres clients ; le propriétaire et les administrateurs TAKATAK ont la vue globale. · One customer record with contact details, reservation history, interactions, and traceable source evidence. Workspace users only see their own customer data; TAKATAK owner/admin can use the global view." />}
         statuses={[data.globalView ? "Global TAKATAK view" : "Private workspace"]}
       />
@@ -59,7 +59,7 @@ export default async function CustomerDatabasePage({
               type="search"
               name="q"
               defaultValue={data.query}
-              placeholder="Search name, email, phone, city, postal code, or reservation number"
+              placeholder={say("Search name, email, phone, city, postal code, or reservation number")}
               className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
             />
             <button
@@ -115,10 +115,10 @@ export default async function CustomerDatabasePage({
               <tr>
                 <th className="px-4 py-3">{say("Client · Customer")}</th>
                 {data.globalView ? <th className="px-4 py-3">{say("Espace · Workspace")}</th> : null}
-                <th className="px-4 py-3">Contact</th>
+                <th className="px-4 py-3">{say("Contact")}</th>
                 <th className="px-4 py-3">{say("Emplacement · Location")}</th>
                 <th className="px-4 py-3">{say("Réservations · Reservations")}</th>
-                <th className="px-4 py-3">Interactions</th>
+                <th className="px-4 py-3">{say("Interactions")}</th>
                 <th className="px-4 py-3">{say("Dernière visite · Last seen")}</th>
                 <th className="px-4 py-3">{say("Preuve · Evidence")}</th>
               </tr>
@@ -174,7 +174,7 @@ export default async function CustomerDatabasePage({
                   >
                     {data.source === "unavailable"
                       ? data.sourceLabel
-                      : "No customer records match this search."}
+                      : say("No customer records match this search.")}
                   </td>
                 </tr>
               ) : null}
@@ -196,7 +196,7 @@ export default async function CustomerDatabasePage({
           {say("Précédent · Previous")}
         </Link>
         <p className="text-xs text-slate-500">
-          Page {data.page.toLocaleString("en-CA")} of {data.totalPages.toLocaleString("en-CA")}
+          {say("Page")}{" "}{data.page.toLocaleString("en-CA")} of {data.totalPages.toLocaleString("en-CA")}
         </p>
         <Link
           href={pageHref(Math.min(data.totalPages, data.page + 1), data.query)}

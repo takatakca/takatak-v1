@@ -45,11 +45,11 @@ export default async function AiStudioOverviewPage() {
   return (
     <div className="space-y-6">
       <AiHeader
-        title="AI Studio"
+        title={say("AI Studio")}
         subtitle={<AccountText text="Publications, légendes et idées dans la voix de votre marque. Les brouillons sont gardés ici et une personne les relit avant toute publication · Posts, captions and ideas in your brand voice, saved as drafts a person reviews before anything is published." />}
       />
 
-      <section aria-label="AI KPIs">
+      <section aria-label={say("AI KPIs")}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {kpis.map((k) => {
             const Icon = k.icon;
@@ -71,7 +71,7 @@ export default async function AiStudioOverviewPage() {
         <div className="mt-2"><AiSourceBanner source={data.source} label={data.sourceLabel} /></div>
       </section>
 
-      <section className="space-y-3" aria-label="Tools">
+      <section className="space-y-3" aria-label={say("Tools")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Outils · Tools")}</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {tools.map((t) => (
@@ -112,7 +112,7 @@ export default async function AiStudioOverviewPage() {
         </Card>
       </section>
 
-      <section className="space-y-3" aria-label="Voices and outputs">
+      <section className="space-y-3" aria-label={say("Voices and outputs")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Voix de marque · Brand voices")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.voices.map((v) => <BrandVoiceCard key={v.id} voice={v} />)}

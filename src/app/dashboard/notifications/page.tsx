@@ -12,10 +12,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Notifications",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Notifications"), robots: { index: false, follow: false } };
+}
 
 function when(date: Date): string {
   return new Intl.DateTimeFormat("fr-CA", {
@@ -33,7 +33,7 @@ export default async function NotificationsPage() {
   if (!prisma) {
     return (
       <div className="space-y-5">
-        <h1 className="text-xl font-semibold text-slate-900">Notifications</h1>
+        <h1 className="text-xl font-semibold text-slate-900">{say("Notifications")}</h1>
         <EmptyState
           icon={Bell}
           title={say("Notifications indisponibles · Notifications are unavailable")}
@@ -53,13 +53,13 @@ export default async function NotificationsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Notifications</h1>
+          <h1 className="text-xl font-semibold text-slate-900">{say("Notifications")}</h1>
           <p className="text-sm text-slate-500">
             {say("Nouvelles demandes du site, commandes, approbations et événements de cet espace · New website requests, orders, approvals and system events for this workspace.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge tone={unread ? "warning" : "neutral"}>{unread} non lue{unread > 1 ? "s" : ""} · unread</Badge>
+          <Badge tone={unread ? "warning" : "neutral"}>{say(`${unread} non lue${unread > 1 ? "s" : ""} · ${unread} unread`)}</Badge>
           {unread ? <MarkReadButton label={say("Tout marquer comme lu · Mark all as read")} /> : null}
         </div>
       </div>

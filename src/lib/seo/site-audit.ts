@@ -18,6 +18,9 @@ import { isIP, type LookupFunction } from "node:net";
 import type { Readable } from "node:stream";
 import zlib from "node:zlib";
 
+import { normalizeSiteDomain, originsForDomain } from "@/lib/analytics/parse";
+import { parsePublicSitemap } from "@/lib/web-hosting/sitemap";
+
 const FETCH_TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 4;
 const MAX_HTML_BYTES = 1_500_000;
@@ -264,10 +267,16 @@ function headerValue(headers: http.IncomingHttpHeaders, name: string): string | 
   return Array.isArray(value) ? (value[0] ?? null) : (value ?? null);
 }
 
-async function safeFetch(start: URL, maxBytes: number): Promise<FetchedPage> {
+async function safeFetch(
+  start: URL,
+  maxBytes: number,
+  limits: { origins?: ReadonlySet<string>; timeoutMs?: number; redirects?: number } = {},
+): Promise<FetchedPage> {
   let current = start;
   const started = Date.now();
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+  const timeoutMs = limits.timeoutMs ?? FETCH_TIMEOUT_MS;
+  for (let hop = 0; hop <= (limits.redirects ?? MAX_REDIRECTS); hop += 1) {
+    if (limits.origins && !limits.origins.has(current.origin)) throw new AuditError("The redirect leaves the verified site.");
     const pinned = await resolvePublicAddress(current);
     let response: PinnedResponse;
     try {
@@ -275,11 +284,11 @@ async function safeFetch(start: URL, maxBytes: number): Promise<FetchedPage> {
         current,
         pinned,
         { "user-agent": USER_AGENT, accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5" },
-        FETCH_TIMEOUT_MS,
+        timeoutMs,
       );
     } catch (error) {
       const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-      throw new AuditError(timedOut ? `${current.host} did not respond within 10 seconds.` : `Could not connect to ${current.host}.`);
+      throw new AuditError(timedOut ? `${current.host} did not respond within ${timeoutMs / 1000} seconds.` : `Could not connect to ${current.host}.`);
     }
     const location = headerValue(response.headers, "location");
     if (response.status >= 300 && response.status < 400 && location) {
@@ -290,7 +299,7 @@ async function safeFetch(start: URL, maxBytes: number): Promise<FetchedPage> {
     }
     let read: { text: string; bytes: number; truncated: boolean };
     try {
-      read = await readCapped(response.body, maxBytes, FETCH_TIMEOUT_MS);
+      read = await readCapped(response.body, maxBytes, timeoutMs);
     } catch {
       throw new AuditError(`${current.host} stopped responding while sending the page.`);
     }
@@ -314,6 +323,39 @@ async function tryFetchText(url: URL): Promise<FetchedPage | null> {
   } catch {
     return null;
   }
+}
+
+/** Fetch a verified site's public sitemap with the audit network guards. */
+export async function readPublishedSitemap(rawDomain: string): Promise<{ pages: string[]; partial: boolean; source: string } | null> {
+  const domain = normalizeSiteDomain(rawDomain);
+  if (!domain) return null;
+  const origins = new Set(originsForDomain(domain));
+  const source = `https://${domain}/sitemap.xml`;
+  const limits = { origins, timeoutMs: 4_000, redirects: 2 };
+  async function read(url: string) {
+    try {
+      const response = await safeFetch(normalizeAuditUrl(url), MAX_TEXT_BYTES, limits);
+      if (response.status !== 200) return null;
+      const result = parsePublicSitemap(response.body, origins);
+      return result ? { ...result, partial: response.truncated || result.scopedOut, source: response.url.href } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const root = await read(source);
+  if (!root) return null;
+  if (root.kind === "pages") {
+    return { pages: root.urls.slice(0, 250), partial: root.partial || root.urls.length > 250, source: root.source };
+  }
+
+  const branches = await Promise.all(root.urls.slice(0, 4).map((url) => read(url)));
+  const pages = [...new Set(branches.flatMap((branch) => branch?.kind === "pages" ? branch.urls : []))];
+  return {
+    pages: pages.slice(0, 250),
+    partial: root.partial || root.urls.length > 4 || pages.length > 250 || branches.some((branch) => !branch || branch.kind !== "pages" || branch.partial),
+    source: root.source,
+  };
 }
 
 /** SSRF-guarded GET of one public page (used by website ownership checks). */

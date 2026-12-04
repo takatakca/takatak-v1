@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState } from "react";
 import { auditSiteAction, type SiteAuditState } from "@/app/dashboard/seo/actions";
 import type { AuditCheckStatus } from "@/lib/seo/site-audit";
@@ -21,6 +22,7 @@ function scoreTone(score: number): string {
 }
 
 export function SiteAuditForm({ defaultUrl = "" }: { defaultUrl?: string }) {
+  const w = useWord();
   const [state, formAction, pending] = useActionState(auditSiteAction, initialState);
   // The account's language (Account settings › Preferences).
   const fr = useDashboardLanguage() === "fr";
@@ -72,7 +74,7 @@ export function SiteAuditForm({ defaultUrl = "" }: { defaultUrl?: string }) {
             <div className="min-w-0 flex-1 text-xs leading-5 text-slate-600">
               <p className="truncate font-medium text-slate-900">{report.finalUrl}</p>
               <p>
-                HTTP {report.statusCode} · {report.responseMs} ms · {(report.bytes / 1024).toFixed(0)} {fr ? "Ko" : "KB"} ·{" "}
+                HTTP {report.statusCode} · {report.responseMs}{" "}{w("ms ·")}{" "}{(report.bytes / 1024).toFixed(0)} {fr ? "Ko" : "KB"} ·{" "}
                 {fr
                   ? `${num(report.facts.wordCount)} mots · ${report.facts.internalLinks} liens internes / ${report.facts.externalLinks} externes`
                   : `${report.facts.wordCount} words · ${report.facts.internalLinks} internal / ${report.facts.externalLinks} external links`}

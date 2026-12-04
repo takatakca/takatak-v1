@@ -1,4 +1,5 @@
 "use client";
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import {
   useCallback,
@@ -72,6 +73,7 @@ async function request(path: string, method = "GET", body?: unknown) {
   return data;
 }
 export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [data, setData] = useState<Directory | null>(null),
     [error, setError] = useState(""),
@@ -211,7 +213,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
     required = true,
   ) => (
     <label className="space-y-1 text-sm text-slate-700" key={name}>
-      <span>{label}</span>
+      <span>{w(label)}</span>
       <input
         className={input}
         name={name}
@@ -248,7 +250,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
           onClick={() => open("new")}
           disabled={!canManage || !data?.brands.length || !!error || loading}
         >
-          <Plus size={16} /> Add product
+          <Plus size={16} />{" "}{w("Add product")}
         </button>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -272,17 +274,17 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
           onClick={() => void load()}
           disabled={loading}
         >
-          <RefreshCw size={15} /> Refresh
+          <RefreshCw size={15} />{" "}{w("Refresh")}
         </button>
         <button
           className={button}
           onClick={exportCsv}
           disabled={!data || !!error || loading}
         >
-          <Download size={15} /> Export CSV
+          <Download size={15} />{" "}{w("Export CSV")}
         </button>
         <Link className={button} href="/dashboard/inventory/labels">
-          <Barcode size={16} /> Wraparound labels
+          <Barcode size={16} />{" "}{w("Wraparound labels")}
         </Link>
       </div>
       {error ? (
@@ -290,7 +292,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
           role="alert"
           className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
         >
-          {error} Inventory actions are disabled until data can be loaded.
+          {error}{" "}{w("Inventory actions are disabled until data can be loaded.")}
         </div>
       ) : null}
       {message ? (
@@ -305,7 +307,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
       ) : null}
       {loading ? (
         <p role="status" className="text-sm text-slate-500">
-          Loading inventory…
+          {w("Loading inventory…")}
         </p>
       ) : null}
       {data && !error ? (
@@ -332,7 +334,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                 className="rounded-xl border border-slate-200 bg-white p-5"
                 key={label}
               >
-                <p className="text-xs text-slate-500">{label}</p>
+                <p className="text-xs text-slate-500">{w(String(label))}</p>
                 <p className="mt-3 text-2xl font-bold text-[#0B1B3D]">
                   {value}
                 </p>
@@ -341,14 +343,14 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
           </div>
           {!data.brands.length ? (
             <p className="rounded-lg bg-blue-50 p-4 text-sm text-blue-900">
-              Create a business in{" "}
+              {w("Create a business in")}{" "}
               <Link href="/dashboard/brands" className="underline">
                 {fr ? "Entreprises / marques" : "Businesses / Brands"}
               </Link>{" "}
-              before adding products.
+              {w("before adding products.")}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2" aria-label="Inventory views">
+          <div className="flex flex-wrap gap-2" aria-label={w("Inventory views")}>
             {["products", "activity", "barcodes"].map((t) => (
               <button
                 key={t}
@@ -357,10 +359,10 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                 onClick={() => setTab(t)}
               >
                 {t === "products"
-                  ? "Product inventory"
+                  ? w("Product inventory")
                   : t === "activity"
-                    ? "Stock activity"
-                    : "Barcode guide"}
+                    ? w("Stock activity")
+                    : w("Barcode guide")}
               </button>
             ))}
           </div>
@@ -371,15 +373,15 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                   <Search size={18} className="text-slate-400" />
                   <input
                     className={input}
-                    aria-label="Search products or scan barcode"
-                    placeholder="Search products, SKU or scan barcode…"
+                    aria-label={w("Search products or scan barcode")}
+                    placeholder={w("Search products, SKU or scan barcode…")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </label>
                 <select
                   className={input + " sm:!w-auto"}
-                  aria-label="Stock level"
+                  aria-label={w("Stock level")}
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
                 >
@@ -423,7 +425,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                                 {p.category} ·{" "}
                                 {data.brands.find(
                                   (b) => b.id === p.businessBrandId,
-                                )?.name ?? "Archived business"}
+                                )?.name ?? w("Archived business")}
                               </p>
                               <p className="mt-1 max-w-xs text-xs text-slate-500">
                                 {p.ingredients}
@@ -434,7 +436,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                         <td className="px-4 py-4 font-mono text-xs">
                           {p.sku}
                           <p className="mt-1 text-slate-500">
-                            {p.gtin ?? "Internal SKU only"}
+                            {p.gtin ?? w("Internal SKU only")}
                           </p>
                         </td>
                         <td className="whitespace-nowrap px-4 py-4">
@@ -447,10 +449,10 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                             className={`mt-1 text-xs ${p.quantity === 0 ? "text-red-700" : p.quantity <= p.threshold ? "text-amber-700" : "text-green-700"}`}
                           >
                             {p.quantity === 0
-                              ? "Out of stock"
+                              ? w("Out of stock")
                               : p.quantity <= p.threshold
-                                ? "Low stock"
-                                : "In stock"}
+                                ? w("Low stock")
+                                : w("In stock")}
                           </p>
                         </td>
                         <td className="px-4 py-4">
@@ -467,13 +469,13 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                               disabled={!canManage}
                               onClick={() => open(p, true)}
                             >
-                              ± Stock
+                              {w("± Stock")}
                             </button>
                             <Link
                               className={button}
                               href={`/dashboard/inventory/labels?product=${p.id}`}
                             >
-                              <Barcode size={16} /> Label studio
+                              <Barcode size={16} />{" "}{w("Label studio")}
                             </Link>
                           </div>
                         </td>
@@ -544,15 +546,10 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                 {fr ? "De vos tablettes jusqu’à la caisse" : "From your shelf to the checkout"}
               </h2>
               <p>
-                <b>Internal labels:</b> Code 39 encodes your SKU. Enable Code 39
-                on your USB or Bluetooth keyboard scanner, focus the inventory
-                search box, and scan.
+                <b>{w("Internal labels:")}</b>{" "}{w("Code 39 encodes your SKU. Enable Code 39 on your USB or Bluetooth keyboard scanner, focus the inventory search box, and scan.")}
               </p>
               <p>
-                <b>Retail labels:</b> Obtain an assigned GS1 number for each
-                product and package size. Enter a UPC-A or EAN-13 when adding
-                the product. UPC-A is stored as equivalent EAN-13 with a leading
-                zero. We check the check digit; GS1 ownership is not verified.
+                <b>{w("Retail labels:")}</b>{" "}{w("Obtain an assigned GS1 number for each product and package size. Enter a UPC-A or EAN-13 when adding the product. UPC-A is stored as equivalent EAN-13 with a leading zero. We check the check digit; GS1 ownership is not verified.")}
               </p>
               <p>
                 {fr ? "Super C, Maxi, Walmart et les commerces locaux ont leurs propres exigences d’inscription des fournisseurs et de données produit. Un code-barres identifie un produit ; les ingrédients, le prix et les autres informations se fournissent au détaillant à part." : "Super C, Maxi, Walmart and local stores have their own supplier onboarding and product data requirements. A barcode identifies a product. Ingredients, pricing and other information must be supplied to the retailer separately."}
@@ -582,16 +579,16 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
             className="text-xl font-bold text-slate-900"
           >
             {stock
-              ? "Adjust stock"
+              ? w("Adjust stock")
               : editor === "new"
-                ? "Add product"
-                : "Edit product"}
+                ? w("Add product")
+                : w("Edit product")}
           </h2>
           <button
             className={button}
             disabled={saving}
             onClick={close}
-            aria-label="Close dialog"
+            aria-label={w("Close dialog")}
           >
             <X size={18} />
           </button>
@@ -604,7 +601,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
           {stock ? (
             <>
               <p className="text-sm text-slate-600">
-                {stock.name} · {stock.quantity} units available
+                {stock.name} · {stock.quantity}{" "}{w("units available")}
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 {field(
@@ -688,7 +685,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
             </p>
           ) : null}
           <button type="submit" className={primary} disabled={saving}>
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? w("Saving…") : w("Save changes")}
           </button>
         </form>
       </dialog>

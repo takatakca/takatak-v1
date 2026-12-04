@@ -6,7 +6,10 @@ import { listSeoManagedSites, getSeoEvidenceSummary, getSeoOpportunities, getSeo
 import { createBacklinkProspect, changeBacklinkProspectStatus, changeSeoDomainVerification, createSeoContentBrief, reviewSeoContentBrief } from "./actions";
 import { accountSay } from "@/lib/dashboard/account-language";
 export const dynamic="force-dynamic";
-export const metadata={title:"SEO Evidence — TAKATAK",robots:{index:false,follow:false}};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Preuves SEO — TAKATAK · SEO Evidence — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 /** Editorial prospect statuses, French first (same words as the status menu). */
 const PROSPECT_STATUS_FR: Record<string, string> = { identified: "identifié", researching: "en recherche", contacted: "contacté à la main", declined: "refusé" };
@@ -91,7 +94,7 @@ export default async function SeoEvidencePage({params,searchParams}:{params:Prom
    {opportunities.kind==="ready"&&opportunities.rows.length>0?<section className="overflow-hidden rounded-2xl border bg-white">
     <header className="border-b bg-slate-50 p-4"><h2 className="font-semibold text-slate-900">{say("Meilleures occasions de requêtes — importation actuelle · Top query opportunities — current import")}</h2><p className="mt-1 text-xs text-slate-600">{say("Jusqu’à 50 requêtes importées de Search Console. La priorité est une estimation de TAKATAK ; les positions et les clics viennent de l’importation. · Up to 50 imported Search Console queries. Priority is a TAKATAK heuristic; positions and clicks come from the import.")}</p></header>
     <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs">
-      <thead className="bg-slate-50 text-slate-600"><tr><th className="p-3">{say("Requête · Query")}</th><th className="p-3 text-right">{say("Clics · Clicks")}</th><th className="p-3 text-right">Impressions</th><th className="p-3 text-right">Position</th><th className="p-3 text-right">{say("Priorité · Priority")}</th></tr></thead>
+      <thead className="bg-slate-50 text-slate-600"><tr><th className="p-3">{say("Requête · Query")}</th><th className="p-3 text-right">{say("Clics · Clicks")}</th><th className="p-3 text-right">{say("Impressions")}</th><th className="p-3 text-right">{say("Position")}</th><th className="p-3 text-right">{say("Priorité · Priority")}</th></tr></thead>
       <tbody className="divide-y divide-slate-100">{opportunities.rows.map((item,index)=><tr key={item.keyword+"-"+index}>
         <td className="p-3 font-medium text-slate-900">{item.keyword}</td><td className="p-3 text-right">{item.clicks.toLocaleString(say("fr-CA · en-CA"))}</td><td className="p-3 text-right">{item.impressions.toLocaleString(say("fr-CA · en-CA"))}</td><td className="p-3 text-right">{Number.isFinite(item.position)?item.position.toFixed(1):"—"}</td><td className="p-3 text-right">{item.priority}/100</td>
       </tr>)}</tbody>
@@ -120,7 +123,7 @@ export default async function SeoEvidencePage({params,searchParams}:{params:Prom
           <p className="font-semibold text-slate-900">{item.keyword}</p>
           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{item.angle}</p>
           <p className="mt-2 text-xs font-medium text-slate-500">{item.status==="draft"?say("Brouillon seulement — non publié · Draft only — not published"):item.status==="approved"?say("Approuvé pour la planification éditoriale — non publié · Approved for editorial planning — not published"):say("Refusé — non publié · Rejected — not published")}</p>
-          {item.review_note?<p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">Review: {item.review_note}</p>:null}
+          {item.review_note?<p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">{say("Review:")}{" "}{item.review_note}</p>:null}
           {canManage&&item.status==="draft"?<form action={reviewSeoContentBrief} className="mt-3 space-y-2 border-t pt-3">
             <input type="hidden" name="siteId" value={siteId}/>
             <input type="hidden" name="briefId" value={item.id}/>

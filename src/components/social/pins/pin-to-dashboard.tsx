@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import Link from "next/link";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 
@@ -94,6 +96,7 @@ export function PinToDashboardButton({ className, icon, badge }: { className?: s
 
 /** The pinned sections, on the Social summary. */
 export function PinnedSocialSections() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const pins = usePins();
   if (!pins.length) return null;
@@ -104,7 +107,7 @@ export function PinnedSocialSections() {
         {pins.map((pin) => (
           <li key={pin.href} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 pl-3 pr-1 text-xs">
             <Link href={pin.href} className="py-1.5 font-medium text-slate-800 hover:underline">
-              {pin.label}
+              {w(pin.label)}
             </Link>
             <button
               type="button"

@@ -65,8 +65,8 @@ const COPY = {
   signInToSend: { en: "Sign in to send this order", fr: "Connectez-vous pour envoyer cette commande" },
   signInNote: { en: "Your selection is kept while you sign in or create your account.", fr: "Votre choix est gardé pendant que vous vous connectez ou créez votre compte." },
   hostingTitle: { en: "Pick a plan and", fr: "Choisissez un forfait et" },
-  hostingTitle2: { en: " supercharge your WordPress.", fr: " propulsez votre WordPress." },
-  hostingLead: { en: "Order your go-to setup, or explore a bold new option. Our TAKATAK WordPress hosting plans are built to match any project — including yours.", fr: "Commandez la configuration qui vous convient, ou essayez une nouvelle option. Les forfaits d’hébergement WordPress TAKATAK s’adaptent à tous les projets, y compris le vôtre." },
+  hostingTitle2: { en: " launch your site.", fr: " lancez votre site." },
+  hostingLead: { en: "Order your go-to setup, or explore a bold new option. Our TAKATAK hosting plans are built to match any project — including yours.", fr: "Commandez la configuration qui vous convient, ou essayez une nouvelle option. Les forfaits d’hébergement TAKATAK s’adaptent à tous les projets, y compris le vôtre." },
 } as const;
 
 function fill(text: string, vars: Record<string, string | number>): string {

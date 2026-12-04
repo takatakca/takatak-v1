@@ -1,5 +1,7 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
+
 import { useEffect, useId, useState } from "react";
 
 import {
@@ -31,6 +33,7 @@ export function PlatformMetricCards({
   onActiveChange: (key: string | null) => void;
   formatValue?: (value: number) => string;
 }) {
+  const w = useWord();
   const format =
     formatValue ??
     ((value: number) =>
@@ -75,7 +78,7 @@ export function PlatformMetricCards({
                 role="tooltip"
                 className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-20 flex min-w-[118px] -translate-x-1/2 items-center justify-between gap-6 rounded-[8px] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111827] shadow-[0_4px_14px_rgba(15,23,42,0.14)]"
               >
-                <span>{item.label}</span>
+                <span>{w(item.label)}</span>
                 <span>{display}</span>
                 <span
                   aria-hidden="true"
@@ -88,7 +91,7 @@ export function PlatformMetricCards({
               {display}
             </p>
             <p className="mt-2.5 w-full truncate px-1 text-[12px] font-medium leading-4 opacity-95">
-              {item.label}
+              {w(item.label)}
             </p>
           </button>
         );
@@ -118,6 +121,7 @@ export function MetricSection({
   formatValue?: (value: number) => string;
   showMarkers?: boolean;
 }) {
+  const w = useWord();
   const titleId = useId();
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
@@ -146,7 +150,7 @@ export function MetricSection({
         ) : null}
 
         <p id={titleId} className="text-[13px] font-medium text-[#5F6770]">
-          {title}
+          {w(title)}
         </p>
 
         <p className="text-[34px] font-semibold leading-none tracking-tight text-[#20242A]">
@@ -188,6 +192,7 @@ export function AdMetricSection({
   seriesColor?: string;
   formatValue?: (value: number) => string;
 }) {
+  const w = useWord();
   const titleId = useId();
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const activeCard = cards.find((card) => card.key === activeKey);
@@ -208,7 +213,7 @@ export function AdMetricSection({
           style={{ backgroundColor: SUMMARY_TOTAL_CARD_BG }}
         >
           <p id={titleId} className="text-[13px] font-medium text-[#5F6770]">
-            {title}
+            {w(title)}
           </p>
           <p className="text-[34px] font-semibold leading-none tracking-tight text-[#20242A]">
             {formatMetric(total, format)}
@@ -239,7 +244,7 @@ export function AdMetricSection({
                     role="tooltip"
                     className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-20 flex min-w-[118px] -translate-x-1/2 items-center justify-between gap-6 rounded-[8px] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111827] shadow-[0_4px_14px_rgba(15,23,42,0.14)]"
                   >
-                    <span>{item.label}</span>
+                    <span>{w(item.label)}</span>
                     <span>{display}</span>
                     <span
                       aria-hidden="true"
@@ -252,7 +257,7 @@ export function AdMetricSection({
                   {display}
                 </span>
                 <span className="mt-2.5 text-[12px] font-medium opacity-95">
-                  {item.label}
+                  {w(item.label)}
                 </span>
               </button>
             );

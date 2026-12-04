@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -38,6 +39,7 @@ export function AdsCampaignCreator({
   scopes: CampaignScope[];
   publishers: PublisherOption[];
 }) {
+  const w = useWord();
   const router = useRouter();
   const [scope, setScope] = useState<CampaignScope>(scopes[0] ?? "single_site");
   const [pricingModel, setPricingModel] = useState<PricingModel>("fixed");
@@ -145,28 +147,26 @@ export function AdsCampaignCreator({
   if (scopes.length === 0) {
     return (
       <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-        La création de campagnes nécessite un abonnement TAKATAK ADS admissible.
-        Vous pouvez consulter les campagnes existantes sans en lancer de nouvelles.
+        {w("La création de campagnes nécessite un abonnement TAKATAK ADS admissible. Vous pouvez consulter les campagnes existantes sans en lancer de nouvelles. · Creating campaigns needs an eligible TAKATAK ADS subscription. You can view existing campaigns without launching new ones.")}
       </p>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" aria-label="Créer une campagne publicitaire">
+    <form onSubmit={onSubmit} className="space-y-5" aria-label={w("Créer une campagne publicitaire · Create an ad campaign")}>
       <p className="text-sm text-slate-600">
-        Préparez votre publicité ici. Le brouillon ne dépense aucun budget et ne
-        lance aucune diffusion automatiquement.
+        {w("Préparez votre publicité ici. Le brouillon ne dépense aucun budget et ne lance aucune diffusion automatiquement. · Prepare your ad here. A draft spends no budget and never starts delivery on its own.")}
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         <label className={labelClass} htmlFor="ads-campaign-name">
-          Nom de la campagne
+          {w("Nom de la campagne · Campaign name")}
           <input id="ads-campaign-name" className={inputClass} type="text"
             value={name} onChange={(e) => setName(e.target.value)}
-            required maxLength={120} placeholder="Ex. Offre hockey Verdun" />
+            required maxLength={120} placeholder={w("Ex. Offre hockey Verdun · E.g. Verdun hockey offer")} />
           {fieldErrors.name ? <span className="mt-1 block text-xs text-red-700">{fieldErrors.name}</span> : null}
         </label>
         <label className={labelClass} htmlFor="ads-campaign-scope">
-          Type de campagne
+          {w("Type de campagne · Campaign type")}
           <select id="ads-campaign-scope" className={inputClass}
             value={scope} onChange={(e) => { setScope(e.target.value as CampaignScope); setError(""); }}>
             {scopes.map((item) => (
@@ -176,10 +176,10 @@ export function AdsCampaignCreator({
         </label>
         {scope === "single_site" ? (
           <label className={labelClass} htmlFor="ads-campaign-placement">
-            Emplacement publicitaire
+            {w("Emplacement publicitaire · Ad placement")}
             <select id="ads-campaign-placement" className={inputClass}
               value={placementId} required onChange={(e) => setPlacementId(e.target.value)}>
-              <option value="">Choisir un emplacement</option>
+              <option value="">{w("Choisir un emplacement · Choose a placement")}</option>
               {placements.map((placement) => (
                 <option key={placement.id} value={placement.id}>
                   {placement.publisherName} — {placement.name} ({placement.code})
@@ -187,19 +187,19 @@ export function AdsCampaignCreator({
               ))}
             </select>
             {fieldErrors.placementIds ? <span className="mt-1 block text-xs text-red-700">{fieldErrors.placementIds}</span> : null}
-            {placements.length === 0 ? <span className="mt-1 block text-xs text-amber-800">Aucun emplacement actif n’est encore disponible.</span> : null}
+            {placements.length === 0 ? <span className="mt-1 block text-xs text-amber-800">{w("Aucun emplacement actif n’est encore disponible. · No active placement is available yet.")}</span> : null}
           </label>
         ) : null}
         <label className={labelClass} htmlFor="ads-campaign-pricing">
-          Modèle de tarification
+          {w("Modèle de tarification · Pricing model")}
           <select id="ads-campaign-pricing" className={inputClass}
             value={pricingModel} onChange={(e) => setPricingModel(e.target.value as PricingModel)}>
-            <option value="fixed">Budget fixe</option>
-            <option value="cpc">Coût par clic (CPC)</option>
+            <option value="fixed">{w("Budget fixe · Fixed budget")}</option>
+            <option value="cpc">{w("Coût par clic (CPC) · Cost per click (CPC)")}</option>
           </select>
         </label>
         <label className={labelClass} htmlFor="ads-campaign-budget">
-          Budget total (CAD)
+          {w("Budget total (CAD) · Total budget (CAD)")}
           <input id="ads-campaign-budget" className={inputClass} type="text"
             inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)}
             placeholder="100.00" required />
@@ -207,7 +207,7 @@ export function AdsCampaignCreator({
         </label>
         {pricingModel === "cpc" ? (
           <label className={labelClass} htmlFor="ads-campaign-bid">
-            Mise maximale par clic (CAD)
+            {w("Mise maximale par clic (CAD) · Maximum bid per click (CAD)")}
             <input id="ads-campaign-bid" className={inputClass} type="text"
               inputMode="decimal" value={bid} onChange={(e) => setBid(e.target.value)}
               placeholder="0.50" required />
@@ -216,30 +216,30 @@ export function AdsCampaignCreator({
         ) : null}
       </div>
       <div className="border-t border-slate-100 pt-4">
-        <h3 className="text-sm font-semibold text-slate-950">Créatif principal</h3>
+        <h3 className="text-sm font-semibold text-slate-950">{w("Créatif principal · Main creative")}</h3>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <label className={labelClass} htmlFor="ads-creative-headline">
-            Titre de la publicité
+            {w("Titre de la publicité · Ad headline")}
             <input id="ads-creative-headline" className={inputClass} type="text"
               value={headline} onChange={(e) => setHeadline(e.target.value)}
               required maxLength={160} />
             {fieldErrors.headline ? <span className="mt-1 block text-xs text-red-700">{fieldErrors.headline}</span> : null}
           </label>
           <label className={labelClass} htmlFor="ads-creative-cta">
-            Appel à l’action (facultatif)
+            {w("Appel à l’action (facultatif) · Call to action (optional)")}
             <input id="ads-creative-cta" className={inputClass} type="text"
               value={cta} onChange={(e) => setCta(e.target.value)}
-              maxLength={80} placeholder="En savoir plus" />
+              maxLength={80} placeholder={w("En savoir plus · Learn more")} />
           </label>
           <label className={labelClass} htmlFor="ads-creative-link">
-            Adresse de destination (https://)
+            {w("Adresse de destination (https://) · Destination address (https://)")}
             <input id="ads-creative-link" className={inputClass} type="url"
               value={destinationUrl} onChange={(e) => setDestinationUrl(e.target.value)}
               required maxLength={2048} placeholder="https://exemple.ca/offre" />
             {fieldErrors.destinationUrl ? <span className="mt-1 block text-xs text-red-700">{fieldErrors.destinationUrl}</span> : null}
           </label>
           <label className={labelClass} htmlFor="ads-creative-image">
-            Adresse de l’image (facultatif)
+            {w("Adresse de l’image (facultatif) · Image address (optional)")}
             <input id="ads-creative-image" className={inputClass} type="url"
               value={imageUrl} onChange={(e) => setImageUrl(e.target.value)}
               maxLength={2048} placeholder="https://exemple.ca/publicite.jpg" />
@@ -247,7 +247,7 @@ export function AdsCampaignCreator({
           </label>
         </div>
         <label className={labelClass + " mt-4"} htmlFor="ads-creative-body">
-          Description de la publicité (facultatif)
+          {w("Description de la publicité (facultatif) · Ad description (optional)")}
           <textarea id="ads-creative-body" className={inputClass} rows={3}
             value={body} onChange={(e) => setBody(e.target.value)}
             maxLength={1000} />
@@ -257,7 +257,7 @@ export function AdsCampaignCreator({
       {success ? <p role="status" className="text-sm text-green-700">{success}</p> : null}
       <button type="submit" disabled={!canCreate || busy}
         className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50">
-        {busy ? "Enregistrement…" : "Enregistrer le brouillon"}
+        {busy ? w("Enregistrement… · Saving…") : w("Enregistrer le brouillon · Save draft")}
       </button>
     </form>
   );

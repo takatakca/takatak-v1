@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
@@ -28,6 +29,7 @@ export function MemberRoleForm({
   currentRole,
   allowedRoles,
 }: MemberRoleFormProps) {
+  const w = useWord();
   const router = useRouter();
   const submissionInProgress = useRef(false);
 
@@ -129,7 +131,7 @@ export function MemberRoleForm({
     >
       <div className="flex items-center gap-2">
         <select
-          aria-label="Workspace role"
+          aria-label={w("Workspace role")}
           value={role}
           disabled={loading}
           onChange={(event) => {
@@ -157,8 +159,8 @@ export function MemberRoleForm({
             !allowedRoles.includes(role)
           }
           className="inline-flex items-center justify-center rounded-lg bg-indigo-600 p-2.5 text-white shadow-sm transition hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
-          aria-label="Save workspace role"
-          title="Save workspace role"
+          aria-label={w("Save workspace role")}
+          title={w("Save workspace role")}
         >
           {loading ? (
             <Loader2

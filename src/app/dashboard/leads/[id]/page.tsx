@@ -20,10 +20,10 @@ import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Lead",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Lead"), robots: { index: false, follow: false } };
+}
 
 const KIND_LABELS: Record<string, string> = {
   domain_request: "Demande de domaine · Domain request",
@@ -172,18 +172,18 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         <div className="space-y-4">
           {billing ? (
             <Card>
-              <CardHeader title="Invoice" subtitle="Facturations, through the billing queue." />
+              <CardHeader title={say("Invoice")} subtitle={say("Facturations, through the billing queue.")} />
               <CardBody className="space-y-2 text-sm">
                 {billing.request ? (
                   <>
                     <p>
-                      Invoice request <Badge tone="neutral">{BILLING_STATUS_LABELS[billing.request.status] ?? billing.request.status}</Badge>
+                      {say("Invoice request")}{" "}<Badge tone="neutral">{BILLING_STATUS_LABELS[billing.request.status] ?? billing.request.status}</Badge>
                     </p>
                     <p className="text-xs text-slate-500">
-                      Estimate {money(Number(billing.request.estimatedTotalCents), "CAD")} · due {billing.request.dueDate}
+                      {say("Estimate")}{" "}{money(Number(billing.request.estimatedTotalCents), "CAD")}{" "}{say("· due")}{" "}{billing.request.dueDate}
                     </p>
                     <Link href="/dashboard/admin/billing" className="text-xs font-medium text-emerald-700 hover:underline">
-                      Open Admin › Billing
+                      {say("Open Admin › Billing")}
                     </Link>
                   </>
                 ) : billing.blockers.length ? (
@@ -251,7 +251,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                       className="flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs"
                     >
                       <span className="truncate text-rose-900">{file.originalName}</span>
-                      <span className="shrink-0 text-rose-700">Bloqué</span>
+                      <span className="shrink-0 text-rose-700">{say("Bloqué · Blocked")}</span>
                     </div>
                   ),
                 )
