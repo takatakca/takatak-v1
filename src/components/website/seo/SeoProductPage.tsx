@@ -213,8 +213,8 @@ const FAQ: { q: T; a: T }[] = [
   {
     q: { fr: "Je n’ai pas de site TAKATAK. Est-ce que ça marche quand même ?", en: "I don't have a TAKATAK site. Does it still work?" },
     a: {
-      fr: "Oui. L’audit, la vitesse et Search Console marchent avec n’importe quel site public (WordPress, Shopify, Wix ou sur mesure). Les corrections dans le code se font par votre développeur ou par notre équipe.",
-      en: "Yes. The audit, speed and Search Console work with any public site (WordPress, Shopify, Wix or custom). Code fixes are made by your developer or by our team.",
+      fr: "Oui. L’audit, la vitesse et Search Console marchent avec n’importe quel site public (Shopify, Wix ou sur mesure). Les corrections dans le code se font par votre développeur ou par notre équipe.",
+      en: "Yes. The audit, speed and Search Console work with any public site (Shopify, Wix or custom). Code fixes are made by your developer or by our team.",
     },
   },
 ];

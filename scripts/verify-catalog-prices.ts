@@ -32,7 +32,7 @@ check("a CAD ProductPrice replaces that plan only", () => {
     { planCode: "hosting.portfolio", unitAmountMinor: 1234, currency: "CAD" },
     { planCode: "domain.domain-register", unitAmountMinor: 2500, currency: "CAD" },
     { planCode: "hosting.bronze", unitAmountMinor: 999, currency: "USD" },
-    { planCode: "websites.starter", unitAmountMinor: -1, currency: "CAD" },
+    { planCode: "websites.portfolio", unitAmountMinor: -1, currency: "CAD" },
   ]);
   assert.equal(view.pricing.hosting[0].amount, 12.34);
   assert.equal(view.pricing.hosting[1].amount, pricing.hosting[1].amount);
