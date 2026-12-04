@@ -450,7 +450,9 @@ export default function CommandCenter() {
       </section>
       <footer className="small cc-faint cc-foot">
         {w("Refreshes every 5 s · platform status + Clover sync every 2 min while this screen is open · updated")}{" "}{sinceLabel(data.generatedAt, now)}
-        {!data.dashboardProtected && ' · no dashboard password set (required before going live)'}
+        {!data.dashboardProtected && (fr
+          ? " · mot de passe du tableau de bord requis avant la mise en service"
+          : " · no dashboard password set (required before going live)")}
       </footer>
     </div>
   );

@@ -19,7 +19,11 @@ export default function DashboardError({
         <p className="mt-2 text-sm leading-relaxed text-slate-500">
           {fr ? "L’erreur a été enregistrée en toute sécurité. Réessayez, ou revenez à la vue d’ensemble du tableau de bord." : "The error was logged safely. Retry, or return to the dashboard overview."}
         </p>
-        {error.digest ? <p className="mt-2 font-mono text-[11px] text-slate-400">Reference: {error.digest}</p> : null}
+        {error.digest ? (
+          <p className="mt-2 font-mono text-[11px] text-slate-400">
+            {fr ? "Référence" : "Reference"} {error.digest}
+          </p>
+        ) : null}
         <div className="mt-5 flex justify-center gap-2">
           <button type="button" onClick={() => reset()} className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-500">
             {fr ? "Réessayer" : "Try again"}

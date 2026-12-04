@@ -83,7 +83,7 @@ export default function HoursPage() {
     setBusy('');
   }
 
-  if (!hours) return <div><h1>{fr ? "Heures du magasin" : "Store hours"}</h1><p className="small">{msg || 'Loading…'}</p></div>;
+  if (!hours) return <div><h1>{fr ? "Heures du magasin" : "Store hours"}</h1><p className="small">{msg || w("Loading…")}</p></div>;
   const locWeek = hours.locations[loc];
   const brandWeek = hours.brands[brand];
   const upcoming = [...hours.holidays].sort((a, b) => a.date.localeCompare(b.date));
