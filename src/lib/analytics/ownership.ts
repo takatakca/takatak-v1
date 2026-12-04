@@ -11,6 +11,8 @@ import { getPrisma } from "@/lib/db/prisma";
 import { fetchGa4WebStreamHosts, type GoogleResult } from "@/lib/integrations/google/client";
 import { hostMatchesSiteDomain, searchConsolePropertyMatchesDomain } from "@/lib/integrations/google/parse";
 import { fetchPublicPage } from "@/lib/seo/site-audit";
+import type { BrandRestriction } from "@/lib/security/brand-access-policy";
+import { businessBrandIdFilter } from "@/lib/security/member-brand-access";
 
 import { htmlHasVerificationMeta, txtRecordsHaveVerification } from "./verification";
 
@@ -36,9 +38,10 @@ function requirePrisma() {
 
 export type OwnershipResult = { ok: true; method: "dns" | "meta" } | { ok: false; error: string };
 
-export async function verifySiteDomain(clientId: string, siteId: string, deps: OwnershipDeps = defaultDeps): Promise<OwnershipResult> {
+export async function verifySiteDomain(clientId: string, siteId: string, deps: OwnershipDeps = defaultDeps, restriction: BrandRestriction = null): Promise<OwnershipResult> {
   const prisma = requirePrisma();
-  const site = await prisma.analyticsSite.findFirst({ where: { id: siteId, clientId }, select: { id: true, domain: true, verificationToken: true } });
+  const where = { id: siteId, clientId, ...businessBrandIdFilter(restriction) };
+  const site = await prisma.analyticsSite.findFirst({ where, select: { domain: true, verificationToken: true } });
   if (!site) return { ok: false, error: "Website not found in this workspace." };
 
   let method: "dns" | "meta" | null = null;
@@ -60,8 +63,11 @@ export async function verifySiteDomain(clientId: string, siteId: string, deps: O
   if (!method) {
     return { ok: false, error: `We could not find this website's verification code on ${site.domain} (DNS TXT record or homepage meta tag). Changes can take a few minutes to appear.` };
   }
-  await prisma.analyticsSite.updateMany({ where: { id: site.id, clientId }, data: { domainVerifiedAt: deps.now() } });
-  return { ok: true, method };
+  const result = await prisma.analyticsSite.updateMany({
+    where: { ...where, domain: site.domain, verificationToken: site.verificationToken },
+    data: { domainVerifiedAt: deps.now() },
+  });
+  return result.count === 1 ? { ok: true, method } : { ok: false, error: "Website not found in this workspace." };
 }
 
 export async function linkVerifiedGoogleSources(
@@ -69,9 +75,11 @@ export async function linkVerifiedGoogleSources(
   siteId: string,
   links: { ga4PropertyId: string | null; searchConsoleProperty: string | null },
   deps: OwnershipDeps = defaultDeps,
+  restriction: BrandRestriction = null,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const prisma = requirePrisma();
-  const site = await prisma.analyticsSite.findFirst({ where: { id: siteId, clientId }, select: { id: true, domain: true, domainVerifiedAt: true } });
+  const where = { id: siteId, clientId, ...businessBrandIdFilter(restriction) };
+  const site = await prisma.analyticsSite.findFirst({ where, select: { domain: true, domainVerifiedAt: true } });
   if (!site) return { ok: false, error: "Website not found in this workspace." };
   const clearing = !links.ga4PropertyId && !links.searchConsoleProperty;
   if (!clearing && !site.domainVerifiedAt) return { ok: false, error: `Verify that you own ${site.domain} before connecting Google data.` };
@@ -88,7 +96,7 @@ export async function linkVerifiedGoogleSources(
   }
 
   const result = await prisma.analyticsSite.updateMany({
-    where: clearing ? { id: site.id, clientId } : { id: site.id, clientId, domainVerifiedAt: { not: null } },
+    where: { ...where, domain: site.domain, ...(clearing ? {} : { domainVerifiedAt: { not: null } }) },
     data: { ga4PropertyId: links.ga4PropertyId, searchConsoleProperty: links.searchConsoleProperty },
   });
   return result.count === 1 ? { ok: true } : { ok: false, error: "Website not found in this workspace." };

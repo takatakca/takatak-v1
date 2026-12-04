@@ -181,7 +181,11 @@ export function AnalyticsPanel({
           {canManage ? (
             <div className="rounded-xl border border-dashed border-slate-300 p-4">
               <p className="mb-3 text-sm font-semibold text-slate-900">{w("Ajouter un site · Add a website")}</p>
-              <CreateSiteForm brands={data.brands} />
+              {data.brandRequired && data.brands.length === 0 ? (
+                <p className="text-sm text-slate-600">{w("Aucune marque accessible dans cet espace. · No brands are accessible in this workspace.")}</p>
+              ) : (
+                <CreateSiteForm brands={data.brands} brandRequired={data.brandRequired} />
+              )}
             </div>
           ) : null}
         </CardBody>

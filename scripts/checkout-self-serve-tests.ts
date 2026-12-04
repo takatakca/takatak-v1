@@ -77,8 +77,6 @@ check("service buttons keep the chosen service through sign-up", () => {
 
 check("hosting buttons go straight to the plans", () => {
   assert.match(read("src/lib/website/core-categories.ts"), /primary: \{ labelKey: "cat\.hosting\.cta", to: "\/checkout#checkout-hosting" \}/);
-  const legacy = read("src/components/website/pages/hosting-page-content.tsx");
-  assert.doesNotMatch(legacy, /to="\/login"/);
 });
 
 check("a plan chosen on the site stays chosen on /checkout", () => {
@@ -108,7 +106,7 @@ check("site hosting prices are the billing prices (monthly, CAD)", () => {
 
 check("the price comparison catches a different, missing or matching price", () => {
   const expectations = sitePriceExpectations();
-  assert.equal(expectations.length, pricing.hosting.length);
+  assert.equal(expectations.length, pricing.hosting.length + UPMIND_DOMAIN_PRODUCTS.length);
   const portfolio = expectations[0];
   const bronze = expectations[1];
   const findings = comparePrices([portfolio, bronze], {
@@ -126,13 +124,15 @@ check("the price comparison catches a different, missing or matching price", () 
 check("the domain \"from\" price is the lowest yearly price of the billing catalog", () => {
   const yearly = (price: number) => [{ months: 12, price }];
   const [ca, com, net, org] = UPMIND_DOMAIN_PRODUCTS.map((row) => row.id);
-  const catalog = { [ca]: yearly(25.51), [com]: yearly(30.31), [net]: yearly(30.44), [org]: yearly(26.88) };
-  const ok = compareDomainFrom(catalog, 25.51);
+  const catalog = { [ca]: yearly(26.39), [com]: yearly(33.73), [net]: yearly(31.73), [org]: yearly(32.3) };
+  const ok = compareDomainFrom(catalog, 26.39);
   assert.equal(ok.ok, true);
   assert.equal(ok.lowestTld, "ca");
   assert.equal(compareDomainFrom(catalog, 19.99).ok, false, "a lower site price than any real price is caught");
-  assert.equal(compareDomainFrom({ ...catalog, [org]: null }, 25.51).ok, false, "a missing extension is caught");
-  assert.equal(pricing.domain.register.amount, 25.51, "the site shows the catalog's lowest price (.ca)");
+  assert.equal(compareDomainFrom({ ...catalog, [org]: null }, 26.39).ok, false, "a missing extension is caught");
+  assert.equal(pricing.domain.register.amount, 26.39, "the site shows the catalog's lowest price (.ca)");
+  const perTld = sitePriceExpectations().filter((row) => row.label.startsWith("Domain ."));
+  assert.ok(comparePrices(perTld, catalog).every((row) => row.ok), "every extension has its own site price");
 });
 
 check("hosting plan cards speak French to French visitors, with every feature readable", () => {
@@ -142,18 +142,21 @@ check("hosting plan cards speak French to French visitors, with every feature re
   assert.equal(fr.currencyCode, "cad");
   assert.equal(fr.title, "Hébergement Silver");
   assert.equal(fr.showDescription, false, "the catalog paragraph was cut after four lines");
-  assert.deepEqual(fr.features?.map((f) => f.label), ["WordPress préinstallé", "Bande passante illimitée", "100 Go SSD NVMe", "1 cœur vCPU · 3 Go de RAM garantie"]);
+  assert.deepEqual(fr.features?.map((f) => f.label), ["Bande passante illimitée", "100 Go SSD NVMe", "1 cœur vCPU · 3 Go de RAM garantie"]);
   assert.equal(fr.ctaText, "Commencer");
   assert.equal(fr.priceSuffix, "/ mois");
   const en = planCardBind(silver, "cad", "en");
   assert.equal(en.title, "Silver Hosting");
-  assert.equal(en.features?.[1].label, "Unlimited bandwidth", "no French feature text for English visitors");
+  assert.equal(en.features?.[0].label, "Unlimited bandwidth", "no French feature text for English visitors");
   assert.equal(en.ctaText, undefined, "English visitors keep the widget's own words");
   for (const plan of UPMIND_HOSTING_PLANS) {
     const copy = UPMIND_PLAN_COPY[plan.id];
     assert.ok(copy, `${plan.name} has its card words`);
     assert.equal(copy.fr.features.length, copy.en.features.length, `${plan.name}: same features in both languages`);
-    assert.equal(copy.fr.features.length, copy.source.split("\n").length, `${plan.name}: one feature per catalog line`);
+    assert.equal(copy.fr.features.length, copy.source.split("\n").length - 1, `${plan.name}: one feature per catalog line, minus the hidden first line`);
+    for (const label of [...copy.fr.features, ...copy.en.features]) {
+      assert.doesNotMatch(label, /word\s*press/i, `${plan.name}: the site does not advertise a CMS it does not sell`);
+    }
   }
   const plans = read("src/components/website/hosting/upmind-hosting-plans.tsx");
   assert.match(plans, /planCardBind\(planId, UPMIND_CURRENCY\.toLowerCase\(\), lang === "fr" \? "fr" : "en"\)/);

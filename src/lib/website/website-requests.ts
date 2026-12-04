@@ -57,7 +57,7 @@ export type WebsiteRequestPayload =
     };
 
 export type WebsiteRequestResult =
-  | { status: "sent"; reference: string; totalCents?: number; uploadToken?: string }
+  | { status: "sent"; reference: string; totalCents?: number; uploadToken?: string; checkoutUrl?: string }
   | { status: "invalid"; fieldErrors: Record<string, string> }
   | { status: "rate_limited" }
   | { status: "unavailable" };
@@ -93,6 +93,9 @@ export async function submitWebsiteRequest(
       reference: body.reference,
       ...(typeof body.totalCents === "number" ? { totalCents: body.totalCents } : {}),
       ...(typeof body.uploadToken === "string" ? { uploadToken: body.uploadToken } : {}),
+      ...(typeof body.checkoutUrl === "string" && body.checkoutUrl.startsWith("https://checkout.stripe.com/")
+        ? { checkoutUrl: body.checkoutUrl }
+        : {}),
     };
   }
   if (response.status === 400 && body.fieldErrors && typeof body.fieldErrors === "object") {

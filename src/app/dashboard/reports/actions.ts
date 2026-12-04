@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { getPrisma } from "@/lib/db/prisma";
 import { decideDelivery, internalReportPath } from "@/lib/reports/export-document";
 import { getServerAccessContext } from "@/lib/security/access-context";
+import { hasEveryEffectivePermission } from "@/lib/security/effective-permissions";
+import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { isUuid } from "@/lib/validation/common";
 
 export async function deliverReport(formData: FormData) {
@@ -14,12 +16,14 @@ export async function deliverReport(formData: FormData) {
 
   const { access } = await getServerAccessContext();
   if (access.mode !== "client_scoped") redirect("/dashboard/reports?delivery=unavailable");
+  if (!hasEveryEffectivePermission(access, ["view_reports", "create_content"])) redirect("/dashboard/reports?delivery=denied");
 
   const prisma = getPrisma();
   if (!prisma) redirect("/dashboard/reports?delivery=unavailable");
 
+  const reportWhere = { id: reportId, clientId: access.activeClientId, ...businessBrandIdFilter(await loadBrandRestriction(access)) };
   const report = await prisma.report.findFirst({
-    where: { id: reportId, clientId: access.activeClientId },
+    where: reportWhere,
     select: { id: true, title: true, status: true, clientId: true },
   });
   if (!report) redirect("/dashboard/reports?delivery=denied");
@@ -58,7 +62,7 @@ export async function deliverReport(formData: FormData) {
       },
     });
     if (report.status !== "sent") {
-      await tx.report.update({ where: { id: report.id }, data: { status: "sent" } });
+      await tx.report.update({ where: reportWhere, data: { status: "sent" } });
     }
   });
 
