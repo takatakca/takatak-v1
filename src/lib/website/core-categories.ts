@@ -88,7 +88,7 @@ export type Availability = "live" | "early" | "onRequest" | "planned";
 export type MockKind =
   | "domainSearch"
   | "dns"
-  | "server"
+  | "hostingPlan"
   | "campaign"
   | "socialCalendar"
   | "listing"
@@ -313,7 +313,7 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
     accent2: "#7FB2FF",
     availability: "live",
     views: [
-      { id: "server", mock: "server" },
+      { id: "server", mock: "hostingPlan" },
       { id: "migration", image: { src: "/img/migration.webp", width: 930, height: 690 } },
     ],
     included: [

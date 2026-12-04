@@ -231,7 +231,7 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
                   ) : (
                     <>
                       {view.mock && <ScaledMock kind={view.mock} />}
-                      <IllustrationTag className="absolute bottom-3 right-3" />
+                      {view.mock !== "hostingPlan" && <IllustrationTag className="absolute bottom-3 right-3" />}
                     </>
                   )}
                 </div>
