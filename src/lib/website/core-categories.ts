@@ -67,6 +67,7 @@ import {
 import { SOCIAL_ADDON_CATALOG } from "@/lib/billing/social/addon-catalog";
 import { SOCIAL_PLAN_CATALOG, annualSavingsPercent } from "@/lib/billing/social/plan-catalog";
 import { pricing, type Cadence } from "./pricing";
+import { UPMIND_WEBSITE_PRODUCTS, upmindProductOrderUrl } from "./upmind-config";
 
 export type CategoryKey =
   | "website"
@@ -128,6 +129,10 @@ export interface PriceTier {
   featured?: boolean;
   /** Code file and line the amount comes from (reported, never shown). */
   source: string;
+  /** Shown instead of the amount (e.g. "Price on request"). */
+  priceLabelKey?: string;
+  /** This tier's own button, instead of the category's primary button. */
+  cta?: CategoryCta;
 }
 
 export type CategoryPricing =
@@ -202,7 +207,7 @@ const tier = (
   cadence: Cadence,
   detailKeys: readonly string[],
   source: string,
-  extra: Partial<Pick<PriceTier, "featured" | "suffixKey">> = {},
+  extra: Partial<Pick<PriceTier, "featured" | "suffixKey" | "priceLabelKey" | "cta">> = {},
 ): PriceTier => ({ nameKey, amount, cadence, detailKeys, source, ...extra });
 
 const plan = SOCIAL_PLAN_CATALOG;
@@ -245,13 +250,20 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
     faqs: 4,
     pricing: {
       kind: "tiers",
+      // Portfolio, Services and E-Commerce open their product in the billing
+      // catalog; Custom is priced on request.
       tiers: pricing.websites.map((w, i) =>
-        tier(`tier.websites.${w.key}`, w.amount, w.cadence, [`cat.website.tier.${w.key}`], `${P}:${29 + i}`, {
-          featured: w.key === "business",
-        }),
+        tier(`tier.websites.${w.key}`, w.amount, w.cadence, [`cat.website.tier.${w.key}`], `${P}:${37 + i}`,
+          w.key === "custom"
+            ? { priceLabelKey: "cat.price.onRequest", cta: { labelKey: "cat.website.tier.custom.cta", to: "/contact" } }
+            : {
+                featured: w.key === "services",
+                cta: { labelKey: "cat.price.choose", to: upmindProductOrderUrl(UPMIND_WEBSITE_PRODUCTS[w.key].id) },
+              },
+        ),
       ),
     },
-    from: { amount: pricing.websites[0].amount, cadence: "one-time", prefixKey: "cat.from" },
+    from: { amount: pricing.websites[0].amount, cadence: pricing.websites[0].cadence, prefixKey: "cat.from" },
     primary: { labelKey: "cat.website.cta", to: "/marketplace/post-project" },
     secondary: { labelKey: "cat.common.talk", to: "", action: "chat" },
   },

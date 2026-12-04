@@ -117,7 +117,7 @@ export const MARKETPLACE_PACKAGES: MarketplacePackageDetail[] = [
     id: "website-starter", title: "Starter business website",
     category: "website_design", categoryName: "Website Development",
     blurb: "A clean, responsive 5-page website for your business.",
-    description: "TAKATAK assigns a vetted developer to design and ship a professional WordPress or Next.js website tailored to your business. Mobile responsive, contact form and on-page SEO basics included. TAKATAK reviews the work and only releases payment after you approve.",
+    description: "TAKATAK assigns a vetted developer to design and ship a professional custom website tailored to your business. Mobile responsive, contact form and on-page SEO basics included. TAKATAK reviews the work and only releases payment after you approve.",
     thumb: "website", rating: 4.9, reviews: 184,
     tiers: [
       tier("Basic", 299, 7, 2, ["Up to 3 pages", "Mobile responsive", "Contact form", "Basic on-page SEO"]),
@@ -126,7 +126,7 @@ export const MARKETPLACE_PACKAGES: MarketplacePackageDetail[] = [
     ],
     addons: [addon("Extra page", 49, 1), addon("Multilingual setup (FR/EN)", 129, 3), addon("Logo design", 99, 3)],
     faq: [FAQ_OWNERSHIP, FAQ_COMMS, FAQ_REVISIONS],
-    tags: ["website", "web", "site", "wordpress", "landing", "business"],
+    tags: ["website", "web", "site", "landing", "business"],
     relatedServiceKey: "websites", intakeRequired: true,
   }),
   mk({

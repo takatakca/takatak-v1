@@ -31,11 +31,13 @@ export const pricing = {
     { key: "silver", name: "Silver", amount: 35.95, cadence: "monthly", description: "Growing businesses and several websites.", features: ["100 GB SSD", "1.9 TB bandwidth", "50 email accounts", "5 add-on domains"] },
     { key: "gold", name: "Gold", amount: 40, cadence: "monthly", description: "Businesses, agencies and online stores.", features: ["Up to 5 websites", "Unlimited SSD storage", "Unlimited bandwidth", "Unlimited email accounts"] },
   ] as const,
+  // Website creation, sold in the billing catalog (category "Création de site web")
+  // as a yearly recurring plan. Custom sites are priced on request.
   websites: [
-    { key: "starter", name: "Starter Website", amount: 499, cadence: "one-time", description: "1–3 pages, mobile-ready, launch in days." },
-    { key: "business", name: "Business Website", amount: 1499, cadence: "one-time", description: "5–8 pages, contact forms, analytics." },
-    { key: "premium", name: "Premium Website", amount: 2999, cadence: "one-time", description: "Custom design, booking, payments, integrations." },
-    { key: "ecommerce", name: "Ecommerce Website", amount: 3999, cadence: "one-time", description: "Products, checkout, shipping & payments setup." },
+    { key: "portfolio", name: "Portfolio Website", amount: 499, cadence: "yearly", description: "One page: a landing page or portfolio." },
+    { key: "services", name: "Services Website", amount: 899, cadence: "yearly", description: "5 pages for a service business." },
+    { key: "ecommerce", name: "E-Commerce Website", amount: 1299, cadence: "yearly", description: "5 pages with an online store included." },
+    { key: "custom", name: "Custom Website", amount: 0, cadence: "custom", description: "Priced on request." },
   ] as const,
   apps: [
     { key: "prototype", name: "App Prototype", amount: 1999, cadence: "one-time" },
@@ -144,7 +146,7 @@ export interface FeaturedPrice {
 export const featuredPrices: readonly FeaturedPrice[] = [
   { key: "domain",    category: "Domain Names",     headline: "Register a .ca, .com, .net or .org", from: pricing.domain.register.amount, cadence: "yearly",   cta: "Search domains",       href: "/domain" },
   { key: "hosting",   category: "Web Hosting",      headline: "Managed hosting with SSL & backups", from: pricing.hosting[0].amount,      cadence: "monthly",  cta: "View hosting plans",    href: "/hosting" },
-  { key: "website",   category: "Website Creation", headline: "Websites that convert",              from: pricing.websites[0].amount,     cadence: "one-time", cta: "Start website intake",  href: "/services/websites" },
+  { key: "website",   category: "Website Creation", headline: "Websites that convert",              from: pricing.websites[0].amount,     cadence: pricing.websites[0].cadence, cta: "Start website intake",  href: "/services/websites" },
   { key: "app",       category: "Mobile Apps",      headline: "iOS & Android app builds",           from: pricing.apps[0].amount,         cadence: "one-time", cta: "Start app project",     href: "/services/mobile-apps" },
   { key: "marketing", category: "Marketing",        headline: "Paid campaigns & funnels",           from: pricing.marketing[0].amount,    cadence: "one-time", cta: "Start marketing",       href: "/services/marketing" },
   { key: "social",    category: "Social Automation",headline: "Content, planning & publishing",     from: pricing.social[0].amount,       cadence: "monthly",  cta: "Set up social",         href: "/services/social-media" },
@@ -159,7 +161,7 @@ export const featuredPrices: readonly FeaturedPrice[] = [
 export const serviceStartingPrice: Record<string, { amount: number; cadence: Cadence; suffix?: string }> = {
   domains: { amount: pricing.domain.register.amount, cadence: "yearly" },
   hosting: { amount: pricing.hosting[0].amount, cadence: "monthly" },
-  websites: { amount: pricing.websites[0].amount, cadence: "one-time" },
+  websites: { amount: pricing.websites[0].amount, cadence: pricing.websites[0].cadence },
   mobile_apps: { amount: pricing.apps[0].amount, cadence: "one-time" },
   online_marketing: { amount: pricing.marketing[0].amount, cadence: "one-time" },
   social_media: { amount: pricing.social[0].amount, cadence: "monthly" },
