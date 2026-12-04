@@ -29,12 +29,14 @@ export default async function ReportsOverviewPage({
   // Catch-up: an automatic monthly report that came due is built on the next visit.
   const { access } = await getServerAccessContext();
   const prisma = getPrisma();
-  const canReadWorkspaceReports = access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports") && (await loadBrandRestriction(access)) === null;
+  const canReadReports = access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports");
+  const canWriteReports = canReadReports && hasEffectivePermission(access, "create_content");
+  const canReadWorkspaceReports = canReadReports && (await loadBrandRestriction(access)) === null;
   if (access.mode === "client_scoped" && canReadWorkspaceReports && prisma) {
     await runDueMonthlySchedules(prisma, { clientId: access.activeClientId, max: 1 }).catch(() => []);
   }
   const data = await getReportsOverviewData(access);
-  const canExport = data.source === "database";
+  const canExport = canReadReports && data.source === "database";
   const kpis = [
     { label: say("Rapports · Reports"), value: data.kpis.reports, icon: FileText },
     { label: say("Modèles · Templates"), value: data.kpis.templates, icon: LayoutTemplate },
@@ -48,7 +50,7 @@ export default async function ReportsOverviewPage({
         title={say("Rapports · Reports")}
         subtitle={say("Les rapports de cet espace : PDF privé et remise dans le tableau de bord · This workspace's reports: private PDF and in-dashboard delivery.")}
         badges={[{ label: "PDF" }, { label: say("Remise dans le tableau de bord · In-dashboard delivery") }]}
-        actions={canReadWorkspaceReports ? (
+        actions={canReadWorkspaceReports && canWriteReports ? (
           <Link href="/dashboard/reports/builder" className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700">
             {say("Bâtir un rapport mensuel · Build a monthly report")}
           </Link>
@@ -88,7 +90,7 @@ export default async function ReportsOverviewPage({
       <section className="space-y-3" aria-label={say("Brouillons récents · Recent drafts")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Rapports récents · Recent reports")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          {data.drafts.map((d) => <ReportDraftCard key={d.id} draft={d} canExport={canExport} />)}
+          {data.drafts.map((d) => <ReportDraftCard key={d.id} draft={d} canExport={canExport} canDeliver={canWriteReports} />)}
         </div>
       </section>
 

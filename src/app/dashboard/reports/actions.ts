@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { getPrisma } from "@/lib/db/prisma";
 import { decideDelivery, internalReportPath } from "@/lib/reports/export-document";
 import { getServerAccessContext } from "@/lib/security/access-context";
-import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { hasEveryEffectivePermission } from "@/lib/security/effective-permissions";
 import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { isUuid } from "@/lib/validation/common";
 
@@ -16,7 +16,7 @@ export async function deliverReport(formData: FormData) {
 
   const { access } = await getServerAccessContext();
   if (access.mode !== "client_scoped") redirect("/dashboard/reports?delivery=unavailable");
-  if (!hasEffectivePermission(access, "view_reports")) redirect("/dashboard/reports?delivery=denied");
+  if (!hasEveryEffectivePermission(access, ["view_reports", "create_content"])) redirect("/dashboard/reports?delivery=denied");
 
   const prisma = getPrisma();
   if (!prisma) redirect("/dashboard/reports?delivery=unavailable");
