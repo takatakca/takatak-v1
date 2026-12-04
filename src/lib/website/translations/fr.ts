@@ -819,6 +819,7 @@ export const fr: Record<TranslationKey, string> = {
   "cat.price.recommended": "Recommandé",
   "cat.price.choose": "Commencer",
   "cat.price.onRequest": "Prix sur demande",
+  "cat.price.orMonthly": "ou {price}/mois",
   "cat.price.quoteTitle": "Un prix taillé pour votre entreprise",
   "cat.price.quoteBody": "Ce service fait l'objet d'une soumission après un court échange : nous confirmons la portée, le volume et l'échéancier, puis vous recevez un prix clair avant le début des travaux.",
   "cat.price.quoteCta": "Demander une soumission",

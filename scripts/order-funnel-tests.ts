@@ -35,6 +35,11 @@ const website = stepOffer("website");
 assert.ok(website.kind === "tiers");
 assert.deepEqual(website.tiers.map((t) => t.amount), pricing.websites.filter((w) => w.cadence !== "custom").map((w) => w.amount));
 assert.ok(website.tiers.every((t) => t.amount > 0 && t.cadence === "yearly"), "websites are sold yearly; Custom is priced on request, not sold here");
+// The monthly option is the billing catalog's 1-month price: the yearly price over 12 months, rounded to the cent.
+for (const w of pricing.websites) {
+  if ("monthly" in w) assert.equal(w.monthly, Math.round((w.amount / 12) * 100) / 100, `${w.key}: monthly = yearly / 12`);
+}
+assert.deepEqual(pricing.websites.filter((w) => "monthly" in w).map((w) => w.key), ["portfolio", "services", "ecommerce"]);
 const hosting = stepOffer("hosting");
 assert.ok(hosting.kind === "tiers" && hosting.tiers.every((t) => t.cadence === "monthly"));
 assert.equal(stepOffer("reviews").kind, "quote");
