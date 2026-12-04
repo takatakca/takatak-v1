@@ -5,6 +5,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getPrisma } from "@/lib/db/prisma";
 import { monthRange } from "@/lib/growth/report";
 import { REPORT_BUILDER_SOURCE } from "@/lib/reports/monthly-builder";
+import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { accountSay } from "@/lib/dashboard/account-language";
 
@@ -27,6 +28,7 @@ export default async function ReportMetricsPage() {
             type: "monthly_business",
             status: { not: "archived" },
             metadata: { path: ["source"], equals: REPORT_BUILDER_SOURCE },
+            ...businessBrandIdFilter(await loadBrandRestriction(access)),
           },
           orderBy: { periodStart: "desc" },
           take: 6,

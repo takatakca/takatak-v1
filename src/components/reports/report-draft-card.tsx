@@ -9,9 +9,11 @@ import type { ReportDraftSummary } from "@/lib/reports/types";
 export function ReportDraftCard({
   draft,
   canExport = false,
+  canDeliver = false,
 }: {
   draft: ReportDraftSummary;
   canExport?: boolean;
+  canDeliver?: boolean;
 }) {
   const exportable = canExport && draft.status !== "archived";
   return (
@@ -36,12 +38,14 @@ export function ReportDraftCard({
             <a href={`/dashboard/reports/export/pdf?id=${draft.id}`} className="text-xs font-medium text-indigo-700 hover:text-indigo-500">
               <AccountText text="Télécharger le PDF · Download the PDF" />
             </a>
-            <form action={deliverReport}>
-              <input type="hidden" name="reportId" value={draft.id} />
-              <button type="submit" className="text-xs font-medium text-indigo-700 hover:text-indigo-500">
-                <AccountText text="Remettre dans le tableau de bord · Deliver in the dashboard" />
-              </button>
-            </form>
+            {canDeliver ? (
+              <form action={deliverReport}>
+                <input type="hidden" name="reportId" value={draft.id} />
+                <button type="submit" className="text-xs font-medium text-indigo-700 hover:text-indigo-500">
+                  <AccountText text="Remettre dans le tableau de bord · Deliver in the dashboard" />
+                </button>
+              </form>
+            ) : null}
           </div>
         ) : null}
       </CardBody>

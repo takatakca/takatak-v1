@@ -32,6 +32,7 @@ async function writeMonthlyReport(
   const existing = await tx.report.findFirst({
     where: {
       clientId: input.clientId,
+      businessBrandId: null,
       type: "monthly_business",
       AND: [
         { metadata: { path: ["source"], equals: REPORT_BUILDER_SOURCE } },
@@ -49,7 +50,7 @@ async function writeMonthlyReport(
     metadata: { ...plan.metadata, builtBy: input.actorId, trigger: input.trigger, builtAt: new Date().toISOString() },
   };
   const report = existing
-    ? await tx.report.update({ where: { id: existing.id }, data, select: { id: true } })
+    ? await tx.report.update({ where: { id: existing.id, clientId: input.clientId, businessBrandId: null }, data, select: { id: true } })
     : await tx.report.create({ data: { ...data, clientId: input.clientId, type: "monthly_business" }, select: { id: true } });
   if (existing) {
     await tx.reportMetric.deleteMany({ where: { reportId: report.id } });
@@ -112,6 +113,7 @@ export async function runDueMonthlySchedules(
   const due = await prisma.reportSchedule.findMany({
     where: {
       ...(options.clientId ? { clientId: options.clientId } : {}),
+      businessBrandId: null,
       status: "active_internal",
       frequency: "monthly",
       nextRunAt: { lte: now },
@@ -126,7 +128,7 @@ export async function runDueMonthlySchedules(
     const dueAt = schedule.nextRunAt;
     if (!dueAt || !isDue(dueAt, now)) continue;
     const month = monthCoveredBy(dueAt);
-    const where = { id: schedule.id, nextRunAt: dueAt, status: "active_internal" as const };
+    const where = { id: schedule.id, businessBrandId: null, nextRunAt: dueAt, status: "active_internal" as const };
     try {
       const growth = await getGrowthReport(schedule.clientId, month);
       if (!growth) throw new Error("report_data_unavailable");

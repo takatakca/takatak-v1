@@ -3,7 +3,10 @@
 // reports actions. This file does not send email or call a provider.
 
 import { getPrisma } from "@/lib/db/prisma";
-import { clientWhere, resolveDataScope } from "@/lib/security/data-scope";
+import { getServerAccessContext } from "@/lib/security/access-context";
+import { clientWhere, resolveDataScope, type DataScope } from "@/lib/security/data-scope";
+import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 import type { TenantAccess } from "@/lib/security/tenant-access";
 import type {
   ReportDraftSummary,
@@ -18,6 +21,18 @@ import type {
 
 const MOCK_LABEL = "Mock foundation data — database not connected yet.";
 const DB_LABEL = "Données à jour de votre compte. Export PDF et envoi dans le tableau de bord disponibles · Live data from your account. PDF export and delivery in the dashboard are available.";
+
+async function resolveReportDataScope(access?: TenantAccess): Promise<DataScope & { brandWhere: ReturnType<typeof businessBrandIdFilter> }> {
+  const resolved = access ?? (await getServerAccessContext()).access;
+  if (resolved.mode === "client_scoped" && !hasEffectivePermission(resolved, "view_reports")) {
+    return { kind: "unavailable", label: "Vous n’avez pas accès aux rapports. · You do not have access to reports.", reason: "permission_denied", brandWhere: {} };
+  }
+  const scope = await resolveDataScope(resolved);
+  const brandWhere = scope.kind === "db" && resolved.mode === "client_scoped"
+    ? businessBrandIdFilter(await loadBrandRestriction(resolved))
+    : {};
+  return { ...scope, brandWhere };
+}
 
 // ── Mock foundation data (mirrors the seed) ──────────────────
 const MOCK_TEMPLATES: ReportTemplateSummary[] = [
@@ -119,7 +134,7 @@ export async function getReportTemplatesData(access?: TenantAccess): Promise<Sou
 
 // ── Report drafts ────────────────────────────────────────────
 export async function getReportDraftsData(access?: TenantAccess): Promise<SourceMeta & { drafts: ReportDraftSummary[] }> {
-  const scope = await resolveDataScope(access);
+  const scope = await resolveReportDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, drafts: [] };
   }
@@ -127,7 +142,7 @@ export async function getReportDraftsData(access?: TenantAccess): Promise<Source
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.report.findMany({
-        where: clientWhere(scope),
+        where: { ...clientWhere(scope), ...scope.brandWhere },
         include: {
           client: { select: { name: true } },
           businessBrand: { select: { name: true } },
@@ -159,7 +174,7 @@ export async function getReportDraftsData(access?: TenantAccess): Promise<Source
 
 // ── Schedules ────────────────────────────────────────────────
 export async function getReportSchedulesData(access?: TenantAccess): Promise<SourceMeta & { schedules: ReportScheduleSummary[] }> {
-  const scope = await resolveDataScope(access);
+  const scope = await resolveReportDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, schedules: [] };
   }
@@ -167,7 +182,7 @@ export async function getReportSchedulesData(access?: TenantAccess): Promise<Sou
   if (prisma && scope.kind === "db") {
     try {
       const rows = await prisma.reportSchedule.findMany({
-        where: clientWhere(scope),
+        where: { ...clientWhere(scope), ...scope.brandWhere },
         include: {
           client: { select: { name: true } },
           businessBrand: { select: { name: true } },
@@ -198,14 +213,17 @@ export async function getReportSchedulesData(access?: TenantAccess): Promise<Sou
 
 // ── Metrics ──────────────────────────────────────────────────
 export async function getReportMetricsData(access?: TenantAccess): Promise<SourceMeta & { metrics: ReportMetricSummary[] }> {
-  const scope = await resolveDataScope(access);
+  const scope = await resolveReportDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, metrics: [] };
   }
   const prisma = scope.kind === "db" ? getPrisma() : null;
   if (prisma && scope.kind === "db") {
     try {
-      const rows = await prisma.reportMetric.findMany({ where: scope.clientIds ? { report: { clientId: { in: scope.clientIds } } } : undefined, orderBy: { createdAt: "asc" } });
+      const rows = await prisma.reportMetric.findMany({
+        where: { report: { ...clientWhere(scope), ...scope.brandWhere } },
+        orderBy: { createdAt: "asc" },
+      });
       return {
         source: "database", sourceLabel: DB_LABEL,
         metrics: rows.map((m) => ({
@@ -225,7 +243,7 @@ export async function getReportMetricsData(access?: TenantAccess): Promise<Sourc
 
 // ── Preview (first draft or by id) ───────────────────────────
 export async function getReportPreviewData(reportId?: string, access?: TenantAccess): Promise<ReportPreviewData> {
-  const scope = await resolveDataScope(access);
+  const scope = await resolveReportDataScope(access);
   if (scope.kind === "unavailable") {
     return { source: "unavailable", sourceLabel: scope.label, report: null, sections: [], metrics: [] };
   }
@@ -233,7 +251,7 @@ export async function getReportPreviewData(reportId?: string, access?: TenantAcc
   if (prisma && scope.kind === "db") {
     try {
       const row = await prisma.report.findFirst({
-        where: { ...(reportId ? { id: reportId } : {}), ...clientWhere(scope) },
+        where: { ...(reportId ? { id: reportId } : {}), ...clientWhere(scope), ...scope.brandWhere },
         include: {
           client: { select: { name: true } },
           businessBrand: { select: { name: true } },
