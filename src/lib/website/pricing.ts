@@ -17,11 +17,12 @@ export interface PriceTier {
 export const pricing = {
   domain: {
     // "From" price = the lowest yearly registration in the billing catalog where the
-    // visitor pays (.ca, CA$25.51 on 2026-12-01; .com 30.31, .net 30.44, .org 26.88).
-    // The domain search shows each extension's own price live. `npm run qa:upmind-prices`
-    // fails when this is not the catalog's lowest price.
-    register: { key: "domain-register", name: "Domain registration", amount: 25.51, cadence: "yearly" as Cadence },
-    transfer: { key: "domain-transfer", name: "Domain transfer", amount: 19.99, cadence: "one-time" as Cadence },
+    // visitor pays (.ca, CA$26.39 on 2026-12-01). `npm run qa:upmind-prices` fails
+    // when this or any price in `byTld` differs from the catalog.
+    register: { key: "domain-register", name: "Domain registration", amount: 26.39, cadence: "yearly" as Cadence },
+    transfer: { key: "domain-transfer", name: "Domain transfer", amount: 100, cadence: "one-time" as Cadence },
+    // Yearly price per extension (CAD): registrar renewal + ICANN fee + CA$5 (owner rule).
+    byTld: { ca: 26.39, com: 33.73, net: 31.73, org: 32.3 },
   },
   // Same prices and features as the TAKATAK billing catalog where hosting is
   // paid (monthly term, CAD). `npm run qa:upmind-prices` compares them daily.
@@ -32,11 +33,12 @@ export const pricing = {
     { key: "gold", name: "Gold", amount: 40, cadence: "monthly", description: "Businesses, agencies and online stores.", features: ["Up to 5 websites", "Unlimited SSD storage", "Unlimited bandwidth", "Unlimited email accounts"] },
   ] as const,
   // Website creation, sold in the billing catalog (category "Création de site web")
-  // as a yearly recurring plan. Custom sites are priced on request.
+  // as a yearly recurring plan, or monthly (`monthly`: the catalog's 1-month
+  // price). Custom sites are priced on request.
   websites: [
-    { key: "portfolio", name: "Portfolio Website", amount: 499, cadence: "yearly", description: "One page: a landing page or portfolio." },
-    { key: "services", name: "Services Website", amount: 899, cadence: "yearly", description: "5 pages for a service business." },
-    { key: "ecommerce", name: "E-Commerce Website", amount: 1299, cadence: "yearly", description: "5 pages with an online store included." },
+    { key: "portfolio", name: "Portfolio Website", amount: 499, cadence: "yearly", monthly: 41.58, description: "One page: a landing page or portfolio." },
+    { key: "services", name: "Services Website", amount: 899, cadence: "yearly", monthly: 74.92, description: "5 pages for a service business." },
+    { key: "ecommerce", name: "E-Commerce Website", amount: 1299, cadence: "yearly", monthly: 108.25, description: "5 pages with an online store included." },
     { key: "custom", name: "Custom Website", amount: 0, cadence: "custom", description: "Priced on request." },
   ] as const,
   apps: [
