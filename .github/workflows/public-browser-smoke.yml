@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "17 12 * * *"
   workflow_dispatch:
+    inputs:
+      expected_release:
+        description: Expected full production commit SHA
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -39,3 +44,8 @@ jobs:
         run: |
           cp scripts/public-browser-smoke.cjs /tmp/browser-smoke/
           node /tmp/browser-smoke/public-browser-smoke.cjs https://takatak.ca
+      - name: Verify the exact public production release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_release != '' }}
+        env:
+          EXPECTED_RELEASE: ${{ inputs.expected_release }}
+        run: node scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha "$EXPECTED_RELEASE"
