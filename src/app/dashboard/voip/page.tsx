@@ -98,7 +98,7 @@ export default async function VoipOverviewPage() {
       </div>
 
       <section
-        aria-label="MIMT connection status"
+        aria-label={say("MIMT connection status")}
         className={
           notConfigured
             ? "rounded-2xl border border-amber-200 bg-amber-50/60 px-5 py-4"
@@ -111,26 +111,26 @@ export default async function VoipOverviewPage() {
             aria-hidden="true"
           />
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-slate-900">{status.label}</p>
-            <p className="text-sm text-slate-600">{status.detail}</p>
+            <p className="text-sm font-semibold text-slate-900">{say(status.label)}</p>
+            <p className="text-sm text-slate-600">{say(status.detail)}</p>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{say("La suite · What happens next")}</p>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">
               {OWNER_STEPS.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{say(step)}</li>
               ))}
             </ol>
           </div>
         </div>
       </section>
 
-      <section aria-label="Business phone sections" className="grid gap-3 sm:grid-cols-2">
+      <section aria-label={say("Business phone sections")} className="grid gap-3 sm:grid-cols-2">
         {SECTIONS.map((s) => {
           const Icon = s.icon;
           return (
             <Card key={s.title}>
               <CardHeader
-                title={s.title}
-                subtitle={s.subtitle}
+                title={say(s.title)}
+                subtitle={say(s.subtitle)}
                 action={<Badge tone="muted">{say("Aucune donnée · No data")}</Badge>}
               />
               <CardBody className="flex items-center gap-3">
@@ -144,7 +144,7 @@ export default async function VoipOverviewPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">{EMPTY_STATE}.</p>
+                  <p className="text-sm text-slate-500">{say(EMPTY_STATE)}.</p>
                 )}
               </CardBody>
             </Card>
@@ -154,8 +154,8 @@ export default async function VoipOverviewPage() {
 
       <Card>
         <CardHeader
-          title="Get a business phone"
-          subtitle="A Canadian business number with calls, voicemail and forwarding, through MIMT. Tell us what you need and the team sets it up."
+          title={say("Get a business phone")}
+          subtitle={say("A Canadian business number with calls, voicemail and forwarding, through MIMT. Tell us what you need and the team sets it up.")}
         />
         <CardBody className="flex flex-wrap gap-2">
           <Button href="/services/voip">{say("Voir les forfaits de téléphone d’affaires · See business phone plans")}</Button>

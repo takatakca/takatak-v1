@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ResultsTable, useCatalog, useMe } from '../ui';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -23,6 +24,7 @@ function minutesUntilEndOfDay() {
 
 // 86 Board (Atlas "Item & modifier availability"): sold out at one location → off on every platform there.
 export default function AvailabilityPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { activeLocations } = useCatalog();
   const { me } = useMe();
@@ -88,16 +90,16 @@ export default function AvailabilityPage() {
     <div>
       <div className="fh-head">
         <div>
-          <h1>86 Board</h1>
-          <div className="small">Mark an item or option sold out once — it turns off on Uber Eats, DoorDash and SkipTheDishes at that location, and can come back by itself.</div>
+          <h1>{w("86 Board")}</h1>
+          <div className="small">{w("Mark an item or option sold out once — it turns off on Uber Eats, DoorDash and SkipTheDishes at that location, and can come back by itself.")}</div>
         </div>
         <div className="fh-row">
-          <select value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="Brand">{brands.map((b) => <option key={b}>{b}</option>)}</select>
-          <select value={location} onChange={(e) => setLocation(e.target.value)} aria-label="Location">
+          <select value={brand} onChange={(e) => setBrand(e.target.value)} aria-label={w("Brand")}>{brands.map((b) => <option key={b}>{b}</option>)}</select>
+          <select value={location} onChange={(e) => setLocation(e.target.value)} aria-label={w("Location")}>
             {allowAll && <option value="*">{fr ? "Tous les emplacements" : "All locations"}</option>}
             {myLocations.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
           </select>
-          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} aria-label="For how long">{DURATIONS.map(([l, v]) => <option key={l} value={v}>{l}</option>)}</select>
+          <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} aria-label={w("For how long")}>{DURATIONS.map(([l, v]) => <option key={l} value={v}>{w(l)}</option>)}</select>
         </div>
       </div>
       {msg && <div className="fh-banner info">{msg}</div>}
@@ -105,20 +107,20 @@ export default function AvailabilityPage() {
 
       <div className="fh-row" style={{ marginBottom: 10 }}>
         <div className="fh-tabs" role="tablist" style={{ marginBottom: 0 }}>
-          <button role="tab" aria-selected={tab === 'items'} className={tab === 'items' ? 'on' : ''} onClick={() => { setTab('items'); setPicked([]); }}>Items ({menu?.items.length ?? 0})</button>
-          <button role="tab" aria-selected={tab === 'options'} className={tab === 'options' ? 'on' : ''} onClick={() => { setTab('options'); setPicked([]); }}>Options ({menu?.modifierGroups.reduce((s, g) => s + g.modifiers.length, 0) ?? 0})</button>
-          <button role="tab" aria-selected={tab === 'off'} className={tab === 'off' ? 'on' : ''} onClick={() => { setTab('off'); setPicked([]); }}>Currently 86’d ({offCount})</button>
+          <button role="tab" aria-selected={tab === 'items'} className={tab === 'items' ? 'on' : ''} onClick={() => { setTab('items'); setPicked([]); }}>{w("Items (")}{menu?.items.length ?? 0})</button>
+          <button role="tab" aria-selected={tab === 'options'} className={tab === 'options' ? 'on' : ''} onClick={() => { setTab('options'); setPicked([]); }}>{w("Options (")}{menu?.modifierGroups.reduce((s, g) => s + g.modifiers.length, 0) ?? 0})</button>
+          <button role="tab" aria-selected={tab === 'off'} className={tab === 'off' ? 'on' : ''} onClick={() => { setTab('off'); setPicked([]); }}>{w("Currently 86’d (")}{offCount})</button>
         </div>
-        <input type="search" placeholder="Search" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input type="search" placeholder={w("Search")} value={filter} onChange={(e) => setFilter(e.target.value)} />
         {picked.length > 0 && <>
           <span className="small">{picked.length} selected</span>
-          <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => toggle(picked, false)}>86 selected</button>
+          <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => toggle(picked, false)}>{w("86 selected")}</button>
           <button className="btn-sm btn-ok" disabled={!!busy} onClick={() => toggle(picked, true)}>{fr ? "De retour le" : "Back on"}</button>
         </>}
       </div>
 
       <div className="card">
-        {rows.length === 0 && <p className="small">{tab === 'off' ? 'Nothing is 86’d here.' : 'No entries for this brand yet. Import the menu from Clover in Menu Manager.'}</p>}
+        {rows.length === 0 && <p className="small">{tab === 'off' ? w("Nothing is 86’d here.") : w("No entries for this brand yet. Import the menu from Clover in Menu Manager.")}</p>}
         <table>
           <tbody>
             {rows.map((r) => {
@@ -129,13 +131,13 @@ export default function AvailabilityPage() {
                   <td style={{ width: 30 }}><input type="checkbox" checked={picked.includes(r.ref)} onChange={(e) => setPicked(e.target.checked ? [...picked, r.ref] : picked.filter((x) => x !== r.ref))} aria-label={`Select ${r.name}`} /></td>
                   <td>{r.name}<div className="small">{r.group}</div></td>
                   <td>
-                    {off.length ? <span className="badge badge-red">86’d{location === '*' ? ` at ${off.length}` : ''}</span> : <span className="badge badge-green">{fr ? "Disponible" : "Available"}</span>}
-                    {until && <span className="small"> back at {time(until)}</span>}
+                    {off.length ? <span className="badge badge-red">{location === '*' ? w(`86 dans ${off.length} · 86’d at ${off.length}`) : w('86’d')}</span> : <span className="badge badge-green">{fr ? "Disponible" : "Available"}</span>}
+                    {until && <span className="small">{" "}{w("back at")}{" "}{time(until)}</span>}
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     {off.length
-                      ? <button className="btn-sm btn-ok" disabled={!!busy} onClick={() => toggle([r.ref], true)}>{busy === r.ref ? '…' : 'Back on'}</button>
-                      : <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => toggle([r.ref], false)}>{busy === r.ref ? '…' : '86 it'}</button>}
+                      ? <button className="btn-sm btn-ok" disabled={!!busy} onClick={() => toggle([r.ref], true)}>{busy === r.ref ? '…' : w("Back on")}</button>
+                      : <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => toggle([r.ref], false)}>{busy === r.ref ? '…' : w("86 it")}</button>}
                   </td>
                 </tr>
               );

@@ -234,7 +234,7 @@ export function YoutubeCompetitorsSection({
               {COLUMNS.map((column) => <label key={column.key} className="flex cursor-pointer items-center gap-2 py-1 text-xs text-slate-800">
                 <input type="checkbox" className="accent-[#1565D8]" checked={visibleColumns.includes(column.key)}
                   onChange={(event) => setVisibleColumns((previous) => event.target.checked ? [...previous, column.key] : previous.filter((name) => name !== column.key))} />
-                {column.label}
+                {w(column.label)}
               </label>)}
             </div>}
           </div>
@@ -280,9 +280,9 @@ export function YoutubeCompetitorsSection({
                     <button type="button" onClick={() => setSort("name")} className="hover:text-[#1565D8]">{fr ? "Nom" : "Name"}</button>
                   </th>
                   {COLUMNS.filter((column) => visibleColumns.includes(column.key)).map((column) =>
-                    <th scope="col" key={column.key} className="px-3 py-2 text-right" title={column.title}>
+                    <th scope="col" key={column.key} className="px-3 py-2 text-right" title={w(column.title)}>
                       <button type="button" onClick={() => column.key === "subscribers" && setSort("subscribers")} className="inline-flex items-center gap-1 hover:text-[#1565D8]">
-                        {column.label}{column.key === "subscribers" ? <ArrowDown size={14} /> : null}
+                        {w(column.label)}{column.key === "subscribers" ? <ArrowDown size={14} /> : null}
                       </button>
                     </th>)}
                   <th scope="col" className="px-3 py-2 text-right">{fr ? "Actions" : "Actions"}</th>

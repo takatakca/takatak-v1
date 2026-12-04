@@ -77,8 +77,6 @@ check("service buttons keep the chosen service through sign-up", () => {
 
 check("hosting buttons go straight to the plans", () => {
   assert.match(read("src/lib/website/core-categories.ts"), /primary: \{ labelKey: "cat\.hosting\.cta", to: "\/checkout#checkout-hosting" \}/);
-  const legacy = read("src/components/website/pages/hosting-page-content.tsx");
-  assert.doesNotMatch(legacy, /to="\/login"/);
 });
 
 check("a plan chosen on the site stays chosen on /checkout", () => {
@@ -142,18 +140,21 @@ check("hosting plan cards speak French to French visitors, with every feature re
   assert.equal(fr.currencyCode, "cad");
   assert.equal(fr.title, "Hébergement Silver");
   assert.equal(fr.showDescription, false, "the catalog paragraph was cut after four lines");
-  assert.deepEqual(fr.features?.map((f) => f.label), ["WordPress préinstallé", "Bande passante illimitée", "100 Go SSD NVMe", "1 cœur vCPU · 3 Go de RAM garantie"]);
+  assert.deepEqual(fr.features?.map((f) => f.label), ["Bande passante illimitée", "100 Go SSD NVMe", "1 cœur vCPU · 3 Go de RAM garantie"]);
   assert.equal(fr.ctaText, "Commencer");
   assert.equal(fr.priceSuffix, "/ mois");
   const en = planCardBind(silver, "cad", "en");
   assert.equal(en.title, "Silver Hosting");
-  assert.equal(en.features?.[1].label, "Unlimited bandwidth", "no French feature text for English visitors");
+  assert.equal(en.features?.[0].label, "Unlimited bandwidth", "no French feature text for English visitors");
   assert.equal(en.ctaText, undefined, "English visitors keep the widget's own words");
   for (const plan of UPMIND_HOSTING_PLANS) {
     const copy = UPMIND_PLAN_COPY[plan.id];
     assert.ok(copy, `${plan.name} has its card words`);
     assert.equal(copy.fr.features.length, copy.en.features.length, `${plan.name}: same features in both languages`);
-    assert.equal(copy.fr.features.length, copy.source.split("\n").length, `${plan.name}: one feature per catalog line`);
+    assert.equal(copy.fr.features.length, copy.source.split("\n").length - 1, `${plan.name}: one feature per catalog line, minus the hidden first line`);
+    for (const label of [...copy.fr.features, ...copy.en.features]) {
+      assert.doesNotMatch(label, /word\s*press/i, `${plan.name}: the site does not advertise a CMS it does not sell`);
+    }
   }
   const plans = read("src/components/website/hosting/upmind-hosting-plans.tsx");
   assert.match(plans, /planCardBind\(planId, UPMIND_CURRENCY\.toLowerCase\(\), lang === "fr" \? "fr" : "en"\)/);

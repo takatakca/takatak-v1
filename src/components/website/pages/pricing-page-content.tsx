@@ -31,11 +31,17 @@ function PriceRows({ rows }: { rows: readonly Row[] }) {
         <li key={r.key} className="flex items-baseline justify-between gap-3 border-b border-white/[0.07] py-2.5 last:border-0">
           <span className="text-sm text-white/75">{r.name}</span>
           <span className="shrink-0 text-sm font-bold text-white">
-            {money(lang, r.amount)}
-            <span className="text-xs font-medium text-white/50">
-              {cadenceSuffix(tk, r.cadence)}
-              {r.suffix ? ` ${r.suffix === "+ ad spend" ? tk("suffix.adSpend") : tk("cat.suffix.plus")}` : ""}
-            </span>
+            {r.cadence === "custom" && r.amount === 0 ? (
+              tk("cat.price.onRequest")
+            ) : (
+              <>
+                {money(lang, r.amount)}
+                <span className="text-xs font-medium text-white/50">
+                  {cadenceSuffix(tk, r.cadence)}
+                  {r.suffix ? ` ${r.suffix === "+ ad spend" ? tk("suffix.adSpend") : tk("cat.suffix.plus")}` : ""}
+                </span>
+              </>
+            )}
           </span>
         </li>
       ))}

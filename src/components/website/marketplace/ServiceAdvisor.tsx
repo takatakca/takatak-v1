@@ -38,7 +38,7 @@ function adviseLocally(query: string): AdvisorResult {
       cta: { label: "Search domains", to: "/domain" },
     });
   }
-  if (/(host|server|wordpress|cpanel)/.test(q)) {
+  if (/(host|server|cpanel)/.test(q)) {
     push({
       title: "Web hosting",
       reason: "You'll need managed hosting to run your site.",

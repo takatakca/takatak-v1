@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, fullWeekUi, MultiPick, Section, useCatalog, useMe, WEEK_DAYS, WeekEditor, weekProblems, type Slot, type Week } from '../ui';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -21,6 +22,7 @@ function slotsLabel(w?: Week) {
 
 // Store hours (Atlas "Store hours, holiday hours & category schedules").
 export default function HoursPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { activeLocations, locName, brands } = useCatalog();
   const { can } = useMe();
@@ -92,12 +94,12 @@ export default function HoursPage() {
       <div className="fh-head">
         <div>
           <h1>{fr ? "Heures du magasin" : "Store hours"}</h1>
-          <div className="small">Opening hours per location, brand exceptions and holidays — published to every platform with the menu. Times are Montréal time.</div>
+          <div className="small">{w("Opening hours per location, brand exceptions and holidays — published to every platform with the menu. Times are Montréal time.")}</div>
         </div>
         {editable && (
           <div className="fh-row">
-            <button disabled={!dirty || !!busy || problems.length > 0} onClick={save}>{busy === 'save' ? 'Saving…' : dirty ? 'Save hours' : 'Saved'}</button>
-            <button className="btn-ok" disabled={!!busy} onClick={publishAll}>{busy === 'publish' ? 'Publishing…' : 'Publish to platforms'}</button>
+            <button disabled={!dirty || !!busy || problems.length > 0} onClick={save}>{busy === 'save' ? w("Saving…") : dirty ? w("Save hours") : w("Saved")}</button>
+            <button className="btn-ok" disabled={!!busy} onClick={publishAll}>{busy === 'publish' ? w("Publishing…") : w("Publish to platforms")}</button>
           </div>
         )}
       </div>
@@ -113,24 +115,24 @@ export default function HoursPage() {
       <div className="fh-tabs" role="tablist">
         {(['locations', 'brands', 'holidays'] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {t === 'locations' ? 'Locations' : t === 'brands' ? 'Brand exceptions' : `Holidays (${hours.holidays.length})`}
+            {t === 'locations' ? w("Locations") : t === 'brands' ? w("Brand exceptions") : `Holidays (${hours.holidays.length})`}
           </button>
         ))}
       </div>
 
       {tab === 'locations' && (
-        <Section title="Location hours" right={<select value={loc} onChange={(e) => setLoc(e.target.value)}>{activeLocations.map((l) => <option key={l.code} value={l.code}>{l.name} — {slotsLabel(hours.locations[l.code])}</option>)}</select>}>
+        <Section title={w("Location hours")} right={<select value={loc} onChange={(e) => setLoc(e.target.value)}>{activeLocations.map((l) => <option key={l.code} value={l.code}>{l.name} — {slotsLabel(hours.locations[l.code])}</option>)}</select>}>
           {!locWeek ? (
             <div>
-              <p className="small">No hours set for {locName(loc)}. A menu published without hours shows the store open 24/7 on the platforms — set the hours before publishing.</p>
-              {editable && <button onClick={() => patch((h) => ({ ...h, locations: { ...h.locations, [loc]: fullWeekUi() } }))}>Set hours for {locName(loc)}</button>}
+              <p className="small">{w("No hours set for")}{" "}{locName(loc)}{w(". A menu published without hours shows the store open 24/7 on the platforms — set the hours before publishing.")}</p>
+              {editable && <button onClick={() => patch((h) => ({ ...h, locations: { ...h.locations, [loc]: fullWeekUi() } }))}>{w("Set hours for")}{" "}{locName(loc)}</button>}
             </div>
           ) : (
             <>
               <WeekEditor value={locWeek} disabled={!editable} onChange={(w) => patch((h) => ({ ...h, locations: { ...h.locations, [loc]: w } }))} />
               {editable && (
                 <div className="fh-row" style={{ marginTop: 10 }}>
-                  <span className="small">Copy these hours to:</span>
+                  <span className="small">{w("Copy these hours to:")}</span>
                   {activeLocations.filter((l) => l.code !== loc).map((l) => (
                     <button key={l.code} className="btn-sm btn-light" onClick={() => patch((h) => ({ ...h, locations: { ...h.locations, [l.code]: JSON.parse(JSON.stringify(locWeek)) } }))}>{l.name}</button>
                   ))}
@@ -144,10 +146,10 @@ export default function HoursPage() {
       )}
 
       {tab === 'brands' && (
-        <Section title="Brand exceptions" right={<select value={brand} onChange={(e) => setBrand(e.target.value)}>{brandNames.map((b) => <option key={b} value={b}>{b}{hours.brands[b] ? ' — custom hours' : ''}</option>)}</select>}>
+        <Section title={w("Brand exceptions")} right={<select value={brand} onChange={(e) => setBrand(e.target.value)}>{brandNames.map((b) => <option key={b} value={b}>{b}{hours.brands[b] ? ` — ${w('custom hours')}` : ''}</option>)}</select>}>
           <p className="small">{fr ? "Une exception de marque remplace les heures de l’emplacement pour cette marque partout (par exemple une marque déjeuner seulement). Laissez-la désactivée pour suivre les heures de l’emplacement." : "A brand exception replaces the location hours for that brand at every location (for example a breakfast-only brand). Leave it off to follow the location hours."}</p>
           {!brandWeek ? (
-            editable && <button onClick={() => patch((h) => ({ ...h, brands: { ...h.brands, [brand]: hours.locations[loc] ? JSON.parse(JSON.stringify(hours.locations[loc])) : fullWeekUi() } }))}>Give {brand} its own hours</button>
+            editable && <button onClick={() => patch((h) => ({ ...h, brands: { ...h.brands, [brand]: hours.locations[loc] ? JSON.parse(JSON.stringify(hours.locations[loc])) : fullWeekUi() } }))}>{w("Give")}{" "}{brand}{" "}{w("its own hours")}</button>
           ) : (
             <>
               <WeekEditor value={brandWeek} disabled={!editable} onChange={(w) => patch((h) => ({ ...h, brands: { ...h.brands, [brand]: w } }))} />
@@ -158,15 +160,15 @@ export default function HoursPage() {
       )}
 
       {tab === 'holidays' && (
-        <Section title="Holidays & special days" right={editable ? (
+        <Section title={w("Holidays & special days")} right={editable ? (
           <div className="fh-row">
-            <button className="btn-sm btn-light" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, ...QC_HOLIDAYS(year).filter(([d]) => !h.holidays.some((x) => x.date === d)).map(([date, name]) => ({ id: `hol-${date}`, date, name, locationCodes: [], closed: true, slots: [] }))] }))}>Add Québec holidays {year}</button>
-            <button className="btn-sm" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, { id: `hol-${Date.now().toString(36)}`, date: '', name: 'Holiday', locationCodes: [], closed: true, slots: [] }] }))}>+ Add day</button>
+            <button className="btn-sm btn-light" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, ...QC_HOLIDAYS(year).filter(([d]) => !h.holidays.some((x) => x.date === d)).map(([date, name]) => ({ id: `hol-${date}`, date, name, locationCodes: [], closed: true, slots: [] }))] }))}>{w(`Ajouter les jours fériés du Québec ${year} · Add Québec holidays ${year}`)}</button>
+            <button className="btn-sm" onClick={() => patch((h) => ({ ...h, holidays: [...h.holidays, { id: `hol-${Date.now().toString(36)}`, date: '', name: 'Holiday', locationCodes: [], closed: true, slots: [] }] }))}>{w('+ Add day')}</button>
           </div>
         ) : undefined}>
-          <p className="small">Closed days and special hours are sent to Uber Eats (holiday hours) and DoorDash (special hours) when you publish. SkipTheDishes has no holiday API — TAKATAK takes the Skip stores offline for the day automatically and brings them back after midnight.</p>
+          <p className="small">{w("Closed days and special hours are sent to Uber Eats (holiday hours) and DoorDash (special hours) when you publish. SkipTheDishes has no holiday API — TAKATAK takes the Skip stores offline for the day automatically and brings them back after midnight.")}</p>
           <table>
-            <thead><tr><th>Date</th><th>{fr ? "Nom" : "Name"}</th><th>{fr ? "Emplacements" : "Locations"}</th><th>{fr ? "Heures" : "Hours"}</th><th></th></tr></thead>
+            <thead><tr><th>{w("Date")}</th><th>{fr ? "Nom" : "Name"}</th><th>{fr ? "Emplacements" : "Locations"}</th><th>{fr ? "Heures" : "Hours"}</th><th></th></tr></thead>
             <tbody>
               {upcoming.map((hol) => {
                 const set = (p: Partial<Holiday>) => patch((h) => ({ ...h, holidays: h.holidays.map((x) => (x.id === hol.id ? { ...x, ...p } : x)) }));
@@ -174,9 +176,9 @@ export default function HoursPage() {
                   <tr key={hol.id}>
                     <td><input type="date" value={hol.date} disabled={!editable} onChange={(e) => set({ date: e.target.value })} /></td>
                     <td><input value={hol.name} disabled={!editable} onChange={(e) => set({ name: e.target.value })} /></td>
-                    <td><MultiPick label="Locations" options={activeLocations.map((l) => [l.code, l.name])} value={hol.locationCodes} onChange={(v) => set({ locationCodes: v })} /></td>
+                    <td><MultiPick label={w("Locations")} options={activeLocations.map((l) => [l.code, l.name])} value={hol.locationCodes} onChange={(v) => set({ locationCodes: v })} /></td>
                     <td>
-                      <label className="fh-row small"><input type="checkbox" checked={hol.closed} disabled={!editable} onChange={(e) => set({ closed: e.target.checked, slots: e.target.checked ? [] : [{ open: '12:00', close: '20:00' }] })} /> Closed all day</label>
+                      <label className="fh-row small"><input type="checkbox" checked={hol.closed} disabled={!editable} onChange={(e) => set({ closed: e.target.checked, slots: e.target.checked ? [] : [{ open: '12:00', close: '20:00' }] })} />{" "}{w("Closed all day")}</label>
                       {!hol.closed && (hol.slots ?? []).map((s, i) => (
                         <span key={i} className="fh-slot" style={{ marginTop: 4 }}>
                           <input type="time" value={s.open} disabled={!editable} onChange={(e) => set({ slots: (hol.slots ?? []).map((x, j) => (j === i ? { ...x, open: e.target.value } : x)) })} />–
@@ -193,7 +195,7 @@ export default function HoursPage() {
           </table>
         </Section>
       )}
-      <p className="small">Category schedules (breakfast menu, lunch specials) are set per category in Menu Manager. Last saved: {hours.updatedAt ? new Date(hours.updatedAt).toLocaleString('fr-CA') : 'never'}.</p>
+      <p className="small">{w("Category schedules (breakfast menu, lunch specials) are set per category in Menu Manager. Last saved:")}{" "}{hours.updatedAt ? new Date(hours.updatedAt).toLocaleString('fr-CA') : 'never'}.</p>
     </div>
   );
 }

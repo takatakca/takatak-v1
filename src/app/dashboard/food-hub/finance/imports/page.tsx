@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Statements — import the payout reports each platform gives you (CSV or Excel), or let Uber send its own (RC9).
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { api, Modal, useMe } from '@/app/dashboard/food-hub/ui';
@@ -22,6 +23,7 @@ const WHERE: Array<[string, string]> = [
 ];
 
 export default function ImportsPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { can } = useMe();
   const edit = can('finance:edit');
@@ -83,7 +85,7 @@ export default function ImportsPage() {
 
   return (
     <div>
-      <FinanceHead title="Statements" intro="Import the payout statements each platform gives you. The same line imported twice is only counted once, so overlapping files are safe. Every import re-checks your orders and opens or closes dispute cases." />
+      <FinanceHead title={w("Statements")} intro="Import the payout statements each platform gives you. The same line imported twice is only counted once, so overlapping files are safe. Every import re-checks your orders and opens or closes dispute cases." />
       <FinanceError message={err} />
       {msg && <div className="fh-banner info" role="status">{msg}</div>}
 
@@ -92,25 +94,25 @@ export default function ImportsPage() {
           <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Importer un relevé" : "Import a statement"}</h2>
           {!edit && <p className="small">{fr ? "Votre rôle peut voir les relevés, mais pas les importer." : "Your role can view statements but not import them."}</p>}
           <div className="fh-row" style={{ flexWrap: 'wrap' }}>
-            <label className="small">Platform{' '}
+            <label className="small">{w("Platform")}{' '}
               <select value={channel} onChange={(e) => setChannel(e.target.value)} disabled={!edit}>
                 <option value="">{fr ? "Détecter automatiquement" : "Detect automatically"}</option>
                 {Object.entries(CH_NAME).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </label>
-            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={!edit || busy} onChange={(e) => pick(e.target.files?.[0])} aria-label="Statement file" />
+            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={!edit || busy} onChange={(e) => pick(e.target.files?.[0])} aria-label={w("Statement file")} />
           </div>
-          <p className="small">CSV or Excel (.xlsx), up to 15 MB. Uber Eats “Payment details” and DoorDash transaction exports are recognised automatically; any other file asks you once which column is which.</p>
-          {busy && <p className="small">Reading the file…</p>}
+          <p className="small">{w("CSV or Excel (.xlsx), up to 15 MB. Uber Eats “Payment details” and DoorDash transaction exports are recognised automatically; any other file asks you once which column is which.")}</p>
+          {busy && <p className="small">{w("Reading the file…")}</p>}
         </section>
 
         <section className="card">
           <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Demander à Uber Eats" : "Request from Uber Eats"}</h2>
-          <p className="small">Uber’s Reporting API builds the Payment details report for all your Uber Eats stores and sends it to Food Hub, which imports it by itself. Needs the Uber app to have the <span className="fh-mono">eats.report</span> scope.</p>
+          <p className="small">{w("Uber’s Reporting API builds the Payment details report for all your Uber Eats stores and sends it to Food Hub, which imports it by itself. Needs the Uber app to have the")}{" "}<span className="fh-mono">eats.report</span> scope.</p>
           <div className="fh-row">
-            <input type="date" value={uber.from} onChange={(e) => setUber({ ...uber, from: e.target.value })} aria-label="From" disabled={!edit} />
+            <input type="date" value={uber.from} onChange={(e) => setUber({ ...uber, from: e.target.value })} aria-label={w("From")} disabled={!edit} />
             <span className="small">to</span>
-            <input type="date" value={uber.to} onChange={(e) => setUber({ ...uber, to: e.target.value })} aria-label="To" disabled={!edit} />
+            <input type="date" value={uber.to} onChange={(e) => setUber({ ...uber, to: e.target.value })} aria-label={w("To")} disabled={!edit} />
             <button className="btn-sm" disabled={!edit || busy} onClick={requestUber}>{fr ? "Demander à Uber" : "Request from Uber"}</button>
           </div>
           {requests.length > 0 && (
@@ -119,7 +121,7 @@ export default function ImportsPage() {
               <tbody>
                 {requests.slice(0, 5).map((r) => (
                   <tr key={r.id}><td className="small">{new Date(r.at).toLocaleString('en-CA')}<br />{r.requestedBy}</td><td className="small">{r.from} → {r.to}</td>
-                    <td><span className={`badge ${r.status === 'imported' ? 'badge-green' : r.status === 'failed' ? 'badge-red' : 'badge-yellow'}`}>{r.status === 'imported' ? '✓ Imported' : r.status === 'failed' ? '✕ Failed' : '◷ Waiting for Uber'}</span><div className="small" style={{ whiteSpace: 'normal' }}>{r.message}</div></td></tr>
+                    <td><span className={`badge ${r.status === 'imported' ? 'badge-green' : r.status === 'failed' ? 'badge-red' : 'badge-yellow'}`}>{r.status === 'imported' ? w("✓ Imported") : r.status === 'failed' ? w("✕ Failed") : w("◷ Waiting for Uber")}</span><div className="small" style={{ whiteSpace: 'normal' }}>{r.message}</div></td></tr>
                 ))}
               </tbody>
             </table>
@@ -128,10 +130,10 @@ export default function ImportsPage() {
       </div>
 
       <section className="card" style={{ marginBottom: 16 }}>
-        <h2 style={{ marginTop: 0, fontSize: 17 }}>Imported statements ({imports.length})</h2>
+        <h2 style={{ marginTop: 0, fontSize: 17 }}>{w("Imported statements (")}{imports.length})</h2>
         <div className="fh-table-wrap">
           <table className="fin-table">
-            <thead><tr><th>{fr ? "Importé" : "Imported"}</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Fichier" : "File"}</th><th>Format</th><th>{fr ? "Période" : "Period"}</th><th className="num">{fr ? "Lignes" : "Lines"}</th><th className="num">Net</th><th>Source</th><th></th></tr></thead>
+            <thead><tr><th>{fr ? "Importé" : "Imported"}</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Fichier" : "File"}</th><th>{w("Format")}</th><th>{fr ? "Période" : "Period"}</th><th className="num">{fr ? "Lignes" : "Lines"}</th><th className="num">{w("Net")}</th><th>{w("Source")}</th><th></th></tr></thead>
             <tbody>
               {imports.map((i) => (
                 <tr key={i.id}>
@@ -140,9 +142,9 @@ export default function ImportsPage() {
                   <td className="small" style={{ whiteSpace: 'normal', maxWidth: 260 }}>{i.fileName}</td>
                   <td className="small">{FORMAT[i.format] ?? i.format}</td>
                   <td className="small">{i.periodFrom ? `${day(i.periodFrom)} → ${day(i.periodTo)}` : '—'}</td>
-                  <td className="num">{i.lines}{i.newLines !== i.lines ? <span className="small"> ({i.newLines} new)</span> : null}{i.skipped ? <span className="small"> · {i.skipped} skipped</span> : null}</td>
+                  <td className="num">{i.lines}{i.newLines !== i.lines ? <span className="small"> ({i.newLines}{" "}{w("new)")}</span> : null}{i.skipped ? <span className="small"> · {i.skipped} skipped</span> : null}</td>
                   <td className="num">{cad(i.totalNet)}</td>
-                  <td className="small">{i.source === 'uber_reporting_api' ? 'Uber Reporting API' : 'Upload'}</td>
+                  <td className="small">{i.source === 'uber_reporting_api' ? w("Uber Reporting API") : w("Upload")}</td>
                   <td>{edit && <button className="btn-sm btn-light" onClick={() => remove(i)}>{fr ? "Retirer" : "Remove"}</button>}</td>
                 </tr>
               ))}
@@ -155,9 +157,9 @@ export default function ImportsPage() {
       <section className="card">
         <h2 style={{ marginTop: 0, fontSize: 17 }}>{fr ? "Où télécharger chaque relevé" : "Where to download each statement"}</h2>
         <div className="fin-help">
-          {WHERE.map(([t, d]) => <div key={t}><h3>{t}</h3>{d}</div>)}
+          {WHERE.map(([t, d]) => <div key={t}><h3>{t}</h3>{w(d)}</div>)}
         </div>
-        <p className="small">Menu names in the platform portals change from time to time — look for “payments”, “payouts”, “statements” or “financials”, and choose the CSV / Excel export with one line per order.</p>
+        <p className="small">{w("Menu names in the platform portals change from time to time — look for “payments”, “payouts”, “statements” or “financials”, and choose the CSV / Excel export with one line per order.")}</p>
       </section>
 
       {ask && <MappingDialog ask={ask.data} fileName={ask.file.name} fields={fields} defaultChannel={channel} busy={busy} onClose={() => setAsk(null)} onSubmit={(ch, m) => send(ask.file, ask.base64, { channel: ch, mapping: m })} />}
@@ -166,14 +168,15 @@ export default function ImportsPage() {
 }
 
 function MappingDialog({ ask, fileName, fields, defaultChannel, busy, onClose, onSubmit }: { ask: Ask; fileName: string; fields: Record<string, string>; defaultChannel: string; busy: boolean; onClose: () => void; onSubmit: (channel: string, m: Mapping) => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [ch, setCh] = useState(ask.channel ?? defaultChannel ?? '');
   const [map, setMap] = useState<Mapping>(ask.mapping ?? {});
   const first = (v: number | number[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const netOk = first(map.net) !== undefined || first(map.sales) !== undefined;
   return (
-    <Modal title="Confirm the columns" onClose={onClose} wide>
-      <p className="small">{ask.message} <strong>{fileName}</strong> — Food Hub remembers your answer for files with the same columns.</p>
+    <Modal title={w("Confirm the columns")} onClose={onClose} wide>
+      <p className="small">{ask.message} <strong>{fileName}</strong>{" "}{w("— Food Hub remembers your answer for files with the same columns.")}</p>
       <div className="fin-sample" style={{ marginBottom: 12 }}>
         <table>
           <thead><tr>{ask.headers.map((h, i) => <th key={i}>{h || `Column ${i + 1}`}</th>)}</tr></thead>
@@ -181,9 +184,9 @@ function MappingDialog({ ask, fileName, fields, defaultChannel, busy, onClose, o
         </table>
       </div>
       <div className="fh-row" style={{ marginBottom: 10 }}>
-        <label htmlFor="map-ch"><strong>Platform *</strong></label>
+        <label htmlFor="map-ch"><strong>{w("Platform *")}</strong></label>
         <select id="map-ch" value={ch} onChange={(e) => setCh(e.target.value)}>
-          <option value="">Choose…</option>
+          <option value="">{w("Choose…")}</option>
           {Object.entries(CH_NAME).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
       </div>
@@ -192,7 +195,7 @@ function MappingDialog({ ask, fileName, fields, defaultChannel, busy, onClose, o
           <Fragment key={k}>
             <label htmlFor={`map-${k}`}>{label}{REQUIRED.includes(k) ? ' *' : ''}</label>
             <select id={`map-${k}`} value={first(map[k]) ?? ''} onChange={(e) => setMap({ ...map, [k]: e.target.value === '' ? undefined : Number(e.target.value) })}>
-              <option value="">— not in this file —</option>
+              <option value="">{w("— not in this file —")}</option>
               {ask.headers.map((h, i) => <option key={i} value={i}>{h || `Column ${i + 1}`}</option>)}
             </select>
           </Fragment>
@@ -201,7 +204,7 @@ function MappingDialog({ ask, fileName, fields, defaultChannel, busy, onClose, o
       <div className="fh-row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
         {(!ch || first(map.orderRef) === undefined || !netOk) && <span className="small">{fr ? "Choisissez la plateforme, la colonne des commandes et la colonne du versement net." : "Choose the platform, the order column and the net payout column."}</span>}
         <button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button>
-        <button disabled={busy || !ch || first(map.orderRef) === undefined || !netOk} onClick={() => onSubmit(ch, map)}>{busy ? 'Importing…' : 'Import'}</button>
+        <button disabled={busy || !ch || first(map.orderRef) === undefined || !netOk} onClick={() => onSubmit(ch, map)}>{busy ? w("Importing…") : w("Import")}</button>
       </div>
     </Modal>
   );

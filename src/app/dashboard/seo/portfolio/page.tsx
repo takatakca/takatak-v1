@@ -8,7 +8,10 @@ import { googleServiceAccountConfigured } from "@/lib/integrations/google/client
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"SEO Sites — TAKATAK",robots:{index:false,follow:false}};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Sites SEO — TAKATAK · SEO Sites — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 export default async function SeoPortfolioPage({searchParams}:{searchParams:Promise<{result?:string}>}){
   const say = await accountSay();
@@ -21,7 +24,7 @@ export default async function SeoPortfolioPage({searchParams}:{searchParams:Prom
  return <main className="space-y-6">
    <Link href="/dashboard/seo" className="text-sm font-semibold text-blue-700 hover:underline">{say("← Tableau SEO · ← SEO dashboard")}</Link>
    <header className="rounded-3xl bg-gradient-to-r from-[#060D1F] to-[#145CCB] p-7 text-white">
-    <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">SEOTAKATAK · TAKATAK Auth</p>
+    <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">{say("SEOTAKATAK · TAKATAK Auth")}</p>
     <h1 className="mt-2 text-3xl font-extrabold">{say("Sites en SEO géré · Managed SEO Sites")}</h1>
     <p className="mt-2 text-sm text-blue-100">{say("Votre espace client TAKATAK actif est la seule source d’accès aux sites. Aucun compte SEO séparé n’est créé. · Your active TAKATAK client workspace is the only source of site access. No separate SEO account is created.")}</p>
    </header>
@@ -60,7 +63,7 @@ export default async function SeoPortfolioPage({searchParams}:{searchParams:Prom
     <p className="mt-1 text-sm text-slate-600">{say("L’inscription d’un site ne vérifie pas la propriété et n’active pas la publication automatique. La propriété devra être vérifiée avant toute publication. · Site registration does not verify ownership or enable automatic publishing. Ownership verification will be required before publishing.")}</p>
     <form action={registerSeoManagedSite} className="mt-4 grid gap-3 sm:grid-cols-2">
      <label className="text-xs font-semibold text-slate-700">{say("Domaine · Domain")}<input name="domain" required maxLength={253} placeholder="example.ca" className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
-     <label className="text-xs font-semibold text-slate-700">Niche<input name="niche" required maxLength={120} placeholder={say("Restaurant local · Local restaurant")} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
+     <label className="text-xs font-semibold text-slate-700">{say("Niche")}<input name="niche" required maxLength={120} placeholder={say("Restaurant local · Local restaurant")} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
      <label className="text-xs font-semibold text-slate-700">{say("Marché visé · Target market")}<input name="market" required maxLength={80} placeholder={say("Montréal, Canada · Montreal, Canada")} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
      <label className="text-xs font-semibold text-slate-700">{say("Langue et région · Locale")}<select name="locale" defaultValue="en-CA" className="mt-1 w-full rounded-xl border p-3 text-sm"><option value="en-CA">{say("Anglais (Canada) · English (Canada)")}</option><option value="fr-CA">Français (Canada)</option><option value="es">Español</option></select></label>
      <button className="rounded-xl bg-blue-700 p-3 text-sm font-semibold text-white hover:bg-blue-800 sm:col-span-2" type="submit">{say("Ajouter un site à cet espace · Add website to this workspace")}</button>

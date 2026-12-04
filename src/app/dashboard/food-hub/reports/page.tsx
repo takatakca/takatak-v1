@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from 'react';
 import { api, CHANNEL_OPTIONS, FilterBar, Modal, MultiPick, Section, useCatalog, useFilters } from '../ui';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -12,6 +13,7 @@ const FREQ: Record<string, string> = { daily: 'Daily — yesterday, sent each mo
 
 // Reports (Atlas Reports): 7 standard reports, CSV or Excel, emailed now or on a schedule.
 export default function ReportsPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { filters, set, query } = useFilters('yesterday');
   const { brands, activeLocations, locName } = useCatalog();
@@ -48,7 +50,7 @@ export default function ReportsPage() {
           <div className="small">{fr ? "Téléchargez n’importe quel rapport pour la période et les filtres ci-dessous, envoyez-le maintenant par courriel, ou recevez-le chaque jour, semaine ou mois." : "Download any report for the period and filters below, email it now, or have it emailed every day, week or month."}</div>
         </div>
       </div>
-      {!emailOn && <div className="fh-banner warn">Email is not set up yet — downloads work, but “Email” and schedules need RESEND_API_KEY and REPORT_EMAIL_FROM (run npm run food-hub:setup).</div>}
+      {!emailOn && <div className="fh-banner warn">{w("Email is not set up yet — downloads work, but “Email” and schedules need RESEND_API_KEY and REPORT_EMAIL_FROM (run npm run food-hub:setup).")}</div>}
       {msg && <div className="fh-banner info">{msg}</div>}
       <FilterBar filters={filters} set={set} brands={brands.filter((b) => b.active).map((b) => b.name)} locations={activeLocations} />
 
@@ -58,7 +60,7 @@ export default function ReportsPage() {
             <h2>{r.title}</h2>
             <p className="small">{r.description}</p>
             <div className="fh-row" style={{ marginTop: 'auto' }}>
-              <a className="button btn-sm" href={`/api/food-hub/reports/${r.key}?format=xlsx&${query}`}>Excel</a>
+              <a className="button btn-sm" href={`/api/food-hub/reports/${r.key}?format=xlsx&${query}`}>{w("Excel")}</a>
               <a className="button btn-sm btn-light" href={`/api/food-hub/reports/${r.key}?format=csv&${query}`}>CSV</a>
               <button className="btn-sm btn-light" onClick={() => showPreview(r.key)}>{fr ? "Aperçu" : "Preview"}</button>
               <button className="btn-sm btn-light" disabled={!emailOn} onClick={() => setEmailFor(r)}>{fr ? "Courriel" : "Email"}</button>
@@ -70,7 +72,7 @@ export default function ReportsPage() {
 
       <Section title={`Scheduled emails (${schedules.length})`}>
         <table>
-          <thead><tr><th>{fr ? "Rapport" : "Report"}</th><th>{fr ? "Quand" : "When"}</th><th>To</th><th>{fr ? "Filtres" : "Filters"}</th><th>{fr ? "Dernier envoi" : "Last sent"}</th><th></th></tr></thead>
+          <thead><tr><th>{fr ? "Rapport" : "Report"}</th><th>{fr ? "Quand" : "When"}</th><th>{w("To")}</th><th>{fr ? "Filtres" : "Filters"}</th><th>{fr ? "Dernier envoi" : "Last sent"}</th><th></th></tr></thead>
           <tbody>
             {schedules.map((s) => (
               <tr key={s.id}>
@@ -78,21 +80,21 @@ export default function ReportsPage() {
                 <td className="small">{FREQ[s.frequency]}</td>
                 <td className="small">{s.emails.join(', ')}</td>
                 <td className="small">{[s.filter.locationCodes?.map(locName).join(', '), s.filter.channels?.join(', '), s.filter.brands?.join(', ')].filter(Boolean).join(' · ') || 'Everything'}</td>
-                <td className="small">{s.lastSentAt ? new Date(s.lastSentAt).toLocaleString('fr-CA') : 'not yet'}{s.lastError ? <><br /><span className="badge badge-red" title={s.lastError}>last attempt failed</span></> : null}</td>
+                <td className="small">{s.lastSentAt ? new Date(s.lastSentAt).toLocaleString('fr-CA') : w("not yet")}{s.lastError ? <><br /><span className="badge badge-red" title={s.lastError}>{w("last attempt failed")}</span></> : null}</td>
                 <td><button className="btn-sm btn-light" onClick={() => removeSchedule(s.id)}>{fr ? "Arrêter" : "Stop"}</button></td>
               </tr>
             ))}
-            {schedules.length === 0 && <tr><td colSpan={6} className="small">No scheduled reports. Use “Schedule” on any report.</td></tr>}
+            {schedules.length === 0 && <tr><td colSpan={6} className="small">{w("No scheduled reports. Use “Schedule” on any report.")}</td></tr>}
           </tbody>
         </table>
-        <p className="small">Scheduled reports go out after 8:00 (Montréal) via the daily /api/food-hub/cron/reports job (server cron with Authorization: Bearer CRON_SECRET — see docs/FOOD_HUB.md).</p>
+        <p className="small">{w("Scheduled reports go out every day after 8:00 (Montréal time).")}</p>
       </Section>
 
       {preview && (
-        <Modal title={preview.data?.title ?? 'Loading…'} wide onClose={() => setPreview(null)}>
-          {!preview.data ? <p className="small">Loading…</p> : (
+        <Modal title={preview.data?.title ?? w("Loading…")} wide onClose={() => setPreview(null)}>
+          {!preview.data ? <p className="small">{w("Loading…")}</p> : (
             <>
-              <p className="small">First {preview.data.rows.length} of {preview.data.total} rows.</p>
+              <p className="small">{w(`${preview.data.rows.length} premières lignes sur ${preview.data.total}. · First ${preview.data.rows.length} of ${preview.data.total} rows.`)}</p>
               <div className="fh-table-wrap" style={{ maxHeight: '60vh' }}>
                 <table>
                   <thead><tr>{preview.data.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
@@ -110,6 +112,7 @@ export default function ReportsPage() {
 }
 
 function EmailDialog({ report, query, onClose, onDone }: { report: Report; query: string; onClose: () => void; onDone: (msg: string) => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [emails, setEmails] = useState('');
   const [format, setFormat] = useState<'xlsx' | 'csv'>('xlsx');
@@ -125,17 +128,18 @@ function EmailDialog({ report, query, onClose, onDone }: { report: Report; query
   return (
     <Modal title={`Email “${report.title}”`} onClose={onClose}>
       <div className="fh-col-form">
-        <label>{fr ? "À (séparés par des virgules)" : "To (comma-separated)"}<input style={{ width: '100%' }} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder="owner@example.com, accountant@example.com" /></label>
-        <label>Format <select value={format} onChange={(e) => setFormat(e.target.value as 'xlsx' | 'csv')}><option value="xlsx">Excel</option><option value="csv">CSV</option></select></label>
+        <label>{fr ? "À (séparés par des virgules)" : "To (comma-separated)"}<input style={{ width: '100%' }} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder={w("owner@example.com, accountant@example.com")} /></label>
+        <label>{w("Format")}{" "}<select value={format} onChange={(e) => setFormat(e.target.value as 'xlsx' | 'csv')}><option value="xlsx">{w("Excel")}</option><option value="csv">CSV</option></select></label>
         <p className="small">{fr ? "Utilise la période et les filtres choisis sur la page." : "Uses the period and filters currently selected on the page."}</p>
         {err && <div className="fh-banner warn">{err}</div>}
-        <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy || !emails.trim()} onClick={send}>{busy ? 'Sending…' : 'Send'}</button></div>
+        <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy || !emails.trim()} onClick={send}>{busy ? w("Sending…") : w("Send")}</button></div>
       </div>
     </Modal>
   );
 }
 
 function ScheduleDialog({ report, locations, brands, onClose, onDone }: { report: Report; locations: Array<[string, string]>; brands: Array<[string, string]>; onClose: () => void; onDone: (msg: string) => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [emails, setEmails] = useState('');
   const [frequency, setFrequency] = useState<'daily' | 'weekly' | 'monthly'>('daily');
@@ -155,16 +159,16 @@ function ScheduleDialog({ report, locations, brands, onClose, onDone }: { report
   return (
     <Modal title={`Schedule “${report.title}”`} onClose={onClose}>
       <div className="fh-col-form">
-        <label>{fr ? "Envoyer à (séparés par des virgules)" : "Send to (comma-separated)"}<input style={{ width: '100%' }} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder="owner@example.com" /></label>
-        <label>How often <select value={frequency} onChange={(e) => setFrequency(e.target.value as typeof frequency)}>{Object.entries(FREQ).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label>Format <select value={format} onChange={(e) => setFormat(e.target.value as 'xlsx' | 'csv')}><option value="xlsx">Excel</option><option value="csv">CSV</option></select></label>
+        <label>{fr ? "Envoyer à (séparés par des virgules)" : "Send to (comma-separated)"}<input style={{ width: '100%' }} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder={w("owner@example.com")} /></label>
+        <label>{w("How often")}{" "}<select value={frequency} onChange={(e) => setFrequency(e.target.value as typeof frequency)}>{Object.entries(FREQ).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label>{w("Format")}{" "}<select value={format} onChange={(e) => setFormat(e.target.value as 'xlsx' | 'csv')}><option value="xlsx">{w("Excel")}</option><option value="csv">CSV</option></select></label>
         <div className="fh-row">
-          <MultiPick label="Locations" options={locations} value={locationCodes} onChange={setLocations} />
-          <MultiPick label="Platforms" options={CHANNEL_OPTIONS} value={channels} onChange={setChannels} />
-          <MultiPick label="Brands" options={brands} value={brandSel} onChange={setBrands} />
+          <MultiPick label={w("Locations")} options={locations} value={locationCodes} onChange={setLocations} />
+          <MultiPick label={w("Platforms")} options={CHANNEL_OPTIONS} value={channels} onChange={setChannels} />
+          <MultiPick label={w("Brands")} options={brands} value={brandSel} onChange={setBrands} />
         </div>
         {err && <div className="fh-banner warn">{err}</div>}
-        <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy || !emails.trim()} onClick={save}>{busy ? 'Saving…' : 'Save schedule'}</button></div>
+        <div className="fh-row" style={{ justifyContent: 'flex-end' }}><button className="btn-light" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</button><button disabled={busy || !emails.trim()} onClick={save}>{busy ? w("Saving…") : w("Save schedule")}</button></div>
       </div>
     </Modal>
   );

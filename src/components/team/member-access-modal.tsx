@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { ChevronDown, Gem, Search, Tag, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -77,9 +78,10 @@ function FilterSelect({
   onChange: (value: string) => void;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <label className="relative w-full min-w-[140px] shrink-0 sm:w-40">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{w(label)}</span>
       {disabled ? (
         <span
           aria-disabled="true"
@@ -125,6 +127,7 @@ export function MemberAccessModal({
   billingHref: string;
   onClose: () => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const onCloseRef = useRef(onClose);
@@ -341,7 +344,7 @@ export function MemberAccessModal({
       >
         <button
           type="button"
-          aria-label="Close member access"
+          aria-label={w("Close member access")}
           className="absolute inset-0 cursor-default"
           onClick={onClose}
         />
@@ -349,7 +352,7 @@ export function MemberAccessModal({
         <div className="relative z-10 flex max-h-[calc(100vh-32px)] w-full max-w-[980px] flex-col">
           <button
             type="button"
-            aria-label="Close"
+            aria-label={w("Close")}
             onClick={onClose}
             className="absolute -right-3 -top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[#1c1c1c] text-white shadow-[0_8px_20px_rgba(0,0,0,0.28)] transition hover:bg-black"
           >
@@ -388,7 +391,7 @@ export function MemberAccessModal({
                 />
               </label>
               <FilterSelect
-                label="State"
+                label={w("State")}
                 displayValue="States"
                 value={stateFilter}
                 disabled={filtersLocked}
@@ -399,7 +402,7 @@ export function MemberAccessModal({
                 <option value="suspended">{fr ? "Suspendu" : "Suspended"}</option>
               </FilterSelect>
               <FilterSelect
-                label="Brand"
+                label={w("Brand")}
                 displayValue="Any brand"
                 value={brandFilter}
                 disabled={filtersLocked}
@@ -413,7 +416,7 @@ export function MemberAccessModal({
                 ))}
               </FilterSelect>
               <FilterSelect
-                label="Role"
+                label={w("Role")}
                 displayValue="Any role"
                 value={roleFilter}
                 disabled={filtersLocked}

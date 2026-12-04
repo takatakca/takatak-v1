@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
@@ -24,6 +25,7 @@ const DELIVERY_LABELS: Record<ReviewSource["delivery"], string> = {
 
 /** Capability directory, never a claim that a tenant has connected an account. */
 export function ReviewSourceDirectory() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
@@ -36,10 +38,10 @@ export function ReviewSourceDirectory() {
   );
   return (
     <Card className="overflow-hidden">
-      <section aria-label="Review source directory">
+      <section aria-label={w("Review source directory")}>
         <CardHeader
-          title="Your review ecosystem"
-          subtitle="Find a source, explore its capabilities, and open the right TAKATAK workspace."
+          title={w("Your review ecosystem")}
+          subtitle={w("Find a source, explore its capabilities, and open the right TAKATAK workspace.")}
         />
         <CardBody>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -52,7 +54,7 @@ export function ReviewSourceDirectory() {
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Find Google, QMAPS, FLEXS…"
+                placeholder={w("Find Google, QMAPS, FLEXS…")}
                 className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               />
             </label>
@@ -62,7 +64,7 @@ export function ReviewSourceDirectory() {
           </div>
           <div
             role="group"
-            aria-label="Source workflow category"
+            aria-label={w("Source workflow category")}
             className="mt-4 flex flex-wrap gap-2"
           >
             {CATEGORIES.map((item) => (
@@ -73,7 +75,7 @@ export function ReviewSourceDirectory() {
                 onClick={() => setCategory(item.id)}
                 className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${category === item.id ? "border-[#1565D8] bg-[#1565D8] text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
               >
-                {item.label}
+                {w(item.label)}
               </button>
             ))}
           </div>
@@ -88,7 +90,7 @@ export function ReviewSourceDirectory() {
                 {source.name}
               </h3>
               <div className="mt-2">
-                <Badge>{DELIVERY_LABELS[source.delivery]}</Badge>
+                <Badge>{w(DELIVERY_LABELS[source.delivery])}</Badge>
               </div>
               <p className="mt-3 flex-1 text-xs leading-6 text-slate-600">
                 {source.read}
@@ -105,16 +107,16 @@ export function ReviewSourceDirectory() {
                   rel="noreferrer"
                   className="mt-2 inline-flex items-center gap-1 font-medium text-[#1565D8]"
                 >
-                  API reference for {source.name}
+                  {w("API reference for")}{" "}{source.name}
                   <ArrowUpRight aria-hidden className="h-3 w-3" />
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <span className="sr-only">{" "}{w("(opens in a new tab)")}</span>
                 </a>
               </details>
               <Link
                 href={source.route}
                 className="mt-4 inline-flex items-center gap-1 self-start rounded text-xs font-semibold text-[#1565D8] focus-visible:outline-2 focus-visible:outline-blue-600"
               >
-                Open {source.name} workspace{" "}
+                {w("Open")}{" "}{source.name} workspace{" "}
                 <ArrowUpRight aria-hidden className="h-3 w-3" />
               </Link>
             </article>

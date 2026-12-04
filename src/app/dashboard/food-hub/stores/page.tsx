@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from 'react';
 import { api, LOCATIONS, ModeBanner, ResultsTable, Section, useCatalog, useMe } from '../ui';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
@@ -23,6 +24,7 @@ const PAUSES: Array<[string, number]> = [['15 min', 15], ['30 min', 30], ['1 hou
 const blank = { channel: 'uber_eats', channelStoreId: '', brandName: '', locationCode: LOCATIONS[0].code, cloverMerchantId: '', autoAccept: true };
 
 export default function StoresPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [stores, setStores] = useState<Store[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
@@ -110,7 +112,7 @@ export default function StoresPage() {
     setPrep((p) => ({ ...p, [code]: d.prep }));
     setMsg('Prep time saved — applies to new orders.');
   });
-  const hint = CHANNELS.find(([k]) => k === form.channel)?.[2];
+  const hint = w(CHANNELS.find(([k]) => k === form.channel)?.[2] ?? "");
 
   return (
     <div>
@@ -122,7 +124,7 @@ export default function StoresPage() {
         <div className="fh-row">
           <a className="button btn-ok" href="/api/food-hub/uber-connect/start">{fr ? "Brancher les magasins Uber Eats" : "Connect Uber Eats stores"}</a>
           <span className="small">{fr ? "Durée de la pause" : "Pause length"}</span>
-          <select value={pause} onChange={(e) => setPause(Number(e.target.value))}>{PAUSES.map(([l, v]) => <option key={l} value={v}>{l}</option>)}</select>
+          <select value={pause} onChange={(e) => setPause(Number(e.target.value))}>{PAUSES.map(([l, v]) => <option key={l} value={v}>{w(l)}</option>)}</select>
         </div>
       </div>
       <ModeBanner mode={mode} />
@@ -131,7 +133,7 @@ export default function StoresPage() {
 
       {connectId && picks.length > 0 && (
         <Section title={`Uber Eats stores on your account (${picks.length})`} right={<button className="btn-ok" disabled={!!busy || !picks.some((p) => p.include)} onClick={activateUber}>{busy === 'activate' ? 'Activating…' : 'Activate & map selected'}</button>}>
-          <p className="small">Brand and location are pre-filled from the Uber store name and address — check them, then activate. Orders from these stores start arriving here and in Clover.</p>
+          <p className="small">{w("Brand and location are pre-filled from the Uber store name and address — check them, then activate. Orders from these stores start arriving here and in Clover.")}</p>
           <table>
             <thead><tr><th></th><th>{fr ? "Magasin Uber" : "Uber store"}</th><th>{fr ? "Marque" : "Brand"}</th><th>{fr ? "Emplacement" : "Location"}</th><th>{fr ? "Résultat" : "Result"}</th></tr></thead>
             <tbody>
@@ -142,9 +144,9 @@ export default function StoresPage() {
                   <tr key={p.storeId}>
                     <td><input type="checkbox" checked={p.include} onChange={(e) => upd({ include: e.target.checked })} /></td>
                     <td>{p.name}<div className="small">{p.address}</div><div className="small fh-mono">{p.storeId}</div></td>
-                    <td><select value={p.brandName} onChange={(e) => upd({ brandName: e.target.value })}><option value="">— choose —</option>{brands.map((b) => <option key={b}>{b}</option>)}</select></td>
-                    <td><select value={p.locationCode} onChange={(e) => upd({ locationCode: e.target.value })}><option value="">— choose —</option>{activeLocations.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select></td>
-                    <td>{done ? <span className={`badge ${done.ok ? 'badge-green' : 'badge-red'}`} title={done.message}>{done.ok ? 'Activated' : 'Failed'}</span> : null}</td>
+                    <td><select value={p.brandName} onChange={(e) => upd({ brandName: e.target.value })}><option value="">{w("— choose —")}</option>{brands.map((b) => <option key={b}>{b}</option>)}</select></td>
+                    <td><select value={p.locationCode} onChange={(e) => upd({ locationCode: e.target.value })}><option value="">{w("— choose —")}</option>{activeLocations.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select></td>
+                    <td>{done ? <span className={`badge ${done.ok ? 'badge-green' : 'badge-red'}`} title={done.message}>{done.ok ? w("Activated") : w("Failed")}</span> : null}</td>
                   </tr>
                 );
               })}
@@ -163,7 +165,7 @@ export default function StoresPage() {
           <PrepRow code={loc.code} value={prep[loc.code]} editable={can('stores:toggle')} busy={!!busy} onSave={savePrep} />
           {loc.stores.length === 0 ? <p className="small">{fr ? "Aucun magasin associé ici pour l’instant." : "No stores mapped here yet."}</p> : (
             <table>
-              <thead><tr><th>{fr ? "Marque" : "Brand"}</th><th>{fr ? "Canal" : "Channel"}</th><th>{fr ? "Identifiant du magasin" : "Store id"}</th><th>Clover</th><th>{fr ? "Acceptation automatique" : "Auto-accept"}</th><th>{fr ? "Statut" : "Status"}</th><th></th></tr></thead>
+              <thead><tr><th>{fr ? "Marque" : "Brand"}</th><th>{fr ? "Canal" : "Channel"}</th><th>{fr ? "Identifiant du magasin" : "Store id"}</th><th>{w("Clover")}</th><th>{fr ? "Acceptation automatique" : "Auto-accept"}</th><th>{fr ? "Statut" : "Status"}</th><th></th></tr></thead>
               <tbody>
                 {loc.stores.map((s) => (
                   <tr key={s.id}>
@@ -171,7 +173,7 @@ export default function StoresPage() {
                     <td>{CHANNELS.find(([k]) => k === s.channel)?.[1]}</td>
                     <td className="fh-mono">{s.channelStoreId}</td>
                     <td className="fh-mono">{s.cloverMerchantId || 'default'}</td>
-                    <td>{s.autoAccept ? 'Yes' : 'No'}</td>
+                    <td>{s.autoAccept ? w("Yes") : w("No")}</td>
                     <td>
                       {(() => {
                         const ps = s.meta?.platformStatus;
@@ -183,7 +185,7 @@ export default function StoresPage() {
                     </td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       {s.online
-                        ? <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => setOnline([s.id], false)}>Pause</button>
+                        ? <button className="btn-sm btn-danger" disabled={!!busy} onClick={() => setOnline([s.id], false)}>{w("Pause")}</button>
                         : <button className="btn-sm btn-ok" disabled={!!busy} onClick={() => setOnline([s.id], true)}>{fr ? "Reprendre" : "Resume"}</button>}
                       {' '}<button className="btn-sm btn-light" onClick={() => setForm({ channel: s.channel, channelStoreId: s.channelStoreId, brandName: s.brandName, locationCode: s.locationCode, cloverMerchantId: s.cloverMerchantId || '', autoAccept: s.autoAccept })}>{fr ? "Modifier" : "Edit"}</button>
                       {' '}<button className="btn-sm btn-light" onClick={() => remove(s.id)}>{fr ? "Retirer" : "Remove"}</button>
@@ -196,16 +198,16 @@ export default function StoresPage() {
         </Section>
       ))}
 
-      <Section title="Add or update a store mapping" right={<button className="btn-sm btn-light" disabled={!!busy} onClick={discover}>{busy === 'discover' ? 'Asking Uber…' : 'Discover Uber stores'}</button>}>
+      <Section title={w("Add or update a store mapping")} right={<button className="btn-sm btn-light" disabled={!!busy} onClick={discover}>{busy === 'discover' ? w('Asking Uber…') : w('Discover Uber stores')}</button>}>
         <div className="fh-row" style={{ alignItems: 'flex-end' }}>
           <label className="small">{fr ? "Canal" : "Channel"}<br /><select value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>{CHANNELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="small">{fr ? "Identifiant du magasin" : "Store id"}<br /><input value={form.channelStoreId} placeholder={hint} onChange={(e) => setForm({ ...form, channelStoreId: e.target.value })} style={{ minWidth: 220 }} /></label>
           <label className="small">{fr ? "Marque" : "Brand"}<br /><select value={form.brandName} onChange={(e) => setForm({ ...form, brandName: e.target.value })}>{brands.map((b) => <option key={b}>{b}</option>)}</select></label>
           <label className="small">{fr ? "Emplacement" : "Location"}<br /><select value={form.locationCode} onChange={(e) => setForm({ ...form, locationCode: e.target.value })}>{activeLocations.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select></label>
-          <label className="small">{fr ? "Identifiant marchand Clover (facultatif)" : "Clover merchant id (optional)"}<br /><input value={form.cloverMerchantId} placeholder="default merchant" onChange={(e) => setForm({ ...form, cloverMerchantId: e.target.value })} /></label>
-          <label className="small fh-row"><input type="checkbox" checked={form.autoAccept} onChange={(e) => setForm({ ...form, autoAccept: e.target.checked })} /> Auto-accept</label>
+          <label className="small">{fr ? "Identifiant marchand Clover (facultatif)" : "Clover merchant id (optional)"}<br /><input value={form.cloverMerchantId} placeholder={w("default merchant")} onChange={(e) => setForm({ ...form, cloverMerchantId: e.target.value })} /></label>
+          <label className="small fh-row"><input type="checkbox" checked={form.autoAccept} onChange={(e) => setForm({ ...form, autoAccept: e.target.checked })} />{" "}{w("Auto-accept")}</label>
         </div>
-        <div style={{ marginTop: 12 }}><button disabled={!!busy || !form.channelStoreId || !form.brandName} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save mapping'}</button></div>
+        <div style={{ marginTop: 12 }}><button disabled={!!busy || !form.channelStoreId || !form.brandName} onClick={save}>{busy === 'save' ? w("Saving…") : w("Save mapping")}</button></div>
         {discovered.length > 0 && (
           <table style={{ marginTop: 14 }}>
             <thead><tr><th>{fr ? "Magasin Uber" : "Uber store"}</th><th>{fr ? "Identifiant du magasin" : "Store id"}</th><th></th></tr></thead>
@@ -223,6 +225,7 @@ export default function StoresPage() {
 }
 
 function PrepRow({ code, value, editable, busy, onSave }: { code: string; value?: { normal: number; busy: number; isBusy: boolean }; editable: boolean; busy: boolean; onSave: (code: string, patch: Partial<{ normal: number; busy: number; isBusy: boolean }>) => void }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [normal, setNormal] = useState(value?.normal ?? 15);
   const [busyMin, setBusyMin] = useState(value?.busy ?? 25);
@@ -235,9 +238,9 @@ function PrepRow({ code, value, editable, busy, onSave }: { code: string; value?
       <label className="small">busy <input type="number" min={1} max={180} value={busyMin} disabled={!editable} onChange={(e) => setBusyMin(Number(e.target.value))} style={{ width: 64 }} /> min</label>
       {editable && changed && <button className="btn-sm" disabled={busy} onClick={() => onSave(code, { normal, busy: busyMin })}>{fr ? "Enregistrer" : "Save"}</button>}
       {editable
-        ? <button className={`btn-sm ${value?.isBusy ? 'btn-danger' : 'btn-light'}`} disabled={busy} aria-pressed={Boolean(value?.isBusy)} onClick={() => onSave(code, { isBusy: !value?.isBusy })}>{value?.isBusy ? 'Busy mode ON — turn off' : 'Turn on busy mode'}</button>
-        : <span className="small">{value?.isBusy ? 'Busy mode on' : ''}</span>}
-      <span className="small">Sent to DoorDash with each confirmation and printed as “ready by” on every ticket.</span>
+        ? <button className={`btn-sm ${value?.isBusy ? 'btn-danger' : 'btn-light'}`} disabled={busy} aria-pressed={Boolean(value?.isBusy)} onClick={() => onSave(code, { isBusy: !value?.isBusy })}>{value?.isBusy ? w("Busy mode ON — turn off") : w("Turn on busy mode")}</button>
+        : <span className="small">{value?.isBusy ? w("Busy mode on") : ''}</span>}
+      <span className="small">{w("Sent to DoorDash with each confirmation and printed as “ready by” on every ticket.")}</span>
     </div>
   );
 }

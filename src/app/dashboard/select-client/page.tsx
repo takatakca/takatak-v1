@@ -235,7 +235,7 @@ export default async function SelectClientPage({
                           {
                             membership.role
                           }{" "}
-                          workspace access
+                          {say("workspace access")}
                         </p>
                       </div>
 

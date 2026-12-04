@@ -46,14 +46,20 @@ function TierCard({
         </span>
       )}
       <h3 className="text-[15px] font-bold text-white">{tk(tier.nameKey)}</h3>
-      <p className="mt-4 flex flex-wrap items-baseline gap-x-1">
-        <span className="text-4xl font-extrabold tracking-tight text-white">{money(lang, amount)}</span>
-        <span className="text-sm text-white/55">
-          {cadenceNote ?? cadenceSuffix(tk, tier.cadence)}
-          {tier.suffixKey ? ` ${tk(tier.suffixKey)}` : ""}
-        </span>
-      </p>
-      <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-white/40">CAD</p>
+      {tier.priceLabelKey ? (
+        <p className="mt-4 text-3xl font-extrabold tracking-tight text-white">{tk(tier.priceLabelKey)}</p>
+      ) : (
+        <>
+          <p className="mt-4 flex flex-wrap items-baseline gap-x-1">
+            <span className="text-4xl font-extrabold tracking-tight text-white">{money(lang, amount)}</span>
+            <span className="text-sm text-white/55">
+              {cadenceNote ?? cadenceSuffix(tk, tier.cadence)}
+              {tier.suffixKey ? ` ${tk(tier.suffixKey)}` : ""}
+            </span>
+          </p>
+          <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-white/40">CAD</p>
+        </>
+      )}
       <ul className="mb-7 mt-5 grid gap-2.5">
         {tier.detailKeys.map((d) => (
           <li key={d} className="flex items-start gap-2.5 text-sm text-white/80">
@@ -63,7 +69,7 @@ function TierCard({
         ))}
       </ul>
       <CtaButton
-        cta={{ ...cta, labelKey: cta.action === "chat" ? cta.labelKey : "cat.price.choose" }}
+        cta={tier.cta ?? { ...cta, labelKey: cta.action === "chat" ? cta.labelKey : "cat.price.choose" }}
         variant={tier.featured ? "primary" : "ghost"}
         className="mt-auto w-full"
         {...ctaProps}

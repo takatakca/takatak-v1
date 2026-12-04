@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Check, Gem, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef } from "react";
@@ -49,6 +50,7 @@ export function RolesPremiumModal({
   billingHref: string;
   onClose: () => void;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const onCloseRef = useRef(onClose);
 
@@ -85,7 +87,7 @@ export function RolesPremiumModal({
     >
       <button
         type="button"
-        aria-label="Close roles upgrade"
+        aria-label={w("Close roles upgrade")}
         className="absolute inset-0 cursor-default"
         onClick={onClose}
       />
@@ -93,7 +95,7 @@ export function RolesPremiumModal({
       <div className="relative z-10 w-full max-w-[980px]">
         <button
           type="button"
-          aria-label="Close"
+          aria-label={w("Close")}
           onClick={onClose}
           className="absolute -right-3 -top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[#1c1c1c] text-white shadow-[0_8px_20px_rgba(0,0,0,0.28)] transition hover:bg-black"
         >
@@ -127,7 +129,7 @@ export function RolesPremiumModal({
               </ul>
 
               <p className="mt-8 max-w-[400px] text-[15px] font-medium text-[#1d1d1f]">
-                With an Advanced or higher plan, you also get:
+                {w("With an Advanced or higher plan, you also get:")}
               </p>
               <ul className="mt-3 max-w-[400px] space-y-2.5">
                 {ADVANCED_FEATURES.map((item) => (

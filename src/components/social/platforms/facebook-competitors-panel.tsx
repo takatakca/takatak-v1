@@ -385,7 +385,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
                             </div>
                             <div>
                               <p className="font-semibold text-[#20242A]">
-                                {label}
+                                {w(label)}
                               </p>
                               <p className="text-xs text-[#6b7280]">
                                 {row.category ?? w("Category —")}

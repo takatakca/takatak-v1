@@ -1,4 +1,5 @@
 "use client";
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
@@ -17,6 +18,7 @@ export function ReviewDraftForm({
   reviewId: string;
   origin: "feedback" | "external" | "listing";
 }) {
+  const w = useWord();
   const [state, action, pending] = useActionState(
     requestReviewDraftAction,
     initial,
@@ -31,21 +33,17 @@ export function ReviewDraftForm({
       >
         <Sparkles className="h-3 w-3" />
         {pending
-          ? "Mise en file…"
+          ? w("Mise en file… · Queuing…")
           : state.ok === true
-            ? "Brouillon demandé"
-            : "Demander une réponse IA"}
+            ? w("Brouillon demandé · Draft requested")
+            : w("Demander une réponse IA · Request an AI reply")}
       </button>
       <span className="block text-[11px] text-slate-600">
-        Tarif catalogue de génération :{" "}
-        {AI_CREDIT_ACTIONS.find((action) => action.key === "review_reply")
-          ?.credits ?? "—"}{" "}
-        crédit. La mise en file et l’approbation ne prélèvent aucun crédit.
+        {w(`Tarif catalogue de génération : ${AI_CREDIT_ACTIONS.find((action) => action.key === "review_reply")?.credits ?? "—"} crédit. La mise en file et l’approbation ne prélèvent aucun crédit. · Catalogue generation price: ${AI_CREDIT_ACTIONS.find((action) => action.key === "review_reply")?.credits ?? "—"} credit. Queueing and approval use no credit.`)}
       </span>
       {state.ok === true && (
         <p role="status" className="text-xs text-slate-600">
-          Demande enregistrée. La génération et la publication restent à
-          confirmer.{" "}
+          {w("Demande enregistrée. La génération et la publication restent à confirmer. · Request saved. Generation and publication are still to be confirmed.")}{" "}
           <Link
             className="underline"
             href={reviewApprovalHash(state.runId)}
@@ -54,7 +52,7 @@ export function ReviewDraftForm({
               navigateReviewWorkspace(reviewApprovalHash(state.runId));
             }}
           >
-            Ouvrir cette réponse dans le studio
+            {w("Ouvrir cette réponse dans le studio · Open this reply in the studio")}
           </Link>
         </p>
       )}

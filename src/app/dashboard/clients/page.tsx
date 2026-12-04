@@ -10,10 +10,12 @@ import {
 } from "@/components/ui/card";
 import { getClientDirectoryData } from "@/lib/clients/client-data";
 import { requireAdminAccess } from "@/lib/security/guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function ClientsPage() {
+  const say = await accountSay();
   const access = await requireAdminAccess();
 
   const data =
@@ -22,13 +24,13 @@ export default async function ClientsPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
-        title="Client workspaces"
-        description="Create and manage real tenant workspaces, ownership, plans, status, and platform-admin assignment."
+        title={say("Client workspaces")}
+        description={say("Create and manage real tenant workspaces, ownership, plans, status, and platform-admin assignment.")}
         actions={
           access.enforced ? (
             <Button href="/dashboard/clients/new">
               <Plus className="h-4 w-4" />
-              Add workspace
+              {say("Add workspace")}
             </Button>
           ) : null
         }
@@ -38,7 +40,7 @@ export default async function ClientsPage() {
         <Card>
           <CardBody>
             <p className="text-sm font-medium text-slate-900">
-              Workspace management unavailable
+              {say("Workspace management unavailable")}
             </p>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -49,8 +51,8 @@ export default async function ClientsPage() {
       ) : data.clients.length === 0 ? (
         <EmptyState
           icon={Building2}
-          title="No client workspaces yet"
-          description="Create the first workspace and assign an existing active profile as its owner."
+          title={say("No client workspaces yet")}
+          description={say("Create the first workspace and assign an existing active profile as its owner.")}
         />
       ) : (
         <ClientList clients={data.clients} />

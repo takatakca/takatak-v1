@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { api, FilterBar, fmtTime, Marketplace, ModeBanner, money, STATUS_LABEL, useCatalog, useFilters } from '../ui';
@@ -16,6 +17,7 @@ const STATUSES = ['new', 'accepted', 'ready', 'dispatched', 'completed', 'cancel
 
 // Order history (Atlas "Orders"): every order from every app, filterable, searchable, exportable.
 export default function OrdersHistoryPage() {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const { filters, set, query } = useFilters('today');
   const { brands, activeLocations, locName } = useCatalog();
@@ -61,11 +63,11 @@ export default function OrdersHistoryPage() {
       <FilterBar
         filters={filters} set={set} brands={brands.filter((b) => b.active).map((b) => b.name)} locations={activeLocations}
         extra={<>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={w("Status")}>
             <option value="">{fr ? "Tous les statuts" : "All statuses"}</option>
             {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s] ?? s}</option>)}
           </select>
-          <input type="search" placeholder="Order #, customer, Clover id…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 220 }} />
+          <input type="search" placeholder={w("Order #, customer, Clover id…")} value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 220 }} />
         </>}
       />
       {error && <div className="fh-banner warn">{error}</div>}
@@ -75,12 +77,12 @@ export default function OrdersHistoryPage() {
         <span className="badge badge-green">{money(sales)} sales</span>
         <span className="badge badge-blue">avg {money(counted.length ? sales / counted.length : 0)}</span>
         {orders.length - counted.length > 0 && <span className="badge badge-red">{orders.length - counted.length} cancelled</span>}
-        {loading && <span className="small">Loading…</span>}
+        {loading && <span className="small">{w("Loading…")}</span>}
       </div>
 
       <div className="fh-table-wrap">
         <table>
-          <thead><tr><th>{fr ? "Passée" : "Placed"}</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Commande" : "Order"}</th><th>{fr ? "Marque" : "Brand"}</th><th>{fr ? "Emplacement" : "Location"}</th><th>{fr ? "Client" : "Customer"}</th><th>{fr ? "Articles" : "Items"}</th><th>{fr ? "Statut" : "Status"}</th><th>Clover</th><th style={{ textAlign: 'right' }}>Total</th></tr></thead>
+          <thead><tr><th>{fr ? "Passée" : "Placed"}</th><th>{fr ? "Plateforme" : "Platform"}</th><th>{fr ? "Commande" : "Order"}</th><th>{fr ? "Marque" : "Brand"}</th><th>{fr ? "Emplacement" : "Location"}</th><th>{fr ? "Client" : "Customer"}</th><th>{fr ? "Articles" : "Items"}</th><th>{fr ? "Statut" : "Status"}</th><th>{w("Clover")}</th><th style={{ textAlign: 'right' }}>{w("Total")}</th></tr></thead>
           <tbody>
             {shown.map((o) => (
               <tr key={o.id}>
@@ -102,9 +104,9 @@ export default function OrdersHistoryPage() {
       </div>
       {pages > 1 && (
         <div className="fh-row" style={{ marginTop: 10, justifyContent: 'flex-end' }}>
-          <button className="btn-sm btn-light" disabled={page === 0} onClick={() => setPage(page - 1)}>← Previous</button>
-          <span className="small">Page {page + 1} of {pages}</span>
-          <button className="btn-sm btn-light" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button>
+          <button className="btn-sm btn-light" disabled={page === 0} onClick={() => setPage(page - 1)}>{w("← Previous")}</button>
+          <span className="small">{w("Page")}{" "}{page + 1} of {pages}</span>
+          <button className="btn-sm btn-light" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>{w("Next →")}</button>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useState } from "react";
 
 export function CopySnippet({
@@ -11,11 +12,12 @@ export function CopySnippet({
   label?: string;
   hint?: string;
 }) {
+  const w = useWord();
   const [copied, setCopied] = useState(false);
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-slate-600">{hint}</p>
+        <p className="text-[11px] font-semibold text-slate-600">{w(hint)}</p>
         <button
           type="button"
           onClick={async () => {
@@ -29,7 +31,7 @@ export function CopySnippet({
           }}
           className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300"
         >
-          {copied ? "Copied" : label}
+          {copied ? w("Copied") : label}
         </button>
       </div>
       <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-4 text-slate-700">{code}</pre>

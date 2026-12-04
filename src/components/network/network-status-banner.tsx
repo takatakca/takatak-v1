@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -21,6 +22,7 @@ function isBrowserNetworkError(error: unknown): boolean {
  * Global notice when the browser is offline or a request cannot reach the network.
  */
 export function NetworkStatusBanner() {
+  const w = useWord();
   const [offline, setOffline] = useState(false);
   const [requestFailed, setRequestFailed] = useState(false);
 
@@ -70,13 +72,13 @@ export function NetworkStatusBanner() {
     >
       <span className="inline-flex items-center justify-center gap-2">
         <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-        Connection problem. Check your network and try again.
+        {w("Connection problem. Check your network and try again.")}
         <button
           type="button"
           className="rounded-md bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-950 hover:bg-amber-300"
           onClick={() => window.location.reload()}
         >
-          Retry
+          {w("Retry")}
         </button>
       </span>
     </div>

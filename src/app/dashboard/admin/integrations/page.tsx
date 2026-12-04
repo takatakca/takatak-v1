@@ -29,8 +29,8 @@ export default async function AdminIntegrationsPage() {
         title={fr ? "Intégrations (Admin)" : "Integrations (Admin)"}
         description={
           fr
-            ? "Chaque fournisseur que TAKATAK peut brancher, avec son état réel sur ce serveur ; les tests en direct se font sur la page de chaque fournisseur."
-            : "Every provider TAKATAK can connect, with its real state on this server; live tests run on each provider’s page."
+            ? "Consultez l’état des fournisseurs et vérifiez chaque connexion depuis sa fiche."
+            : "View provider status and check each connection from its page."
         }
       />
       <div className="grid gap-3 sm:grid-cols-2">

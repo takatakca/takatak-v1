@@ -28,18 +28,18 @@ export default async function InventoryRetailSetupPage() {
     ],
     [
       "5. Scan the applied label",
-      "Set your scanner to USB keyboard mode with UPC-A, EAN-13 and Code 39 enabled. Scan in the label studio’s test box. A matching number confirms decoding; professional barcode verification checks print quality on the finished jar.",
+      "Set your scanner to USB keyboard mode with UPC-A, EAN-13 and Code 39 enabled. Scan in the label studio’s verification field. A matching number confirms decoding; professional barcode verification checks print quality on the finished jar.",
     ],
     [
       "6. Have each retailer list the product",
-      "Give the buyer the assigned number, product data and a finished sample. The retailer must approve the supplier/product and load its own checkout catalog and price. Run a test scan at that retailer before first delivery. A scannable barcode alone does not create a retailer listing.",
+      "Give the buyer the assigned number, product data and a finished sample. The retailer must approve the supplier/product and load its own checkout catalog and price. Verify that the retailer can scan the barcode before first delivery. A scannable barcode alone does not create a retailer listing.",
     ],
   ];
   return (
     <div className="space-y-6">
       <ModuleHeader
-        title="From jar to checkout"
-        description="Your own TakaTak inventory and label system, with standard retail product identifiers."
+        title={say("From jar to checkout")}
+        description={say("Your own TakaTak inventory and label system, with standard retail product identifiers.")}
       />
       <Link
         href="/dashboard/inventory/labels"
@@ -49,20 +49,16 @@ export default async function InventoryRetailSetupPage() {
       </Link>
       <section className="space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-5">
         <h2 className="font-bold text-[#0B1B3D]">
-          Vendre au Québec : dossier des exigences
+          {say("Vendre au Québec : dossier des exigences · Selling in Québec: requirements file")}
         </h2>
         <p className="text-sm leading-6 text-slate-700">
-          Permis selon les activités, salubrité, étiquette en français, poids
-          net, nutrition et traçabilité doivent être examinés avec les pièces de
-          l’entreprise. Le code-barres et l’admission en magasin ont leur propre
-          processus. Le studio permet de référencer ces vérifications par
-          produit.
+          {say("Permis selon les activités, salubrité, étiquette en français, poids net, nutrition et traçabilité doivent être examinés avec les pièces de l’entreprise. Le code-barres et l’admission en magasin ont leur propre processus. Le studio permet de référencer ces vérifications par produit. · Permits by activity, food safety, French labelling, net weight, nutrition and traceability must be reviewed with the business’s documents. Barcodes and store listing have their own process. The studio lets you reference these checks per product.")}
         </p>
         <Link
           href="/dashboard/inventory/quebec"
           className="inline-block text-sm text-blue-700 underline"
         >
-          Ouvrir le dossier Québec et ses sources officielles
+          {say("Ouvrir le dossier Québec et ses sources officielles · Open the Québec file and its official sources")}
         </Link>
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -84,7 +80,7 @@ export default async function InventoryRetailSetupPage() {
           {say("La capture Alibaba fournie montre un pot hexagonal transparent annoncé à 288 mL, avec un couvercle doré. Elle ne donne aucune dimension d’étiquette utilisable. Mesurez le tour des six faces à la hauteur de l’étiquette, la largeur d’une face plane sans les coins arrondis et la hauteur droite entre l’épaule et la base. La capacité n’est pas le poids net du miel : pesez le vrai remplissage avant d’entrer la quantité de vente. · The supplied Alibaba screenshot shows a clear hexagonal jar advertised as 288 mL with a gold-coloured lid. It gives no usable label dimensions. Measure around all six sides at label height, the width of one flat glass face excluding rounded corners, and the straight-sided label height between shoulder and base. Capacity is not the honey’s net weight; weigh the actual fill before entering the retail quantity.")}
         </p>
         <p className="text-sm leading-6 text-slate-600">
-          {say("Choisissez « Pot hexagonal » dans le studio d’étiquettes et entrez la face plane mesurée. Le studio refuse un code-barres plus large que cette face, marges blanches et jeu d’application compris. Centrez-le sur une face plane à la pose ; gardez barres et marges loin des coins et des joints. Testez d’abord un papier à 100 %, puis l’étiquette adhésive imprimée sur le pot fini. Ne calculez pas le périmètre à partir de six largeurs planes : les coins arrondis prennent aussi de la place. · Choose Hexagonal jar in the label studio and enter the measured flat face. The studio rejects a barcode wider than that face, including its white space and application allowance. Centre it on a flat face when applying; keep all bars and white space off corners and seams. First test a paper wrap at 100% size, then test the printed adhesive label on the finished jar. Do not derive the perimeter from six flat widths: the rounded corners also take space.")}
+          {say("Choisissez « Pot hexagonal » dans le studio d’étiquettes et entrez la face plane mesurée. Le studio refuse un code-barres plus large que cette face, marges blanches et jeu d’application compris. Centrez-le sur une face plane à la pose ; gardez barres et marges loin des coins et des joints. Vérifiez d’abord l’impression papier à 100 %, puis l’étiquette adhésive posée sur le pot fini. Ne calculez pas le périmètre à partir de six largeurs planes : les coins arrondis prennent aussi de la place. · Choose Hexagonal jar in the label studio and enter the measured flat face. The studio rejects a barcode wider than that face, including its white space and application allowance. Centre it on a flat face when applying; keep all bars and white space off corners and seams. First check a paper wrap printed at 100% size, then verify the adhesive label applied to the finished jar. Do not derive the perimeter from six flat widths: the rounded corners also take space.")}
         </p>
         <p className="text-sm leading-6 text-slate-600">
           {say("Demandez au fournisseur un dessin coté, la largeur utile de la face plane et la hauteur d’étiquette, si 288 mL est la capacité à ras bord ou utile, et une soumission pour pots et couvercles livrés à H1S 1M4. Le petit prix de la capture d’écran n’est pas une soumission livrée vérifiée. Choisissez le papier d’étiquette et l’applicateur une fois les mesures du pot confirmées. · Ask the supplier for a dimensioned drawing, usable flat-face width and label height, whether 288 mL is brimful or working capacity, and a quote for jars plus lids delivered to H1S 1M4. The screenshot’s small displayed price is not a verified delivered quote. Select label stock and any applicator after the jar measurements are confirmed.")}
@@ -124,10 +120,7 @@ export default async function InventoryRetailSetupPage() {
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-lg font-bold">{say("Liste d’équipement à petit prix · Low-cost equipment shortlist")}</h2>
         <p className="text-sm text-slate-600">
-          Prices checked October 20, 2026, in CAD before tax, shipping, labels
-          and replacement ink/toner. Recheck price, stock, Québec delivery and
-          return terms before buying. These are researched candidates, not
-          hardware tested with this app.
+          {say("Prices checked October 20, 2026, in CAD before tax, shipping, labels and replacement ink/toner. Recheck price, stock, Québec delivery and return terms before buying. These options are based on product specifications. Confirm compatibility before buying.")}
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -151,15 +144,13 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Aofa USB plug-and-play scanner variant
+                    {say("Aofa USB plug-and-play scanner variant")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$24.99</td>
                 <td className="p-3">{say("Plus bas prix vérifié d’un lecteur neuf · Lowest new scanner price verified")}</td>
                 <td className="p-3">
-                  Select the USB variant; the default Bluetooth version costs
-                  more. Marketplace shipment from China; verify keyboard mode,
-                  barcode support, returns and Québec delivery.
+                  {say("Select the USB variant; the default Bluetooth version costs more. Marketplace shipment from China; verify keyboard mode, barcode support, returns and Québec delivery.")}
                 </td>
               </tr>
               <tr>
@@ -170,7 +161,7 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    U20 USB/2.4 GHz 2D scanner
+                    {say("U20 USB/2.4 GHz 2D scanner")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$36.32</td>
@@ -187,13 +178,13 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Canon PIXMA TR4720
+                    {say("Canon PIXMA TR4720")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$79.99</td>
                 <td className="p-3">{say("Peu de frais au départ, étiquettes couleur en feuilles · Low upfront cost, colour sheet labels")}</td>
                 <td className="p-3">
-                  {say("Les recharges d’encre et la résistance à l’eau comptent. Utilisez un papier d’étiquette compatible jet d’encre et testez l’étiquette finie. · Ink refills and water resistance matter. Use compatible inkjet label stock and test the finished label.")}
+                  {say("Les recharges d’encre et la résistance à l’eau comptent. Utilisez un papier d’étiquette compatible jet d’encre et vérifiez l’étiquette finie. · Ink refills and water resistance matter. Use compatible inkjet label stock and check the finished label.")}
                 </td>
               </tr>
               <tr>
@@ -204,7 +195,7 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Brother HL-L2405W
+                    {say("Brother HL-L2405W")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$119.99</td>
@@ -221,7 +212,7 @@ export default async function InventoryRetailSetupPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    MUNBYN RW403B
+                    {say("MUNBYN RW403B")}
                   </a>
                 </td>
                 <td className="whitespace-nowrap p-3">$99.99</td>

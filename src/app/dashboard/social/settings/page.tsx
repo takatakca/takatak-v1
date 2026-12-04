@@ -7,13 +7,14 @@ import { getAccountIntegrationsPageData } from "@/lib/account/account-integratio
 import { getPlansBillingPageData } from "@/lib/billing/social/billing-page-data";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Settings",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Settings"), robots: { index: false, follow: false } };
+}
 
 export default async function SocialAccountSettingsPage({
   searchParams,

@@ -45,7 +45,7 @@ export default async function DnsPage() {
         <Link href="/dashboard/support" className="font-semibold text-emerald-700 hover:underline">{say("Demander · Ask")}</Link>
       </p>
       {staffRecords && staffRecords.records.length ? (
-        <section className="space-y-2" aria-label="Internal DNS tracking">
+        <section className="space-y-2" aria-label={say("Internal DNS tracking")}>
           <h2 className="text-sm font-semibold text-slate-900">{say("Suivi interne (personnel) · Internal tracking (staff)")}</h2>
           <DnsRecordList records={staffRecords.records} />
         </section>

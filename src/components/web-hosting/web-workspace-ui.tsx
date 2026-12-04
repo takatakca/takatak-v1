@@ -51,6 +51,7 @@ export function StatusDot({
   tone: "success" | "warning" | "muted" | "danger";
   label: string;
 }) {
+  const w = useWord();
   const dot =
     tone === "success"
       ? "bg-emerald-500"
@@ -71,7 +72,7 @@ export function StatusDot({
   return (
     <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${text}`}>
       <span className={`h-2 w-2 rounded-full ${dot}`} />
-      {label}
+      {w(label)}
     </span>
   );
 }
@@ -153,7 +154,7 @@ export function WorkspaceToolbar({
         <input
           value={search}
           onChange={(event) => onSearch(event.target.value)}
-          placeholder={searchPlaceholder}
+          placeholder={w(searchPlaceholder)}
           className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400"
         />
       </label>
@@ -164,7 +165,7 @@ export function WorkspaceToolbar({
       >
         {statusOptions.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {w(option.label)}
           </option>
         ))}
       </select>
@@ -172,12 +173,12 @@ export function WorkspaceToolbar({
         <select
           value={extraFilter}
           onChange={(event) => onExtraFilter(event.target.value)}
-          aria-label={extraFilterLabel}
+          aria-label={extraFilterLabel ? w(extraFilterLabel) : undefined}
           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
         >
           {extraOptions.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {w(option.label)}
             </option>
           ))}
         </select>
@@ -206,7 +207,7 @@ export function WorkspaceToolbar({
           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
-          {addLabel}
+          {addLabel ? w(addLabel) : null}
         </Link>
       ) : null}
     </div>
@@ -321,10 +322,10 @@ export function SideDrawer({
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-sm font-semibold text-slate-900">{title}</h2>
+            <h2 className="truncate text-sm font-semibold text-slate-900">{w(title)}</h2>
             {badge}
           </div>
-          {subtitle ? <p className="mt-0.5 truncate text-xs text-slate-400">{subtitle}</p> : null}
+          {subtitle ? <p className="mt-0.5 truncate text-xs text-slate-400">{w(subtitle)}</p> : null}
         </div>
         <button
           type="button"
@@ -378,9 +379,10 @@ export function Field({
   label: string;
   children: ReactNode;
 }) {
+  const w = useWord();
   return (
     <label className="block text-xs font-medium text-slate-600">
-      {label}
+      {w(label)}
       <div className="mt-1">{children}</div>
     </label>
   );

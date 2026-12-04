@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
@@ -35,6 +36,7 @@ export function ProfileForm({
   initialFirstName,
   initialLastName,
 }: ProfileFormProps) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const formReference = useRef<HTMLFormElement>(null);
@@ -378,8 +380,8 @@ export function ProfileForm({
           )}
 
           {loading
-            ? "Saving changes…"
-            : "Save profile"}
+            ? w("Saving changes…")
+            : w("Save profile")}
         </button>
       </div>
     </form>

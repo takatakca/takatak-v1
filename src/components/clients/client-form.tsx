@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import {
   useRef,
   useState,
@@ -60,6 +61,7 @@ export function ClientForm({
   clientId?: string;
   initialValues: ClientFormValues;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
 
@@ -262,11 +264,11 @@ export function ClientForm({
               </p>
 
               <p className="mt-1 text-sm text-emerald-700">
-                The workspace for{" "}
+                {w("The workspace for")}{" "}
                 <span className="font-semibold">
                   {createdClient.name}
                 </span>{" "}
-                is ready.
+                {w("is ready.")}
               </p>
             </div>
 
@@ -291,12 +293,12 @@ export function ClientForm({
       ) : null}
 
       <FormSection
-        title="Workspace identity"
-        description="The workspace is the tenant boundary used by memberships, brands, integrations, jobs, and reports."
+        title={w("Workspace identity")}
+        description={w("The workspace is the tenant boundary used by memberships, brands, integrations, jobs, and reports.")}
       >
         <FormField
           ref={nameInputRef}
-          label="Workspace name"
+          label={w("Workspace name")}
           name="name"
           required
           maxLength={120}
@@ -306,7 +308,7 @@ export function ClientForm({
         />
 
         <FormField
-          label="Legal or company name"
+          label={w("Legal or company name")}
           name="companyName"
           maxLength={160}
           defaultValue={initialValues.companyName}
@@ -315,7 +317,7 @@ export function ClientForm({
         />
 
         <FormField
-          label="Workspace email"
+          label={w("Workspace email")}
           name="email"
           type="email"
           maxLength={254}
@@ -325,7 +327,7 @@ export function ClientForm({
         />
 
         <FormField
-          label="Workspace phone"
+          label={w("Workspace phone")}
           name="phone"
           type="tel"
           maxLength={40}
@@ -335,16 +337,16 @@ export function ClientForm({
         />
 
         <FormField
-          label="Plan name"
+          label={w("Plan name")}
           name="planName"
           maxLength={100}
           defaultValue={initialValues.planName}
           error={fieldErrors.planName}
-          placeholder="Agency Growth"
+          placeholder={w("Agency Growth")}
         />
 
         <SelectField
-          label="Workspace status"
+          label={w("Workspace status")}
           name="status"
           required
           defaultValue={initialValues.status}
@@ -361,28 +363,28 @@ export function ClientForm({
         </SelectField>
 
         <FormField
-          label="Timezone"
+          label={w("Timezone")}
           name="timezone"
           required
           maxLength={100}
           defaultValue={initialValues.timezone}
           error={fieldErrors.timezone}
-          hint="Use an IANA timezone, for example America/Toronto."
+          hint={w("Use an IANA timezone, for example America/Toronto.")}
           className="sm:col-span-2"
         />
       </FormSection>
 
       <FormSection
-        title="Ownership and administration"
+        title={w("Ownership and administration")}
         description={
           mode === "create"
-            ? "The initial owner must already have an active TAKATAK account."
-            : "Workspace ownership remains controlled through Team & Permissions. This form only changes the assigned platform administrator."
+            ? w("The initial owner must already have an active TAKATAK account.")
+            : w("Workspace ownership remains controlled through Team & Permissions. This form only changes the assigned platform administrator.")
         }
       >
         {mode === "create" ? (
           <FormField
-            label="Initial workspace owner email"
+            label={w("Initial workspace owner email")}
             name="ownerEmail"
             type="email"
             required
@@ -395,7 +397,7 @@ export function ClientForm({
         ) : null}
 
         <FormField
-          label="Assigned Platform Admin email"
+          label={w("Assigned Platform Admin email")}
           name="assignedAdminEmail"
           type="email"
           maxLength={254}
@@ -406,7 +408,7 @@ export function ClientForm({
             fieldErrors.assignedAdminEmail
           }
           autoComplete="email"
-          hint="Optional. The account must have Platform Admin or Platform Owner access."
+          hint={w("Optional. The account must have Platform Admin or Platform Owner access.")}
           className="sm:col-span-2"
         />
       </FormSection>
@@ -433,10 +435,10 @@ export function ClientForm({
           )}
 
           {loading
-            ? "Saving…"
+            ? w("Saving…")
             : mode === "create"
-              ? "Create workspace"
-              : "Save workspace"}
+              ? w("Create workspace")
+              : w("Save workspace")}
         </button>
       </div>
     </form>

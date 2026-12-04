@@ -4,15 +4,17 @@ import { LeadsEmptyState } from "@/components/leads/leads-empty-state";
 import { LeadsHeader } from "@/components/leads/leads-header";
 import { LeadsSourceBanner } from "@/components/leads/source-banner";
 import { getLeadContactsData } from "@/lib/leads/leads-data";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 export default async function LeadInboxPage() {
+  const say = await accountSay();
   const data = await getLeadContactsData();
   return (
     <div className="space-y-5">
       <LeadsHeader
-        title="Lead Inbox"
+        title={say("Lead Inbox")}
         subtitle={<AccountText text="Chaque demande et commande envoyée depuis votre site, avec le message complet et les fichiers joints. Rien n’est envoyé à un prospect sans la décision d’une personne. · Every request and order sent from your website, with the full message and attached files. Nothing is sent to a lead without a person deciding." />}
       />
       <LeadsSourceBanner source={data.source} label={data.sourceLabel} />

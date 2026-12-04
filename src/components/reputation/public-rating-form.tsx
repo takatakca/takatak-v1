@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState, useState } from "react";
 
 import { submitRatingAction, type RatingFormState } from "@/app/r/[slug]/actions";
@@ -20,6 +21,7 @@ export function PublicRatingForm({
   profileName: string;
   recipientName: string | null;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [state, formAction, pending] = useActionState(submitRatingAction, initialState);
   const [rating, setRating] = useState(0);
@@ -30,27 +32,27 @@ export function PublicRatingForm({
     const happy = state.rating >= 4;
     return (
       <div className="space-y-4 text-center">
-        <h1 className="text-xl font-bold text-slate-950">Merci{recipientName ? `, ${recipientName}` : ""} ! 🙏</h1>
+        <h1 className="text-xl font-bold text-slate-950">{w("Merci · Thank you")}{recipientName ? `, ${recipientName}` : ""} ! 🙏</h1>
         <p className="text-sm text-slate-600">
           {happy
-            ? "Votre avis public aiderait énormément une entreprise locale."
-            : "Merci de votre franchise. L’équipe lira votre message personnellement."}
+            ? w("Votre avis public aiderait énormément une entreprise locale. · Your public review would help a local business a lot.")
+            : w("Merci de votre franchise. L’équipe lira votre message personnellement. · Thank you for your honesty. The team will read your message personally.")}
         </p>
         <p className="text-xs text-slate-400">
           {happy
-            ? "A public review would really help a local business."
-            : "Thank you for being honest. The team will read your message personally."}
+            ? w("A public review would really help a local business.")
+            : w("Thank you for being honest. The team will read your message personally.")}
         </p>
         {state.thankYouMessage ? <p className="text-sm italic text-slate-700">“{state.thankYouMessage}”</p> : null}
         <div className="flex flex-col gap-2 pt-2">
           {state.hasGoogle ? (
             <a href={goHref("google")} data-no-pending="true" className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
-              Publier sur Google · Post on Google
+              {w("Publier sur Google · Post on Google")}
             </a>
           ) : null}
           {state.hasFacebook ? (
             <a href={goHref("facebook")} data-no-pending="true" className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-800 hover:border-indigo-400">
-              Recommander sur Facebook · Recommend on Facebook
+              {w("Recommander sur Facebook · Recommend on Facebook")}
             </a>
           ) : null}
         </div>
@@ -73,13 +75,13 @@ export function PublicRatingForm({
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">{profileName}</p>
         <h1 className="mt-2 text-xl font-bold text-slate-950">
-          {recipientName ? `${recipientName}, comment` : "Comment"} était votre expérience ?
+          {fr ? (recipientName ? `${recipientName}, comment était votre expérience ?` : "Comment était votre expérience ?") : (recipientName ? `${recipientName}, how was your experience?` : "How was your experience?")}
         </h1>
         <p className="text-xs text-slate-400">{fr ? "Comment s’est passée votre expérience ?" : "How was your experience?"}</p>
       </div>
 
       <fieldset>
-        <legend className="sr-only">Note de 1 à 5 · Rating from 1 to 5</legend>
+        <legend className="sr-only">{w("Note de 1 à 5 · Rating from 1 to 5")}</legend>
         <div className="flex justify-center gap-1.5">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
@@ -100,7 +102,7 @@ export function PublicRatingForm({
       {rating > 0 ? (
         <div className="space-y-3">
           <label className="block space-y-1 text-xs font-medium text-slate-700">
-            {rating >= 4 ? "Un mot à ajouter ? (facultatif) · Anything to add? (optional)" : "Que pouvons-nous améliorer ? · What could we do better?"}
+            {rating >= 4 ? w("Un mot à ajouter ? (facultatif) · Anything to add? (optional)") : w("Que pouvons-nous améliorer ? · What could we do better?")}
             <textarea
               name="feedback"
               rows={4}
@@ -113,7 +115,7 @@ export function PublicRatingForm({
             <label className="flex items-start gap-2 text-xs text-slate-600">
               <input type="checkbox" name="publishConsent" className="mt-0.5" />
               <span>
-                J’accepte que mon commentaire et mon prénom soient affichés sur le site de l’entreprise.
+                {w("J’accepte que mon commentaire et mon prénom soient affichés sur le site de l’entreprise. · I agree that my comment and first name may be shown on the business’s website.")}
                 <br />
                 <span className="text-slate-400">{fr ? "J’accepte que mon commentaire et mon prénom soient affichés sur le site de l’entreprise." : "I agree my comment and first name may be shown on the business’s website."}</span>
               </span>
@@ -129,7 +131,7 @@ export function PublicRatingForm({
               className="mt-0.5"
             />
             <span>
-              J’accepte d’être recontacté au sujet de mon avis.
+              {w("J’accepte d’être recontacté au sujet de mon avis. · I agree to be contacted about my review.")}
               <br />
               <span className="text-slate-400">{fr ? "J’accepte d’être contacté au sujet de mon commentaire." : "I agree to be contacted about my feedback."}</span>
             </span>
@@ -137,9 +139,9 @@ export function PublicRatingForm({
 
           {wantsContact ? (
             <div className="grid gap-2">
-              <input name="contactName" placeholder="Nom · Name" maxLength={80} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-              <input name="contactEmail" type="email" placeholder="Courriel · Email" maxLength={254} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-              <input name="contactPhone" type="tel" placeholder="Téléphone · Phone" maxLength={32} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input name="contactName" placeholder={w("Nom · Name")} maxLength={80} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input name="contactEmail" type="email" placeholder={w("Courriel · Email")} maxLength={254} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input name="contactPhone" type="tel" placeholder={w("Téléphone · Phone")} maxLength={32} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </div>
           ) : null}
         </div>
@@ -156,10 +158,10 @@ export function PublicRatingForm({
         disabled={!rating || pending}
         className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pending ? "Envoi… · Sending…" : "Envoyer · Send"}
+        {pending ? w("Envoi… · Sending…") : w("Envoyer · Send")}
       </button>
       <p className="text-center text-[10px] leading-4 text-slate-400">
-        Vos coordonnées ne sont conservées que si vous acceptez d’être recontacté. · Contact details are kept only if you ask to be contacted.
+        {w("Vos coordonnées ne sont conservées que si vous acceptez d’être recontacté. · Contact details are kept only if you ask to be contacted.")}
       </p>
     </form>
   );

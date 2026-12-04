@@ -44,7 +44,7 @@ export default async function ReportPreviewPage({
               <p className="text-xs leading-relaxed text-slate-600">{data.report.summaryPreview}</p>
             ) : null}
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-slate-900">Sections</h3>
+              <h3 className="mb-2 text-sm font-semibold text-slate-900">{say("Sections")}</h3>
               <ReportSectionPreview sections={data.sections} />
             </div>
             <div>

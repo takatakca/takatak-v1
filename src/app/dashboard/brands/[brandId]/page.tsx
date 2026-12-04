@@ -18,6 +18,7 @@ import type { BrandStatusValue } from "@/lib/brands/brand-validation";
 import { resolveBrandSessionContextFromRequest } from "@/lib/security/brand-request";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { isUuid } from "@/lib/validation/common";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic =
   "force-dynamic";
@@ -59,6 +60,7 @@ export default async function BrandDetailPage({
     brandId: string;
   }>;
 }) {
+  const say = await accountSay();
   const access =
     await requireWorkspacePermission(
       "manage_brands",
@@ -94,8 +96,8 @@ export default async function BrandDetailPage({
     return (
       <div className="space-y-5">
         <ModuleHeader
-          title="Brand"
-          description="Brand details could not be loaded."
+          title={say("Brand")}
+          description={say("Brand details could not be loaded.")}
         />
 
         <Card>
@@ -150,7 +152,7 @@ export default async function BrandDetailPage({
                   type="submit"
                   className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-indigo-500"
                 >
-                  Set active brand
+                  {say("Set active brand")}
                 </button>
               </form>
             ) : null}
@@ -159,7 +161,7 @@ export default async function BrandDetailPage({
               href="/dashboard/brands"
               className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
-              All brands
+              {say("All brands")}
             </Link>
           </div>
         }
@@ -167,7 +169,7 @@ export default async function BrandDetailPage({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
-          label="Locations"
+          label={say("Locations")}
           value={
             brand.locationCount
           }
@@ -175,7 +177,7 @@ export default async function BrandDetailPage({
         />
 
         <Stat
-          label="Social accounts"
+          label={say("Social accounts")}
           value={
             brand.socialAccountCount
           }
@@ -183,7 +185,7 @@ export default async function BrandDetailPage({
         />
 
         <Stat
-          label="Services"
+          label={say("Services")}
           value={
             brand.serviceCount
           }

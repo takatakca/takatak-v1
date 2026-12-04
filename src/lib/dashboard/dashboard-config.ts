@@ -240,10 +240,8 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/hosting/servers",
   "/dashboard/hosting/email",
   "/dashboard/web-hosting/backups",
-  "/dashboard/web-hosting/pages",
   "/dashboard/web-hosting/staging",
 ]);
 
@@ -520,13 +518,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     functions: ["Current plan", "Subscription status", "Payment method", "Invoice history"],
     note: "Billing is not live yet. Plan and invoice records appear when Stripe is connected.",
   },
-  "web-pages": {
-    title: "Pages · Pages",
-    purpose: "Les pages et gabarits de chaque site hébergé · Website pages and templates for each hosted site.",
-    status: "planned",
-    functions: ["Page list", "Templates", "Publish state", "SEO fields"],
-    note: "Page management activates with the website builder.",
-  },
   "web-analytics": {
     title: "Website Analytics",
     purpose: "Traffic, page views, and audience for connected websites.",
@@ -542,13 +533,13 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
   },
   "web-backups": {
     title: "Sauvegardes et restauration · Backups & Restore",
-    purpose: "Calendrier des sauvegardes, points de restauration et tests de récupération · Backup schedule, restore points, and recovery tests.",
+    purpose: "Calendrier des sauvegardes, points de restauration et vérifications de récupération · Backup schedule, restore points, and recovery checks.",
     status: "planned",
-    functions: ["Latest backup", "Retention", "Restore test", "Download"],
+    functions: ["Latest backup", "Retention", "Recovery verification", "Download"],
   },
   "web-staging": {
     title: "Préproduction · Staging",
-    purpose: "Des copies de test pour mettre en ligne sans risque · Staging environments for safe deploys.",
+    purpose: "Environnements de préproduction pour préparer les mises en ligne · Staging environments for release preparation.",
     status: "planned",
     functions: ["Create staging", "Sync from production", "Promote"],
   },
@@ -563,13 +554,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     purpose: "WAF, SSL, and environment secrets.",
     status: "planned",
     functions: ["SSL status", "Firewall", "Env vars", "Incidents"],
-  },
-  "hosting-servers": {
-    title: "Serveurs · Servers",
-    purpose: "Les serveurs de vos hébergements, leur emplacement et leur état · Server inventory, location, and health for hosted environments.",
-    status: "not_connected",
-    functions: ["Server list", "Location", "Health", "Specifications"],
-    note: "Server telemetry appears after the hosting provider is connected.",
   },
   "hosting-email": {
     title: "Comptes courriel · Email Accounts",

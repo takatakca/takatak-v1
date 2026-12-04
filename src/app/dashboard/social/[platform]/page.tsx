@@ -1046,7 +1046,7 @@ export default async function SocialPlatformPage({
         </h1>
 
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-          {configuration.description}
+          {say(configuration.description)}
         </p>
       </header>
 

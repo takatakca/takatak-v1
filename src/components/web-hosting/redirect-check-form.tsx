@@ -24,7 +24,7 @@ export function RedirectCheckForm() {
       <Card>
         <CardHeader
           title={w("Suivre un lien · Follow a link")}
-          subtitle={<AccountText text={w("Chaque étape, son code et la page finale, comme un navigateur. Utile après un déménagement de site · Each step, its code and the final page, like a browser. Useful after moving a site.")} />}
+          subtitle={<AccountText text="Chaque étape, son code et la page finale, comme un navigateur. Utile après un déménagement de site · Each step, its code and the final page, like a browser. Useful after moving a site." />}
         />
         <CardBody>
           <form action={action} className="flex flex-wrap items-end gap-3">

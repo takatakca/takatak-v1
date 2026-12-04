@@ -120,6 +120,7 @@ function ColoredMetricCard({
   color: string;
   muted?: boolean;
 }) {
+  const w = useWord();
   return (
     <div
       className={`flex h-[88px] min-w-[150px] flex-1 flex-col items-center justify-center rounded-[10px] px-4 py-3 text-center ${
@@ -131,7 +132,7 @@ function ColoredMetricCard({
         {formatValue(value)}
       </p>
       <p className="mt-2 text-[13px] font-medium text-[#30343A]">
-        {label}
+        {w(label)}
       </p>
     </div>
   );
@@ -144,13 +145,14 @@ function GreyMetricCard({
   value: number | null;
   label: string;
 }) {
+  const w = useWord();
   return (
     <div className="flex min-h-[88px] min-w-[145px] flex-1 flex-col items-center justify-center rounded-[10px] bg-[#EDEEF2] px-3 py-3 text-center">
       <p className="text-[24px] font-medium leading-none text-[#20242A]">
         {formatValue(value)}
       </p>
       <p className="mt-2 text-[12px] font-medium text-[#5F6770]">
-        {label}
+        {w(label)}
       </p>
     </div>
   );
@@ -466,11 +468,11 @@ function AdvancedAccountContent({
           <select
             value={content.metric}
             onChange={() => undefined}
-            aria-label={`${content.metric} metric`}
+            aria-label={w(content.metric)}
             className="h-[58px] w-full rounded-[9px] border border-[#9EAFBC] bg-white px-4 text-[16px] text-[#81909D] outline-none"
           >
             <option value={content.metric}>
-              {content.metric}
+              {w(content.metric)}
             </option>
           </select>
         </label>
@@ -487,7 +489,7 @@ function AdvancedAccountContent({
             className="h-[58px] w-full rounded-[9px] border border-[#9EAFBC] bg-white px-4 text-[16px] text-[#81909D] outline-none"
           >
             <option value={content.divideBy}>
-              {content.divideBy}
+              {w(content.divideBy)}
             </option>
           </select>
         </label>
@@ -515,7 +517,7 @@ function AdvancedAccountContent({
         </span>
 
         <h3 className="mt-6 max-w-[820px] text-[25px] font-normal leading-tight text-[#292D34]">
-          {content.title}
+          {w(content.title)}
         </h3>
 
         <p className="mt-4 text-[16px] text-[#91A0AC]">
@@ -829,13 +831,14 @@ function PostsMetricCard({
   value: number | null;
   label: string;
 }) {
+  const w = useWord();
   return (
     <div className="flex min-h-[92px] min-w-[165px] flex-1 flex-col items-center justify-center rounded-[9px] bg-[#E8EAEC] px-4 py-4 text-center">
       <p className="text-[22px] font-normal leading-none text-[#20242A]">
         {formatValue(value)}
       </p>
       <p className="mt-3 text-[12px] font-medium text-[#505761]">
-        {label}
+        {w(label)}
       </p>
     </div>
   );
@@ -846,6 +849,7 @@ function PostsChartPanel({
 }: {
   title: string;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   /*
    * This state belongs to this individual panel instance.
@@ -858,7 +862,7 @@ function PostsChartPanel({
     <article className="min-w-0">
       <div className="flex items-center justify-between gap-4">
         <h3 className="text-[20px] font-medium text-[#20242A]">
-          {title}
+          {w(title)}
         </h3>
 
         <button
@@ -1048,6 +1052,7 @@ function PublishedMetricCard({
   color: string;
   help?: boolean;
 }) {
+  const w = useWord();
   return (
     <div
       className="relative flex min-h-[86px] min-w-[155px] flex-1 flex-col items-center justify-center rounded-[9px] px-4 py-3 text-center"
@@ -1064,7 +1069,7 @@ function PublishedMetricCard({
       </p>
 
       <p className="mt-3 text-[12px] font-medium text-[#3F454C]">
-        {label}
+        {w(label)}
       </p>
     </div>
   );
@@ -1086,6 +1091,7 @@ function PublishedPostsChart({
   start: string;
   end: string;
 }) {
+  const w = useWord();
   const emptyPoints = useMemo(
     () =>
       enumerateDates(start, end).map((date) => ({
@@ -1099,7 +1105,7 @@ function PublishedPostsChart({
     <section className="px-5 py-7 sm:px-7">
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
         <h3 className="pt-2 text-[18px] font-medium text-[#20242A]">
-          {title}
+          {w(title)}
         </h3>
 
         <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:max-w-[920px] xl:grid-cols-5">

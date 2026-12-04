@@ -57,8 +57,8 @@ export default async function AdminMetricoolPage() {
         <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
         <p className="text-xs leading-relaxed text-amber-800">
           {fr
-            ? "Aucune publication ni synchronisation des statistiques n’est active. Les points d’accès ne sont jamais devinés : l’URL de base de l’API et le point de test restent vides tant qu’ils ne sont pas confirmés par la documentation officielle de Metricool."
-            : "No publishing or analytics sync is active in Phase 6. Endpoints are never guessed — the API base URL and test endpoint stay empty until confirmed from official Metricool documentation."}
+            ? "La publication et la synchronisation des statistiques sont indisponibles. Pour vérifier la connexion, configurez le point d’accès indiqué dans la documentation de Metricool."
+            : "Publishing and analytics sync are unavailable. To check the connection, configure the endpoint listed in Metricool’s documentation."}
         </p>
       </div>
 
@@ -79,7 +79,7 @@ export default async function AdminMetricoolPage() {
       </Card>
 
       <Card>
-        <CardHeader title={fr ? "Tester la connexion" : "Test connection"} subtitle={fr ? "Fait une vraie requête seulement quand tout l’environnement de test en direct est configuré." : "Runs a real request only when the full live-test environment is configured."} />
+        <CardHeader title={fr ? "Vérifier la connexion" : "Check connection"} subtitle={fr ? "Envoie une requête au fournisseur lorsque la connexion est configurée." : "Sends a request to the provider when the connection is configured."} />
         <CardBody>
           <MetricoolTestPanel />
         </CardBody>

@@ -88,7 +88,7 @@ export default async function ReportSchedulesPage({ searchParams }: { searchPara
             <p className="text-xs text-slate-500">{say("Votre rôle permet de lire les rapports, pas de changer ce réglage · Your role can read reports, not change this setting.")}</p>
           )}
           <p className="text-xs text-slate-500">
-            Besoin d’un mois précis maintenant ? <Link href="/dashboard/reports/builder" className="font-semibold text-emerald-700 hover:underline">{say("Rapports mensuels · Monthly reports")}</Link>
+            {say("Besoin d’un mois précis maintenant ? · Need a specific month now?")}{" "}<Link href="/dashboard/reports/builder" className="font-semibold text-emerald-700 hover:underline">{say("Rapports mensuels · Monthly reports")}</Link>
           </p>
         </CardBody>
       </Card>

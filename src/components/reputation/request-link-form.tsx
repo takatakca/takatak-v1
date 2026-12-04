@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { useActionState, useState } from "react";
 
 import { createReviewRequestAction, type RequestLinkState } from "@/app/dashboard/growth/reviews/actions";
@@ -18,6 +19,7 @@ export function RequestLinkForm({
   smsReady?: boolean;
   whatsappReady?: boolean;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [state, formAction, pending] = useActionState(createReviewRequestAction, initialState);
   const [copied, setCopied] = useState(false);
@@ -46,13 +48,13 @@ export function RequestLinkForm({
         </label>
         <label className="space-y-1 text-xs font-medium text-slate-700">
           {fr ? "Prénom du client" : "Customer first name"}
-          <input name="recipientName" maxLength={40} placeholder="Marie" className={inputClass} />
+          <input name="recipientName" maxLength={40} placeholder={w("Marie")} className={inputClass} />
         </label>
         <label className="space-y-1 text-xs font-medium text-slate-700">
           {fr ? "Envoyé par" : "Sent by"}
           <select name="channel" value={channel} onChange={(e) => setChannel(e.target.value)} className={inputClass}>
             <option value="sms">SMS</option>
-            <option value="whatsapp">WhatsApp</option>
+            <option value="whatsapp">{w("WhatsApp")}</option>
             <option value="email">{fr ? "Courriel" : "Email"}</option>
             <option value="link">{fr ? "Lien / autre" : "Link / other"}</option>
           </select>
@@ -61,7 +63,7 @@ export function RequestLinkForm({
           <div className="flex flex-wrap items-end gap-3 md:col-span-4">
             <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
               <input type="checkbox" name="sendNow" checked={sendNow} onChange={(e) => setSendNow(e.target.checked)} />
-              Send it for me by {channel === "sms" ? "SMS" : "WhatsApp"}
+              {w("Send it for me by")}{" "}{channel === "sms" ? "SMS" : w("WhatsApp")}
             </label>
             {sendNow ? (
               <label className="space-y-1 text-xs font-medium text-slate-700">
@@ -74,7 +76,7 @@ export function RequestLinkForm({
         ) : null}
         <div className="md:col-span-4">
           <button type="submit" disabled={pending || !profileId} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
-            {pending ? "Creating…" : "Create tracked request link"}
+            {pending ? w("Creating…") : w("Create tracked request link")}
           </button>
         </div>
       </form>
@@ -88,9 +90,9 @@ export function RequestLinkForm({
       {state.ok === true ? (
         <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
           {state.delivery?.sent ? (
-            <p className="text-sm font-semibold text-emerald-900">Sent to {state.delivery.to}. ✓</p>
+            <p className="text-sm font-semibold text-emerald-900">{w("Sent to")}{" "}{state.delivery.to}. ✓</p>
           ) : state.delivery ? (
-            <p className="text-sm font-semibold text-amber-800">Automatic send failed ({state.delivery.reason}). Send it manually below.</p>
+            <p className="text-sm font-semibold text-amber-800">{w("Automatic send failed (")}{state.delivery.reason}{w("). Send it manually below.")}</p>
           ) : null}
           <p className="break-all font-mono text-xs text-emerald-900">{state.url}</p>
           <p className="text-xs text-emerald-900">{message}</p>
@@ -108,7 +110,7 @@ export function RequestLinkForm({
               }}
               className="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900"
             >
-              {copied ? "Copied" : "Copy message"}
+              {copied ? w("Copied") : w("Copy message")}
             </button>
             <a href={`sms:?&body=${encodeURIComponent(message)}`} className="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900">
               SMS
@@ -119,7 +121,7 @@ export function RequestLinkForm({
               rel="noreferrer noopener"
               className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"
             >
-              WhatsApp
+              {w("WhatsApp")}
             </a>
             <a
               href={`mailto:?subject=${encodeURIComponent("Votre avis compte · Your feedback")}&body=${encodeURIComponent(message)}`}

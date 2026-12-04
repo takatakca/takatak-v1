@@ -592,14 +592,15 @@ async function main() {
 
   await check("attachments: stored privately under the lead, with per-lead limits and cleanup", async () => {
     const lead = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const brand = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     const rows: Record<string, unknown>[] = [];
     const objects = new Map<string, string>();
     let failCreate = false;
     let failUpload = false;
     const db = {
       lead: {
-        async findFirst({ where }: { where: { id: string; clientId: string } }) {
-          return where.id === lead && where.clientId === CLIENT ? { id: lead } : null;
+        async findFirst({ where }: { where: { id: string; clientId: string; businessBrandId?: { in: string[] } } }) {
+          return where.id === lead && where.clientId === CLIENT && (where.businessBrandId?.in.includes(brand) ?? true) ? { id: lead } : null;
         },
       },
       leadAttachment: {
@@ -627,7 +628,12 @@ async function main() {
       },
     };
     const now = new Date("2026-10-06T12:00:00Z");
-    const ok = await recordLeadAttachment(db, storage, { clientId: CLIENT, leadId: lead, fileName: "brief.pdf", bytes: PDF, now });
+    assert.deepEqual(
+      await recordLeadAttachment(db, storage, { clientId: CLIENT, leadId: lead, fileName: "brief.pdf", bytes: PDF, now, brandRestriction: new Set() }),
+      { ok: false, reason: "lead_not_found" },
+    );
+    assert.equal(objects.size, 0, "a blocked brand is refused before uploading");
+    const ok = await recordLeadAttachment(db, storage, { clientId: CLIENT, leadId: lead, fileName: "brief.pdf", bytes: PDF, now, brandRestriction: new Set([brand]) });
     assert.ok(ok.ok);
     const row = rows[0];
     assert.equal(row.status, "quarantined");

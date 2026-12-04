@@ -1,5 +1,6 @@
 'use client';
 
+import { useWord } from "@/components/dashboard/use-word";
 // Shared pieces of the Payouts & Reconciliation pages (RC9).
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -19,10 +20,11 @@ const TABS: Array<[string, string]> = [
 ];
 
 export function FinanceTabs() {
+  const w = useWord();
   const path = usePathname();
   return (
-    <nav className="fh-tabs fin-tabs" aria-label="Payouts & reconciliation">
-      {TABS.map(([href, label]) => <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
+    <nav className="fh-tabs fin-tabs" aria-label={w("Payouts & reconciliation")}>
+      {TABS.map(([href, label]) => <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}>{w(label)}</Link>)}
     </nav>
   );
 }
@@ -44,21 +46,22 @@ export function FinanceHead({ title, intro, right }: { title: string; intro: Rea
 
 /** Period + locations + platforms (no brand filter: payouts are per store, statements per platform). */
 export function FinanceFilters({ filters, set, locations, showLocations = true, extra }: { filters: Filters; set: (p: Partial<Filters>) => void; locations: CatalogLocation[]; showLocations?: boolean; extra?: ReactNode }) {
+  const w = useWord();
   const presets = (Object.keys(RANGE_LABELS) as RangePreset[]).filter((k) => k !== 'today');
   return (
     <div className="fh-filters">
-      <select value={filters.preset} onChange={(e) => set({ preset: e.target.value as RangePreset })} aria-label="Period">
+      <select value={filters.preset} onChange={(e) => set({ preset: e.target.value as RangePreset })} aria-label={w("Period")}>
         {presets.map((k) => <option key={k} value={k}>{RANGE_LABELS[k]}</option>)}
       </select>
       {filters.preset === 'custom' && (
         <>
-          <input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value, preset: 'custom' })} aria-label="From" />
+          <input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value, preset: 'custom' })} aria-label={w("From")} />
           <span className="small">to</span>
-          <input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value, preset: 'custom' })} aria-label="To" />
+          <input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value, preset: 'custom' })} aria-label={w("To")} />
         </>
       )}
-      {showLocations && <MultiPick label="Locations" options={locations.map((l) => [l.code, l.name])} value={filters.locations} onChange={(v) => set({ locations: v })} />}
-      <MultiPick label="Platforms" options={CHANNEL_OPTIONS} value={filters.channels} onChange={(v) => set({ channels: v })} />
+      {showLocations && <MultiPick label={w("Locations")} options={locations.map((l) => [l.code, l.name])} value={filters.locations} onChange={(v) => set({ locations: v })} />}
+      <MultiPick label={w("Platforms")} options={CHANNEL_OPTIONS} value={filters.channels} onChange={(v) => set({ channels: v })} />
       {extra}
     </div>
   );
@@ -79,8 +82,9 @@ const RECON_STYLE: Record<ReconStatus, [string, string]> = {
   missing: ['badge-red', '✕'], pending: ['badge-yellow', '◷'], cancelled: ['badge-blue', '–'], not_covered: ['badge-yellow', '?'],
 };
 export function ReconBadge({ status }: { status: ReconStatus }) {
+  const w = useWord();
   const [cls, icon] = RECON_STYLE[status] ?? ['badge-blue', '·'];
-  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{RECON_LABEL[status] ?? status}</span>;
+  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{w(RECON_LABEL[status] ?? status)}</span>;
 }
 export const PROBLEM: ReconStatus[] = ['missing', 'short_paid', 'error_charge', 'refunded', 'over_paid'];
 
@@ -107,15 +111,17 @@ export type CaseStatus = 'open' | 'disputed' | 'recovered' | 'written_off' | 're
 export const RECOVERABLE = ['short_paid', 'missing', 'error_charge', 'refunded'];
 export const CASE_STATUS_LABEL: Record<CaseStatus, string> = { open: 'To check', disputed: 'Disputed with platform', recovered: 'Recovered', written_off: 'Written off', resolved: 'Fixed by a later payout', ignored: 'Ignored' };
 export function CaseBadge({ status }: { status: CaseStatus }) {
+  const w = useWord();
   const cls = status === 'open' ? 'badge-red' : status === 'disputed' ? 'badge-yellow' : status === 'recovered' || status === 'resolved' ? 'badge-green' : 'badge-blue';
   const icon = status === 'open' ? '!' : status === 'disputed' ? '◷' : status === 'recovered' || status === 'resolved' ? '✓' : '–';
-  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{CASE_STATUS_LABEL[status]}</span>;
+  return <span className={`badge ${cls}`}><span aria-hidden>{icon}</span>{w(CASE_STATUS_LABEL[status])}</span>;
 }
 
 /** Shown instead of the page when the API refuses (location-limited users). */
 export function FinanceError({ message }: { message: string }) {
+  const w = useWord();
   if (!message) return null;
-  return <div className="fh-banner warn" role="alert">{message}</div>;
+  return <div className="fh-banner warn" role="alert">{w(message)}</div>;
 }
 
 export function toBase64(file: File): Promise<string> {

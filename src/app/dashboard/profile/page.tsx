@@ -9,19 +9,21 @@ import { getAccountIntegrationsPageData } from "@/lib/account/account-integratio
 import { getPlansBillingPageData } from "@/lib/billing/social/billing-page-data";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Settings",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const say = await accountSay();
+  return { title: say("Settings"), robots: { index: false, follow: false } };
+}
 
 export default async function ProfilePage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
+  const say = await accountSay();
   const { access } = await getServerAccessContext();
 
   if (access.mode === "denied" && access.reason === "not_authenticated") {
@@ -35,7 +37,7 @@ export default async function ProfilePage({
   const params = await searchParams;
   const unavailableWorkspace = {
     source: "unavailable" as const,
-    message: "Select a workspace to view this settings tab.",
+    message: say("Select a workspace to view this settings tab."),
   };
   const [data, billingData, integrationsData] = await Promise.all([
     getAccountSettingsPageData(access),

@@ -172,6 +172,7 @@ function ChoiceCard({
   multiple?: boolean;
   onClick: () => void;
 }) {
+  const w = useWord();
   return (
     <button
       type="button"
@@ -198,11 +199,11 @@ function ChoiceCard({
 
       <span className="min-w-0 flex-1 pr-7">
         <span className="block text-[14px] font-semibold text-slate-950">
-          {title}
+          {w(title)}
         </span>
 
         <span className="mt-1 block text-[12px] leading-5 text-slate-500">
-          {description}
+          {w(description)}
         </span>
       </span>
 
@@ -686,10 +687,10 @@ const forcePreview =
                         option.value
                       }
                       title={
-                        option.title
+                        w(option.title)
                       }
                       description={
-                        option.description
+                        w(option.description)
                       }
                       icon={
                         option.icon
@@ -729,10 +730,10 @@ const forcePreview =
                         option.value
                       }
                       title={
-                        option.title
+                        w(option.title)
                       }
                       description={
-                        option.description
+                        w(option.description)
                       }
                       icon={
                         option.icon
@@ -771,10 +772,10 @@ const forcePreview =
                         option.value,
                       )}
                       title={
-                        option.title
+                        w(option.title)
                       }
                       description={
-                        option.description
+                        w(option.description)
                       }
                       icon={
                         option.icon

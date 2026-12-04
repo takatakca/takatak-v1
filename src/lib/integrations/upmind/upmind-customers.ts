@@ -126,6 +126,17 @@ export async function listUpmindClientOrders(
   return [];
 }
 
+export async function listUpmindClientContractProducts(clientId: string): Promise<unknown[]> {
+  if (!getUpmindApiKey() || !getUpmindApiBaseUrl() || !clientId) return [];
+  const result = await upmindRequest("GET", `/clients/${encodeURIComponent(clientId)}/contracts/products`);
+  if (!result.ok) {
+    console.error("[upmind-customers] Contract product list failed:", result.status);
+    return [];
+  }
+  const payload = result.payload as { data?: unknown } | null;
+  return Array.isArray(payload?.data) ? payload.data : [];
+}
+
 /**
  * Find the billing customer this TAKATAK person already registered.
  * TAKATAK never creates one (owner and client rule, 2026-11-28): the customer

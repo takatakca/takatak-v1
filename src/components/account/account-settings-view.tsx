@@ -1,5 +1,6 @@
 "use client";
 
+import { useWord } from "@/components/dashboard/use-word";
 import { Eye, EyeOff, Gem, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -88,6 +89,7 @@ export function AccountSettingsView({
   canManageBilling: boolean;
   integrationsData: AccountIntegrationsPageData;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const searchParams = useSearchParams();
 
@@ -114,7 +116,7 @@ export function AccountSettingsView({
 
         <nav
           className="mt-5 flex flex-wrap gap-7 border-b border-slate-300"
-          aria-label="Account settings"
+          aria-label={w("Account settings")}
         >
           {(
             [
@@ -137,7 +139,7 @@ export function AccountSettingsView({
                 }`}
               >
                 {id === "api" && !data.apiAccess ? <PremiumMark /> : null}
-                {label}
+                {w(label)}
               </Link>
             );
           })}
@@ -175,6 +177,7 @@ function AccountPanel({
 }: {
   data: Extract<AccountSettingsPageData, { source: "database" }>;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const initials = initialsFor(data);
@@ -368,7 +371,7 @@ function AccountPanel({
         <h2 className="text-base font-semibold text-[#1d1d1f]">{fr ? "Préférences" : "Preferences"}</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <label className="block text-sm font-medium text-slate-600">
-            Language *
+            {w("Language *")}
             <select
               value={language}
               onChange={(event) =>
@@ -381,7 +384,7 @@ function AccountPanel({
             </select>
           </label>
           <label className="block text-sm font-medium text-slate-600">
-            Timezone *
+            {w("Timezone *")}
             <select
               value={timezone}
               onChange={(event) => setTimezone(event.target.value)}
@@ -450,9 +453,8 @@ function AccountPanel({
           />
         </label>
         <p className="mt-2 text-sm text-slate-500">
-          When this field is empty the monthly summary is addressed to{" "}
-          {data.email ?? "the recovery email you add later"}. Delivery is saved as a preference; monthly emails are
-          not sent yet.
+          {w("When this field is empty the monthly summary is addressed to")}{" "}
+          {data.email ?? w("the recovery email you add later")}{w(". Delivery is saved as a preference; monthly emails are not sent yet.")}
         </p>
         {fieldErrors.monthlySummaryEmail ? (
           <p className="mt-1 text-xs text-rose-600">
@@ -477,10 +479,7 @@ function AccountPanel({
 
       <section className="rounded-xl border border-rose-200 bg-rose-50 p-5">
         <p className="text-sm leading-6 text-rose-900">
-          If you delete your TAKATAK account permanently, you will lose your
-          current plan and the analytics data of your brands will be deleted.
-          Make sure to cancel your subscription first if you have one, otherwise
-          you may still be charged.
+          {w("If you delete your TAKATAK account permanently, you will lose your current plan and the analytics data of your brands will be deleted. Make sure to cancel your subscription first if you have one, otherwise you may still be charged.")}
           {data.ownedWorkspaceNames.length > 0
             ? ` You currently own: ${data.ownedWorkspaceNames.join(", ")}. Transfer ownership before deleting.`
             : ""}
@@ -496,8 +495,8 @@ function AccountPanel({
 
       <ConfirmationDialog
         open={confirmDelete}
-        title="Delete your account?"
-        description="This permanently disables your TAKATAK login. Workspace ownership must be transferred first. This cannot be undone."
+        title={w("Delete your account?")}
+        description={w("This permanently disables your TAKATAK login. Workspace ownership must be transferred first. This cannot be undone.")}
         loading={deleting}
         proceedLabel="Delete account"
         onCancel={() => {
@@ -518,6 +517,7 @@ function AccessPanel({
 }: {
   data: Extract<AccountSettingsPageData, { source: "database" }>;
 }) {
+  const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
   const [email, setEmail] = useState(data.email ?? "");
@@ -757,7 +757,7 @@ function AccessPanel({
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
-              placeholder="Optional recovery email"
+              placeholder={w("Optional recovery email")}
               className={inputClassName}
             />
             {fieldErrors.email ? (
@@ -806,7 +806,7 @@ function AccessPanel({
             disabled={mfaBusy}
             className="mt-5 inline-flex h-10 items-center rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-800 disabled:opacity-60"
           >
-            {mfaBusy ? "Turning off…" : "Disable"}
+            {mfaBusy ? w("Turning off…") : w("Disable")}
           </button>
         ) : enrollment ? (
           <form onSubmit={confirmEnrollment} className="mt-5 space-y-4">
@@ -817,12 +817,12 @@ function AccessPanel({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={enrollment.qrCode}
-              alt="Authenticator QR code"
+              alt={w("Authenticator QR code")}
               className="h-40 w-40 rounded-lg border border-slate-200 bg-white p-2"
             />
             {enrollment.secret ? (
               <p className="text-xs text-slate-500">
-                Secret: {enrollment.secret}
+                {w("Secret:")}{" "}{enrollment.secret}
               </p>
             ) : null}
             <label className="block max-w-xs text-sm font-medium text-slate-600">
@@ -842,7 +842,7 @@ function AccessPanel({
                 disabled={mfaBusy || verifyCode.trim().length !== 6}
                 className="inline-flex h-10 items-center rounded-md bg-[#2a1728] px-4 text-sm font-semibold text-white disabled:opacity-60"
               >
-                {mfaBusy ? "Verifying…" : "Confirm"}
+                {mfaBusy ? w("Verifying…") : w("Confirm")}
               </button>
               <button
                 type="button"
@@ -866,7 +866,7 @@ function AccessPanel({
             disabled={mfaBusy}
             className="mt-5 inline-flex h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 disabled:opacity-60"
           >
-            {mfaBusy ? "Starting…" : "Enable"}
+            {mfaBusy ? w("Starting…") : w("Enable")}
           </button>
         )}
       </section>

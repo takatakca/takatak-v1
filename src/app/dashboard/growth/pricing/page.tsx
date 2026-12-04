@@ -5,7 +5,7 @@ import { growthReadsFrench } from "@/lib/growth/language";
 import { isBillingExemptWorkspace } from "@/lib/billing/billing-exemption-policy";
 import { Badge } from "@/components/ui/badge";
 import { activeGrowthPlans, growthEntitlementsEnforced } from "@/lib/billing/growth/entitlements";
-import { growthBillingEnabled } from "@/lib/billing/growth/stripe";
+import { growthBillingEnabled, growthCheckoutEnabled } from "@/lib/billing/growth/stripe";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { openBillingPortalAction, subscribePlanAction } from "./actions";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -46,7 +46,10 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
   const cad = new Intl.NumberFormat(fr ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD" });
   const notice = BILLING_NOTICES[(await searchParams).billing ?? ""] ?? null;
   const exempt = access.mode === "client_scoped" && isBillingExemptWorkspace(access.activeClientId);
-  const canBuy = !exempt && growthBillingEnabled() && access.mode === "client_scoped" && hasEffectivePermission(access, "manage_settings");
+  const checkoutEnabled = growthCheckoutEnabled();
+  const canManageBilling = !exempt && growthBillingEnabled() && access.mode === "client_scoped" && hasEffectivePermission(access, "manage_settings");
+  const canBuy = canManageBilling && checkoutEnabled;
+  const showPrices = checkoutEnabled || access.mode === "platform_admin";
   let active: string[] = [];
   if (access.mode === "client_scoped") {
     try {
@@ -62,7 +65,7 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
   // prototype in front of a client, no invented prices). Until the owner
   // confirms them and turns online checkout on, clients without a plan get the
   // team instead; TAKATAK staff keep the full page.
-  if (!exempt && !growthBillingEnabled() && access.mode !== "platform_admin" && active.length === 0) {
+  if (!exempt && !checkoutEnabled && access.mode !== "platform_admin" && active.length === 0) {
     return (
       <ModulePlaceholder
         def={{
@@ -83,10 +86,10 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
       <GrowthHeader
         fr={fr}
         title={say("Forfaits et prix · Plans & Pricing")}
-        description="TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything."
-        badges={[exempt ? { label: say("Interne, non facturé · Internal, billing exempt"), tone: "success" } : canBuy ? { label: say("Paiement en ligne · Online checkout"), tone: "success" } : { label: say("Prix provisoires · Draft pricing"), tone: "warning" }]}
+        description={say("TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything.")}
+        badges={exempt ? [{ label: say("Interne, non facturé · Internal, billing exempt"), tone: "success" }] : canBuy ? [{ label: say("Paiement en ligne · Online checkout"), tone: "success" }] : []}
         actions={
-          canBuy && active.length ? (
+          canManageBilling && active.length ? (
             <form action={openBillingPortalAction}>
               <button className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">{bi("Gérer la facturation · Manage billing", fr)}</button>
             </form>
@@ -107,8 +110,8 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
         <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{bi("Forfait tout-en-un · All-in bundle", fr)}</p>
         <div className="mt-1 flex flex-wrap items-baseline gap-3">
           <p className="text-xl font-bold text-indigo-950">{ALL_IN_BUNDLE.name}</p>
-          <p className="text-lg font-semibold text-indigo-900">{cad.format(ALL_IN_BUNDLE.monthlyCad)}{fr ? "/mois" : "/mo"}</p>
-          <p className="text-xs text-indigo-700 line-through">{cad.format(separateTotal)}{fr ? "/mois séparément" : "/mo separately"}</p>
+          {showPrices && <p className="text-lg font-semibold text-indigo-900">{cad.format(ALL_IN_BUNDLE.monthlyCad)}{fr ? "/mois" : "/mo"}</p>}
+          {showPrices && <p className="text-xs text-indigo-700 line-through">{cad.format(separateTotal)}{fr ? "/mois séparément" : "/mo separately"}</p>}
         </div>
         <p className="mt-1 text-sm text-indigo-800">{growthFr(ALL_IN_BUNDLE.summary, fr)}</p>
         <p className="mt-1 text-xs text-indigo-700">
@@ -134,10 +137,10 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
                 <Card key={plan.key}>
                   <CardBody>
                     <p className="text-sm font-semibold text-slate-900">{plan.name}</p>
-                    <p className="mt-1 text-xl font-bold text-slate-950">
+                    {showPrices && <p className="mt-1 text-xl font-bold text-slate-950">
                       {cad.format(plan.monthlyCad)}
                       <span className="text-xs font-medium text-slate-500">{fr ? "/mois" : "/mo"}</span>
-                    </p>
+                    </p>}
                     {plan.replaces ? <p className="text-[11px] text-slate-400">{fr ? "Remplace" : "Replaces"} {plan.replaces}</p> : null}
                     <ul className="mt-3 space-y-1 text-xs text-slate-600">
                       {plan.includes.map((item) => (
@@ -161,7 +164,7 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
           {AI_CREDIT_PACKS.map((p) => (
             <div key={p.key} className="rounded-xl border border-slate-200 px-4 py-2 text-sm">
               <span className="font-semibold text-slate-900">{p.credits.toLocaleString(fr ? "fr-CA" : "en-CA")} {fr ? "crédits" : "credits"}</span>{" "}
-              <span className="text-slate-600">· {cad.format(p.priceCad)}</span>
+              {showPrices && <span className="text-slate-600">· {cad.format(p.priceCad)}</span>}
             </div>
           ))}
         </CardBody>
@@ -169,11 +172,11 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
 
       <HonestyNote>
         {exempt
-          ? "All TAKATAK Growth subscription features are included for this billing-exempt workspace. Metered third-party usage remains subject to its own cost policies."
-          : canBuy
-          ? "Subscriptions are billed monthly in CAD by Stripe and can be canceled anytime from Manage billing."
-          : "Prices are draft values in src/lib/growth/plans.ts and src/lib/growth/ai-engine.ts for the owner to confirm. Nothing on this page charges a card until GROWTH_BILLING_ENABLED is turned on."}
-        {growthEntitlementsEnforced() ? " Features unlock with their plan." : " During the pilot every feature stays unlocked."}
+          ? say("Les fonctions d’abonnement Croissance sont incluses pour cet espace. Les services tiers suivent leurs propres règles de facturation. · Growth subscription features are included for this workspace. Third-party services follow their own billing policies.")
+          : checkoutEnabled
+          ? say("Stripe facture les abonnements chaque mois en dollars canadiens. · Stripe bills subscriptions monthly in Canadian dollars.")
+          : say("Contactez TAKATAK pour les modalités d’abonnement de votre espace. · Contact TAKATAK for subscription options for your workspace.")}
+        {!exempt && growthEntitlementsEnforced() && <> {say("Votre forfait détermine les fonctionnalités disponibles. · Your plan determines which features are available.")}</>}
       </HonestyNote>
     </div>
   );
