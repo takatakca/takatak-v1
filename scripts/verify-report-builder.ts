@@ -60,7 +60,7 @@ assert.match(action, /access\.mode !== "client_scoped"/);
 assert.match(action, /hasEffectivePermission\(access, "view_reports"\)/);
 assert.match(action, /hasEffectivePermission\(access, "create_content"\)/);
 assert.match(action, /buildMonthlyReportFor\(prisma, \{ clientId: access\.activeClientId/);
-assert.match(readFileSync("src/lib/reports/build-monthly.ts", "utf8"), /where: \{\s*clientId: input\.clientId,\s*type: "monthly_business"/, "a rebuild only ever touches this workspace's report");
+assert.match(readFileSync("src/lib/reports/build-monthly.ts", "utf8"), /where: \{\s*clientId: input\.clientId,\s*businessBrandId: null,\s*type: "monthly_business"/, "a rebuild only ever touches this workspace's report");
 assert.doesNotMatch(action, /sendEmail|resend|nodemailer|fetch\(/i, "building a report sends nothing");
 const page = readFileSync("src/app/dashboard/reports/builder/page.tsx", "utf8");
 assert.doesNotMatch(page, /disabled|Coming soon|Phase \d/, "no dead controls on the client screen");
@@ -77,7 +77,7 @@ assert.ok(!isDue(new Date("2026-12-01T12:00:00Z"), new Date("2026-12-01T11:59:00
 assert.ok(!isDue(null, new Date()));
 const runner = readFileSync("src/lib/reports/build-monthly.ts", "utf8");
 const scheduled = runner.slice(runner.indexOf("export async function runDueMonthlySchedules"));
-assert.match(scheduled, /const where = \{ id: schedule\.id, nextRunAt: dueAt, status: "active_internal" as const \}/);
+assert.match(scheduled, /const where = \{ id: schedule\.id, businessBrandId: null, nextRunAt: dueAt, status: "active_internal" as const \}/);
 assert.match(scheduled, /prisma\.\$transaction\(async \(tx\) => \{[\s\S]*tx\.reportSchedule\.updateMany[\s\S]*writeMonthlyReport\(tx[\s\S]*deliverInDashboard\(tx/);
 assert.match(scheduled, /nextRunAt: nextMonthlyRun\(dueAt\)/, "a delayed schedule catches up one due month at a time");
 assert.match(scheduled, /catch \{[\s\S]*data: \{ updatedAt: now \}/, "failure changes retry order and preserves the due month");
