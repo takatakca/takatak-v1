@@ -31,7 +31,7 @@ const base = {
   provider: "MochaHost" as const,
   declaredRenewalDate: "2027-08-01",
   existingMail: "keep_current" as const,
-  notes: "Conserver les boutiques WordPress et les courriels.",
+  notes: "Conserver les boutiques en ligne et les courriels.",
 };
 const msg = buildManagedTransferLeadMessage(base);
 assert.ok(msg.includes("Domaine concerné: mielaissa.ca"));

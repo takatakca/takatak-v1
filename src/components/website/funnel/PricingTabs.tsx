@@ -10,6 +10,7 @@ import { fill, homeCopy, homeV2 } from "@/lib/website/home-funnel";
 import { pricing, type Cadence } from "@/lib/website/pricing";
 import { TAKBOT_PACKS } from "@/lib/takbot/catalog";
 import { Link } from "@/lib/website/nav";
+import { UPMIND_WEBSITE_PRODUCTS, upmindProductOrderUrl } from "@/lib/website/upmind-config";
 import { CampaignCountdown, useActiveCampaign } from "./Campaign";
 import { sectionId } from "./HomeSectionNav";
 import { Eyebrow, Rise, Section, TwoTone } from "./primitives";
@@ -21,6 +22,10 @@ interface Card {
   name: string;
   amount: number;
   cadence: Cadence;
+  /** Shown instead of the amount (a plan priced on request). */
+  priceLabel?: string;
+  /** The same plan paid monthly ("or X/month"). */
+  orMonthly?: number;
   suffix?: string;
   lines: readonly string[];
   featured?: boolean;
@@ -60,11 +65,14 @@ export function PricingTabs() {
             name: tk(`tier.websites.${w.key}`),
             amount: w.amount,
             cadence: w.cadence,
+            priceLabel: w.key === "custom" ? tk("cat.price.onRequest") : undefined,
+            orMonthly: "monthly" in w ? w.monthly : undefined,
             lines: [tk(`cat.website.tier.${w.key}`)],
-            featured: w.key === "business",
-            badge: w.key === "business" ? { en: "Recommended", fr: "Recommandé" } : w.key === "ecommerce" ? { en: "To sell online", fr: "Pour vendre en ligne" } : undefined,
-            action: { kind: "link", to: "/register?plan=website" },
-            label: fill(t.start[lang], { name: tk(`tier.websites.${w.key}`) }),
+            featured: w.key === "services",
+            badge: w.key === "services" ? { en: "Recommended", fr: "Recommandé" } : w.key === "ecommerce" ? { en: "To sell online", fr: "Pour vendre en ligne" } : undefined,
+            // Each plan opens its product in the billing catalog; Custom is priced on request.
+            action: { kind: "link", to: w.key === "custom" ? "/contact" : upmindProductOrderUrl(UPMIND_WEBSITE_PRODUCTS[w.key].id) },
+            label: w.key === "custom" ? tk("cat.website.tier.custom.cta") : fill(t.start[lang], { name: tk(`tier.websites.${w.key}`) }),
           }))
         : tab === "marketing"
           ? pricing.marketing.map((m) => ({
@@ -153,10 +161,17 @@ export function PricingTabs() {
                       <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${dark ? "bg-[var(--hp-cta)] text-white" : "hp-btn"}`}>{card.badge[lang]}</span>
                     )}
                   </div>
-                  <p className="mt-6 flex items-baseline gap-1">
-                    <span className="hp-display text-[44px] leading-none">{money(lang, card.amount)}</span>
-                    <span className={`text-[14px] ${dark ? "text-white/60" : "hp-ink-2"}`}>{cadenceSuffix(tk, card.cadence)}</span>
-                  </p>
+                  {card.priceLabel ? (
+                    <p className="hp-display mt-6 text-[32px] leading-none">{card.priceLabel}</p>
+                  ) : (
+                    <p className="mt-6 flex items-baseline gap-1">
+                      <span className="hp-display text-[44px] leading-none">{money(lang, card.amount)}</span>
+                      <span className={`text-[14px] ${dark ? "text-white/60" : "hp-ink-2"}`}>{cadenceSuffix(tk, card.cadence)}</span>
+                    </p>
+                  )}
+                  {card.orMonthly ? (
+                    <p className={`mt-1.5 text-[14px] font-semibold ${dark ? "text-white/75" : "hp-ink-2"}`}>{tk("cat.price.orMonthly", { price: money(lang, card.orMonthly) })}</p>
+                  ) : null}
                   {card.suffix && <p className={`mt-1 text-[13px] ${dark ? "text-white/50" : "hp-ink-3"}`}>{card.suffix}</p>}
                   <ul className={`mt-6 grid gap-2.5 border-t pt-6 text-[14px] ${dark ? "border-white/10 text-white/80" : "hp-line hp-ink-2"}`}>
                     {card.lines.map((line) => (
