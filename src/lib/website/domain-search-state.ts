@@ -89,13 +89,13 @@ export interface DomainCandidate {
 export function buildCandidates(label: string, tld: SupportedDomainTld): DomainCandidate[] {
   if (!label) return [];
   const list: DomainCandidate[] = [
-    { domain: `${label}.${tld}`, tld, primary: true, price: DOMAIN_PRICE },
+    { domain: `${label}.${tld}`, tld, primary: true, price: pricing.domain.byTld[tld] },
   ];
   for (const other of DOMAIN_TLDS) {
     if (other === tld) continue;
-    list.push({ domain: `${label}.${other}`, tld: other, primary: false, price: DOMAIN_PRICE });
+    list.push({ domain: `${label}.${other}`, tld: other, primary: false, price: pricing.domain.byTld[other] });
   }
-  list.push({ domain: `get${label}.${tld}`, tld, primary: false, price: DOMAIN_PRICE });
+  list.push({ domain: `get${label}.${tld}`, tld, primary: false, price: pricing.domain.byTld[tld] });
   return list;
 }
 
