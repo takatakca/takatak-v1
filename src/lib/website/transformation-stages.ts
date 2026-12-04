@@ -47,7 +47,7 @@ export const TRANSFORMATION_STAGES: readonly TransformationStage[] = [
       fr: "Domaine, hébergement, site web et courriel d'affaires connectés en une seule configuration gérée.",
     },
     amount: pricing.websites[0].amount,
-    cadence: "one-time",
+    cadence: pricing.websites[0].cadence,
     services: [
       { icon: Globe, label: { en: "Domain", fr: "Domaine" }, to: "/domain" },
       { icon: Server, label: { en: "Hosting", fr: "Hébergement" }, to: "/hosting" },

@@ -1,6 +1,6 @@
 // Public TAKATAK prices. ProductPrice.unitAmountMinor is CAD cents.
 // Plan codes:
-//   domain.domain-register, hosting.portfolio, websites.starter, social.starter, …
+//   domain.domain-register, hosting.portfolio, websites.portfolio, social.starter, …
 //   marketplace.<packageId>.<tier name>
 //   marketplace.<packageId>.addon.<slug>
 // A missing row keeps the price in pricing.ts or marketplace-packages.ts.

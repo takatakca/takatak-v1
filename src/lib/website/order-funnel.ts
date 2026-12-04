@@ -76,7 +76,8 @@ export function stepOffer(step: StepKey): StepOffer {
   if (!p || p.kind === "planned") return { kind: "waitlist" };
   if (p.kind === "quote") return { kind: "quote" };
   if (p.kind === "social") return { kind: "tiers", tiers: p.software.map(fromCatalog) };
-  return { kind: "tiers", tiers: p.tiers.map(fromCatalog) };
+  // A tier priced on request (Custom website) is not sold here: it has its own contact button.
+  return { kind: "tiers", tiers: p.tiers.map(fromCatalog).filter((_, i) => !p.tiers[i].priceLabelKey) };
 }
 
 /** Optional add-ons shown inside a step, each needing its own click. */
@@ -138,7 +139,7 @@ export function funnelTotals(state: FunnelState): FunnelTotals {
 /** Our recommendation per business type (an opinion shown as "For a restaurant we recommend…"). */
 export const BUSINESS_PICKS: Record<string, Partial<Record<StepKey, number>>> = {
   restaurant: { website: 1, hosting: 2, social: 1, marketing: 1, credits: 1 },
-  shop: { website: 3, hosting: 3, social: 1, marketing: 1, credits: 1 },
+  shop: { website: 2, hosting: 3, social: 1, marketing: 1, credits: 1 },
   services: { website: 1, hosting: 1, social: 0, marketing: 0, credits: 0 },
   startup: { website: 0, hosting: 0, social: 0, marketing: 0, credits: 0 },
 };
