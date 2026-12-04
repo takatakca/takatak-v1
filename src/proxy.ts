@@ -21,6 +21,7 @@ import {
   staleTenantCookieClears,
 } from "@/lib/auth/workspace-session-cookies";
 import { isProductionAppRuntime, originFromRequest } from "@/lib/config/app-origin";
+import { readDashboardSupportRequestUrl } from "@/lib/dashboard/support-request";
 import { httpsRedirectTarget } from "@/lib/security/https-redirect";
 import { HOME_LANGUAGE_HEADER, LANGUAGE_COOKIE, serverLanguage } from "@/lib/website/home-seo";
 import {
@@ -84,6 +85,7 @@ function trustedRequestHeaders(
     status: input.status,
     pathname: request.nextUrl.pathname,
     userId: input.userId,
+    supportReturnPath: readDashboardSupportRequestUrl(request.nextUrl)?.returnPath,
   });
   return headers;
 }
@@ -277,7 +279,7 @@ export default async function proxy(request: NextRequest) {
     (authStatus === "anonymous" || authStatus === "expired")
   ) {
     const url = new URL("/login", origin);
-    url.searchParams.set("next", path);
+    url.searchParams.set("next", readDashboardSupportRequestUrl(request.nextUrl)?.returnPath ?? path);
     if (authStatus === "expired") {
       url.searchParams.set("error", "session_expired");
     }

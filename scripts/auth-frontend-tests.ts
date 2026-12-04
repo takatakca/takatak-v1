@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { NextRequest } from "next/server";
 import { GET as handleAuthCallback } from "../src/app/auth/callback/route";
+import { SUPPORT_RETURN_PATH_HEADER } from "../src/lib/auth/session-user";
 import {
   formatAuthErrorMessage,
   isRetryableAuthFailure,
@@ -9,6 +10,8 @@ import {
 } from "../src/lib/auth/parse-auth-response";
 import { phoneAuthMessage } from "../src/lib/auth/phone-auth-message";
 import { normalizePhone, validatePhone } from "../src/lib/auth/otp/phone";
+import { authSwitchHref, sanitizeNextPath } from "../src/lib/security/safe-redirect";
+import proxy from "../src/proxy";
 
 let failed = 0;
 
@@ -21,7 +24,56 @@ function assert(name: string, ok: boolean, detail = "") {
   console.error(`  FAIL ${name}${detail ? ` ${detail}` : ""}`);
 }
 
+async function verifySupportReturnPaths() {
+  console.log("[auth-frontend] support request context after sign-in");
+  const origin = "https://takatak.ca";
+  const support = "/dashboard/support";
+  const hostingId = "abcdef00-0000-4000-8000-000000000001";
+  const backup = `${support}?demande=hosting-backup&hosting=${hostingId}`;
+  const headers = { host: "takatak.ca", "x-forwarded-proto": "https" };
+  const authEnv = {
+    NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: "local-auth-fixture",
+  };
+  const savedEnv = Object.keys(authEnv).map((key) => [key, process.env[key]] as const);
+  Object.assign(process.env, authEnv);
+
+  try {
+    const redirects = [
+      ["valid backup retains canonical service reference", `${support}?demande=hosting-backup&hosting=${hostingId.toUpperCase()}`, backup],
+      ["restore ignores free text", `${support}?demande=hosting-restore&message=ignored`, `${support}?demande=hosting-restore`],
+      ["other support links keep only the predefined kind", `${support}?demande=website-connect&hosting=${hostingId}`, `${support}?demande=website-connect`],
+      ["ambiguous hosting reference is dropped", `${backup}&hosting=${hostingId}`, `${support}?demande=hosting-backup`],
+      ["ambiguous request kind is dropped", `${support}?demande=website-connect&demande=deploy`, support],
+      ["unknown request kind is dropped", `${support}?demande=unknown`, support],
+      ["unrelated dashboard redirects keep their existing behavior", "/dashboard/web-hosting?demande=hosting-backup", "/dashboard/web-hosting"],
+    ];
+    for (const [name, path, expected] of redirects) {
+      const response = await proxy(new NextRequest(`${origin}${path}`, { headers }));
+      const login = new URL(response.headers.get("location") ?? "/", origin);
+      assert(name, response.status === 307 && login.pathname === "/login" && login.searchParams.get("next") === expected);
+    }
+
+    const registration = new URL(authSwitchHref("/register", backup), origin);
+    assert("existing login and registration sanitizers retain the support destination", sanitizeNextPath(registration.searchParams.get("next")) === backup);
+
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const spoofed = { ...headers, [SUPPORT_RETURN_PATH_HEADER]: "/dashboard/unrelated" };
+    const internalHeader = `x-middleware-request-${SUPPORT_RETURN_PATH_HEADER}`;
+    const scoped = await proxy(new NextRequest(`${origin}${backup}`, { headers: spoofed }));
+    assert("workspace selection receives the validated support path", scoped.headers.get(internalHeader) === backup);
+    const otherPage = await proxy(new NextRequest(`${origin}/dashboard`, { headers: spoofed }));
+    assert("unrelated pages do not receive a supplied return-path header", !otherPage.headers.has(internalHeader));
+  } finally {
+    for (const [key, value] of savedEnv) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
+
 async function main() {
+  await verifySupportReturnPaths();
   console.log("[auth-frontend] phone OTP error messages");
   assert("Nigeria local with chosen country", normalizePhone("070 1234 5678", "NG") === "+2347012345678");
   assert("Nigeria international remains unchanged", normalizePhone("+234 701 234 5678", "CA") === "+2347012345678");

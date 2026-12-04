@@ -4,11 +4,13 @@ import { cookieUserMatchesAccessToken } from "@/lib/security/authenticated-ident
 export const AUTH_STATUS_HEADER = "x-takatak-auth-status";
 export const AUTH_USER_ID_HEADER = "x-takatak-auth-user-id";
 export const PATHNAME_HEADER = "x-takatak-pathname";
+export const SUPPORT_RETURN_PATH_HEADER = "x-takatak-support-return-path";
 
 export const INTERNAL_AUTH_HEADER_NAMES = [
   AUTH_STATUS_HEADER,
   AUTH_USER_ID_HEADER,
   PATHNAME_HEADER,
+  SUPPORT_RETURN_PATH_HEADER,
 ] as const;
 
 type HeaderMutator = {
@@ -29,11 +31,15 @@ export function applyTrustedAuthRequestHeaders(
     status: AuthStatus;
     pathname: string;
     userId?: string | null;
+    supportReturnPath?: string;
   },
 ): void {
   stripInternalAuthHeaders(headers);
   headers.set(AUTH_STATUS_HEADER, input.status);
   headers.set(PATHNAME_HEADER, input.pathname);
+  if (input.supportReturnPath) {
+    headers.set(SUPPORT_RETURN_PATH_HEADER, input.supportReturnPath);
+  }
   const userId = input.userId?.trim() ?? "";
   if (userId) {
     headers.set(AUTH_USER_ID_HEADER, userId);
