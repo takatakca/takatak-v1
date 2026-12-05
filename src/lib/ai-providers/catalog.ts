@@ -84,7 +84,8 @@ export const AI_PROVIDER_CATALOG: AiProviderEntry[] = [
     category: "text",
     env: envFor("perplexity", "PERPLEXITY_API_KEY"),
     billableToClients: true,
-    check: { kind: "none", reason: "Perplexity has no documented read-only endpoint to check a key." },
+    // Agent API model list: 200 with a valid key, 401 with a wrong or missing one (checked live 2026-12-05).
+    check: { kind: "http", url: "https://api.perplexity.ai/v1/models", auth: "bearer" },
   },
   {
     key: "deepseek",
@@ -205,7 +206,9 @@ export const AI_PROVIDER_CATALOG: AiProviderEntry[] = [
     category: "video",
     env: envFor("heygen", "HEYGEN_API_KEY"),
     billableToClients: true,
-    check: { kind: "http", url: "https://api.heygen.com/v2/user/remaining_quota", auth: { header: "X-Api-Key" } },
+    // GET /v2/user/remaining_quota was retired (HTTP 410 "endpoint_retired"); /v3/users/me
+    // replaces it: 200 with a valid key, 401 with a wrong one (checked live 2026-12-05).
+    check: { kind: "http", url: "https://api.heygen.com/v3/users/me", auth: { header: "X-Api-Key" } },
   },
   {
     key: "twelvelabs",

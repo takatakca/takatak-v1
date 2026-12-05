@@ -59,6 +59,17 @@ assert.equal(buildCheckRequest(providerEntry("revid")!, secret), null, "Revid's 
 assert.equal(buildCheckRequest(providerEntry("anthropic")!, secret), null, "Claude is checked through the official SDK");
 pass("key checks are read-only https requests; the key goes in exactly one header, never in a URL");
 
+// Endpoints checked live on 2026-12-05: HeyGen retired /v2/user/remaining_quota (410),
+// and Perplexity's Agent API model list answers 200 / 401, so both keys can be tested.
+const heygenCheck = buildCheckRequest(providerEntry("heygen")!, secret);
+assert.equal(heygenCheck?.url, "https://api.heygen.com/v3/users/me");
+assert.equal(heygenCheck?.headers["X-Api-Key"], secret);
+const perplexityCheck = buildCheckRequest(providerEntry("perplexity")!, secret);
+assert.equal(perplexityCheck?.url, "https://api.perplexity.ai/v1/models");
+assert.equal(perplexityCheck?.headers.Authorization, `Bearer ${secret}`);
+assert.ok(!AI_PROVIDER_CATALOG.some((e) => e.check.kind === "http" && e.check.url.includes("remaining_quota")), "no retired HeyGen endpoint");
+pass("HeyGen uses its current account endpoint and Perplexity keys can be tested");
+
 assert.equal(outcomeForStatus(200), "verified");
 assert.equal(outcomeForStatus(204), "verified");
 assert.equal(outcomeForStatus(400), "rejected");
