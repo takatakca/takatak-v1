@@ -1,62 +1,70 @@
-> **2026-11-22 OWNER UPDATE — no staging, no blanket deployment.** The new standalone 30-day domain-renewal notice lives in operator-preview code only; see `docs/domain-renewals/LEGACY_30_DAY_NOTICE_PREVIEW_2026-11-22.md`. This supersedes the old step about uploading to a staging directory. Never replace an active storefront, site or email service. Verify actual registrar dates and client ownership first. Nothing has been published to MochaHost.
+> **Owner constraint — 2026-11-22: no staging, no blanket deployment.** The separate 30-day domain-renewal notice is operator-preview only; see `docs/domain-renewals/LEGACY_30_DAY_NOTICE_PREVIEW_2026-11-22.md`. Never replace an active storefront, customer site or email service. Verify the registrar date, domain holder and customer workspace first. Nothing in this plan authorizes a DNS/MX change or a customer-wide notice.
 
-# 00 — Legacy host transition notice → TAKATAK transfer request
+# Legacy MochaHost transition notice → TAKATAK transfer request
 
-**Owner correction, 2026-11-05 · Agent GPT-6**
-**Status:** Code proposed in PR; **not deployed**. No DNS, MochaHost, registrar, email, Stripe or Coolify settings were changed.
+**Updated:** 2026-12-05 · **Signed:** GPT-6 @ ChatGPT
 
-## What the owner actually requested
+## Current state (verified source vs. live evidence)
 
-The legacy website/entrypoint on MochaHost should **not** lock customers into a MochaHost account, clone a hosting login, or move customer websites unilaterally. It should show:
+- **PR #254 is merged** into `takatakca/takatak-v1`. It added the standalone legacy notice at `deploy/legacy-mochahost/index.html` and public `/transfert` page.
+- **PR #386 is merged** (managed-transfer intake enhancements): declared renewal date, email-retention preference, and a clearly separate **CAD 500 one-time managed-transfer service quote + applicable taxes**, subject to a written quote and customer approval. This is not VIP CAD 500/year, annual domain fee CAD 20, or the standard domain transfer product.
+- **PR #431 is merged** (French/English page and form copy).
+- The previous PR #229 introduced a MochaHost provider-domain portal. It is now merged, but that provider login is **optional provider access only**. It must not be the primary migration CTA or a mandatory gate before a customer can ask TAKATAK for help.
+- Latest reviewed main at the time of this update: `b8de99f0c610c5a37d14f6f683fab84ad652ed33` (this is the WORKLOG claim commit; its new CI run was queued at review time). The preceding main `07da0f117e8ad178b806c39ab629bf29223bbaa9` passed full CI run `47579103830` (143/143).
+- The latest read-only public-browser run `47577798519` confirmed production SHA `9f5ead944c27470d872ff144fb4e08102922aaa3`, ready/database/Supabase OK, and 32 French/English views. That test set did **not** include `/transfert`; this update adds `/transfert` to the bilingual live browser smoke and asserts the moved-server message, request CTA, domain field, submit control, no password field, and no mandatory MochaHost client-area link. No form is submitted.
+- Production deployment of later main was **not proven** in this review. The Coolify production workflow was skipped by the `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` gate; a separate production-workflow PR #515 is being handled by another active agent. Do not change its branch or deployment secrets from this task.
+- **Live Lead Inbox intake is not confirmed.** The last documented production audit (2026-11-20, `docs/proofs/2026-11-20/AUDIT_TAKATAK_CA.md`) found `POST /api/public/website-requests` returning `503 not_enabled`; the operator must confirm the current runtime values and an authorized test lead before claiming live CRM receipt. Never create a fake lead in production as a smoke test.
+- The static notice is a **template only**, not published on MochaHost. No DNS, registrar, cPanel, email, Stripe, Coolify or customer website was changed by this work.
+
+## What the customer should experience
+
+The old, specifically approved legacy landing page displays:
 
 > Bonjour, notre serveur a déménagé !
 > Nos services et abonnements se poursuivent sur TAKATAK.CA.
 > Demander mon transfert.
 
-The button opens **https://takatak.ca/transfert**, a public TAKATAK intake form. Users can request **website only, domain only, or both**, name the existing registrar/host, and leave contact info. The request is **not** itself consent to make DNS changes, registrar EPP transfer, copy data, or take payment. Existing client subscriptions/credits must be reconciled before quoting/invoicing.
+The button opens **https://takatak.ca/transfert**. The customer can request **site Web seulement, domaine seulement, ou les deux**, give their existing provider, contact details, declared renewal date and email-preservation preference. The form is public; no MochaHost sign-in is required. The request itself is not consent to change DNS, transfer a registrar account, copy files or charge a card.
 
-## Files
+## Exact legacy hostname is still unidentified
 
-- `deploy/legacy-mochahost/index.html` — standalone responsive HTML notice for a **specific approved legacy landing host**. No auth, no provider redirect. Not automatically published.
-- `src/app/(website)/transfert/page.tsx` — public page on TAKATAK, not behind dashboard login.
-- `src/components/website/transfer/LegacyTransferRequestForm.tsx` — simple intake. Reuses `submitWebsiteRequest` and `POST /api/public/website-requests`.
-- `docs/00-LEGACY-HOST-TRANSFER-TRANSITION.md` — these operating instructions.
+Do **not** guess the target or upload the HTML to a customer website.
 
-## Request handling
+- `takatak.ca` is served by `takatakca/takatak-v1` on Coolify, not by the MochaHost account. Do not replace its homepage with this notice.
+- `takatakca/takatak` is an older static-export repository published to Vercel preview URLs and has no custom domain; its README explicitly says it does not serve `takatak.ca`.
+- The historic MochaHost domain inventory was last reviewed on 2026-11-03 and has not been refreshed against the current provider. It is not authorization to publish a notice.
+- No verified record found in this task names the exact old MochaHost hostname that the owner wants to replace. A domain that is in a reseller inventory, expired, or associated with a prior site is not sufficient proof.
 
-The public form creates a **project_request Lead** with category `legacy-migration`, source `/transfert`, requested scope, domain, self-reported provider, and contact details. It uses existing origin checking, limits, honeypot, workspace routing and audit log. Success shows a real request reference. Failures do not claim successful submission. No passwords, EPP transfer codes, or financial data should be collected.
+**Required before publication:** identify the exact hostname and confirm it is a retired TAKATAK landing/portal, not an active customer storefront, booking/checkout site, WordPress/WooCommerce site, or email service. The owner must approve that exact hostname and the visible notice. If it is a customer-owned site, preserve it and use a separate customer-approved notice process.
 
-**Production prerequisites (do not assume they are already met):**
-- Existing `WEBSITE_LEADS_ENABLED=true`, `WEBSITE_LEADS_CLIENT_ID` set to the authorised TAKATAK agency Client id, database/lead intake healthy.
-- Owner/operator approval of exact old domain/subdomain to receive the notice.
-- Live `/transfert` URL smoke test including a controlled test lead visible to staff at `/dashboard/leads/inbox`.
-- Verify the user's legacy account/payment reconciliation and human-led migration workflow separately.
+## How the public form works
 
-## Safe legacy-host rollout — human-controlled
+- Route: `src/app/(website)/transfert/page.tsx`.
+- Form: `src/components/website/transfer/LegacyTransferRequestForm.tsx`.
+- API: `POST /api/public/website-requests`, using the existing secure TAKATAK Lead Inbox intake.
+- Category: `legacy-migration`; source page: `/transfert`.
+- It records the selected transfer scope, domain, self-reported provider, contact, declared (not registrar-verified) renewal date, email preference and notes.
+- Existing origin checks, rate limiting, honeypot, validation and tenant-scoped Lead Inbox/audit behavior apply.
+- The form does not request passwords, EPP/auth codes, API keys or card details. It does not create a checkout session or call a registrar/DNS provider.
+- The proposed managed-transfer service quote is **CAD 500 one-time + applicable taxes**, subject to a separate written quote and customer approval. No amount is charged by this form. VIP CAD 500/year, domain CAD 20/year and standard registrar-transfer pricing remain separate products.
 
-1. **Identify the intended legacy entrypoint** (e.g. a retired provider landing / subscription portal, **never** a customer's independently operating storefront). Inventory its active paths and forms.
-2. Back up its current website files and any old configuration; preserve rollback.
-3. Upload the HTML from `deploy/legacy-mochahost/index.html` to a **staging directory**, for example `/transition/index.html`. Test with a browser before replacing the entrypoint. Do not overwrite existing WordPress `index.php` or other production files blindly.
-4. Verify `https://takatak.ca/transfert` receives a real test request; confirm the lead reference and receipt in the authorised TAKATAK inbox. Test mobile, invalid domain, missing contact, errors and no duplicate charge.
-5. Only after written approval, make the notice the legacy landing page while preserving authorised cPanel/domain/email access and non-entrypoint routes. Monitor and be ready to restore the prior landing backup immediately.
-6. **Do not** change nameservers, A/AAAA/CNAME/MX, SPF, DKIM, DMARC, DNSSEC, or existing site destinations to accomplish this landing-page step. Registrar transfer and hosting migration are different.
-7. Preserve the old host while any customer site/email/domain depends on it. Remove only after verified inventory, backups and explicit cutover approvals.
+## Safe publication sequence — no staging
 
-## What NOT to ship from earlier draft
+1. Identify the exact old hostname from current MochaHost/cPanel/provider evidence and confirm its current document root and active services.
+2. Confirm that the exact entrypoint is retired and not serving a customer site, storefront, booking/checkout, WordPress/WooCommerce or mail service. Check domain ownership and TAKATAK workspace association independently.
+3. Preserve a recoverable backup of the exact document root and its current index/configuration. Do not overwrite a live file until the target and rollback are known.
+4. Confirm `/transfert` loads in French and English using the read-only browser smoke. Confirm current Lead Inbox feature configuration; only an owner-authorized test lead may verify CRM receipt.
+5. Obtain the owner's approval for **that exact hostname**. Then publish the standalone HTML only to that approved retired landing entrypoint, with immediate rollback available.
+6. Keep the existing provider account and customer access available for the transition. Do not alter nameservers, A/AAAA/CNAME, MX, SPF, DKIM, DMARC, DNSSEC, email routing or active site destinations as part of showing the notice.
+7. For each customer request, reconcile identity, ownership, current invoices/credits, renewal date, service scope and mail preference; send a written quote and obtain approval before any migration, payment or DNS/registrar change.
 
-PR #229, `feat/vip-transfer-ai-foundation-20261029`, currently emphasises an authenticated **MochaHost provider login** from `/dashboard/web-hosting/domain-portal`. That handoff may remain as optional support for customers who truly need direct provider account access, but **it must not be the primary migration CTA or mandatory first step**. Do not merge or activate the legacy redirection concept as a customer lock-in. Public notice → TAKATAK intake → verified support → separate price/Stripe step → authorized transfer.
+## Release gates and evidence
 
-## Financial state
+- Read-only browser smoke: `TAKATAK public pages in a real browser`; `/transfert` must be checked in FR and EN and must not send a request.
+- Focused source QA: `npm run qa:managed-transfer-intake` via `.github/workflows/managed-transfer-intake.yml`; asserts the form, price separation, date validation, mail retention, legacy HTML CTA and no payment/DNS/provider writes.
+- Full main CI must pass on the exact revision being reviewed.
+- Production SHA must be read from `X-TAKATAK-Release` / `/api/health/ready`; a GitHub merge or skipped deploy job is not deployment proof.
+- An authorized test lead must show a real reference in the correct TAKATAK Lead Inbox before live intake is described as working. Do not submit a fake request or trigger a customer email without authorization.
+- Only after the exact old hostname is identified and approved may the notice be published. No blanket domain deployment, no staging host, no automatic charge and no customer DNS changes.
 
-This page **does not activate payments**. VIP CAD 500/year and eligible domain CAD 20/year are proposals tracked in issue #228; confirm eligibility, taxes, legacy balances/credits and Stripe product/renewal integration before issuing a checkout link. Never charge legacy customers automatically or imply payment completed.
-
-## Verification / evidence
-
-- New public route does not require MochaHost credentials or dashboard login.
-- Legacy HTML CTA targets only `https://takatak.ca/transfert`.
-- Form includes scope/site/domain, verified origin backend, consent, no sensitive credential fields.
-- Test with a healthy enabled lead API **before** live legacy notice; report success reference without leaking contact data.
-- Run existing CI/typecheck/build/QA before merge; without a live connection no test submission can be honestly claimed.
-- Main site `/`, existing dashboard, DNS, and billing remain unchanged by this branch.
-
-**Handoff / signed:** GPT-6 · 2026-11-05 · Proposed implementation, no deployment.
+**Handoff / signed:** GPT-6 @ ChatGPT · 2026-12-05 · PR #254 merged; follow-up is read-only live route verification and exact-host identification, not a deployment.
