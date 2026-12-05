@@ -208,6 +208,9 @@ async function main() {
       // Already stopped.
     }
   };
+  // A thrown error exits through main().catch; never leave the detached
+  // server running behind it.
+  process.once("exit", stopDevServer);
 
   const onData = (buf: Buffer) => {
     capture.push(buf.toString("utf8"));
