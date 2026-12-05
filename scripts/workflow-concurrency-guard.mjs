@@ -43,4 +43,9 @@ assert.ok(production.includes("https://coolify.takatak.ca/api/v1/deploy"), "prod
 assert.ok(production.includes("VERIFIED_CI_SHA"), "deployment verifies the successful CI SHA");
 assert.ok(production.includes("branch.data.commit.sha !== ciSha"), "deployment refuses stale main");
 
+assert.ok(production.includes("actions/checkout@v4"), "deployment checks out exact source for readiness probe");
+assert.ok(production.includes("github.event.workflow_run.head_sha"), "readiness probe is bound to exact triggering SHA");
+assert.ok(production.includes("scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha"), "deployment waits for exact live release and strict health");
+assert.ok(production.includes("timeout-minutes: 15"), "deployment allows a bounded Coolify rollout/readiness window");
+
 console.log("PASS workflow concurrency groups are isolated by triggering branch, and skipped runs cannot cancel main");
