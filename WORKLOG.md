@@ -1,3 +1,4 @@
+- 2026-12-05 | Codex @ Work | codex/native-production-scheduler → PR #482 | Pendant | PostgreSQL 16 confirme la réservation unique, et la sonde prépare X-Takatak-Revision avec le SHA déjà publié dans X-Takatak-Release. | Vérifier l’image, le SHA servi et les résultats d’un passage horaire naturel.
 - 2026-12-02 | Codex | codex/native-production-scheduler | PR | Run the production calendar from the serving container with shared slot reservations | Verify Docker and CI, then confirm natural hourly receipts in production
 - 2026-12-02 | Codex | codex/dashboard-live-wording → PR #478 | PR #478 | Name real dashboard actions and update external experience and admin job descriptions | Verify CI and the published French and English labels
 - 2026-12-02 | Codex | codex/upmind-hosting-contracts → PR #477 | PR #477 | Import and update hosting by purchased Upmind contract product ID | Verify exact CI, deployed revision and the active provider inventory
