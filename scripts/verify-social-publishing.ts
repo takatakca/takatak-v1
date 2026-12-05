@@ -656,7 +656,11 @@ function matches(row: Row, where: Row): boolean {
       if ("path" in op) { const path = op.path as string[]; let cur: unknown = value; for (const p of path) cur = (cur as Row | null)?.[p]; if (cur !== op.equals) return false; continue; }
       if ("equals" in op) {
         const eq = op.equals;
-        const normalized = eq && typeof eq === "object" && "__nulltype" in (eq as Row) ? null : eq;
+        // Prisma null markers, with PostgreSQL semantics: rows here hold SQL NULL, which
+        // AnyNull and DbNull match and JsonNull (a JSON `null` value) does not.
+        const nullType = eq && typeof eq === "object" ? (eq as object).constructor?.name : null;
+        if (nullType === "JsonNull") { return false; }
+        const normalized = nullType === "AnyNull" || nullType === "DbNull" || (eq && typeof eq === "object" && "__nulltype" in (eq as Row)) ? null : eq;
         if (JSON.stringify(value ?? null) !== JSON.stringify(normalized ?? null)) return false;
         continue;
       }
@@ -1088,6 +1092,19 @@ const blueskyDeps = (db: PublicationDb, transport: BlueskyPublishTransport, rest
   now: () => NOW,
   workspaceCanWrite: async () => ({ allowed: true as const }),
 });
+
+  await check("worker publishes a post whose metadata is SQL NULL (lease write matches AnyNull, not JsonNull)", async () => {
+    const { db, posts, jobs } = fakeDb({ posts: [blueskyPostRow({ metadata: null })], jobs: [{ ...BJOB, status: "running" }] });
+    const { transport } = fakeBlueskyTransport((call) =>
+      call.nsid === "com.atproto.repo.createRecord"
+        ? { status: 200, body: { uri: POST_URI, cid: "bafy" } }
+        : { status: 200, body: { uri: POST_URI, cid: "bafy", value: { text: "x", createdAt: NOW.toISOString() } } },
+    );
+    const outcome = await processSocialPublicationJob(BJOB, blueskyDeps(db, transport));
+    assert.deepEqual(outcome, { outcome: "published", socialPostId: "post-b", remotePostId: POST_URI, replayed: false });
+    assert.equal(posts[0].status, "published");
+    assert.equal(jobs[0].status, "completed");
+  });
 
   await check("worker publishes a Bluesky post end to end and writes a verified bluesky receipt", async () => {
     const { db, posts, jobs, logs } = fakeDb({ posts: [blueskyPostRow()], jobs: [{ ...BJOB, status: "running" }] });
