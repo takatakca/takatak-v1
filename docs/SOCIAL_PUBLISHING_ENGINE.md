@@ -10,6 +10,16 @@ publishing path with scheduling, durable records and safe reconciliation, on top
 the existing `SocialPost` / `Approval` / `Job` models, without a second identity,
 billing or connection system.
 
+## Current P0 release checkpoint — 2026-12-05
+
+- V1 main: `50ef07d1356c4b9e6fbd34e07f112a5775692809`. PR #504 is merged; the merged branch includes PR #506's safe reschedule/replay fix. PR #500's PostgreSQL NULL-metadata correction is also included.
+- Exact-main CI run `47493232190` completed successfully, including typecheck, lint, social publishing tests, ephemeral PostgreSQL queue/worker tests, Threads authorization database tests, production build and clean artifact startup. Artifact ID: `15921852939` (363 MB; retained until 2027-03-05).
+- **Not deployed yet.** `.github/workflows/coolify-production-deploy.yml` skipped because the owner-controlled repository variable `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` is not `true`. The separate Coolify image-build run `47493662609` built without push/secrets; it is not a deployment.
+- Current deployment authority is Coolify, per this runbook. Do not use the alternate cPanel `release-production.yml` path for this application.
+- Production scheduler: `.github/workflows/production-scheduler.yml` calls the real production cron routes every 15 minutes and requires repository secret `CRON_SECRET`, matching the Coolify runtime value. No successful scheduled-run evidence was found in this audit; after deployment, run it once manually and verify route receipts.
+- Threads grant code is merged, but the owner must authorize `threads_content_publish` through the eligible Meta app role/tester or App Review. No real Threads publish receipt is claimed.
+- The optional container-host scheduler PR #482 is 113 commits behind current main; leave it open for a separate rebase. The documented GitHub scheduler remains the current cadence.
+
 ## What exists now
 
 | Piece | Where | Status |
