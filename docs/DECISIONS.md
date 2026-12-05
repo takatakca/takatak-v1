@@ -57,3 +57,12 @@ TAKATAK V1 remains the identity/client/permission master. A new independent site
 ### PR #196 review readiness (2026-10-16)
 
 A passing V1 full CI allows the feature PR to be marked ready for designated-coordinator review only. It does not authorize an automatic merge, alteration of TAKATAK V1 production environments or backend SQL migration. PR #196 SHA `90f8fdeef6ea499e99f796c3563cefa4f6c8a6e9` passed CI `38884438610`; production SEO remains blocked by Coolify and database owner approval.
+
+
+## 2026-12-05 — TAKATAK workspace file storage boundary
+
+- Preserve the legacy client-level `public.workspace_files` table unchanged. The brand library uses separate `workspace_file_folders` and `workspace_brand_files` tables with composite client+brand foreign keys, so a folder or file cannot cross workspace or brand boundaries.
+- Store objects in the dedicated private `workspace-files` bucket (configurable only through server-side `WORKSPACE_FILES_BUCKET`, default `workspace-files`). Do not reuse website-lead attachments or expose a public bucket. Browser clients never receive Storage admin credentials or direct metadata/table permissions; uploads and 60-second signed downloads go through permission-checked server routes.
+- Record uploader profile, SHA-256 and audit events. Preserve original objects; no delete/move/AI transformation in the initial library.
+- Current upload checks are allowlisted MIME/signature checks plus a small known-malware signature screen, not full antivirus. Do not claim AV-grade protection until a scanner/quarantine workflow is deployed.
+- AI File Organizer may later classify this library only with explicit client consent and the bounded existing local Ollama path; classification is additive metadata and must not overwrite or move originals.
