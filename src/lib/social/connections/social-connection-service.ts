@@ -35,7 +35,10 @@ import {
   buildInstagramAuthorizationUrl,
   type InstagramOAuthScopeSet,
 } from "@/lib/social/providers/instagram-oauth";
-import { buildThreadsAuthorizationUrl } from "@/lib/social/providers/threads-oauth";
+import {
+  buildThreadsAuthorizationUrl,
+  type ThreadsOAuthScopeSet,
+} from "@/lib/social/providers/threads-oauth";
 import { buildTikTokAuthorizationUrl } from "@/lib/social/providers/tiktok-oauth";
 import {
   buildGoogleAuthorizationUrl,
@@ -105,6 +108,7 @@ function buildAuthorizationUrl(options: {
   codeChallenge: string;
   metaScopeSet?: MetaOAuthScopeSet;
   instagramScopeSet?: InstagramOAuthScopeSet;
+  threadsScopeSet?: ThreadsOAuthScopeSet;
   googlePurpose?: GoogleOAuthPurpose;
 }): string {
   if (options.provider === "meta") {
@@ -125,6 +129,7 @@ function buildAuthorizationUrl(options: {
   if (options.provider === "threads") {
     return buildThreadsAuthorizationUrl({
       state: options.state,
+      scopeSet: options.threadsScopeSet,
     });
   }
 
@@ -220,6 +225,7 @@ function prepareOAuthAttemptMaterial(options: {
   provider: SocialConnectionProviderValue;
   metaScopeSet?: MetaOAuthScopeSet;
   instagramScopeSet?: InstagramOAuthScopeSet;
+  threadsScopeSet?: ThreadsOAuthScopeSet;
   googlePurpose?: GoogleOAuthPurpose;
 }): {
   publicState: string;
@@ -258,6 +264,7 @@ function prepareOAuthAttemptMaterial(options: {
     codeChallenge,
     metaScopeSet: options.metaScopeSet,
     instagramScopeSet: options.instagramScopeSet,
+    threadsScopeSet: options.threadsScopeSet,
     googlePurpose: options.googlePurpose,
   });
 
@@ -948,17 +955,23 @@ export async function startLinkedInstagramAuthorization(options: {
   });
 }
 
+const PUBLISHING_GRANT_LABELS = {
+  instagram: "Instagram",
+  threads: "Threads",
+} as const;
+
 /**
- * Incremental authorization for an existing Instagram Login connection:
- * request `instagram_business_content_publish` on top of the scopes already
+ * Incremental authorization for an existing Instagram Login or Threads
+ * connection: request the publish permission on top of the scopes already
  * granted, without disconnecting the account or discarding its credential.
  *
  * The callback stores the union of scopes on the connection
- * (`completeSocialOAuthState`) and re-selects the same professional account.
- * New connections keep the default scope set; this is the only path that
- * asks for the publish permission until the owner confirms app review.
+ * (`completeSocialOAuthState`) and re-selects the same account. New
+ * connections keep the default scope set; this is the only path that asks for
+ * the publish permission until the owner confirms Meta app review.
  */
-export async function startInstagramPublishingAuthorization(options: {
+async function startPublishingGrantAuthorization<P extends "instagram" | "threads">(options: {
+  provider: P;
   clientId: string;
   profileId: string;
   connectionId: string;
@@ -966,9 +979,10 @@ export async function startInstagramPublishingAuthorization(options: {
 }): Promise<{
   authorizationUrl: string;
   expiresAt: string;
-  provider: "instagram";
+  provider: P;
   mode: "grant_publishing";
 }> {
+  const label = PUBLISHING_GRANT_LABELS[options.provider];
   const prisma = requirePrisma();
 
   await assertProfileCanManageSocialAccounts(prisma, {
@@ -977,17 +991,17 @@ export async function startInstagramPublishingAuthorization(options: {
   });
 
   await assertClientCanConnectSocial(prisma, options.clientId, {
-    provider: "instagram",
+    provider: options.provider,
     reconnect: true,
   });
 
-  const readiness = getSocialProviderReadiness("instagram");
-  const definition = getSocialProviderDefinition("instagram");
+  const readiness = getSocialProviderReadiness(options.provider);
+  const definition = getSocialProviderDefinition(options.provider);
 
   if (!definition.implemented || !readiness.connectable) {
     throw new ServiceError(
       "unavailable",
-      "Instagram authorization is not available.",
+      `${label} authorization is not available.`,
       { status: 503 },
     );
   }
@@ -997,7 +1011,7 @@ export async function startInstagramPublishingAuthorization(options: {
       where: {
         id: options.connectionId,
         clientId: options.clientId,
-        provider: "instagram",
+        provider: options.provider,
         status: {
           in: ["connected", "reauthorization_required"],
         },
@@ -1011,17 +1025,18 @@ export async function startInstagramPublishingAuthorization(options: {
   if (!connection) {
     throw new ServiceError(
       "not_found",
-      "Connect Instagram before granting publishing access.",
+      `Connect ${label} before granting publishing access.`,
     );
   }
 
-  const material = prepareOAuthAttemptMaterial({
-    provider: "instagram",
-    instagramScopeSet: "instagram_publishing",
-  });
+  const material = prepareOAuthAttemptMaterial(
+    options.provider === "instagram"
+      ? { provider: "instagram", instagramScopeSet: "instagram_publishing" }
+      : { provider: "threads", threadsScopeSet: "threads_publishing" },
+  );
 
   await runSocialDbTransaction(
-    "social-oauth-instagram-publishing",
+    `social-oauth-${options.provider}-publishing`,
     async (transaction) => {
       await transaction.$executeRaw`
         SELECT id
@@ -1036,7 +1051,7 @@ export async function startInstagramPublishingAuthorization(options: {
           where: {
             id: connection.id,
             clientId: options.clientId,
-            provider: "instagram",
+            provider: options.provider,
             status: {
               in: ["connected", "reauthorization_required"],
             },
@@ -1047,7 +1062,7 @@ export async function startInstagramPublishingAuthorization(options: {
       if (!locked) {
         throw new ServiceError(
           "not_found",
-          "Connect Instagram before granting publishing access.",
+          `Connect ${label} before granting publishing access.`,
         );
       }
 
@@ -1057,7 +1072,7 @@ export async function startInstagramPublishingAuthorization(options: {
         data: {
           lastErrorCode: "reauthorization_pending",
           lastErrorMessage:
-            "Instagram publishing access is being requested. Finish the authorization to continue.",
+            `${label} publishing access is being requested. Finish the authorization to continue.`,
           lastErrorAt: new Date(),
           createdByProfileId: options.profileId,
         },
@@ -1072,7 +1087,7 @@ export async function startInstagramPublishingAuthorization(options: {
         data: {
           status: "cancelled",
           consumedAt: new Date(),
-          errorMessage: "Superseded by the Instagram publishing grant.",
+          errorMessage: `Superseded by the ${label} publishing grant.`,
         },
       });
 
@@ -1080,7 +1095,7 @@ export async function startInstagramPublishingAuthorization(options: {
         clientId: options.clientId,
         businessBrandId: locked.businessBrandId,
         connectionId: locked.id,
-        provider: "instagram",
+        provider: options.provider,
         profileId: options.profileId,
         returnPath: options.returnPath,
         publicState: material.publicState,
@@ -1092,19 +1107,43 @@ export async function startInstagramPublishingAuthorization(options: {
     },
   );
 
-  logSocialOAuthEvent("social-oauth-instagram-publishing", {
+  logSocialOAuthEvent(`social-oauth-${options.provider}-publishing`, {
     stage: "attempt_created",
     outcome: "pending_redirect",
-    provider: "instagram",
+    provider: options.provider,
     mode: "grant_publishing",
   });
 
   return {
     authorizationUrl: material.authorizationUrl,
     expiresAt: material.expiresAt.toISOString(),
-    provider: "instagram",
+    provider: options.provider,
     mode: "grant_publishing",
   };
+}
+
+/** Grant publishing on an existing Instagram Login connection. */
+export function startInstagramPublishingAuthorization(options: {
+  clientId: string;
+  profileId: string;
+  connectionId: string;
+  returnPath: string;
+}) {
+  return startPublishingGrantAuthorization({ ...options, provider: "instagram" });
+}
+
+/**
+ * Grant publishing on an existing Threads connection
+ * (`threads_content_publish`). Until Meta approves the permission, only the
+ * app's admins, developers and testers can grant it.
+ */
+export function startThreadsPublishingAuthorization(options: {
+  clientId: string;
+  profileId: string;
+  connectionId: string;
+  returnPath: string;
+}) {
+  return startPublishingGrantAuthorization({ ...options, provider: "threads" });
 }
 
 /**
