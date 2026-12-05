@@ -274,12 +274,12 @@ export function assignExperimentVariant(input: Readonly<{
 
   const consent = input.consent;
   if (
-    input.globalPrivacyControl === true ||
+    input.globalPrivacyControl !== false ||
     !consent ||
     consent.status !== "granted" ||
     consent.purpose !== "analytics_experimentation" ||
     typeof consent.version !== "string" ||
-    consent.version.trim().length < 1 ||
+    !/^[a-zA-Z0-9._-]{1,64}$/.test(consent.version) ||
     !isUuid(consent.subjectId)
   ) return { assigned: false, reason: "consent_required" };
   const consentAt = timestamp(consent.recordedAt);
@@ -288,7 +288,7 @@ export function assignExperimentVariant(input: Readonly<{
     const expiresAt = timestamp(consent.expiresAt);
     if (expiresAt === null || expiresAt <= nowMs) return { assigned: false, reason: "consent_expired" };
   }
-  if (typeof input.hmacSecret !== "string" || input.hmacSecret.length < HMAC_SECRET_MIN_LENGTH) {
+  if (typeof input.hmacSecret !== "string" || input.hmacSecret.trim() !== input.hmacSecret || Buffer.byteLength(input.hmacSecret, "utf8") < HMAC_SECRET_MIN_LENGTH) {
     return { assigned: false, reason: "invalid_configuration" };
   }
   if (experiment.allocationBps === 0) return { assigned: false, reason: "not_enrolled" };
@@ -298,6 +298,7 @@ export function assignExperimentVariant(input: Readonly<{
     experiment.siteId,
     experiment.id,
     experiment.revision,
+    consent.version,
     consent.subjectId,
   ]);
   const digest = createHmac("sha256", input.hmacSecret)
