@@ -530,6 +530,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:ai-file-organizer-filing-db
 
+      - name: Workspace brand file library on ephemeral PostgreSQL
+        env:
+          NODE_ENV: development
+        run: npm run qa:workspace-files
+
       - name: Rentauto booking lifecycle smoke test
         run: npx prisma db execute --file scripts/rentauto-core-smoke.sql --schema prisma/schema.prisma
 
