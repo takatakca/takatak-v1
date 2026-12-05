@@ -148,6 +148,8 @@ assert.deepEqual(assignment({ consent: consent({ subjectId: "visitor@example.tes
 assert.deepEqual(assignment({ consent: consent({ recordedAt: new Date("2026-12-06T00:00:00.000Z") }) }), { assigned: false, reason: "consent_required" });
 assert.deepEqual(assignment({ consent: consent({ expiresAt: new Date("2026-12-05T21:59:59.000Z") }) }), { assigned: false, reason: "consent_expired" });
 assert.deepEqual(assignment({ globalPrivacyControl: true }), { assigned: false, reason: "consent_required" });
+assert.deepEqual(assignment({ globalPrivacyControl: undefined as unknown as boolean }), { assigned: false, reason: "consent_required" });
+assert.deepEqual(assignment({ consent: consent({ version: "not a valid version!" }) }), { assigned: false, reason: "consent_required" });
 pass("explicit purpose-bound consent, withdrawal, expiry and Global Privacy Control are enforced");
 
 assert.deepEqual(assignment({ hmacSecret: "too-short" }), { assigned: false, reason: "invalid_configuration" });
