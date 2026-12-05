@@ -194,8 +194,20 @@ async function main() {
         PORT: String(port),
       },
       stdio: ["ignore", "pipe", "pipe"],
+      // Own process group, so stopping it also stops the `next dev` server
+      // that `npx` starts; killing only `npx` left the server (and its pipes)
+      // alive and the suite never exited after printing its result.
+      detached: true,
     },
   );
+  const stopDevServer = () => {
+    if (child.pid === undefined) return;
+    try {
+      process.kill(-child.pid, "SIGTERM");
+    } catch {
+      // Already stopped.
+    }
+  };
 
   const onData = (buf: Buffer) => {
     capture.push(buf.toString("utf8"));
@@ -220,7 +232,7 @@ async function main() {
   });
 
   if (!ready) {
-    child.kill("SIGTERM");
+    stopDevServer();
     record(
       "runtime/next_dev_access_log",
       false,
@@ -283,7 +295,7 @@ async function main() {
       `Ingress returned ${response.status} Location without OAuth query secrets`,
     );
 
-    child.kill("SIGTERM");
+    stopDevServer();
     await new Promise((r) => setTimeout(r, 500));
   }
 
@@ -306,7 +318,7 @@ async function main() {
     );
   }
 
-  if (failed.length > 0) process.exit(1);
+  process.exit(failed.length > 0 ? 1 : 0);
 }
 
 main().catch((error) => {
