@@ -1,5 +1,16 @@
 # TAKATAK V1 — direct Coolify production deployment
 
+## Current release checkpoint — 2026-12-05 17:50 EST
+
+- Current GitHub `main` at this checkpoint: `07da0f117e8ad178b806c39ab629bf29223bbaa9` (PR #499).
+- Latest **independently attested production SHA**: `9f5ead944c27470d872ff144fb4e08102922aaa3`, verified by public-browser run [47577798519](https://github.com/takatakca/takatak-v1/actions/runs/47577798519). The live `/api/health/ready` returned HTTP 200 with process/database/Supabase OK and `X-TAKATAK-Release` matched that exact SHA; 32 French/English public views loaded successfully.
+- Main advanced to `07da0f1` after that live attestation. Exact-main CI `47579103830` and Docker image build `47579135869` were in progress at the time of this note. The Docker image workflow is **build-only** (`push: false`, no secrets).
+- The previous production workflow run for `9f5ead9` (`47574292546`) was **skipped** because `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` was not `true`. Therefore do not infer that the newer `07da0f1` has reached production.
+- PR pending: `fix/coolify-production-autodeploy-owner-authorized-20261205` removes the extra repository-variable switch while preserving successful main-push CI, current-main SHA verification, the protected `production` environment, approved Coolify URL validation, and mandatory `COOLIFY_TAKATAK_DEPLOY_WEBHOOK` + `COOLIFY_TAKATAK_API_TOKEN` secrets. After the webhook, the job polls `/api/health/ready` and `X-TAKATAK-Release` for the exact CI SHA for up to six minutes; the job fails if the release is not actually serving or DB/Supabase readiness is not green. This is a direct-production workflow only; no staging path, database migration, DNS change, or provider/billing action. Do not claim automatic deployment until this PR is reviewed/merged and a real Coolify run succeeds.
+- PR #515 also removes Creative Intelligence's per-client pilot allowlist. After this PR is reviewed, merged and deployed, the feature is available by default to authenticated workspaces with existing `view_social` permission and an active brand; the server-only `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` value is an emergency kill switch. The ad report is read-only, on-demand and resolved to the signed workspace/brand's canonical connected Meta ad account. A real Meta `ads_read` response and two-tenant live smoke are still required before claiming fully verified provider operation.
+- Next: finish exact-main CI for `07da0f1`; finish the deployment-workflow PR CI and coordinator review; after merge, require a successful Coolify deploy for the exact current main SHA and a fresh `/api/health/ready` + `X-TAKATAK-Release` verification. Then verify runtime feature settings, an authorized Meta `ads_read` account, and cross-tenant isolation before declaring Creative Intelligence live.
+
+
 ## Current P0 release checkpoint — 2026-12-05
 
 - V1 main: `50ef07d1356c4b9e6fbd34e07f112a5775692809`. PR #504 is merged; the merged branch includes PR #506's safe reschedule/replay fix. PR #500's PostgreSQL NULL-metadata correction is also included.
