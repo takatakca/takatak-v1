@@ -1,7 +1,7 @@
 import { jsonResponse, handleApiError } from "@/lib/security/api-response";
 import { resolveBrandSessionContextFromRequest } from "@/lib/security/brand-request";
 import { requireWorkspaceApiPermission } from "@/lib/security/workspace-api";
-import { isCreativeIntelligenceEnabledForClient } from "@/lib/social/analytics/creative-intelligence-rollout";
+import { isCreativeIntelligenceEnabledAtRuntime } from "@/lib/social/analytics/creative-intelligence-rollout";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export async function GET() {
   try {
     const gate = await requireWorkspaceApiPermission("view_social");
     if (!gate.ok) return gate.response;
-    if (!isCreativeIntelligenceEnabledForClient(gate.access.activeClientId)) {
+    if (!isCreativeIntelligenceEnabledAtRuntime()) {
       return jsonResponse({ ok: true, enabled: false }, 200);
     }
     const brand = await resolveBrandSessionContextFromRequest(gate.access);
