@@ -31,4 +31,16 @@ assert.equal(staging.includes("group: takatak-production-artifact-validation\n")
 assert.equal(artifact.includes("group: takatak-production-artifact-validation\n"), false);
 assert.equal(staging.includes("group: takatak-staging-release\n"), false);
 
+
+assert.match(production, /workflow_run:\\s*\\n\\s*workflows:\\s*\\[["']CI["']\\]/, "production deploy must follow CI only");
+assert.match(production, /github\\.event\\.workflow_run\\.conclusion == 'success'/, "production deploy requires successful CI");
+assert.match(production, /github\\.event\\.workflow_run\\.event == 'push'/, "production deploy excludes PR workflows");
+assert.match(production, /github\\.event\\.workflow_run\\.head_branch == 'main'/, "production deploy is main-only");
+assert.doesNotMatch(production, /COOLIFY_TAKATAK_AUTODEPLOY_ENABLED/, "owner-authorized automatic delivery must not retain a second disabled-by-default switch");
+assert.match(production, /COOLIFY_TAKATAK_DEPLOY_WEBHOOK/, "production webhook remains required");
+assert.match(production, /COOLIFY_TAKATAK_API_TOKEN/, "production API token remains required");
+assert.match(production, /coolify\\.takatak\\.ca\\/api\\/v1\\/deploy/, "production webhook host remains allowlisted");
+assert.match(production, /VERIFIED_CI_SHA/, "deployment verifies the successful CI SHA");
+assert.match(production, /branch\\.data\\.commit\\.sha !== ciSha/, "deployment refuses stale main");
+
 console.log("PASS workflow concurrency groups are isolated by triggering branch, and skipped runs cannot cancel main");
