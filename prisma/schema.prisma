@@ -348,6 +348,7 @@ model Profile {
   securityChecks                  SecurityCheck[]         @relation("SecurityCheckTarget")
   requestedSecurityChecks         SecurityCheck[]         @relation("SecurityCheckRequestedBy")
   securityDevices                 SecurityDevice[]
+  uploadedWorkspaceFiles          WorkspaceFile[]            @relation("WorkspaceFileUploadedBy")
 
   @@map("profiles")
 }
@@ -714,6 +715,8 @@ model BusinessBrand {
   customerImportBatches       CustomerImportBatch[]
 
   inventoryProducts          InventoryProduct[]
+  workspaceFileFolders       WorkspaceFileFolder[]
+  workspaceFiles             WorkspaceFile[]
 
   @@unique([id, clientId])
   @@index([clientId])
@@ -4899,7 +4902,48 @@ model LeadAttachment {
   @@map("lead_attachments")
 }
 
-// ════════════════════════════════════════════════════════════
+/// Top-level filing folder within a workspace brand.
+model WorkspaceFileFolder {
+  id              String   @id @default(uuid()) @db.Uuid
+  clientId        String   @db.Uuid
+  businessBrandId String   @db.Uuid
+  name            String
+  createdAt       DateTime @default(now())
+
+  brand BusinessBrand   @relation(fields: [businessBrandId, clientId], references: [id, clientId], onDelete: Cascade)
+  files WorkspaceFile[]
+
+  @@unique([id, clientId, businessBrandId], map: "workspace_folders_scope_key")
+  @@unique([clientId, businessBrandId, name], map: "workspace_folders_name_key")
+  @@map("workspace_file_folders")
+}
+
+/// Private files uploaded directly by workspace members. Original objects are immutable.
+model WorkspaceFile {
+  id                  String   @id @db.Uuid
+  clientId            String   @db.Uuid
+  businessBrandId     String   @db.Uuid
+  folderId            String?  @db.Uuid
+  storageBucket       String
+  storagePath         String
+  originalName        String
+  mimeType            String
+  sizeBytes           Int
+  sha256              String   @db.Char(64)
+  uploadedByProfileId String?  @db.Uuid
+  createdAt           DateTime @default(now())
+
+  brand             BusinessBrand       @relation(fields: [businessBrandId, clientId], references: [id, clientId], onDelete: Cascade)
+  folder            WorkspaceFileFolder? @relation(fields: [folderId, clientId, businessBrandId], references: [id, clientId, businessBrandId], onDelete: Cascade)
+  uploadedByProfile Profile?             @relation("WorkspaceFileUploadedBy", fields: [uploadedByProfileId], references: [id], onDelete: SetNull)
+
+  @@unique([storageBucket, storagePath], map: "workspace_brand_files_object_key")
+  @@index([clientId, businessBrandId, folderId, createdAt, id], map: "workspace_brand_files_list_idx")
+  @@index([uploadedByProfileId], map: "workspace_brand_files_uploaded_by_idx")
+  @@map("workspace_brand_files")
+}
+
+/// ════════════════════════════════════════════════════════════
 // GROUPE TAKATAK Billing — ecosystem invoice request queue.
 // Every TAKATAK app feeds invoice requests here; a platform OWNER submits
 // them to the independent Facturations service, which creates a DRAFT only.
