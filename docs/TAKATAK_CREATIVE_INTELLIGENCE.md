@@ -1,3 +1,20 @@
+## Production checkpoint — 2026-12-05
+
+- The runtime canary implementation from PR #313 is merged and was included in the production build attested at `9f5ead944c27470d872ff144fb4e08102922aaa3` (public-browser run [47577798519](https://github.com/takatakca/takatak-v1/actions/runs/47577798519)). That run verified `/api/health/ready` HTTP 200, process/database/Supabase OK, exact `X-TAKATAK-Release` and 32 FR/EN public views.
+- Current main has since advanced to `07da0f117e8ad178b806c39ab629bf29223bbaa9`; it is **not yet proven live** by that older run. CI `47579103830` and image build `47579135869` were still running at this checkpoint; the image build does not push or deploy.
+- Production deployment workflow run `47574292546` for `9f5ead9` was skipped by the owner-controlled `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` variable. A separate PR is being prepared to remove that extra switch but retain exact-main green CI, SHA drift checks, protected production environment, approved Coolify URL and mandatory webhook/API-token secrets. No staging, migration, DNS or billing changes.
+- The feature is **not yet activated for clients**: runtime `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED` and the exact client allowlist have not been verified in Coolify. Repository defaults remain `false` / empty. No authorized real Meta Ads `ads_read` response or live two-tenant isolation check has been recorded.
+
+### Remaining acceptance gates
+1. Confirm current main's exact CI and deploy the same SHA through the existing Coolify production application.
+2. Verify `/api/health/ready` and `X-TAKATAK-Release` on the live origin after deployment.
+3. Verify the actual production runtime feature flag and authorized client scope in Coolify (never expose tokens or client IDs in GitHub/Drive).
+4. Complete a real Meta Ads `ads_read` read-only report against an authorized connected account; validate missing/partial creative fields honestly.
+5. Test another tenant cannot see the report or capability; confirm billing remains unchanged.
+6. Only then describe Creative Intelligence as fully active. No Meta campaign creation, editing, publishing or ad spend is part of this feature.
+
+---
+
 ## État réel du déploiement et activation canari — 2026-11-15
 
 **Rapport opérateur Coolify fourni par le propriétaire :** le code `f1cd567f` est déployé sur `vps1` via webhook Coolify (Success à 19:48 EST), application Running, `https://takatak.ca` 200/HSTS et `/api/health=ok`. Déploiements `ded63f7` et `ee06da2` Success également. Le rapport indique qu'aucune variable Creative Intelligence ne figure parmi les 188 variables Coolify. **Ne pas présenter cette vérification comme un accès Coolify direct de l'agent**. GitHub a indépendamment confirmé la CI push `43782535988` réussie et l'artefact de `main=f1cd567f` valide.
