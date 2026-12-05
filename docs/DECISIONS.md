@@ -3,6 +3,10 @@
 ## Technical constraints
 Preserve independent products, tenant boundaries, private credentials, historical notes and concurrent work. Resolve merge conflicts by understanding both changes; never replace newer source with an obsolete branch. No force pushes, blind migrations or invented integration status. Tests and actual served SHA are separate evidence.
 
+## Owner release authorization — 2026-12-05
+
+The owner has requested completion of the direct TAKATAK production deployment. The Coolify production workflow may therefore run automatically **only** after a successful CI push to current `main`, with a fresh SHA-drift check, protected `production` environment, approved Coolify webhook host, and required webhook/API-token secrets. PR #515 removes the redundant `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` variable gate and adds an exact served-SHA plus strict DB/Supabase readiness wait after the webhook. If secrets are missing, the job must fail closed. No staging, DNS, database migration, billing, Meta publishing, or provider write is authorized by this release-policy change. The designated release coordinator still reviews/merges; the owner authorization is not a substitute for green CI or exact production proof.
+
 ## Decisions pending
 Draft features, independent backend dependencies, live customer/provider tests and paid activation remain separate from this source-release operation. Existing Social/Studio implementation ownership is preserved.
 
