@@ -1,7 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
 
-import { WORKSPACE_FILES_BUCKET_DEFAULT, WORKSPACE_FILE_MAX_BYTES } from "../../src/lib/workspace-files/policy.js";
-
 const bucket = process.env.WORKSPACE_FILES_BUCKET?.trim() || WORKSPACE_FILES_BUCKET_DEFAULT;
 const apiUrl = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.SUPABASE_SECRET_KEY?.trim();
