@@ -86,7 +86,7 @@
     "qa:social-web": "tsx --require ./scripts/register-server-only.cjs scripts/web-site-connection-tests.ts",
     "qa:social-blog": "tsx --require ./scripts/register-server-only.cjs scripts/blog-connection-tests.ts",
     "qa:social-step4-correction": "tsx scripts/step-4-correction-verification.ts",
-    "qa:oauth-access-logs": "tsx scripts/verify-oauth-access-log-protection.ts",
+    "qa:oauth-access-logs": "tsx --require ./scripts/register-server-only.cjs scripts/verify-oauth-access-log-protection.ts",
     "qa:social-step5-pages": "tsx --require ./scripts/register-server-only.cjs scripts/step-5-facebook-page-tests.ts",
     "qa:social-step5-discovery-timeout": "tsx --require ./scripts/register-server-only.cjs scripts/step-5-discovery-timeout-tests.ts",
     "qa:social-step5-capability": "tsx --require ./scripts/register-server-only.cjs scripts/step-5-page-capability-tests.ts",
