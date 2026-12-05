@@ -37,6 +37,8 @@ export type ConnectionCapability = {
   key: CapabilityKey;
   state: CapabilityState;
   requiredScopes: string[];
+  /** At least one of these scopes is sufficient when the provider offers equivalent access tiers. */
+  scopeAlternatives: string[];
   missingScopes: string[];
   action: CapabilityAction;
   label: { en: string; fr: string };
@@ -81,6 +83,8 @@ type Rule = {
   key: CapabilityKey;
   /** All of these scopes are required (when the provider uses scopes for it). */
   scopes: string[];
+  /** At least one scope from this group is required, not every scope in the group. */
+  anyOfScopes?: string[];
   /** Implementation status in TAKATAK, independent of scopes. */
   built: "yes" | "no" | "review" | "cost" | "unsupported";
   label: { en: string; fr: string };
@@ -119,7 +123,7 @@ const RULES: Record<string, Rule[]> = {
   ],
   google: [
     { key: "media_video", scopes: ["https://www.googleapis.com/auth/youtube.upload"], built: "no", label: VIDEO, whenBuilt: ROADMAP, whenMissing: L("Needs the youtube.upload scope (incremental authorization) and resumable upload (planned).", "Nécessite la portée youtube.upload (autorisation incrémentale) et le téléversement reprenable (prévu).") },
-    { key: "analytics", scopes: ["https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/yt-analytics.readonly"], built: "yes", label: ANALYTICS, whenBuilt: L("Channel and video analytics.", "Statistiques de la chaîne et des vidéos."), whenMissing: L("Reconnect YouTube and grant analytics.", "Reconnectez YouTube et accordez les statistiques.") },
+    { key: "analytics", scopes: ["https://www.googleapis.com/auth/youtube.readonly"], anyOfScopes: ["https://www.googleapis.com/auth/yt-analytics.readonly", "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"], built: "yes", label: ANALYTICS, whenBuilt: L("Channel and video analytics.", "Statistiques de la chaîne et des vidéos."), whenMissing: L("Reconnect YouTube and grant either yt-analytics.readonly or yt-analytics-monetary.readonly.", "Reconnectez YouTube et accordez l'une des permissions de statistiques en lecture seule.") },
   ],
   google_business: [
     { key: "publish", scopes: ["https://www.googleapis.com/auth/business.manage"], built: "no", label: L("Business posts", "Publications Google"), whenBuilt: ROADMAP, whenMissing: L("Local posts need the Business Profile posts adapter (planned).", "Les publications locales nécessitent l'adaptateur Business Profile (prévu).") },
@@ -183,7 +187,13 @@ export function describeConnectionCapabilities(input: CapabilityProfileInput): C
   let reconnectRequired = tokenHealth === "expired" || tokenHealth === "error";
 
   const capabilities: ConnectionCapability[] = rules.map((rule) => {
-    const missingScopes = rule.scopes.filter((scope) => !input.scopes.includes(scope));
+    const missingRequiredScopes = rule.scopes.filter((scope) => !input.scopes.includes(scope));
+    const hasAnyAlternativeScope = !rule.anyOfScopes?.length ||
+      rule.anyOfScopes.some((scope) => input.scopes.includes(scope));
+    const missingScopes = [
+      ...missingRequiredScopes,
+      ...(hasAnyAlternativeScope ? [] : rule.anyOfScopes ?? []),
+    ];
     let state: CapabilityState;
     let action: CapabilityAction = "none";
     let detail = rule.whenMissing;
@@ -204,7 +214,7 @@ export function describeConnectionCapabilities(input: CapabilityProfileInput): C
       state = "needs_reconnect";
       action = "reconnect";
       reconnectRequired = true;
-    } else if (!hasScopes(input.scopes, rule.scopes)) {
+    } else if (missingRequiredScopes.length > 0 || !hasAnyAlternativeScope) {
       state = "missing_scope";
       missingScopes.forEach((scope) => missing.add(scope));
       if ((input.provider === "instagram" || input.provider === "threads") && (rule.key === "publish" || rule.key === "schedule")) {
@@ -244,7 +254,16 @@ export function describeConnectionCapabilities(input: CapabilityProfileInput): C
       detail = rule.whenBuilt;
     }
 
-    return { key: rule.key, state, requiredScopes: rule.scopes, missingScopes, action, label: rule.label, detail };
+    return {
+      key: rule.key,
+      state,
+      requiredScopes: rule.scopes,
+      scopeAlternatives: rule.anyOfScopes ?? [],
+      missingScopes,
+      action,
+      label: rule.label,
+      detail,
+    };
   });
 
   const available = capabilities.filter((capability) => capability.state === "available").map((capability) => capability.label);
