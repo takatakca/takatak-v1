@@ -173,10 +173,6 @@ export function assessTokenHealth(input: Pick<CapabilityProfileInput, "status" |
   return "healthy";
 }
 
-function hasScopes(granted: string[], required: string[]): boolean {
-  return required.every((scope) => granted.includes(scope));
-}
-
 export function describeConnectionCapabilities(input: CapabilityProfileInput): ConnectionCapabilityProfile {
   const rules = RULES[input.provider] ?? [];
   const tokenHealth = assessTokenHealth(input);
