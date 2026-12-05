@@ -128,6 +128,7 @@
     "qa:catalog-prices": "tsx --require ./scripts/register-server-only.cjs scripts/verify-catalog-prices.ts",
     "qa:ai-handoff": "tsx --require ./scripts/register-server-only.cjs scripts/verify-ai-handoff.ts",
     "qa:social-publishing": "tsx --require ./scripts/register-server-only.cjs scripts/verify-social-publishing.ts",
+    "qa:social-publishing-db": "tsx --require ./scripts/register-server-only.cjs scripts/social-publishing-db-tests.ts",
     "qa:lead-actions": "tsx --require ./scripts/register-server-only.cjs scripts/verify-lead-actions.ts",
     "qa:website-theme": "tsx scripts/verify-website-theme.ts",
     "qa:upmind-config": "tsx scripts/upmind-config-tests.ts",

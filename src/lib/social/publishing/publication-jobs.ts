@@ -622,8 +622,11 @@ async function writeReceipt(db: PublicationDb, post: { id: string; clientId: str
       id: post.id,
       clientId: post.clientId,
       status: post.status,
+      // A post without metadata is SQL NULL in PostgreSQL. Prisma.JsonNull matches only a JSON
+      // `null` value, so it never matched such a row and the lease write always "contended".
+      // AnyNull matches both forms.
       ...(post.metadata === null || post.metadata === undefined
-        ? { metadata: { equals: Prisma.JsonNull } }
+        ? { metadata: { equals: Prisma.AnyNull } }
         : { metadata: { equals: post.metadata as Prisma.InputJsonValue } }),
     },
     data: { ...postData, metadata: withPublicationReceipt(post.metadata, receipt) as Prisma.InputJsonObject },
