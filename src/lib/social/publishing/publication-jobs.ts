@@ -213,6 +213,7 @@ export async function queueSocialPostPublication(
 ): Promise<QueuePublicationResult> {
   const db = resolveDb(dependencies);
   const at = dependencies.now ?? now;
+  const rescheduleConflict = new Error("The post changed while rescheduling.");
   return db.$transaction(async (tx) => {
     const post = await tx.socialPost.findFirst({
       where: { id: input.socialPostId, clientId: input.clientId },
@@ -244,20 +245,30 @@ export async function queueSocialPostPublication(
         status: { in: ["queued", "running", "retrying"] },
         metadata: { path: ["socialPostId"], equals: input.socialPostId },
       },
-      select: { id: true, scheduledFor: true },
+      select: { id: true },
     });
     if (existing) {
-      const scheduledFor = existing.scheduledFor instanceof Date ? existing.scheduledFor : input.scheduledFor;
-      // Keep the latest requested time for an unstarted job.
-      await tx.job.updateMany({
+      const updatedJob = await tx.job.updateMany({
         where: { id: existing.id, clientId: input.clientId, status: "queued" },
         data: { scheduledFor: input.scheduledFor },
       });
-      await tx.socialPost.updateMany({
+      if (updatedJob.count === 0) {
+        const activeJob = await tx.job.findFirst({
+          where: { id: existing.id, clientId: input.clientId, status: { in: ["running", "retrying"] } },
+          select: { scheduledFor: true },
+        });
+        if (!(activeJob?.scheduledFor instanceof Date)) {
+          return { ok: false, reason: "publication_in_flight" } as const;
+        }
+        return { ok: true, jobId: String(existing.id), replayed: true, scheduledFor: activeJob.scheduledFor.toISOString() } as const;
+      }
+
+      const updatedPost = await tx.socialPost.updateMany({
         where: { id: post.id, clientId: input.clientId, status: { in: ["approved", "scheduled", "draft", "failed"] } },
         data: { status: "scheduled", scheduledAt: input.scheduledFor },
       });
-      return { ok: true, jobId: String(existing.id), replayed: true, scheduledFor: scheduledFor.toISOString() } as const;
+      if (updatedPost.count !== 1) throw rescheduleConflict;
+      return { ok: true, jobId: String(existing.id), replayed: true, scheduledFor: input.scheduledFor.toISOString() } as const;
     }
 
     const moved = await tx.socialPost.updateMany({
@@ -290,6 +301,9 @@ export async function queueSocialPostPublication(
     });
     await jobLog(tx, job.id, "info", "Publication queued.", { socialPostId: post.id, scheduledFor: input.scheduledFor.toISOString() });
     return { ok: true, jobId: job.id, replayed: false, scheduledFor: input.scheduledFor.toISOString() } as const;
+  }).catch((error: unknown) => {
+    if (error === rescheduleConflict) return { ok: false, reason: "publication_in_flight" } as const;
+    throw error;
   });
 }
 
