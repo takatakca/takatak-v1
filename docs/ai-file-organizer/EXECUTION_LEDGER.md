@@ -81,3 +81,12 @@ At every run: read this file, latest GitHub main SHA, AGENTS.md and current issu
 - QA: pure parser input tests extended for `change_destination`; disposable PostgreSQL tests extended for retarget + stale revision + cross-tenant trigger; server-rendered UI test checks FR/EN, authorized destination choices and disabled/history-only modes. Full Node22 repo CI pending.
 - Explicit owner direction: stop spending effort on unused secondary site, work only toward the real TAKATAK-V1 production feature; do not run unapproved hosted migrations, backend/provider work or charges. Current feature flag `TAKATAK_AI_FILE_ORGANIZER_ENABLED` remains OFF and no authenticated production E2E/file storage proof exists.
 - NEXT after green reviewed merge: approved backup + schema reconciliation for policy, consent and filing SQL; configure private object storage with strict per-client policies and clean uploads/quarantine only after security review; implement real classifier + bounded Ollama worker and billing lifecycle with explicit opt-in; verify actual served SHA and cross-client live smoke. Not live.
+
+
+## 2026-12-05 — workspace brand file library prerequisite
+
+- Main at continuation start: `b8de99f0c610c5a37d14f6f683fab84ad652ed33`; existing PR #469 based on `1923f32` is stale/unmergeable. Current-main successor branch `codex/workspace-files-current-main-20261205-v3` ports the brand library and adds uploader profile, SHA-256, audit events, private dedicated bucket selection and ephemeral PostgreSQL tests.
+- Production read-only state: legacy `workspace_files` exists with 0 rows; `workspace_file_folders` and `workspace_brand_files` absent; new migration `20261201233500_workspace_files` not applied. Bucket `workspace-files` is private, 25 MiB, MIME allowlist null, 0 objects, no bucket-specific Storage object policies.
+- An unresolved Prisma failure for `20261007190000_customer_intelligence_foundation` (42P07: relation `customer_profiles` already exists) blocks later `prisma migrate deploy` until coordinator-reviewed schema reconciliation and backup/restore verification. No production SQL or bucket mutation was performed.
+- The library's basic known-signature screen is not full AV. AI Organizer remains Studio draft proposal metadata only; uploaded file classification/Ollama integration is a separate explicit-consent step. No provider call, billing or file move is active.
+- Next: exact CI, coordinator review, protected production migration after backup, signed-in A/B tests, then scanner/quarantine and consent-gated AI ingestion.
