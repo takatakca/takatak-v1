@@ -30,8 +30,11 @@ import {
   createAnalyticsSite,
   createAudience,
   dailyVisitorHash,
+  deleteAudience,
   getAnalyticsSummary,
+  listAudiencesWithReach,
   recordAnalyticsEvent,
+  setAnalyticsSiteActive,
 } from "../src/lib/analytics/service";
 import {
   convertConversationToLead,
@@ -705,6 +708,43 @@ async function main(): Promise<void> {
       assert.equal((await getAnalyticsSummary(c.id)).sites.find((x) => x.id === cSite.id)?.searchConsoleProperty, null);
       assert.deepEqual(await linkVerifiedGoogleSources(c.id, cSite.id, { ga4PropertyId: null, searchConsoleProperty: null }, deps), { ok: true }, "links can be cleared");
       pass("Google data sources link only to verified websites and only for their own domain");
+
+      const [allowedBrand, otherBrand] = await Promise.all([
+        prisma.businessBrand.create({ data: { clientId: c.id, name: `${tag}-analytics-allowed` } }),
+        prisma.businessBrand.create({ data: { clientId: c.id, name: `${tag}-analytics-other` } }),
+      ]);
+      const restriction = new Set([allowedBrand.id]);
+      const allowedInput = { name: "Allowed site", domain: "allowed-qa.ca", businessBrandId: allowedBrand.id };
+      assert.ok("error" in (await createAnalyticsSite(c.id, { ...allowedInput, businessBrandId: null }, restriction)));
+      assert.ok("error" in (await createAnalyticsSite(c.id, { ...allowedInput, businessBrandId: otherBrand.id }, restriction)));
+      const allowedSite = await createAnalyticsSite(c.id, allowedInput, restriction);
+      const otherBrandSite = await createAnalyticsSite(c.id, { name: "Other site", domain: "other-qa.ca", businessBrandId: otherBrand.id });
+      assert.ok(!("error" in allowedSite) && !("error" in otherBrandSite));
+      assert.equal(await setAnalyticsSiteActive(c.id, otherBrandSite.id, false, restriction), false);
+      assert.equal(await setAnalyticsSiteActive(c.id, allowedSite.id, false, restriction), true);
+      assert.equal(await setAnalyticsSiteActive(c.id, allowedSite.id, true, restriction), true);
+      assert.ok("error" in (await createAudience(c.id, otherBrandSite.id, rule.value, restriction)));
+      const allowedAudience = await createAudience(c.id, allowedSite.id, rule.value, restriction);
+      const otherAudience = await createAudience(c.id, otherBrandSite.id, rule.value);
+      assert.ok(!("error" in allowedAudience) && !("error" in otherAudience));
+      assert.deepEqual((await listAudiencesWithReach(c.id, restriction)).map(({ id }) => id), [allowedAudience.id]);
+      assert.equal(await deleteAudience(c.id, otherAudience.id, restriction), false);
+      assert.equal(await deleteAudience(c.id, allowedAudience.id, restriction), true);
+
+      for (const [domain, record] of [["allowed-qa.ca", allowedSite], ["other-qa.ca", otherBrandSite]] as const) {
+        const row = await prisma.analyticsSite.findUniqueOrThrow({ where: { id: record.id }, select: { verificationToken: true } });
+        dnsRecords[domain] = [[verificationTxtValue(row.verificationToken)]];
+      }
+      assert.equal((await verifySiteDomain(c.id, otherBrandSite.id, deps, restriction)).ok, false);
+      assert.deepEqual(await verifySiteDomain(c.id, allowedSite.id, deps, restriction), { ok: true, method: "dns" });
+      assert.deepEqual(await verifySiteDomain(c.id, otherBrandSite.id, deps), { ok: true, method: "dns" });
+      const allowedLink = { ga4PropertyId: null, searchConsoleProperty: "sc-domain:allowed-qa.ca" };
+      const otherLink = { ga4PropertyId: null, searchConsoleProperty: "sc-domain:other-qa.ca" };
+      assert.equal((await linkVerifiedGoogleSources(c.id, otherBrandSite.id, otherLink, deps, restriction)).ok, false);
+      assert.deepEqual(await linkVerifiedGoogleSources(c.id, allowedSite.id, allowedLink, deps, restriction), { ok: true });
+      assert.deepEqual(await linkVerifiedGoogleSources(c.id, otherBrandSite.id, otherLink, deps), { ok: true });
+      assert.deepEqual((await listGoogleLinkedSites(c.id, restriction)).map(({ id }) => id), [allowedSite.id]);
+      pass("analytics writes, audience reach and linked Google sources respect the assigned brands");
   
     // ------------------------------------------------ Google Business Profile
     const gbpEnv = {

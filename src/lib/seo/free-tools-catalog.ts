@@ -3,7 +3,7 @@ export type SeoToolCategory = "AI Visibility & GEO" | "Technical SEO" | "On-Page
 export type SeoTool = { id: string; title: string; description: string; category: SeoToolCategory; mode: SeoToolMode };
 export const SEO_FREE_TOOLS: readonly SeoTool[] = [
   { id:"geo-audit",title:"GEO Audit",description:"Assess crawlability, metadata and structured-content readiness for AI discovery. Not an AI ranking measurement.",category:"AI Visibility & GEO",mode:"live" },
-  { id:"ai-search-audit",title:"AI Search Audit",description:"Provider-backed tests of actual answers across AI assistants; results require verified sampling.",category:"AI Visibility & GEO",mode:"provider" },
+  { id:"ai-search-audit",title:"AI Search Audit",description:"Analyze real answers across AI assistants using a connected data provider and a verified sample.",category:"AI Visibility & GEO",mode:"provider" },
   { id:"chatgpt-visibility-checker",title:"ChatGPT Visibility Checker",description:"Observe real ChatGPT Search citations once a supported observation provider is connected.",category:"AI Visibility & GEO",mode:"provider" },
   { id:"llm-citation-checker",title:"LLM Citation Checker",description:"Track citations by prompt and assistant with evidence, not guesses.",category:"AI Visibility & GEO",mode:"provider" },
   { id:"ai-seo-audit",title:"AI SEO Audit",description:"Review public-page technical signals relevant to search and retrieval.",category:"AI Visibility & GEO",mode:"live" },

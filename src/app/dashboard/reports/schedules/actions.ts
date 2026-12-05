@@ -7,6 +7,7 @@ import { getPrisma } from "@/lib/db/prisma";
 import { MONTHLY_SCHEDULE_NAME, MONTHLY_SCHEDULE_SOURCE, nextMonthlyRun } from "@/lib/reports/monthly-schedule";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 const BACK = "/dashboard/reports/schedules";
 
@@ -15,7 +16,7 @@ export async function setMonthlySchedule(formData: FormData) {
   const turnOn = String(formData.get("on") ?? "") === "true";
   const { access } = await getServerAccessContext();
   if (access.mode !== "client_scoped") redirect(`${BACK}?saved=unavailable`);
-  if (!hasEffectivePermission(access, "view_reports") || !hasEffectivePermission(access, "create_content")) {
+  if (!hasEffectivePermission(access, "view_reports") || !hasEffectivePermission(access, "create_content") || (await loadBrandRestriction(access)) !== null) {
     redirect(`${BACK}?saved=denied`);
   }
   const prisma = getPrisma();
@@ -23,7 +24,7 @@ export async function setMonthlySchedule(formData: FormData) {
 
   const clientId = access.activeClientId;
   const existing = await prisma.reportSchedule.findFirst({
-    where: { clientId, metadata: { path: ["source"], equals: MONTHLY_SCHEDULE_SOURCE } },
+    where: { clientId, businessBrandId: null, metadata: { path: ["source"], equals: MONTHLY_SCHEDULE_SOURCE } },
     select: { id: true },
   });
   const data = turnOn

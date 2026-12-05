@@ -8,6 +8,7 @@ import { buildMonthlyReportFor } from "@/lib/reports/build-monthly";
 import { isBuildableMonth } from "@/lib/reports/monthly-builder";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 const BACK = "/dashboard/reports/builder";
 
@@ -22,7 +23,7 @@ export async function buildMonthlyReport(formData: FormData) {
 
   const { access } = await getServerAccessContext();
   if (access.mode !== "client_scoped") redirect(`${BACK}?built=unavailable`);
-  if (!hasEffectivePermission(access, "view_reports") || !hasEffectivePermission(access, "create_content")) {
+  if (!hasEffectivePermission(access, "view_reports") || !hasEffectivePermission(access, "create_content") || (await loadBrandRestriction(access)) !== null) {
     redirect(`${BACK}?built=denied`);
   }
 
