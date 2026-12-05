@@ -7,7 +7,7 @@
 - Latest exact live attestation: production serves `9f5ead944c27470d872ff144fb4e08102922aaa3` as proved by [public browser run 47577798519](https://github.com/takatakca/takatak-v1/actions/runs/47577798519): `/api/health/ready` HTTP 200, process/database/Supabase OK, exact `X-TAKATAK-Release`, 32 bilingual pages. Main has advanced since then; `07da0f1` is not yet proven live.
 - Production workflow for `07da0f1`, run `47579937000`, was skipped by the existing `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` gate.
 - PR #515 is preparing to remove that extra variable gate while preserving successful current-main CI, exact SHA drift guard, protected production environment, required Coolify webhook/API-token secrets, approved endpoint and post-webhook exact SHA/readiness polling. PR CI must pass and designated release coordinator must review before merge. If either secret is missing, the job fails closed.
-- Creative Intelligence runtime canary is in deployed source for the last live release, but actual production flag/allowlist and a real Meta `ads_read` account response remain unverified. No client activation or billing change is claimed.
+- PR #515 removes the per-client Creative Intelligence pilot and makes the read-only feature available by default to authenticated workspaces with `view_social` permission and an active brand after deployment; a server-only `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` remains an emergency kill switch. This change is not deployed yet. No real Meta `ads_read` account response or two-tenant live smoke is evidenced; no billing change.
 
 
 ## Current Social Manager P0 checkpoint — 2026-12-05
