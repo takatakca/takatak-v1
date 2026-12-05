@@ -407,3 +407,30 @@ Claude Fable 5.1 (Claude Code desktop side session). Branch `fix/studio-audit-ha
 ## 2026-11-05 — Studio premium workspace and cost-control continuation
 
 STUDIO-ENGINE — Codex. Continue draft PR #256 from saved `48d028a`; latest scope/evidence in `docs/studio/PREMIUM_COST_SAFETY_CHECKPOINT.md` and `docs/studio/COST_CONTROLS.md`. Premium rail/mobile drawer, server-searched tenant Library, transactional scene/handoff checks, one-attempt worker holds, stable request/model/token evidence and bounded retail costPlan quotes. Source remains disabled, with no schedule, deployment, migration or provider spend. Preserve KnowledgeAI #194/#195. 70 focused V1 checks plus existing TAK-TAK routing/trial suites pass using existing tools; actual PostgreSQL/authenticated tenant races and full framework checks remain unverified. Companion Academy #2 teaches manual SONGER, recovery and retail/supplier economics. Exact source receipts follow in the Studio dossier and PR descriptions.
+
+
+---
+# Workspace file library — current-main continuation — 2026-12-05
+
+Signed: GPT-6 @ ChatGPT. Owner asked to continue the TAKATAK AI File Organizer without using the unused secondary deployment environment. Current source base at start of this continuation: main `07da0f117e8ad178b806c39ab629bf29223bbaa9`. Existing PR #469 is stale (base `1923f32`), open and not mergeable; it contains the original brand-file library work but no workspace-file-specific CI tests. Successor branch: `codex/workspace-files-current-main-20261205-v2`.
+
+## What this successor carries forward
+- Dashboard `/dashboard/files` now has a brand-scoped private library alongside the existing lead attachments; top-level folders, uploads, internal links and signed downloads.
+- New schema uses `workspace_file_folders` and `workspace_brand_files`; the legacy production `public.workspace_files` table is intentionally preserved untouched.
+- Private bucket uses dedicated `WORKSPACE_FILES_BUCKET` (default `workspace-files`), not the website-lead-attachments bucket. The live bucket was read-only verified private, 25 MiB limit, zero objects. App checks the private bucket and uses server-only admin credentials; no direct browser storage policies are added.
+- File records include uploader profile, SHA-256, immutable object path and tenant+brand composite foreign keys. Upload, folder creation and signed-download issuance create audit-log entries. Folder and file lookups are scoped by client and brand; downloads expire after 60 seconds.
+- Added policy tests and disposable PostgreSQL tests for tenant/brand isolation, folder uniqueness, size/hash/object-key constraints, RLS and revoked direct roles.
+
+## Production evidence and blockers
+- Read-only Supabase V1 check: `workspace_files` exists with 0 rows; `workspace_file_folders` and `workspace_brand_files` absent; new migration `20261201233500_workspace_files` not applied. `workspace-files` bucket private, 25 MiB, MIME allowlist null, 0 objects, no storage.objects policies for this bucket. Server-only access is intentional.
+- Prisma history contains two rolled-back and one unresolved attempt for `20261007190000_customer_intelligence_foundation`; error 42P07 says `customer_profiles` already exists. Do not mark applied or run later migrations without an independently verified schema comparison and backup/restore evidence.
+- The scanner reused by the library is a small signature check (EICAR and executable magic bytes), not a full antivirus engine. Do not market it as full malware protection; a real scanner/quarantine stage remains open.
+- Current AI File Organizer does not yet classify arbitrary uploaded files. It continues to handle Studio metadata proposals; the next feature must connect the library only with explicit workspace/provider consent and bounded Ollama processing.
+- Main CI at start of this work was run #47579103830 in progress on main `07da0f1`; re-query exact SHA and CI. The production Coolify auto-deploy flag remains owner-controlled and disabled. WORKLOG release lock reserves merge/deploy to TAKATAK-V1 coordinator session `01W1ntbf`. No production writes or deploys were made.
+
+## Next
+1. Finish exact-head CI and review the successor PR; hand it to the designated coordinator. Do not merge or deploy from this agent.
+2. After verified backup and coordinator authorization, reconcile the failed Prisma history entry, apply only `20261201233500_workspace_files`, then run signed-in client A/B and brand-restriction tests.
+3. Verify `WORKSPACE_FILES_BUCKET=workspace-files` in Coolify runtime, run the read-only bucket verifier, then test one harmless file upload/download and audit receipt with owner-approved test workspaces.
+4. Implement a real local AV scanner/quarantine and retention/export/delete controls; only then unlock high-assurance uploads.
+5. Integrate uploaded files into AI Organizer with explicit consent, Ollama worker provenance and human approval; never move or overwrite original objects.
