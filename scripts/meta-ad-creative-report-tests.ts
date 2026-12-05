@@ -45,7 +45,6 @@ const adsUi = readFileSync("src/components/social/platforms/meta-ads-subscribed-
 assert(adsUi.includes("/api/social/meta-ads/creative-intelligence/capability"), "dashboard must request server-side feature availability");
 assert(!adsUi.includes("process.env.NEXT_PUBLIC_TAKATAK_CREATIVE_INTELLIGENCE_ENABLED"), "dashboard must not depend on stale compiled environment flags");
 const envExample = readFileSync(".env.example", "utf8");
-assert(envExample.includes("TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false"), "backend flag disabled by default");
 assert(envExample.includes("TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=true"), "feature is enabled by default for authorized Social workspaces");
 assert(!envExample.includes("TAKATAK_CREATIVE_INTELLIGENCE_CANARY_CLIENT_IDS"), "no pilot allowlist remains");
 assert(!route.includes("request.nextUrl.searchParams.get(\"clientId\")"));
