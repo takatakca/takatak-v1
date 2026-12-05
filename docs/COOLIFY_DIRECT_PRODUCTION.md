@@ -183,3 +183,16 @@ chain attestation or a substitute for an authenticated two-tenant smoke test.
 
 The offline regression suite `node --test scripts/ops/live-readiness.test.mjs`
 is exercised in the normal pull-request CI with a fully mocked HTTP layer.
+
+
+## Workspace brand file library — production gate (2026-12-05)
+
+The new brand-scoped library is source-only until its successor PR is reviewed and merged by the designated V1 release coordinator. It creates `workspace_file_folders` and `workspace_brand_files`; it intentionally does **not** reuse or rewrite the legacy client-level `public.workspace_files` table. The server uses Prisma with the private database connection, Supabase's server-only admin client for the private object bucket, and 60-second signed download redirects. No browser receives the service key or direct table/storage permissions.
+
+The configured bucket is `WORKSPACE_FILES_BUCKET` (default `workspace-files`). The production bucket was observed read-only as private, 25 MiB limit, no MIME allowlist configured, and zero objects. The application independently restricts uploads to the allowlisted PDF/image/Office/text formats and 10 MiB; the brand quota is 1 GiB or 1,000 files. No Storage object policies target `workspace-files`; this is intentional for the server-only design. The app checks bucket privacy before accepting an upload. Do not make the bucket public or grant browser access.
+
+**Important scanner limit:** the current shared scanner detects a small set of known signatures (including EICAR and executable magic bytes); it is not a full antivirus engine. Never describe an upload as virus-free or fully malware-scanned. A dedicated scanner/quarantine workflow remains required before making high-assurance malware-protection claims.
+
+Read-only production schema check on 2026-12-05: legacy `workspace_files` exists with zero rows; `workspace_file_folders` and `workspace_brand_files` are absent; the new Prisma migration `20261201233500_workspace_files` is not applied. The Prisma history also has an unresolved attempt for `20261007190000_customer_intelligence_foundation` (error 42P07, `customer_profiles` already exists; two rolled-back attempts and one unresolved attempt). Do not run `prisma migrate deploy` until the release coordinator verifies the production backup/restore point and reconciles that failed migration against every expected object. The proposed new migration is additive but still requires the approved backup and exact-main CI.
+
+The library PR does not enable AI classification of arbitrary uploaded files. AI File Organizer still handles its existing Studio metadata proposals only. Integration with `workspace_brand_files` is a separate consent-gated step; originals remain immutable. No production migration, bucket modification, upload, AI call, billing change or Coolify deployment was performed by this development branch.
