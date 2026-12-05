@@ -8,6 +8,7 @@ import { studioEnabled,STUDIO_OUTPUT_SOURCE } from "@/lib/studio/production";
 import { canHandoff } from "@/lib/studio/agent-policy";
 import { studioRecordId } from "@/lib/studio/agent-service";
 import { handoffStudioDraft } from "@/lib/studio/handoff-service";
+import { textDraftDeliveryReadiness } from "@/lib/social/publishing/publication-model";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 export async function POST(request:NextRequest){
  const gate=await requireWorkspaceApiPermission("create_content");if(!gate.ok)return gate.response;
@@ -20,6 +21,10 @@ export async function POST(request:NextRequest){
   await assertClientCanUseApprovals(clientId);
   const result=await db.$transaction(tx=>handoffStudioDraft(tx,{clientId,actorId:gate.access.profileId,outputId:raw.outputId as string,accountId:raw.accountId as string},{outputSource:STUDIO_OUTPUT_SOURCE,eligible:canHandoff,recordId:studioRecordId}));
   const {statusCode,...body}=result;
-  return jsonResponse({...body,publishing:false},statusCode);
+  // Tell the operator now whether TAKATAK can publish this draft on that account after approval
+  // (same rule as the publishing engine). Review still happens either way; nothing is published here.
+  const account=result.ok?await db.socialAccount.findFirst({where:{id:raw.accountId as string,clientId},select:{platform:true,accountType:true,accessStatus:true,metadata:true,providerConnection:{select:{scopes:true}}}}):null;
+  const verdict=account?textDraftDeliveryReadiness({...account,connectionScopes:account.providerConnection?.scopes??null}):null;
+  return jsonResponse({...body,publishing:false,...(verdict?{delivery:{publishReady:verdict.ready,reason:verdict.reason}}:{})},statusCode);
  }catch(e){return handleApiError("studio-handoff",e,"The draft could not be sent to review.");}
 }

@@ -308,7 +308,7 @@ export const CATALOG_TEXT_FR: Record<string, string> = {
   "Workflow map": "Carte des processus",
   "Automation setup": "Mise en place de l’automatisation",
   "Error handling": "Gestion des erreurs",
-  Testing: "Tests",
+  Validation: "Validation",
   "Monitoring plan": "Plan de surveillance",
   "Handoff guide": "Guide de prise en main",
   "Assistant configuration": "Configuration de l’assistant",

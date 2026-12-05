@@ -390,7 +390,7 @@ export function DomainsManager({
                   {w("to search and register.")}
                 </>
               ) : (
-                "No domains match these filters."
+                fr ? "Aucun domaine ne correspond à ces filtres." : "No domains match these filters."
               )}
             </p>
           )}
