@@ -31,4 +31,21 @@ assert.equal(staging.includes("group: takatak-production-artifact-validation\n")
 assert.equal(artifact.includes("group: takatak-production-artifact-validation\n"), false);
 assert.equal(staging.includes("group: takatak-staging-release\n"), false);
 
+
+assert.ok(production.includes('workflows: ["CI"]'), "production deploy must follow CI only");
+assert.ok(production.includes("github.event.workflow_run.conclusion == 'success'"), "production deploy requires successful CI");
+assert.ok(production.includes("github.event.workflow_run.event == 'push'"), "production deploy excludes PR workflows");
+assert.ok(production.includes("github.event.workflow_run.head_branch == 'main'"), "production deploy is main-only");
+assert.ok(!production.includes("COOLIFY_TAKATAK_AUTODEPLOY_ENABLED"), "owner-authorized automatic delivery must not retain a second disabled-by-default switch");
+assert.ok(production.includes("COOLIFY_TAKATAK_DEPLOY_WEBHOOK"), "production webhook remains required");
+assert.ok(production.includes("COOLIFY_TAKATAK_API_TOKEN"), "production API token remains required");
+assert.ok(production.includes("https://coolify.takatak.ca/api/v1/deploy"), "production webhook host remains allowlisted");
+assert.ok(production.includes("VERIFIED_CI_SHA"), "deployment verifies the successful CI SHA");
+assert.ok(production.includes("branch.data.commit.sha !== ciSha"), "deployment refuses stale main");
+
+assert.ok(production.includes("actions/checkout@v4"), "deployment checks out exact source for readiness probe");
+assert.ok(production.includes("github.event.workflow_run.head_sha"), "readiness probe is bound to exact triggering SHA");
+assert.ok(production.includes("scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha"), "deployment waits for exact live release and strict health");
+assert.ok(production.includes("timeout-minutes: 15"), "deployment allows a bounded Coolify rollout/readiness window");
+
 console.log("PASS workflow concurrency groups are isolated by triggering branch, and skipped runs cannot cancel main");
