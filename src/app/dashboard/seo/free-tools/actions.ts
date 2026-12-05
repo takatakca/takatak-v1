@@ -4,6 +4,7 @@ import { listGoogleLinkedSites } from "@/lib/analytics/service";
 import { fetchGoogleIndexInspection, type GoogleIndexInspection } from "@/lib/integrations/google/client";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 export type LiveSeoResult = { ok:false;error:string } | {
   ok:true; finalUrl:string; status:number; inspectedAt:string; type:"page"|"robots"|"sitemap";
@@ -110,7 +111,7 @@ export async function inspectGoogleIndexForWorkspace(rawUrl:string):Promise<Goog
  catch{return {ok:false,error:"Enter a valid URL."};}
  if(!["https:","http:"].includes(url.protocol)||url.username||url.password||url.port||!url.hostname.includes("."))return {ok:false,error:"Enter a public http/https URL."};
  try{
-  const sites=(await listGoogleLinkedSites(access.activeClientId)).filter(site=>!!site.searchConsoleProperty);
+  const sites=(await listGoogleLinkedSites(access.activeClientId, await loadBrandRestriction(access))).filter(site=>!!site.searchConsoleProperty);
   const linked=sites.find(site=>{
     const base=site.domain.toLowerCase().replace(/^www\./,"");
     const hostname=url.hostname.toLowerCase().replace(/^www\./,"");

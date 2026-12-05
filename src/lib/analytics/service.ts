@@ -1,4 +1,4 @@
-import type { BrandRestriction } from "@/lib/security/brand-access-policy";
+import { isBrandAllowed, type BrandRestriction } from "@/lib/security/brand-access-policy";
 import { brandIdFilter, businessBrandIdFilter } from "@/lib/security/member-brand-access";
 import "server-only";
 
@@ -124,7 +124,11 @@ export function newSitePublicKey(): string {
 export async function createAnalyticsSite(
   clientId: string,
   input: { name: string; domain: string; businessBrandId: string | null },
+  restriction: BrandRestriction = null,
 ): Promise<{ id: string; publicKey: string } | { error: string }> {
+  if (restriction !== null && !isBrandAllowed(restriction, input.businessBrandId)) {
+    return { error: "Choisissez une marque autorisée. · Choose an authorized brand." };
+  }
   const domain = normalizeSiteDomain(input.domain);
   if (!domain) return { error: "Enter a valid website domain, e.g. garageverdun.ca." };
   const name = input.name.trim().replace(/\s+/g, " ").slice(0, 80);
@@ -147,9 +151,11 @@ export async function createAnalyticsSite(
   });
 }
 
-export async function setAnalyticsSiteActive(clientId: string, siteId: string, active: boolean): Promise<boolean> {
-  const result = await requirePrisma().analyticsSite.updateMany({ where: { id: siteId, clientId }, data: { active } });
-  for (const [key, entry] of siteCache) if (entry.id === siteId) siteCache.delete(key);
+export async function setAnalyticsSiteActive(clientId: string, siteId: string, active: boolean, restriction: BrandRestriction = null): Promise<boolean> {
+  const result = await requirePrisma().analyticsSite.updateMany({ where: { id: siteId, clientId, ...businessBrandIdFilter(restriction) }, data: { active } });
+  if (result.count === 1) {
+    for (const [key, entry] of siteCache) if (entry.id === siteId) siteCache.delete(key);
+  }
   return result.count === 1;
 }
 
@@ -186,6 +192,7 @@ export interface AnalyticsSummary {
     reach: number;
   }>;
   brands: Array<{ id: string; name: string }>;
+  brandRequired: boolean;
 }
 
 type Row = { label: string | null; count: bigint };
@@ -309,6 +316,7 @@ export async function getAnalyticsSummary(clientId: string, opts: { siteId?: str
       domainVerifiedAt: s.domainVerifiedAt,
     })),
     selectedSiteId,
+    brandRequired: restriction !== null,
     days,
     totals: {
       pageviews: dailyRows.reduce((sum, r) => sum + Number(r.pageviews), 0),
@@ -337,21 +345,23 @@ export async function getAnalyticsSummary(clientId: string, opts: { siteId?: str
   };
 }
 
-export async function createAudience(clientId: string, siteId: string, rule: AudienceRuleInput): Promise<{ id: string } | { error: string }> {
+export async function createAudience(clientId: string, siteId: string, rule: AudienceRuleInput, restriction: BrandRestriction = null): Promise<{ id: string } | { error: string }> {
   const prisma = requirePrisma();
-  const site = await prisma.analyticsSite.findFirst({ where: { id: siteId, clientId }, select: { id: true } });
+  const site = await prisma.analyticsSite.findFirst({ where: { id: siteId, clientId, ...businessBrandIdFilter(restriction) }, select: { id: true } });
   if (!site) return { error: "Choose a website in this workspace." };
   return prisma.analyticsAudience.create({ data: { clientId, siteId, ...rule }, select: { id: true } });
 }
 
-export async function deleteAudience(clientId: string, audienceId: string): Promise<boolean> {
-  const result = await requirePrisma().analyticsAudience.deleteMany({ where: { id: audienceId, clientId } });
+export async function deleteAudience(clientId: string, audienceId: string, restriction: BrandRestriction = null): Promise<boolean> {
+  const result = await requirePrisma().analyticsAudience.deleteMany({
+    where: { id: audienceId, clientId, site: { clientId, ...businessBrandIdFilter(restriction) } },
+  });
   return result.count === 1;
 }
 
-export async function listAudiencesWithReach(clientId: string): Promise<AnalyticsSummary["audiences"]> {
+export async function listAudiencesWithReach(clientId: string, restriction: BrandRestriction = null): Promise<AnalyticsSummary["audiences"]> {
   const audiences = await requirePrisma().analyticsAudience.findMany({
-    where: { clientId },
+    where: { clientId, site: { clientId, ...businessBrandIdFilter(restriction) } },
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true, siteId: true, pathPrefixes: true, eventNames: true, lookbackDays: true, site: { select: { name: true } } },
   });
@@ -368,9 +378,9 @@ export async function listAudiencesWithReach(clientId: string): Promise<Analytic
 }
 
 /** Google links usable for reads: verified site, and the Search Console property still on its domain. */
-export async function listGoogleLinkedSites(clientId: string) {
+export async function listGoogleLinkedSites(clientId: string, restriction: BrandRestriction = null) {
   const sites = await requirePrisma().analyticsSite.findMany({
-    where: { clientId, domainVerifiedAt: { not: null }, OR: [{ ga4PropertyId: { not: null } }, { searchConsoleProperty: { not: null } }] },
+    where: { clientId, ...businessBrandIdFilter(restriction), domainVerifiedAt: { not: null }, OR: [{ ga4PropertyId: { not: null } }, { searchConsoleProperty: { not: null } }] },
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true, domain: true, ga4PropertyId: true, searchConsoleProperty: true },
   });

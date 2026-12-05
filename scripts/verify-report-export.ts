@@ -40,6 +40,10 @@ check("the PDF names the client and does not claim an email was sent", () => {
 check("export and delivery are scoped and add no migration", () => {
   const action = readFileSync("src/app/dashboard/reports/actions.ts", "utf8");
   const route = readFileSync("src/app/dashboard/reports/export/pdf/route.ts", "utf8");
+  const card = readFileSync("src/components/reports/report-draft-card.tsx", "utf8");
+  assert.match(action, /hasEveryEffectivePermission\(access, \["view_reports", "create_content"\]\)/);
+  assert.match(route, /hasEffectivePermission\(access, "view_reports"\)/);
+  assert.match(card, /canDeliver \? \(\s*<form action=\{deliverReport\}>/);
   assert.match(action, /clientId: access\.activeClientId/);
   assert.match(action, /shared_internal/);
   assert.match(action, /report_ready/);

@@ -13,7 +13,7 @@ import { CheckNetworkScreen } from "@/components/network/check-network-screen";
 import { PlanHandoff } from "@/components/dashboard/plan-handoff";
 import { SecurityPrompts } from "@/components/security/security-prompts";
 import type { SessionSnapshot } from "@/lib/auth/session-snapshot";
-import { AUTH_STATUS_HEADER } from "@/lib/auth/session-user";
+import { AUTH_STATUS_HEADER, SUPPORT_RETURN_PATH_HEADER } from "@/lib/auth/session-user";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { ensureProfileForAuthenticatedUser } from "@/lib/auth/profile-sync";
 import { Building2 } from "lucide-react";
@@ -33,7 +33,9 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  const authStatus = (await headers()).get(AUTH_STATUS_HEADER);
+  const requestHeaders = await headers();
+  const authStatus = requestHeaders.get(AUTH_STATUS_HEADER);
+  const supportReturnPath = requestHeaders.get(SUPPORT_RETURN_PATH_HEADER);
   if (authStatus === "network") {
     return <CheckNetworkScreen />;
   }
@@ -65,7 +67,9 @@ export default async function DashboardLayout({
   if (access.mode === "denied") {
     switch (access.reason) {
       case "not_authenticated":
-        redirect("/login");
+        redirect(
+          supportReturnPath ? `/login?next=${encodeURIComponent(supportReturnPath)}` : "/login",
+        );
         break;
       case "membership_suspended":
         return (
@@ -98,7 +102,11 @@ export default async function DashboardLayout({
       case "profile_missing":
         return <AccessDenied title="Profil introuvable · Profile not found" message="Le profil de votre compte est introuvable. Écrivez à votre administrateur TAKATAK. · Your account profile could not be resolved. Contact your TAKATAK administrator." />;
       case "identity_mismatch":
-        redirect("/login?error=session_expired");
+        redirect(
+          supportReturnPath
+            ? `/login?error=session_expired&next=${encodeURIComponent(supportReturnPath)}`
+            : "/login?error=session_expired",
+        );
         break;
       default:
         return <AccessDenied title="Temporairement indisponible · Temporarily unavailable" message="L’accès aux données n’a pas pu être vérifié en toute sécurité. Réessayez sous peu. · Data access could not be resolved safely. Try again shortly." />;
@@ -145,6 +153,7 @@ export default async function DashboardLayout({
                   name="clientId"
                   value={client.id}
                 />
+                {supportReturnPath && <input type="hidden" name="next" value={supportReturnPath} />}
 
                 <button
                   type="submit"

@@ -260,14 +260,14 @@ export const servicePages: readonly ServicePage[] = [
       "Du prototype cliquable au produit publié sur iOS et Android.",
     ),
     intro: bi(
-      "We scope your idea, wireframe the core screens, build an MVP you can test with real users, then handle store submission and post-launch updates.",
-      "Nous cadrons votre idée, dessinons les écrans clés, développons un MVP testable avec de vrais utilisateurs, puis gérons la soumission aux magasins et les mises à jour.",
+      "We define your project, design the core screens and build a first version you can validate with real users. We then handle app store submission and updates after launch.",
+      "Nous cadrons votre projet, concevons les écrans clés et développons une première version à valider avec de vrais utilisateurs. Nous gérons ensuite la soumission aux boutiques d’applications et les mises à jour après le lancement.",
     ),
     flow: "website",
     steps: [
       bi("App idea and scope", "Idée et portée"),
       bi("Wireframes and flows", "Maquettes et parcours"),
-      bi("Build and test", "Développement et tests"),
+      bi("Development and validation", "Développement et validation"),
       bi("Publish to stores", "Publication sur les magasins"),
     ],
     benefits: [
