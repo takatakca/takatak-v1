@@ -1,6 +1,6 @@
 # TAKATAK V1 direct production deployment on Coolify (takatak.ca).
 # Full Next.js webpack output + Prisma dependencies; do not use standalone.
-# No migrations, cron jobs, Redis workers, or DNS mutations in this image.
+# The runtime starts the web server and schedules the existing production workers.
 FROM node:22.23.2-bookworm-slim AS build
 
 WORKDIR /app
@@ -68,8 +68,10 @@ RUN node -e 'const keys = ["NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_SUPABASE_URL", "N
 
 FROM node:22.23.2-bookworm-slim AS runner
 WORKDIR /app
+ARG NEXT_PUBLIC_APP_URL
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL} \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 
@@ -87,4 +89,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=8s --start-period=90s --retries=3 \
   CMD ["node", "scripts/container-healthcheck.cjs"]
 
-CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
+CMD ["node", "scripts/ops/start-production-container.mjs"]

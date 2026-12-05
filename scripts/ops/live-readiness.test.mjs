@@ -147,7 +147,8 @@ try {
       resolve(process.cwd(), "src/app/api/health/ready/route.ts"), "utf8",
     );
     assert.ok(route.includes("process.env.SOURCE_COMMIT"));
-    assert.ok(route.includes('"X-TAKATAK-Release"'));
+    assert.ok(route.includes('response.headers.set("X-TAKATAK-Release", sourceCommit)'));
+    assert.ok(route.includes('response.headers.set("X-TAKATAK-Revision", sourceCommit)'));
   });
 } finally {
   process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
