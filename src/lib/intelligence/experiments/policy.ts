@@ -4,6 +4,7 @@ import { createHmac } from "node:crypto";
 
 /**
  * Pure policy for TAKATAK's first-party website experiments.
+ * Current-main foundation recorded in the Intelligence OS mission on 2026-12-05.
  *
  * This module performs no database, cookie, network, billing or provider work.
  * Its callers must load every evidence object from authenticated server state.
