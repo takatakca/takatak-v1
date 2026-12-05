@@ -424,6 +424,7 @@ model Client {
   socialCompetitorSnapshots SocialCompetitorSnapshot[]
   approvals                 Approval[]
   socialSmartLinks          SocialSmartLink[]
+  workspaceFiles            WorkspaceFile[]
   socialAnalyticsDaily      SocialAnalyticsDaily[]
   socialAdAccounts          SocialAdAccount[]
   socialAdAnalyticsDaily    SocialAdAnalyticsDaily[]
@@ -5335,4 +5336,29 @@ model KnowledgeAIWorkspaceGrant {
   @@id([clientId, profileId])
   @@index([expiresAt])
   @@map("knowledgeai_workspace_grants")
+}
+
+/// A file a client workspace keeps in TAKATAK (Dashboard › Files). The bytes
+/// live in the private Supabase Storage bucket "workspace-files" under
+/// <clientId>/<id>; only the server reads or writes them, after checking the
+/// member's workspace and permission. Download links are signed and expire
+/// after one minute.
+model WorkspaceFile {
+  id                  String   @id @db.Uuid
+  clientId            String   @db.Uuid
+  folder              String   @default("")
+  originalName        String
+  mimeType            String
+  sizeBytes           Int
+  storageBucket       String
+  storagePath         String
+  uploadedByProfileId String?  @db.Uuid
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([storageBucket, storagePath])
+  @@index([clientId, folder, createdAt])
+  @@map("workspace_files")
 }

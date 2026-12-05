@@ -195,6 +195,9 @@ jobs:
       - name: Team members limited to their brands
         run: npm run qa:member-brand-access
 
+      - name: Files manager rules, scoping and private downloads
+        run: npm run qa:files
+
       - name: Self-serve domain and hosting checkout
         run: npm run qa:checkout-self-serve
 
