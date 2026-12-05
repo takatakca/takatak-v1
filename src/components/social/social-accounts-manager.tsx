@@ -767,9 +767,12 @@ export function SocialAccountsManager({
     }
   }
 
-  async function grantInstagramPublishing(
+  async function grantPublishing(
     connection: SocialAccountsConnection,
   ) {
+    const network =
+      connection.provider === "threads" ? "threads" : "instagram";
+    const networkLabel = network === "threads" ? "Threads" : "Instagram";
     if (!canManage) {
       setNotice({
         tone: "error",
@@ -798,7 +801,7 @@ export function SocialAccountsManager({
       const response = await fetch(
         `/api/social/connections/${encodeURIComponent(
           connection.id,
-        )}/instagram/publishing`,
+        )}/${network}/publishing`,
         {
           method: "POST",
           credentials: "same-origin",
@@ -819,7 +822,7 @@ export function SocialAccountsManager({
           tone: "error",
           message:
             result.message ??
-            "Instagram publishing access could not be requested.",
+            `${networkLabel} publishing access could not be requested.`,
         });
         return;
       }
@@ -845,7 +848,9 @@ export function SocialAccountsManager({
       setNotice({
         tone: "error",
         message:
-          w("A network error occurred while requesting Instagram publishing access."),
+          network === "threads"
+            ? w("A network error occurred while requesting Threads publishing access.")
+            : w("A network error occurred while requesting Instagram publishing access."),
       });
     } finally {
       if (!redirected) {
@@ -1644,7 +1649,8 @@ export function SocialAccountsManager({
                       ) : null}
 
                       {canManage &&
-                      connection.provider === "instagram" &&
+                      (connection.provider === "instagram" ||
+                        connection.provider === "threads") &&
                       connection.status === "connected" &&
                       connection.capabilities?.capabilities.some(
                         (capability) =>
@@ -1658,11 +1664,15 @@ export function SocialAccountsManager({
                             busyProvider !== null
                           }
                           onClick={() =>
-                            void grantInstagramPublishing(
+                            void grantPublishing(
                               connection,
                             )
                           }
-                          title={w("Requests instagram_business_content_publish on this connection. The account stays connected.")}
+                          title={
+                            connection.provider === "threads"
+                              ? w("Requests threads_content_publish on this connection. The account stays connected.")
+                              : w("Requests instagram_business_content_publish on this connection. The account stays connected.")
+                          }
                           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-indigo-200 px-3.5 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {busyConnectionId === connection.id ? (
