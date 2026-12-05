@@ -35,6 +35,12 @@ No Prisma schema change. Job type `approve_post` with `metadata.source = "social
 is the publication delivery job; `PostStatus` keeps its existing values and the finer
 delivery state lives in `SocialPost.metadata.publication` (the receipt).
 
+## Scheduling and replay semantics
+
+- A queued publication can be rescheduled only when both the queued Job and its SocialPost update succeed in the same transaction.
+- A replay while the job is already running or retrying returns the persisted active schedule; it does not rewrite the in-flight job or post.
+- If the job is claimed or the post changes during a reschedule, the transaction fails closed with `publication_in_flight` rather than reporting a new schedule that was not saved.
+
 ## State machine
 
 Post status (existing enum): `draft → pending_approval → approved → scheduled → published`, with `failed` and `blocked_by_plan`.
