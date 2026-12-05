@@ -1,3 +1,18 @@
+# Latest handoff — Coolify production release / Creative Intelligence (2026-12-05 17:50 EST)
+
+**Repo:** `takatakca/takatak-v1` · **main at checkpoint:** `07da0f117e8ad178b806c39ab629bf29223bbaa9` (PR #499).
+
+- Latest exact production SHA proved by GitHub live-readiness is `9f5ead944c27470d872ff144fb4e08102922aaa3`, public browser run [47577798519](https://github.com/takatakca/takatak-v1/actions/runs/47577798519): `/api/health/ready` HTTP 200, process/database/Supabase OK, `X-TAKATAK-Release` exact, and 32 FR/EN public views passed.
+- Main advanced to `07da0f1` after that check. CI `47579103830` and Docker image build `47579135869` were running; image build has `push:false` and is not a deploy.
+- Coolify production workflow run `47574292546` for SHA `9f5ead9` was skipped because `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` was not true. No evidence yet that `07da0f1` is served.
+- PR pending on branch `fix/coolify-production-autodeploy-owner-authorized-20261205`: remove the redundant variable switch so every successful exact-main push CI can request a production Coolify webhook; keep main-only, SHA drift check, protected production environment, approved URL and required webhook/API-token secrets. The job fails closed if either secret is absent and then polls `/api/health/ready` + `X-TAKATAK-Release` for the exact CI SHA for up to six minutes after the webhook. This PR has not been merged or deployed; designated release coordinator review is required.
+- PR #515 now removes the per-client pilot/UUID allowlist and makes Creative Intelligence available by default to authenticated workspaces with existing `view_social` permission and an active brand; `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` remains an emergency server-only kill switch. Report reads remain explicit user-click, read-only and scoped to the signed active workspace/brand's canonical Meta ad account. This code is in PR #515, not yet deployed. No real Meta `ads_read` account response or two-tenant live smoke is evidenced.
+- No staging, no database migration, no billing changes and no Meta publishing actions are part of this handoff.
+
+**Next:** complete CI on current main and this workflow PR; obtain coordinator review; after merge observe a successful Coolify production deploy; verify exact served SHA/readiness; then confirm production feature settings and a real authorized Meta Ads account plus tenant isolation. Do not report 100% LIVE until those receipts exist.
+
+---
+
 # Latest handoff — Social Manager P0 / Coolify production (2026-12-05)
 
 **Canonical code:** `takatakca/takatak-v1`. Current main is `50ef07d1356c4b9e6fbd34e07f112a5775692809`.
