@@ -84,7 +84,7 @@ Rules enforced in code (`publication-model.ts`, re-checked under the job lease i
 
 ## Next steps (in order)
 
-1. Live Facebook Page publication on the owner's Page (above) and a real-database run of the lease claim (`qa` step against the ephemeral CI database).
+1. Live Facebook Page publication on the owner's Page (above). The real-database run is **added on 2026-12-05**: `npm run qa:social-publishing-db` (CI, ephemeral Supabase) covers the queue, `Job.provider`, the lease claim, the worker receipt and job completion on PostgreSQL, with a fake Bluesky transport.
 2. Studio → Social: send a Studio draft to the selected Facebook account with the existing handoff, then approve and publish through this engine (P0-D).
 3. Instagram: owner app review + first live post (above).
 4. Bluesky follow-ups: image posts (`com.atproto.repo.uploadBlob` + `app.bsky.embed.images`), external-link card embed, and letting `chooseHandoffAccount` treat a connected Bluesky account as publish-ready for Studio handoffs.
