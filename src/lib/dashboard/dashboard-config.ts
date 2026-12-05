@@ -240,7 +240,6 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/hosting/email",
   "/dashboard/web-hosting/staging",
 ]);
 
@@ -547,13 +546,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     purpose: "WAF, SSL, and environment secrets.",
     status: "planned",
     functions: ["SSL status", "Firewall", "Env vars", "Incidents"],
-  },
-  "hosting-email": {
-    title: "Comptes courriel · Email Accounts",
-    purpose: "La gestion des boîtes courriel de vos domaines hébergés · Mailbox management for hosted domains.",
-    status: "not_connected",
-    functions: ["Mailboxes", "Forwarders", "Catch-all", "Webmail"],
-    note: "Email accounts appear after hosting mail is connected.",
   },
 };
 
