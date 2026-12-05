@@ -1,5 +1,18 @@
 # TAKATAK V1 — Executable Task Queue
 
+## Current P0 — Social Manager production release (2026-12-05)
+
+**Code status:** merged to main; exact-main CI green. **Production status:** deployment and provider live verification still pending.
+
+1. Owner configures repository variable `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED=true` and production environment secrets `COOLIFY_TAKATAK_DEPLOY_WEBHOOK`, `COOLIFY_TAKATAK_API_TOKEN`. This enables recurring deployments after successful main CI. Do this before the next main push.
+2. Owner confirms repository secret `CRON_SECRET` matches the value in the Coolify production runtime.
+3. After the next successful main CI, verify the Coolify deployment is healthy and that `https://takatak.ca/api/health/ready` reports the exact deployed `X-TAKATAK-Release` SHA and database/Supabase readiness.
+4. Manually run `.github/workflows/production-scheduler.yml` once after deployment. Verify `/api/cron/social-sync-jobs`, growth agents, studio agent and hourly review/report routes return successful, truthful receipts. The scheduler can process approved due work; it is not a mock/test call.
+5. Complete the owner-controlled Meta permission grant for Threads, connect the authorized business account, and verify one explicitly approved real post using the provider's remote ID/permalink receipt.
+6. Keep cPanel `release-production.yml` unused for this app while Coolify remains the active documented production target. Do not merge stale PR #482 (113 commits behind); it is an optional scheduler cutover requiring separate rebase/review.
+
+**Release evidence:** main `50ef07d1`, CI `47493232190` passed 142/142 steps, artifact `15921852939`. The artifact is tied to this SHA; if main advances, use the new main CI result and exact release revision. No production deployment or live provider post is claimed yet.
+
 ## Safe work cycle
 Review current main, AGENTS, WORKLOG, active PRs and foodhubca#105 before changing files. Respect active Social/Studio ownership. Reconcile reviewed changes on a separate branch, preserve newer source and all agent notes, run focused and complete CI, merge only the reviewed tested revision, then verify the actual runtime SHA and readiness. Leave signed before/during/after GitHub and Drive notes.
 
