@@ -107,7 +107,27 @@ export function SeoFreeToolsClient(){
       </>:null}
       {id==="robots-generator"?<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={blockAi} onChange={e=>setBlockAi(e.target.checked)}/> {fr?"Ajouter les directives facultatives qui bloquent les robots d’IA":"Add optional AI crawler blocking directives"}</label>:null}
       {id==="schema-generator"?<label className="block text-xs font-semibold text-slate-700">{fr ? "Type de schéma" : "Schema type"}<select value={kind} onChange={e=>setKind(e.target.value)} className="mt-2 block rounded-xl border px-3 py-2 text-sm"><option>{fr ? "Organisation" : "Organization"}</option><option>WebSite</option></select></label>:null}
-      {id==="serp-snippet-preview"?<div className="space-y-2 rounded-xl border p-4"><p className="text-xs text-slate-500">{fr ? "Extrait de recherche approximatif (Google peut le réécrire)" : "Approximate search snippet (Google may rewrite)"}</p><p className="text-sm text-emerald-700">{origin(url)||"https://example.com"}</p><p className="break-words text-lg text-blue-700">{title.slice(0,65)||"Your title here"}</p><p className="break-words text-sm text-slate-700">{description.slice(0,160)||"Add a description"}</p><p className="text-xs text-slate-500">{fr ? `Titre : ${title.length} caractères · description : ${description.length} caractères` : `Title ${title.length} characters · description ${description.length} characters`}</p><label className="block text-xs text-slate-600">{fr ? "Adresse d’aperçu" : "Preview URL"}<input value={url} onChange={e=>setUrl(e.target.value)} className="mt-2 w-full rounded-xl border p-2 text-sm"/></label></div>:<>
+      {id === "serp-snippet-preview" ? (
+        <div className="space-y-2 rounded-xl border p-4">
+          <p className="text-xs text-slate-500">
+            {fr ? "Extrait de recherche approximatif (Google peut le réécrire)" : "Approximate search snippet (Google may rewrite)"}
+          </p>
+          <p className="text-sm text-emerald-700">{origin(url) || "https://example.com"}</p>
+          <p className="break-words text-lg text-blue-700">
+            {title.slice(0, 65) || (fr ? "Votre titre" : "Your title here")}
+          </p>
+          <p className="break-words text-sm text-slate-700">
+            {description.slice(0, 160) || (fr ? "Ajoutez une description" : "Add a description")}
+          </p>
+          <p className="text-xs text-slate-500">
+            {fr ? `Titre : ${title.length} caractères · description : ${description.length} caractères` : `Title ${title.length} characters · description ${description.length} characters`}
+          </p>
+          <label className="block text-xs text-slate-600">
+            {fr ? "Adresse d’aperçu" : "Preview URL"}
+            <input value={url} onChange={(event) => setUrl(event.target.value)} className="mt-2 w-full rounded-xl border p-2 text-sm" />
+          </label>
+        </div>
+      ) : <>
        <textarea aria-label={fr?"Document généré":"Generated document"} readOnly value={draft} rows={10} className="w-full rounded-xl border bg-slate-50 p-4 font-mono text-xs"/>
        <button type="button" onClick={()=>{void navigator.clipboard.writeText(draft).then(()=>setCopyLabel("copied")).catch(()=>setCopyLabel("unavailable"));}} className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">{COPY_LABEL[copyLabel]}</button>
       </>}

@@ -6,6 +6,7 @@ import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { listGoogleLinkedSites } from "@/lib/analytics/service";
 import { fetchSearchQueries } from "@/lib/integrations/google/client";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 export async function registerSeoManagedSite(formData:FormData){
  const domain=String(formData.get("domain")??"").trim();
@@ -29,7 +30,7 @@ export async function importSeoSearchConsoleQueries(formData:FormData){
  if(!site)redirect(base+"?result=site_not_found");
  let status="unavailable";
  try {
-   const verifiedSites=(await listGoogleLinkedSites(access.activeClientId)).filter(s=>Boolean(s.searchConsoleProperty));
+   const verifiedSites=(await listGoogleLinkedSites(access.activeClientId, await loadBrandRestriction(access))).filter(s=>Boolean(s.searchConsoleProperty));
    const hostname=(host:string)=>host.toLowerCase().replace(/^www\./,"").replace(/\.$/,"");
    const linked=verifiedSites.find(s=>hostname(s.domain)===hostname(site.domain)&&s.searchConsoleProperty);
    if(!linked?.searchConsoleProperty)status="google_not_linked";

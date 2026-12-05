@@ -57,6 +57,33 @@ export const UPMIND_HOSTING_PLANS = [
   },
 ] as const;
 
+/**
+ * Website creation products in the billing catalog (category "Création de
+ * site web", yearly recurring). Read from the public catalog on 2026-12-04:
+ * Portfolio CA$499, Services CA$899, E-Commerce CA$1299 every 12 months;
+ * Custom has no price and is sold on request.
+ */
+export const UPMIND_WEBSITE_PRODUCTS = {
+  portfolio: { id: "196e02e5-136d-4201-d79a-0429807875d3", name: "Site web Portfolio" },
+  services: { id: "052d137e-08d2-4101-363b-5495163789e6", name: "Site web Services" },
+  ecommerce: { id: "61e50989-73d2-4750-179b-e45e610832d7", name: "Site web E-Commerce" },
+  custom: { id: "1e96d298-537d-4e79-630a-14e120637085", name: "Site web Custom" },
+} as const;
+
+/**
+ * Order page of one catalog product. The order app opens a product with
+ * `?pid=<product id>` (a `product_id` parameter falls back to the shop).
+ */
+export function upmindProductOrderUrl(productId: string): string {
+  let origin = "https://fimjpyw0mnzy.upmind.app";
+  try {
+    origin = new URL(UPMIND_ORDER_CONFIG_URL).origin;
+  } catch {
+    /* keep the default order app */
+  }
+  return `${origin}/order/product?pid=${encodeURIComponent(productId)}`;
+}
+
 export const UPMIND_DOMAIN_SEARCH_MODE = orDefault(
   process.env.NEXT_PUBLIC_UPMIND_DOMAIN_SEARCH_MODE,
   "register",

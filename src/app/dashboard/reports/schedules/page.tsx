@@ -2,14 +2,18 @@ import Link from "next/link";
 import { CalendarClock } from "lucide-react";
 
 import { ReportHeader } from "@/components/reports/report-header";
+import { ReportScheduleCard } from "@/components/reports/report-schedule-card";
+import { ReportSourceBanner } from "@/components/reports/source-banner";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getPrisma } from "@/lib/db/prisma";
 import { runDueMonthlySchedules } from "@/lib/reports/build-monthly";
 import { monthCoveredBy, MONTHLY_SCHEDULE_SOURCE } from "@/lib/reports/monthly-schedule";
+import { getReportSchedulesData } from "@/lib/reports/reporting-data";
 import { monthRange } from "@/lib/growth/report";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 import { setMonthlySchedule } from "./actions";
 import { accountSay } from "@/lib/dashboard/account-language";
@@ -34,6 +38,20 @@ export default async function ReportSchedulesPage({ searchParams }: { searchPara
   const params = await searchParams;
   const saved = Array.isArray(params.saved) ? params.saved[0] : params.saved;
   const access = await requireWorkspacePermission("view_reports", "/dashboard/reports/schedules");
+  if ((await loadBrandRestriction(access)) !== null) {
+    const data = await getReportSchedulesData(access);
+    return (
+      <div className="space-y-5">
+        <ReportHeader title={say(TITLE)} subtitle={say("Calendrier des rapports de vos marques · Report schedule for your brands")} />
+        <ReportSourceBanner source={data.source} label={data.sourceLabel} />
+        {data.schedules.length ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {data.schedules.map((schedule) => <ReportScheduleCard key={schedule.id} schedule={schedule} />)}
+          </div>
+        ) : <p className="text-sm text-slate-600">{say("Aucun rapport planifié pour vos marques. · No reports are scheduled for your brands.")}</p>}
+      </div>
+    );
+  }
   const prisma = getPrisma();
   const clientId = access.activeClientId;
   // Catch-up: a report that came due is built on the next visit, even before the scheduler runs.
@@ -41,7 +59,7 @@ export default async function ReportSchedulesPage({ searchParams }: { searchPara
   const schedule = prisma
     ? await prisma.reportSchedule
         .findFirst({
-          where: { clientId, metadata: { path: ["source"], equals: MONTHLY_SCHEDULE_SOURCE } },
+          where: { clientId, businessBrandId: null, metadata: { path: ["source"], equals: MONTHLY_SCHEDULE_SOURCE } },
           select: { status: true, nextRunAt: true, lastRunAt: true },
         })
         .catch(() => null)

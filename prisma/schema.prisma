@@ -4933,9 +4933,9 @@ model WorkspaceFile {
   brand  BusinessBrand       @relation(fields: [businessBrandId, clientId], references: [id, clientId], onDelete: Cascade)
   folder WorkspaceFileFolder? @relation(fields: [folderId, clientId, businessBrandId], references: [id, clientId, businessBrandId], onDelete: Cascade)
 
-  @@unique([storageBucket, storagePath], map: "workspace_files_object_key")
-  @@index([clientId, businessBrandId, folderId, createdAt, id], map: "workspace_files_list_idx")
-  @@map("workspace_files")
+  @@unique([storageBucket, storagePath], map: "workspace_brand_files_object_key")
+  @@index([clientId, businessBrandId, folderId, createdAt, id], map: "workspace_brand_files_list_idx")
+  @@map("workspace_brand_files")
 }
 
 // ════════════════════════════════════════════════════════════

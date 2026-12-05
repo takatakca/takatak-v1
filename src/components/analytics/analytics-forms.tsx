@@ -11,17 +11,18 @@ const inputClass =
   "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
 
 function Feedback({ state }: { state: AnalyticsFormState }) {
-  if (state.ok === true) return <p className="text-xs text-emerald-700">{state.message}</p>;
+  const w = useWord();
+  if (state.ok === true) return <p className="text-xs text-emerald-700">{w(state.message)}</p>;
   if (state.ok === false)
     return (
       <p role="alert" className="text-xs text-rose-700">
-        {state.error}
+        {w(state.error)}
       </p>
     );
   return null;
 }
 
-export function CreateSiteForm({ brands }: { brands: Array<{ id: string; name: string }> }) {
+export function CreateSiteForm({ brands, brandRequired }: { brands: Array<{ id: string; name: string }>; brandRequired: boolean }) {
   const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [state, formAction, pending] = useActionState(createSiteAction, initialState);
@@ -36,9 +37,9 @@ export function CreateSiteForm({ brands }: { brands: Array<{ id: string; name: s
         <input name="domain" required maxLength={253} placeholder="garageverdun.ca" className={inputClass} />
       </label>
       <label className="space-y-1 text-xs font-medium text-slate-700">
-        {fr ? "Marque (facultatif)" : "Brand (optional)"}
-        <select name="businessBrandId" defaultValue="" className={inputClass}>
-          <option value="">{w("— None —")}</option>
+        {brandRequired ? w("Marque * · Brand *") : fr ? "Marque (facultatif)" : "Brand (optional)"}
+        <select name="businessBrandId" defaultValue="" required={brandRequired} className={inputClass}>
+          <option value="" disabled={brandRequired}>{brandRequired ? w("Choisir une marque · Choose a brand") : w("— None —")}</option>
           {brands.map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}

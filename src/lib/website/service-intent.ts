@@ -35,7 +35,7 @@ const rules: readonly Rule[] = [
     label: "Hosting plans",
     labelFr: "Forfaits d'hébergement",
     to: "/hosting",
-    keywords: ["hosting", "hebergement", "hébergement", "heberger", "héberger", "host my", "wordpress hosting", "server", "serveur", "cpanel", "ssl", "vps"],
+    keywords: ["hosting", "hebergement", "hébergement", "heberger", "héberger", "host my", "server", "serveur", "cpanel", "ssl", "vps"],
   },
   {
     intent: "voip",
@@ -140,7 +140,7 @@ export interface SearchSuggestion {
 export const searchSuggestions: readonly SearchSuggestion[] = [
   { label: "Search domains", query: "Search a domain name" },
   { label: "Build a website", query: "I need a website for my business" },
-  { label: "View hosting", query: "I need hosting for WordPress" },
+  { label: "View hosting", query: "I need hosting for my website" },
   { label: "Get leads", query: "I need more local customers" },
   { label: "Create logo", query: "I need a logo" },
   { label: "Start marketing", query: "I need marketing and ads" },
@@ -149,7 +149,7 @@ export const searchSuggestions: readonly SearchSuggestion[] = [
 export const searchSuggestionsFr: readonly SearchSuggestion[] = [
   { label: "Chercher un domaine", query: "Je veux acheter un nom de domaine" },
   { label: "Créer un site web", query: "J'ai besoin d'un site web pour mon entreprise" },
-  { label: "Voir l'hébergement", query: "Je veux un hébergement WordPress" },
+  { label: "Voir l'hébergement", query: "Je veux un hébergement pour mon site" },
   { label: "Trouver des clients", query: "Je veux plus de clients dans ma région" },
   { label: "Créer un logo", query: "J'ai besoin d'un logo" },
   { label: "Automatiser", query: "Je veux automatiser mon entreprise" },

@@ -1,3 +1,20 @@
+# Latest handoff — Social Manager P0 / Coolify production (2026-12-05)
+
+**Canonical code:** `takatakca/takatak-v1`. Current main is `50ef07d1356c4b9e6fbd34e07f112a5775692809`.
+
+- PR #500 merged earlier; PR #504 is merged to main. PR #506's queued-reschedule/in-flight replay correction was merged into the #504 branch before the #504 main merge and is present in main. PR #502 is closed as superseded; PR #503 and #505 are closed as superseded.
+- Exact-main CI `47493232190` passed all 142 steps, including typecheck, lint, social publishing checks, ephemeral PostgreSQL lease/worker tests, Threads authorization database tests, production build and clean artifact startup. Artifact `15921852939` is tied to SHA `50ef07d1`; do not reuse it if main advances.
+- **Production has not been redeployed.** The current V1 deployment path is Coolify, not the alternate cPanel release workflow. `.github/workflows/coolify-production-deploy.yml` skipped because `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` is not `true`. Coolify image-build run `47493662609` explicitly built without push/secrets and is not deployment proof.
+- Owner must configure repository variable `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED=true` and production environment secrets `COOLIFY_TAKATAK_DEPLOY_WEBHOOK` and `COOLIFY_TAKATAK_API_TOKEN`. The variable enables recurring production deployments after every successful main CI push. Set it before the next main push/merge if this is the intended ongoing release policy. The webhook must target the approved `https://coolify.takatak.ca/api/v1/deploy...` endpoint.
+- Scheduler: `.github/workflows/production-scheduler.yml` calls real production cron routes every 15 minutes; it requires repository secret `CRON_SECRET` matching the Coolify runtime. No scheduled-run evidence was found in this audit. After rollout, manually run that workflow once and verify all route HTTP statuses and hourly scheduler records.
+- Threads: the incremental `threads_content_publish` grant code is merged, but the owner must authorize the Meta permission and connect/approve the actual account. No public post receipt is claimed.
+- Optional container-host scheduler PR #482 is 113 commits behind main. Leave it open for a separate rebase; the documented GitHub scheduler remains the current cadence.
+
+**Next exact actions:** owner configures the Coolify variable/secrets and `CRON_SECRET` before the next main push; merge the documentation handoff PR; observe the successful main CI and Coolify deploy workflow; verify the deployed SHA via `/api/health/ready` and `X-TAKATAK-Release`; manually run the production scheduler and inspect its real route receipts; then complete Meta permission and a real provider-confirmed post.
+
+
+---
+
 # AI File Organizer — new native human filing inbox — 2026-11-16
 Signed GPT-6 @ ChatGPT. Source baseline main c6b6bbcd88e0620d8817f633580162456fb64b68 after filing ledger PR #331 exact CI 43810954025 SUCCESS. Branch feat/ai-file-organizer-native-inbox-20261116 adds `src/components/studio/organizer-filing-inbox.tsx`, attached to existing Studio organizer manager-only settings, with manual propose/approve/change/reject/undo. Modification uses strict new `change_destination` decision input, server-side current consent+paid entitlement+owner/project/source/version checks, revision compare-and-swap and transaction-bound audit; no file-content movement/provider calls. Authorized managers losing subscription still may reject pending and undo approved metadata through read-only history view. Added Node SSR FR/EN & tenant option QA, pure input QA, and disposable PostgreSQL retarget/tenant tests. CI pending; no hosted migrations, AI provider, private object bucket or paid checkout; feature flag remains OFF. Owner explicitly requested only real TAKATAK production work, not another environment. Next: run exact-head CI, review and merge only if green, separate protected production backup/schema review, actual signed-in A/B smoke and served SHA proof. Do not claim LIVE.
 

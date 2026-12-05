@@ -16,7 +16,7 @@ CREATE TABLE "workspace_file_folders" (
     REFERENCES "business_brands" ("id", "clientId") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
-CREATE TABLE "workspace_files" (
+CREATE TABLE "workspace_brand_files" (
   "id" UUID NOT NULL,
   "clientId" UUID NOT NULL,
   "businessBrandId" UUID NOT NULL,
@@ -28,21 +28,21 @@ CREATE TABLE "workspace_files" (
   "sizeBytes" INTEGER NOT NULL,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-  CONSTRAINT "workspace_files_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "workspace_files_object_key" UNIQUE ("storageBucket", "storagePath"),
-  CONSTRAINT "workspace_files_size_check" CHECK ("sizeBytes" BETWEEN 1 AND 10485760),
-  CONSTRAINT "workspace_files_businessBrandId_clientId_fkey"
+  CONSTRAINT "workspace_brand_files_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "workspace_brand_files_object_key" UNIQUE ("storageBucket", "storagePath"),
+  CONSTRAINT "workspace_brand_files_size_check" CHECK ("sizeBytes" BETWEEN 1 AND 10485760),
+  CONSTRAINT "workspace_brand_files_businessBrandId_clientId_fkey"
     FOREIGN KEY ("businessBrandId", "clientId")
     REFERENCES "business_brands" ("id", "clientId") ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT "workspace_files_folderId_clientId_businessBrandId_fkey"
+  CONSTRAINT "workspace_brand_files_folderId_clientId_businessBrandId_fkey"
     FOREIGN KEY ("folderId", "clientId", "businessBrandId")
     REFERENCES "workspace_file_folders" ("id", "clientId", "businessBrandId") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
-CREATE INDEX "workspace_files_list_idx"
-  ON "workspace_files" ("clientId", "businessBrandId", "folderId", "createdAt", "id");
+CREATE INDEX "workspace_brand_files_list_idx"
+  ON "workspace_brand_files" ("clientId", "businessBrandId", "folderId", "createdAt", "id");
 
 ALTER TABLE "workspace_file_folders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "workspace_files" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "workspace_brand_files" ENABLE ROW LEVEL SECURITY;
 
 COMMIT;

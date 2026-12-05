@@ -113,7 +113,8 @@ const RULES: Record<string, Rule[]> = {
     { key: "inbox", scopes: ["instagram_business_manage_messages", "instagram_business_manage_comments"], built: "no", label: INBOX, whenBuilt: ROADMAP, whenMissing: L("Needs messaging and comment permissions plus Meta app review.", "Nécessite les permissions de messages et commentaires et la revue d'application Meta.") },
   ],
   threads: [
-    { key: "publish", scopes: ["threads_content_publish"], built: "no", label: PUBLISH, whenBuilt: ROADMAP, whenMissing: L("Needs threads_content_publish and the Threads adapter.", "Nécessite threads_content_publish et l'adaptateur Threads.") },
+    { key: "publish", scopes: ["threads_content_publish"], built: "yes", label: PUBLISH, whenBuilt: L("Text posts and text with one image on this Threads profile, verified with the Threads media id.", "Publications texte et texte avec une image sur ce profil Threads, vérifiées par l'identifiant Threads."), whenMissing: L("Use Grant publishing to add threads_content_publish to this connection. Meta app review of that permission is an owner step; until approved, only the app's admins and testers can grant it.", "Utilisez Accorder la publication pour ajouter threads_content_publish à cette connexion. La revue Meta de cette permission est une étape du propriétaire ; avant l'approbation, seuls les administrateurs et testeurs de l'application peuvent l'accorder.") },
+    { key: "schedule", scopes: ["threads_content_publish"], built: "yes", label: SCHEDULE, whenBuilt: L("TAKATAK's scheduler publishes approved Threads posts at the chosen time.", "Le planificateur TAKATAK publie les publications Threads approuvées à l'heure choisie."), whenMissing: L("Scheduling uses the same publishing permission (threads_content_publish).", "La planification utilise la même permission de publication (threads_content_publish).") },
     { key: "analytics", scopes: ["threads_manage_insights"], built: "yes", label: ANALYTICS, whenBuilt: L("Threads insights.", "Statistiques Threads."), whenMissing: L("Reconnect Threads and grant insights.", "Reconnectez Threads et accordez les statistiques.") },
   ],
   google: [
@@ -206,7 +207,7 @@ export function describeConnectionCapabilities(input: CapabilityProfileInput): C
     } else if (!hasScopes(input.scopes, rule.scopes)) {
       state = "missing_scope";
       missingScopes.forEach((scope) => missing.add(scope));
-      if (input.provider === "instagram" && (rule.key === "publish" || rule.key === "schedule")) {
+      if ((input.provider === "instagram" || input.provider === "threads") && (rule.key === "publish" || rule.key === "schedule")) {
         // Incremental authorization keeps the connection; no reconnect needed.
         action = "grant_scope";
       } else {

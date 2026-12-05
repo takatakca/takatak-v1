@@ -1,5 +1,16 @@
 # TAKATAK V1 — Project Status
 
+## Current Social Manager P0 checkpoint — 2026-12-05
+
+- Current main: `50ef07d1356c4b9e6fbd34e07f112a5775692809`.
+- PR #504 merged; it includes PR #506's reschedule/replay fix. PR #500's PostgreSQL SQL-NULL lease correction is also present. Stale #502, #503 and #505 are closed.
+- Exact-main CI run `47493232190` passed all 142 steps. The production build and clean artifact startup succeeded. Artifact ID `15921852939` belongs only to this SHA.
+- **Not live on the current main revision yet.** The active production runbook is `docs/COOLIFY_DIRECT_PRODUCTION.md`. The Coolify production workflow skipped because `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` is not `true`; the manual Coolify image build `47493662609` did not push or deploy.
+- Owner release configuration: repository variable `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED=true`; production environment secrets `COOLIFY_TAKATAK_DEPLOY_WEBHOOK` and `COOLIFY_TAKATAK_API_TOKEN`; repository secret `CRON_SECRET` matching the Coolify runtime. Enabling the variable authorizes recurring main-CI-triggered production deploys.
+- Scheduler: `.github/workflows/production-scheduler.yml` is the documented live route runner; no successful scheduled-run evidence was found in this audit. A manual hourly run is required after rollout.
+- Provider state: Threads publishing grant code is present, but `threads_content_publish` still requires owner Meta authorization. No live social post receipt is verified.
+- Optional PR #482 is a 113-commit-behind container-host scheduler cutover; do not merge it without a fresh rebase and a separate decision. The current documented scheduler remains GitHub Actions.
+
 Guardian checkpoint — 2026-11-07T20:43Z. Production apex `takatak.ca` on 209.145.49.63 answered ready with database and Supabase ok at SHA `6488d57e24885011034ff95b3578646f39d86ce6`. The GitHub production workflow stayed skipped; native Coolify is what served that SHA. `www.takatak.ca` is not a working entry. Signed: TAKATAK GUARDIAN.
 
 ## Source of truth
