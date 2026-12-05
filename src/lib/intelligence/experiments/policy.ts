@@ -160,7 +160,7 @@ function siteDenial(
   experiment: ExperimentDefinition,
   site: VerifiedExperimentSite | null | undefined,
   nowMs: number,
-): ExperimentDenialReason | null {
+): "site_mismatch" | "site_inactive" | "site_unverified" | null {
   if (!site || site.id !== experiment.siteId || site.clientId !== experiment.clientId) return "site_mismatch";
   if (site.active !== true) return "site_inactive";
   const verifiedAt = timestamp(site.domainVerifiedAt);
