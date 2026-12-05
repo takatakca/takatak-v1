@@ -412,7 +412,7 @@ STUDIO-ENGINE — Codex. Continue draft PR #256 from saved `48d028a`; latest sco
 ---
 # Workspace file library — current-main continuation — 2026-12-05
 
-Signed: GPT-6 @ ChatGPT. Owner asked to continue the TAKATAK AI File Organizer without using the unused secondary deployment environment. Current source base at start of this continuation: main `b8de99f0c610c5a37d14f6f683fab84ad652ed33`. Existing PR #469 is stale (base `1923f32`), open and not mergeable; it contains the original brand-file library work but no workspace-file-specific CI tests. Successor branch: `codex/workspace-files-current-main-20261205-v3`.
+Signed: GPT-6 @ ChatGPT. Owner asked to continue the TAKATAK AI File Organizer without using the unused secondary deployment environment. Current source base at start of this continuation: main `b8de99f0c610c5a37d14f6f683fab84ad652ed33`. Existing PR #469 is stale (base `1923f32`), open and not mergeable; it contains the original brand-file library work but no workspace-file-specific CI tests. Successor branch: `codex/workspace-files-current-main-20261205-v3`, draft PR #519 (head `8c1a0c6e`; exact CI queued).
 
 ## What this successor carries forward
 - Dashboard `/dashboard/files` now has a brand-scoped private library alongside the existing lead attachments; top-level folders, uploads, internal links and signed downloads.
