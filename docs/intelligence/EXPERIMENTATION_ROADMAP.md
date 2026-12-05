@@ -15,7 +15,7 @@ Branch: `feat/intelligence-experiment-policy-current-main-20261205-v2`; [draft P
 - Lifecycle transitions distinguish `manage_services` from `approve_content`; launch/resume require current workspace, active site, existing domain verification and an approval tied to the exact experiment revision.
 - Assignment requires an explicitly enabled server flag, running experiment, current revision approval, active domain-verified site, purpose-specific experimentation consent, non-expired consent, no Global Privacy Control, opaque UUID subject and server-only HMAC secret.
 - Output contains only experiment/revision/variant and an HMAC assignment-key hash; no raw visitor identifier or secret.
-- Synthetic test command: `npm run qa:analytics-experiments`, included in full CI. Exact-head run #47579706306 has passed typecheck, lint, this dedicated policy suite and ephemeral PostgreSQL/RLS/tenant-isolation checks; webpack build is still running.
+- Synthetic test command: `npm run qa:analytics-experiments`, included in full CI. Exact-head CI for PR #518 is pending; the same policy/test content previously passed TypeScript, ESLint, dedicated policy QA and ephemeral PostgreSQL/RLS/tenant-isolation checks on earlier draft runs.
 - No dashboard/API, Prisma schema or migration, event persistence, cookie, visitor tracking, provider call, website mutation, AI spend or billing is included. Feature remains unconnected and cannot affect traffic.
 
 ## Existing authorities to reuse
