@@ -20,6 +20,7 @@ const PAGES = [
   "/foodhub",
   "/hosting",
   "/domain",
+  "/transfert",
   "/takbot",
   "/pricing",
   "/about",
@@ -56,12 +57,39 @@ async function checkPage(context, path, language) {
     .evaluate(() => ({
       lang: document.documentElement.lang,
       h1: ((document.querySelector("h1") || {}).innerText || "").trim().slice(0, 80),
+      bodyText: (document.body?.innerText || "").toLowerCase(),
+      hasDomainField: Boolean(document.querySelector('input[autocomplete="url"]')),
+      hasTransferSubmit: Boolean(document.querySelector('form button[type="submit"]')),
+      passwordFieldCount: document.querySelectorAll('input[type="password"]').length,
+      hasMochaHostClientAreaLink: [...document.querySelectorAll("a[href]")].some((link) =>
+        link.href.startsWith("https://clients.mochahost.com"),
+      ),
     }))
-    .catch(() => ({ lang: "", h1: "" }));
+    .catch(() => ({
+      lang: "",
+      h1: "",
+      bodyText: "",
+      hasDomainField: false,
+      hasTransferSubmit: false,
+      passwordFieldCount: 0,
+      hasMochaHostClientAreaLink: false,
+    }));
   if (status && status >= 400) problems.push(`HTTP ${status}`);
   if (ERROR_SCREEN.test(view.h1)) problems.push(`error screen: "${view.h1}"`);
   if (view.lang.toLowerCase().split("-")[0] !== language) {
     problems.push(`expected language ${language}, got ${view.lang || "none"}`);
+  }
+  if (path === "/transfert") {
+    if (!/notre serveur a déménagé|our server has moved/i.test(view.bodyText)) {
+      problems.push("missing server-moved notice");
+    }
+    if (!/demander mon transfert|send my transfer request/i.test(view.bodyText)) {
+      problems.push("missing public transfer-request CTA");
+    }
+    if (!view.hasDomainField) problems.push("missing public domain field");
+    if (!view.hasTransferSubmit) problems.push("missing public transfer submit button");
+    if (view.passwordFieldCount > 0) problems.push("transfer page unexpectedly asks for a password");
+    if (view.hasMochaHostClientAreaLink) problems.push("transfer page redirects customers to MochaHost client area");
   }
   await page.close();
   return { path, status, lang: view.lang, h1: view.h1, problems };
