@@ -180,6 +180,75 @@ export function mapThreadsIdentityFromRecord(
   };
 }
 
+const SCOPE_PROBE_TIMEOUT_MS = 6_000;
+
+/** Fetch used by the granted-scope probe; injectable for tests. */
+export type ThreadsScopeProbeFetch = (
+  url: string,
+  init: RequestInit,
+) => Promise<Pick<Response, "ok" | "status">>;
+
+async function probeSucceeds(
+  url: URL,
+  fetchImpl: ThreadsScopeProbeFetch,
+): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SCOPE_PROBE_TIMEOUT_MS);
+  try {
+    const response = await fetchImpl(url.toString(), {
+      method: "GET",
+      redirect: "error",
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Threads' token exchange does not return the granted permissions, so read
+ * them from what the token can actually do. `threads_basic` is proven by the
+ * `/me` read that precedes this call. A read of the publishing quota succeeds
+ * only with `threads_content_publish`, and a read of the account insights only
+ * with `threads_manage_insights`. A refused or failed probe adds nothing and
+ * never fails the connection: the scope is simply not recorded, which keeps
+ * publishing blocked (needs_reconnect) rather than guessing. The token is sent
+ * as a query parameter, as every Threads Graph read does, and is never logged.
+ */
+export async function probeThreadsGrantedScopes(
+  options: { userId: string; accessToken: string },
+  fetchImpl: ThreadsScopeProbeFetch = fetch,
+): Promise<string[]> {
+  const scopes = ["threads_basic"];
+  if (!/^[0-9]+$/.test(options.userId) || !options.accessToken) {
+    return scopes;
+  }
+
+  const publishingLimit = new URL(
+    `${TOKEN_HOST}/v1.0/${options.userId}/threads_publishing_limit`,
+  );
+  publishingLimit.searchParams.set("fields", "quota_usage");
+  publishingLimit.searchParams.set("access_token", options.accessToken);
+
+  const insights = new URL(
+    `${TOKEN_HOST}/v1.0/${options.userId}/threads_insights`,
+  );
+  insights.searchParams.set("metric", "views");
+  insights.searchParams.set("access_token", options.accessToken);
+
+  const [canPublish, canReadInsights] = await Promise.all([
+    probeSucceeds(publishingLimit, fetchImpl),
+    probeSucceeds(insights, fetchImpl),
+  ]);
+  if (canPublish) scopes.push("threads_content_publish");
+  if (canReadInsights) scopes.push("threads_manage_insights");
+  return scopes;
+}
+
 export async function exchangeThreadsCodeForStoredCredential(options: {
   code: string;
 }): Promise<ThreadsTokenExchangeResult> {
@@ -259,11 +328,16 @@ export async function exchangeThreadsCodeForStoredCredential(options: {
     );
   }
 
+  const scopes = await probeThreadsGrantedScopes({
+    userId: identity.externalSubjectId,
+    accessToken,
+  });
+
   return {
     accessToken,
     tokenType: readString(shortLived, "token_type") || "bearer",
     expiresAt,
-    scopes: ["threads_basic"],
+    scopes,
     externalSubjectId: identity.externalSubjectId,
     displayName: identity.displayName,
     handle: identity.handle,
