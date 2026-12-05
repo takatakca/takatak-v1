@@ -71,6 +71,14 @@ import {
   resolveInstagramOAuthScopes,
 } from "../src/lib/social/providers/instagram-oauth";
 import {
+  THREADS_OAUTH_PERMISSION_PUBLISH,
+  THREADS_OAUTH_PUBLISHING_SCOPES,
+  THREADS_OAUTH_START_SCOPES,
+  buildThreadsAuthorizationUrl,
+  resolveThreadsOAuthScopes,
+} from "../src/lib/social/providers/threads-oauth";
+import { probeThreadsGrantedScopes } from "../src/lib/social/providers/threads-token";
+import {
   buildSocialCredentialAad,
   encryptSocialTokenPayload,
 } from "../src/lib/social/security/social-crypto";
@@ -524,6 +532,74 @@ const noSleep = async () => {};
     assert.equal(basic.searchParams.get("scope"), INSTAGRAM_OAUTH_START_SCOPES.join(","));
     assert.equal(publishing.searchParams.get("scope"), INSTAGRAM_OAUTH_PUBLISHING_SCOPES.join(","));
     assert.equal(publishing.origin, "https://www.instagram.com");
+  });
+
+  await check("Threads scope sets: default unchanged, publishing adds exactly the publish scope", () => {
+    assert.deepEqual([...THREADS_OAUTH_START_SCOPES], ["threads_basic", "threads_manage_insights"]);
+    assert.deepEqual([...resolveThreadsOAuthScopes()], [...THREADS_OAUTH_START_SCOPES]);
+    assert.deepEqual([...resolveThreadsOAuthScopes("threads_publishing")], [...THREADS_OAUTH_START_SCOPES, THREADS_OAUTH_PERMISSION_PUBLISH]);
+    assert.deepEqual([...THREADS_OAUTH_PUBLISHING_SCOPES], [...THREADS_OAUTH_START_SCOPES, "threads_content_publish"]);
+    assert.ok(!THREADS_OAUTH_START_SCOPES.includes(THREADS_OAUTH_PERMISSION_PUBLISH as never), "default scopes must not request publishing before app review");
+    process.env.THREADS_APP_ID = "test-threads-app-id";
+    process.env.THREADS_OAUTH_REDIRECT_URI = "https://example.test/api/social/callback/threads";
+    const basic = new URL(buildThreadsAuthorizationUrl({ state: "state-1" }));
+    const publishing = new URL(buildThreadsAuthorizationUrl({ state: "state-1", scopeSet: "threads_publishing" }));
+    assert.equal(basic.searchParams.get("scope"), THREADS_OAUTH_START_SCOPES.join(","));
+    assert.equal(publishing.searchParams.get("scope"), THREADS_OAUTH_PUBLISHING_SCOPES.join(","));
+    assert.equal(publishing.origin, "https://www.threads.net");
+  });
+
+  await check("Threads granted scopes are read from what the token can do, never assumed", async () => {
+    const THREADS_USER = "17841400000000099";
+    const THREADS_TOKEN = "THAA-threads-token-never-logged";
+    const calls: string[] = [];
+    const validProbeResponse = (path: string) => ({
+      status: 200,
+      body: path.endsWith("/threads_publishing_limit")
+        ? { data: [{ quota_usage: 3, config: { quota_total: 250, quota_duration: 86400 } }] }
+        : { data: [{ name: "views", period: "day", values: [{ value: 1 }] }] },
+    });
+    const fakeFetch = (responseFor: (path: string) => { status: number; body: unknown } | "throw") => async (url: string, init: RequestInit) => {
+      const parsed = new URL(url);
+      calls.push(parsed.pathname);
+      assert.equal(parsed.origin, "https://graph.threads.net");
+      assert.equal(parsed.searchParams.get("access_token"), THREADS_TOKEN);
+      assert.equal(init.method, "GET");
+      assert.equal(init.redirect, "error");
+      const response = responseFor(parsed.pathname);
+      if (response === "throw") throw new Error("network down");
+      return {
+        ok: response.status >= 200 && response.status < 300,
+        status: response.status,
+        json: async () => response.body,
+      };
+    };
+    const both = await probeThreadsGrantedScopes({ userId: THREADS_USER, accessToken: THREADS_TOKEN }, fakeFetch(validProbeResponse));
+    assert.deepEqual(both, ["threads_basic", "threads_content_publish", "threads_manage_insights"]);
+    assert.deepEqual([...calls].sort(), [`/v1.0/${THREADS_USER}/threads_insights`, `/v1.0/${THREADS_USER}/threads_publishing_limit`]);
+    const insightsOnly = await probeThreadsGrantedScopes(
+      { userId: THREADS_USER, accessToken: THREADS_TOKEN },
+      fakeFetch((path) => path.endsWith("/threads_publishing_limit") ? { status: 403, body: { error: { message: "Missing threads_content_publish" } } } : validProbeResponse(path)),
+    );
+    assert.deepEqual(insightsOnly, ["threads_basic", "threads_manage_insights"], "a refused publish probe never records threads_content_publish");
+    const missingQuotaField = await probeThreadsGrantedScopes(
+      { userId: THREADS_USER, accessToken: THREADS_TOKEN },
+      fakeFetch((path) => path.endsWith("/threads_publishing_limit")
+        ? { status: 200, body: { data: [{ config: { quota_total: 250 } }] } }
+        : validProbeResponse(path)),
+    );
+    assert.deepEqual(missingQuotaField, ["threads_basic", "threads_manage_insights"], "HTTP 200 without quota_usage must not imply publish permission");
+    const offline = await probeThreadsGrantedScopes({ userId: THREADS_USER, accessToken: THREADS_TOKEN }, fakeFetch(() => "throw"));
+    assert.deepEqual(offline, ["threads_basic"], "a network failure records nothing and never throws");
+    calls.length = 0;
+    const badId = await probeThreadsGrantedScopes({ userId: "../me", accessToken: THREADS_TOKEN }, fakeFetch(validProbeResponse));
+    assert.deepEqual(badId, ["threads_basic"]);
+    assert.equal(calls.length, 0, "a non-numeric Threads id is never put in a URL path");
+    // The probed scopes are what resolveThreadsCredential and the capability profile read.
+    const tokenSource = readFileSync("src/lib/social/providers/threads-token.ts", "utf8");
+    assert.doesNotMatch(tokenSource, /scopes: \["threads_basic"\]/, "the token exchange must not hard-code granted scopes");
+    assert.match(tokenSource, /const scopes = await probeThreadsGrantedScopes\(/);
+    assert.doesNotMatch(tokenSource, /console\./);
   });
 
   await check("Instagram Graph errors are classified, including publishing-specific codes", () => {
@@ -1084,11 +1160,31 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
   const later = new Date(NOW.getTime() + 3_600_000);
   const second = await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: "pr-1", scheduledFor: later }, { db, now: () => NOW });
   assert.equal(second.ok && second.replayed, true);
+  assert.equal(second.ok && second.scheduledFor, later.toISOString());
   assert.equal(jobs.length, 1);
   assert.equal((jobs[0].scheduledFor as Date).getTime(), later.getTime());
+  assert.equal((posts[0].scheduledAt as Date).getTime(), later.getTime());
   const foreign = await queueSocialPostPublication({ clientId: "other", socialPostId: "post-1", requestedByProfileId: null, scheduledFor: NOW }, { db, now: () => NOW });
   assert.deepEqual(foreign, { ok: false, reason: "not_found" });
 });
+
+  await check("replaying a running or retrying delivery preserves its schedule", async () => {
+    const scheduledFor = new Date(NOW.getTime() + 3_600_000);
+    for (const status of ["running", "retrying"] as const) {
+      const { db, posts, jobs } = fakeDb({
+        posts: [postRow({ status: "scheduled", scheduledAt: NOW })],
+        jobs: [{ ...JOB, type: "approve_post", status, scheduledFor: NOW }],
+      });
+      const replayed = await queueSocialPostPublication(
+        { clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: "pr-1", scheduledFor },
+        { db, now: () => NOW },
+      );
+      assert.deepEqual(replayed, { ok: true, jobId: JOB.id, replayed: true, scheduledFor: NOW.toISOString() });
+      assert.equal(jobs.length, 1);
+      assert.equal(jobs[0].scheduledFor, NOW);
+      assert.equal(posts[0].scheduledAt, NOW);
+    }
+  });
 
   await check("queueing refuses a pending approval and a published post", async () => {
   const pending = fakeDb({ posts: [postRow({ status: "pending_approval", approvals: [{ status: "pending" }] })] });
@@ -1206,6 +1302,15 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
     assert.equal(igGranted.capabilities.find((c) => c.key === "schedule")?.state, "available");
     const igNoAccount = describeConnectionCapabilities({ ...base, provider: "instagram", scopes: [...INSTAGRAM_OAUTH_PUBLISHING_SCOPES], accounts: [] });
     assert.equal(igNoAccount.capabilities.find((c) => c.key === "publish")?.action, "select_account");
+    const threadsAccount = { platform: "threads", status: "connected", accessStatus: "selected", accountType: "threads_profile", canPublish: null };
+    const threadsBasic = describeConnectionCapabilities({ ...base, provider: "threads", scopes: ["threads_basic", "threads_manage_insights"], accounts: [threadsAccount] });
+    const threadsPublish = threadsBasic.capabilities.find((c) => c.key === "publish");
+    assert.equal(threadsPublish?.state, "missing_scope");
+    assert.equal(threadsPublish?.action, "grant_scope", "Threads offers Grant publishing, not a reconnect");
+    assert.equal(threadsBasic.reconnectRequired, false);
+    const threadsGranted = describeConnectionCapabilities({ ...base, provider: "threads", scopes: [...THREADS_OAUTH_PUBLISHING_SCOPES], accounts: [threadsAccount] });
+    assert.equal(threadsGranted.capabilities.find((c) => c.key === "publish")?.state, "available");
+    assert.equal(threadsGranted.capabilities.find((c) => c.key === "schedule")?.state, "available");
     const x = describeConnectionCapabilities({ ...base, provider: "x", scopes: ["tweet.read", "users.read"], accounts: [] });
     assert.equal(x.capabilities.find((c) => c.key === "publish")?.state, "blocked_cost");
     const tiktok = describeConnectionCapabilities({ ...base, provider: "tiktok", scopes: ["user.info.stats", "video.list"], accounts: [] });
@@ -1440,6 +1545,15 @@ const blueskyDeps = (db: PublicationDb, transport: BlueskyPublishTransport, rest
   assert.match(instagramOAuth, /scopeSet: InstagramOAuthScopeSet = "instagram_basic_insights"/, "default Instagram scope set must stay basic until app review");
   assert.match(grantRoute, /requireWorkspaceApiPermission\("manage_social_accounts"\)/);
   assert.match(grantRoute, /startInstagramPublishingAuthorization/);
+  const threadsGrantRoute = readFileSync("src/app/api/social/connections/[connectionId]/threads/publishing/route.ts", "utf8");
+  const threadsOAuth = readFileSync("src/lib/social/providers/threads-oauth.ts", "utf8");
+  const connectionService = readFileSync("src/lib/social/connections/social-connection-service.ts", "utf8");
+  assert.match(threadsGrantRoute, /requireWorkspaceApiPermission\("manage_social_accounts"\)/);
+  assert.match(threadsGrantRoute, /startThreadsPublishingAuthorization/);
+  assert.doesNotMatch(threadsGrantRoute, /accessToken|encryptedVerifier|publicState/, "the grant route returns the redirect URL only");
+  assert.match(threadsOAuth, /scopeSet: ThreadsOAuthScopeSet = "threads_basic_insights"/, "default Threads scope set must stay basic until app review");
+  assert.match(connectionService, /provider: "threads", threadsScopeSet: "threads_publishing"/);
+  assert.match(connectionService, /preserveConnection: true/);
   assert.doesNotMatch(jobs, /accessToken[^\n]*console/);
   assert.match(cron, /runSocialPublicationWorkerTick/);
   assert.match(worker, /runSocialPublicationWorkerTick/);
