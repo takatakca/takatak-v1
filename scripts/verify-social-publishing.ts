@@ -3,6 +3,14 @@
 // Run: npm run qa:social-publishing
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import {
+  classifyThreadsPublishFailure,
+  publishThreadsPost,
+  reconcileThreadsPost,
+  validateThreadsPublishInput,
+  type ThreadsPublishTransport,
+} from "../src/lib/social/publishing/threads-publisher";
+
 import { Provider } from "@prisma/client";
 
 // Deterministic key so the worker can decrypt a credential it encrypted itself
@@ -67,6 +75,8 @@ import {
   encryptSocialTokenPayload,
 } from "../src/lib/social/security/social-crypto";
 import { accountPublishReady, chooseHandoffAccount } from "../src/lib/ai/handoff";
+import { textDraftDeliveryReadiness } from "../src/lib/social/publishing/publication-model";
+import { studioDeliveryAccounts } from "../src/lib/studio/delivery";
 import { assessTokenHealth, describeConnectionCapabilities } from "../src/lib/social/connections/capability-profile";
 import { groupPlanningPosts } from "../src/lib/social/planning/planning-types";
 import {
@@ -898,6 +908,159 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
     assert.equal(posts[0].status, "published");
   });
 
+  // ── Threads adapter (text, text + one image) ──────────────────────────
+  const TH_USER = "17841400000000099";
+  const TH_TOKEN = "THREADS-TOKEN-never-logged";
+  const TH_CONN = "33333333-3333-4333-8333-333333333333";
+  const thOk = (call: Call) => {
+    if (call.method === "POST" && call.url.endsWith(`/${TH_USER}/threads`)) return { status: 200, body: { id: "th-container" } };
+    if (call.method === "GET" && call.url.includes("/th-container?")) return { status: 200, body: { status: "FINISHED" } };
+    if (call.method === "POST" && call.url.endsWith(`/${TH_USER}/threads_publish`)) return { status: 200, body: { id: "th-media" } };
+    if (call.method === "GET" && call.url.includes("/th-media?")) return { status: 200, body: { id: "th-media", permalink: "https://www.threads.net/@takatak/post/abc", timestamp: "2026-11-06T20:00:01+0000" } };
+    throw new Error(`unexpected ${call.method} ${call.url}`);
+  };
+
+  await check("Threads: empty, too long or insecure image is refused before any call", async () => {
+    const { transport, calls } = fakeTransport(thOk);
+    const t = transport as unknown as ThreadsPublishTransport;
+    assert.equal((await publishThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "   " }, t, noSleep)).ok, false);
+    assert.equal(validateThreadsPublishInput({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "x".repeat(501) })?.ok, false);
+    assert.equal(validateThreadsPublishInput({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "x".repeat(500) }), null);
+    assert.equal(validateThreadsPublishInput({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "ok", imageUrl: "http://cdn/a.jpg" })?.ok, false);
+    assert.equal(validateThreadsPublishInput({ threadsUserId: "", accessToken: TH_TOKEN, text: "ok" })?.ok, false);
+    assert.equal(calls.length, 0);
+  });
+
+  await check("Threads text post: container (TEXT) → status → threads_publish → permalink; token never in a write URL", async () => {
+    const { transport, calls } = fakeTransport(thOk);
+    const result = await publishThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "  Bonjour\r\nMontréal " }, transport as unknown as ThreadsPublishTransport, noSleep);
+    assert.deepEqual(result, { ok: true, remotePostId: "th-media", permalinkUrl: "https://www.threads.net/@takatak/post/abc", verified: true, containerId: "th-container" });
+    assert.equal(calls.length, 4);
+    assert.match(calls[0].url, new RegExp(`^https://graph\\.threads\\.net/v1\\.0/${TH_USER}/threads$`));
+    assert.equal(calls[0].form?.media_type, "TEXT");
+    assert.equal(calls[0].form?.text, "Bonjour\nMontréal");
+    assert.equal(calls[0].form?.access_token, TH_TOKEN);
+    assert.equal(calls[2].form?.creation_id, "th-container");
+    for (const call of calls.filter((c) => c.method === "POST")) assert.ok(!call.url.includes(TH_TOKEN), `token in write URL: ${call.url}`);
+    for (const call of calls) assert.ok(call.url.startsWith("https://graph.threads.net/"), "only the Threads API host is called");
+  });
+
+  await check("Threads image post: media_type IMAGE with the public image_url", async () => {
+    const { transport, calls } = fakeTransport(thOk);
+    const result = await publishThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "Menu du jour", imageUrl: "https://cdn.takatak.ca/menu.jpg" }, transport as unknown as ThreadsPublishTransport, noSleep);
+    assert.equal(result.ok, true);
+    assert.equal(calls[0].form?.media_type, "IMAGE");
+    assert.equal(calls[0].form?.image_url, "https://cdn.takatak.ca/menu.jpg");
+  });
+
+  await check("Threads: a container timeout is retryable but not ambiguous; a threads_publish timeout is ambiguous; ERROR never publishes", async () => {
+    const abort = () => { const error = new Error("aborted"); error.name = "AbortError"; throw error; };
+    const first = await publishThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "x" }, fakeTransport(() => abort()).transport as unknown as ThreadsPublishTransport, noSleep);
+    assert.deepEqual(first, { ok: false, category: "timeout", retryable: true, message: "Threads did not answer in time.", ambiguous: false });
+    const publish = fakeTransport((call) => (call.method === "POST" && call.url.endsWith("/threads_publish") ? abort() : thOk(call)));
+    const second = await publishThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "x" }, publish.transport as unknown as ThreadsPublishTransport, noSleep);
+    assert.deepEqual(second, { ok: false, category: "timeout", retryable: true, message: "Threads did not answer in time.", ambiguous: true });
+    const failed = fakeTransport((call) => (call.method === "GET" ? { status: 200, body: { status: "ERROR", error_message: "bad image" } } : thOk(call)));
+    const refused = await publishThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "x" }, failed.transport as unknown as ThreadsPublishTransport, noSleep);
+    assert.equal(refused.ok, false);
+    assert.equal(refused.ok === false && refused.category, "invalid_content");
+    assert.ok(!failed.calls.some((c) => c.url.endsWith("/threads_publish")), "an ERROR container is never published");
+  });
+
+  await check("Threads errors use Meta's codes; reconciliation matches the text since the attempt", async () => {
+    assert.equal(classifyThreadsPublishFailure(400, { error: { code: 190 } }).category, "authorization_expired");
+    assert.equal(classifyThreadsPublishFailure(400, { error: { code: 10 } }).category, "permission_denied");
+    assert.equal(classifyThreadsPublishFailure(400, { error: { code: 4 } }).retryable, true);
+    assert.equal(classifyThreadsPublishFailure(400, { error: { code: 100 } }).category, "invalid_content");
+    assert.equal(classifyThreadsPublishFailure(503, {}).category, "provider_unavailable");
+    const { transport, calls } = fakeTransport(() => ({ status: 200, body: { data: [
+      { id: "old", text: "Bonjour\nMontréal", timestamp: "2026-11-06T18:00:00+0000" },
+      { id: "match", text: "Bonjour\nMontréal", timestamp: "2026-11-06T20:00:05+0000", permalink: "https://www.threads.net/@t/post/m" },
+    ] } }));
+    const t = transport as unknown as ThreadsPublishTransport;
+    assert.deepEqual(await reconcileThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "Bonjour\r\nMontréal", since: NOW }, t), { found: true, remotePostId: "match", permalinkUrl: "https://www.threads.net/@t/post/m", createdAt: "2026-11-06T20:00:05+0000" });
+    assert.match(calls[0].url, new RegExp(`/${TH_USER}/threads\\?fields=id%2Ctext%2Ctimestamp%2Cpermalink&since=\\d+&limit=25`));
+    assert.deepEqual(await reconcileThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "Absent", since: NOW }, t), { found: false });
+    assert.equal((await reconcileThreadsPost({ threadsUserId: TH_USER, accessToken: TH_TOKEN, text: "x", since: NOW }, fakeTransport(() => ({ status: 503, body: {} })).transport as unknown as ThreadsPublishTransport)).found, "unknown");
+  });
+
+  function threadsCredential() {
+    const encrypted = encryptSocialTokenPayload(
+      { accessToken: TH_TOKEN, tokenType: "bearer", scopes: ["threads_basic", "threads_content_publish"], providerAccountId: TH_USER, issuedAt: NOW.toISOString() },
+      buildSocialCredentialAad({ clientId: CLIENT, connectionId: TH_CONN, provider: "threads" }),
+    );
+    return { status: "active", encryptedPayload: encrypted.ciphertext, iv: encrypted.iv, authTag: encrypted.authTag, keyVersion: encrypted.keyVersion };
+  }
+  function threadsPostRow(overrides: Row = {}, scopes: string[] = ["threads_basic", "threads_manage_insights", "threads_content_publish"]): Row {
+    return postRow({
+      platform: "threads",
+      caption: "Bonjour\nMontréal",
+      mediaUrls: null,
+      socialAccount: {
+        id: "acc-th",
+        platform: "threads",
+        status: "connected",
+        accountType: null,
+        externalAccountId: TH_USER,
+        metadata: null,
+        providerConnection: { id: TH_CONN, clientId: CLIENT, provider: "threads", status: "connected", scopes, credential: threadsCredential() },
+      },
+      socialAccountId: "acc-th",
+      ...overrides,
+    });
+  }
+  const thDeps = (db: PublicationDb, transport: ThreadsPublishTransport) => ({ ...deps(db, transport as unknown as FacebookPublishTransport), threadsTransport: transport, sleep: noSleep });
+
+  await check("worker: a Threads post is published with a verified receipt; the token is never logged", async () => {
+    const { db, posts, jobs, logs } = fakeDb({ posts: [threadsPostRow()], jobs: [{ ...JOB, status: "running" }] });
+    const { transport, calls } = fakeTransport(thOk);
+    const outcome = await processSocialPublicationJob(JOB, thDeps(db, transport as unknown as ThreadsPublishTransport));
+    assert.deepEqual(outcome, { outcome: "published", socialPostId: "post-1", remotePostId: "th-media", replayed: false });
+    assert.equal(calls.length, 4);
+    assert.equal(posts[0].status, "published");
+    const receipt = readPublicationReceipt(posts[0].metadata);
+    assert.equal(receipt?.provider, "threads");
+    assert.equal(receipt?.platform, "threads");
+    assert.equal(receipt?.permalinkUrl, "https://www.threads.net/@takatak/post/abc");
+    assert.equal(jobs[0].status, "completed");
+    assert.ok(!JSON.stringify(logs).includes(TH_TOKEN), "token never logged");
+  });
+
+  await check("worker: Threads without threads_content_publish never reaches Threads; an ambiguous publish is reconciled, not repeated", async () => {
+    const { transport, calls } = fakeTransport(thOk);
+    const noScope = fakeDb({ posts: [threadsPostRow({}, ["threads_basic", "threads_manage_insights"])], jobs: [{ ...JOB, status: "running" }] });
+    assert.deepEqual(await processSocialPublicationJob(JOB, thDeps(noScope.db, transport as unknown as ThreadsPublishTransport)), { outcome: "blocked", socialPostId: "post-1", reason: "needs_reconnect" });
+    assert.match(String(readPublicationReceipt(noScope.posts[0].metadata)?.errorMessage), /threads_content_publish/);
+    assert.equal(calls.length, 0);
+
+    const { db, posts, jobs } = fakeDb({ posts: [threadsPostRow()], jobs: [{ ...JOB, status: "running" }] });
+    const first = fakeTransport((call) => {
+      if (call.method === "POST" && call.url.endsWith("/threads_publish")) { const error = new Error("aborted"); error.name = "AbortError"; throw error; }
+      return thOk(call);
+    });
+    assert.deepEqual(await processSocialPublicationJob(JOB, thDeps(db, first.transport as unknown as ThreadsPublishTransport)), { outcome: "uncertain", socialPostId: "post-1" });
+    jobs[0].status = "running";
+    jobs[0].leaseOwner = JOB.leaseOwner;
+    const second = fakeTransport((call) => {
+      if (call.method === "GET" && call.url.includes(`/${TH_USER}/threads?`)) {
+        return { status: 200, body: { data: [{ id: "th-found", text: "Bonjour\nMontréal", timestamp: "2026-11-06T20:00:02+0000", permalink: "https://www.threads.net/@t/post/f" }] } };
+      }
+      throw new Error(`no publish allowed after reconciliation: ${call.method} ${call.url}`);
+    });
+    const replay = await processSocialPublicationJob({ ...JOB, attempts: 2 }, { ...thDeps(db, second.transport as unknown as ThreadsPublishTransport), now: () => new Date(NOW.getTime() + 60_000) });
+    assert.deepEqual(replay, { outcome: "published", socialPostId: "post-1", remotePostId: "th-found", replayed: true });
+    assert.equal(second.calls.length, 1);
+    assert.equal(posts[0].status, "published");
+  });
+
+  await check("queueing a Threads post writes Job.provider internal and the network in metadata", async () => {
+    const { db, jobs } = fakeDb({ posts: [threadsPostRow({ status: "approved", scheduledAt: null })] });
+    const queued = await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: "pr-1", scheduledFor: NOW }, { db, now: () => NOW });
+    assert.equal(queued.ok, true);
+    assert.equal(jobs[0].provider, "internal");
+    assert.equal((jobs[0].metadata as Record<string, unknown>).publicationProvider, "threads");
+  });
+
   await check("queueing accepts Instagram posts and uses a valid Job.provider value", async () => {
     const { db, jobs } = fakeDb({ posts: [instagramPostRow({ status: "approved", scheduledAt: null })] });
     const queued = await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: "pr-1", scheduledFor: NOW }, { db, now: () => NOW });
@@ -955,6 +1118,54 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
     assert.deepEqual(chooseHandoffAccount(accounts, "missing", null), { ok: false, reason: "account_unavailable" });
     const none = chooseHandoffAccount([], null, null);
     assert.deepEqual(none, { ok: true, account: null });
+  });
+
+  await check("one delivery rule for Studio, AI Studio and the engine: text drafts on each network", () => {
+    const page = { platform: "facebook", accountType: "facebook_page", accessStatus: "selected", metadata: { canPublish: true } };
+    assert.deepEqual(textDraftDeliveryReadiness(page), { ready: true, reason: "ready" });
+    assert.deepEqual(textDraftDeliveryReadiness({ ...page, metadata: { canPublish: false } }), { ready: false, reason: "page_access_missing" });
+    assert.deepEqual(textDraftDeliveryReadiness({ ...page, accountType: "facebook_profile" }), { ready: false, reason: "page_access_missing" });
+    assert.deepEqual(textDraftDeliveryReadiness({ ...page, accessStatus: "available" }), { ready: false, reason: "not_selected" });
+    assert.deepEqual(textDraftDeliveryReadiness({ platform: "bluesky", accountType: null, accessStatus: "selected", metadata: null }), { ready: true, reason: "ready" });
+    assert.deepEqual(textDraftDeliveryReadiness({ platform: "instagram", accountType: "business", accessStatus: "selected", metadata: null }), { ready: false, reason: "media_required" });
+    assert.deepEqual(textDraftDeliveryReadiness({ platform: "threads", accountType: null, accessStatus: "selected", metadata: null }), { ready: false, reason: "permission_missing" });
+    assert.deepEqual(textDraftDeliveryReadiness({ platform: "threads", accountType: null, accessStatus: "selected", metadata: null, connectionScopes: ["threads_basic", "threads_content_publish"] }), { ready: true, reason: "ready" });
+    for (const platform of ["tiktok", "youtube", "linkedin", "pinterest", "x", "google_business"]) {
+      assert.deepEqual(textDraftDeliveryReadiness({ platform, accountType: null, accessStatus: "selected", metadata: null }), { ready: false, reason: "not_built" }, platform);
+    }
+    // Every platform the engine refuses is refused here too, so Studio never promises more than the worker does.
+    for (const platform of ["facebook", "instagram", "bluesky", "tiktok", "youtube", "threads"]) {
+      const verdict = textDraftDeliveryReadiness({ platform, accountType: "facebook_page", accessStatus: "selected", metadata: null });
+      if (verdict.ready) assert.ok(isPublishablePlatform(platform), platform);
+    }
+    // AI Studio now treats a selected Bluesky account as publish-ready (engine next step 4).
+    assert.equal(accountPublishReady({ platform: "bluesky", accountType: null, accessStatus: "selected", metadata: null }), true);
+  });
+
+  await check("Studio account list: publish-ready first, verdict per account, no account metadata sent to the browser", () => {
+    const rows = [
+      { id: "tt", platform: "tiktok", displayName: "TikTok", businessBrandId: "b1", accountType: null, accessStatus: "selected", metadata: { token: "never-sent" } },
+      { id: "fb", platform: "facebook", displayName: "Page", businessBrandId: "b1", accountType: "facebook_page", accessStatus: "selected", metadata: { canPublish: true } },
+      { id: "ig", platform: "instagram", displayName: "IG", businessBrandId: "b1", accountType: "business", accessStatus: "selected", metadata: null },
+      { id: "bs", platform: "bluesky", displayName: "Sky", businessBrandId: null, accountType: null, accessStatus: "selected", metadata: null },
+    ];
+    const list = studioDeliveryAccounts(rows);
+    assert.deepEqual(list.map((a) => a.id), ["fb", "bs", "tt", "ig"]);
+    assert.deepEqual(list.map((a) => a.delivery.reason), ["ready", "ready", "not_built", "media_required"]);
+    for (const account of list) {
+      assert.deepEqual(Object.keys(account).sort(), ["businessBrandId", "delivery", "displayName", "id", "platform"]);
+    }
+    assert.equal(JSON.stringify(list).includes("never-sent"), false);
+    assert.deepEqual(studioDeliveryAccounts([]), []);
+  });
+
+  await check("Studio routes use the shared delivery rule and never claim a publication", () => {
+    const projects = readFileSync("src/app/api/studio/projects/route.ts", "utf8");
+    const handoff = readFileSync("src/app/api/studio/handoff/route.ts", "utf8");
+    assert.match(projects, /\.then\(studioDeliveryAccounts\)/, "the account list goes through studioDeliveryAccounts");
+    assert.match(handoff, /textDraftDeliveryReadiness\(\{\.\.\.account,connectionScopes:account\.providerConnection\?\.scopes\?\?null\}\)/, "the handoff answer uses the engine's own rule, with the connection's scopes");
+    assert.match(handoff, /publishing:false/, "a handoff is never reported as a publication");
+    assert.match(handoff, /where:\{id:raw\.accountId as string,clientId\}/, "the verdict read is scoped to the workspace");
   });
 
   await check("capability profile reports honest states per provider", () => {

@@ -33,6 +33,13 @@ const code = {
   './studio-workspace.css': '',
   '@/lib/studio/production': compile('src/lib/studio/production.ts'),
   '@/lib/studio/agent-policy': compile('src/lib/studio/agent-policy.ts'),
+  '@/lib/studio/library-policy': compile('src/lib/studio/library-policy.ts'),
+  '@/lib/studio/i18n': compile('src/lib/studio/i18n.ts'),
+  '@/lib/website/i18n': compile('src/lib/website/i18n.ts'),
+  './translations/en': compile('src/lib/website/translations/en.ts'),
+  './translations/fr': compile('src/lib/website/translations/fr.ts'),
+  // next/link renders a plain anchor in this component-only fixture (no Next.js router).
+  'next/link': "const R=require('react');module.exports=function Link(p){const {href,children,prefetch,...rest}=p;return R.createElement('a',{href:typeof href==='string'?href:String(href),...rest},children);};module.exports.default=module.exports;module.exports.__esModule=true;",
   studio: compile('src/components/studio/studio-workspace.tsx'),
 };
 const optionalClient = join(modules, 'react-dom/cjs/react-dom-client.development.js');
@@ -68,7 +75,7 @@ try {
     if (url.pathname==='/api/studio/projects') {
       if(failRefresh){failRefresh=false;return respond({message:'Synthetic list outage'},503);}
       const older=url.searchParams.get('offset')==='20';
-      return respond({projects:older?[oldProject]:projects,outputs,scenePlans:plans,accounts:[{id:'account-one',platform:'facebook',displayName:'Synthetic account one'},{id:'account-two',platform:'facebook',displayName:'Synthetic account two'}],balance:20,engines:['ollama'],agentEnabled:false,agentJobs:[{id:'job-a',status:'queued',scheduledFor:'2026-11-05T12:00:00Z',errorMessage:null,projectId:idA,track:'video',day:0,reconciliationRequired:false,hasRecoveryText:false},{id:'job-held',status:'completed',scheduledFor:'2026-11-05T12:00:00Z',errorMessage:'requires_reconciliation',projectId:idA,track:'music',day:0,reconciliationRequired:true,hasRecoveryText:true}],nextOffset:older?null:20});
+      return respond({projects:older?[oldProject]:projects,outputs,scenePlans:plans,accounts:[{id:'account-one',platform:'facebook',displayName:'Synthetic account one',delivery:{publishReady:true,reason:'ready'}},{id:'account-two',platform:'tiktok',displayName:'Synthetic account two',delivery:{publishReady:false,reason:'not_built'}}],balance:20,engines:['ollama'],agentEnabled:false,agentJobs:[{id:'job-a',status:'queued',scheduledFor:'2026-11-05T12:00:00Z',errorMessage:null,projectId:idA,track:'video',day:0,reconciliationRequired:false,hasRecoveryText:false},{id:'job-held',status:'completed',scheduledFor:'2026-11-05T12:00:00Z',errorMessage:'requires_reconciliation',projectId:idA,track:'music',day:0,reconciliationRequired:true,hasRecoveryText:true}],nextOffset:older?null:20});
     }
     if(url.pathname==='/api/studio/scenes'){if(request.method()==='GET'){const p=plans.find(p=>p.metadata.projectId===url.searchParams.get('projectId'));return respond({ok:true,plan:p??null});}return respond({revision:body.revision+1});}
     if(url.pathname==='/api/studio/generate'){
@@ -79,7 +86,7 @@ try {
     if(url.pathname==='/api/studio/handoff')return respond({ok:true,replayed:true,status:'approved',published:false});
     return respond({ok:true,count:2,runnerEnabled:false});
   });
-  page.setDefaultTimeout(10000);console.log('Loading component fixture');await page.goto(`http://127.0.0.1:${server.address().port}`);console.log('Fixture loaded');
+  page.setDefaultTimeout(10000);console.log('Loading component fixture');await page.goto(`http://127.0.0.1:${server.address().port}/?lang=en`);/* English labels: the site opens in French by default since 2026-11-30 */console.log('Fixture loaded');
   await page.getByRole('heading',{name:'What would you like to create?'}).waitFor();if(proofs)await page.screenshot({path:join(proofs,'studio-create-desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:900});if(proofs)await page.screenshot({path:join(proofs,'studio-create-390.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});
   await page.getByRole('button',{name:'Projects',exact:true}).click();
   await page.getByRole('button',{name:'Load more projects'}).click();
@@ -111,7 +118,7 @@ try {
   assert.doesNotMatch(await page.getByRole('status').innerText(),/before starting another request/);
   uncertainGenerate=true;
   await page.getByRole('button',{name:'Generate draft',exact:true}).click();
-  await page.getByRole('status').filter({hasText:'Synthetic uncertain generation'}).waitFor();
+  await page.getByRole('status').filter({hasText:'Studio is temporarily unavailable. Try again shortly.'}).waitFor();assert.equal(await page.getByText('Synthetic uncertain generation').count(),0,'the raw server message never reaches the screen');
   const uncertain=calls.filter(c=>c.path==='/api/studio/generate').at(-1).body.requestId;
   await page.getByRole('button',{name:'Generate draft',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Draft ready'}).waitFor();
@@ -122,6 +129,11 @@ try {
   assert.equal(await accountSelects.nth(1).inputValue(),'');
   await page.getByRole('button',{name:'Send to Social review',exact:false}).first().click();
   await page.getByRole('status').filter({hasText:'Status: approved'}).waitFor();
+  // Each account says what TAKATAK will do with the draft after approval (shared engine rule).
+  await page.getByRole('status').filter({hasText:'TAKATAK can publish after approval'}).first().waitFor();
+  await accountSelects.nth(1).selectOption('account-two');
+  await page.getByRole('status').filter({hasText:'Review only: TAKATAK does not publish on this network yet'}).first().waitFor();
+  assert.match(await accountSelects.nth(1).locator('option[value="account-two"]').textContent(),/Review only/);
   assert.equal(await page.getByRole('link',{name:'Learn Studio in TAKATAK Academy'}).count(),1);
   if(proofs)await page.screenshot({path:join(proofs,'studio-desktop.png'),fullPage:true});
   for(const width of [320,390,768]){

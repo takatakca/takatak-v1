@@ -10,6 +10,7 @@ import { STUDIO_AGENT_SOURCE, STUDIO_SCENE_SOURCE } from "@/lib/studio/agent-pol
 import { studioLibraryMetadata } from "@/lib/studio/library-policy";
 import { sanitizeStudioAgentJob } from "@/lib/studio/agent-jobs";
 import { DAY_MS, STUDIO_MAX_PROJECTS_PER_DAY, canCreateStudioProject } from "@/lib/studio/limits";
+import { studioDeliveryAccounts } from "@/lib/studio/delivery";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
       select: { id: true, title: true, content: true, metadata: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 30 });
     const outputs=outputRows.map(row=>({...row,metadata:studioLibraryMetadata(row.metadata,STUDIO_OUTPUT_SOURCE)}));
     const [accounts, scenePlans, agentJobs, engineKeys, balance] = await Promise.all([
-      db.socialAccount.findMany({where:{clientId:gate.access.activeClientId,status:"connected",accessStatus:{in:["available","selected"]},isAvailableThroughAuth:true},select:{id:true,platform:true,displayName:true,businessBrandId:true},orderBy:{createdAt:"asc"},take:50}),
+      db.socialAccount.findMany({where:{clientId:gate.access.activeClientId,status:"connected",accessStatus:{in:["available","selected"]},isAvailableThroughAuth:true},select:{id:true,platform:true,displayName:true,businessBrandId:true,accountType:true,accessStatus:true,metadata:true,providerConnection:{select:{scopes:true}}},orderBy:{createdAt:"asc"},take:50}).then(studioDeliveryAccounts),
       db.savedAiOutput.findMany({where:{clientId:gate.access.activeClientId,status:{not:"archived"},AND:[{metadata:{path:["source"],equals:STUDIO_SCENE_SOURCE}},{OR:projects.map(project=>({metadata:{path:["projectId"],equals:project.id}}))}]},select:{id:true,content:true,metadata:true},take:20}),
       db.job.findMany({where:{clientId:gate.access.activeClientId,metadata:{path:["source"],equals:STUDIO_AGENT_SOURCE}},select:{id:true,status:true,scheduledFor:true,errorMessage:true,metadata:true},orderBy:{createdAt:"desc"},take:60}),
       connectedEngines(),creditBalance(gate.access.activeClientId),
