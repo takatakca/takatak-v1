@@ -592,7 +592,7 @@ const noSleep = async () => {};
     const offline = await probeThreadsGrantedScopes({ userId: THREADS_USER, accessToken: THREADS_TOKEN }, fakeFetch(() => "throw"));
     assert.deepEqual(offline, ["threads_basic"], "a network failure records nothing and never throws");
     calls.length = 0;
-    const badId = await probeThreadsGrantedScopes({ userId: "../me", accessToken: THREADS_TOKEN }, fakeFetch(() => 200));
+    const badId = await probeThreadsGrantedScopes({ userId: "../me", accessToken: THREADS_TOKEN }, fakeFetch(validProbeResponse));
     assert.deepEqual(badId, ["threads_basic"]);
     assert.equal(calls.length, 0, "a non-numeric Threads id is never put in a URL path");
     // The probed scopes are what resolveThreadsCredential and the capability profile read.
