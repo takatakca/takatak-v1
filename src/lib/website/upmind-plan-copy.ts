@@ -19,50 +19,55 @@ export type PlanCopy = {
 
 const [PORTFOLIO, BRONZE, SILVER, GOLD] = UPMIND_HOSTING_PLANS;
 
-/** Same claims as each plan's catalog card, in French and in English. */
+/**
+ * Same claims as each plan's catalog card, in French and in English, except
+ * the catalog's first line (a pre-installed CMS): TAKATAK does not sell one,
+ * so the site does not show it. `source` still mirrors the catalog text word
+ * for word so the daily price check notices when the catalog changes.
+ */
 export const UPMIND_PLAN_COPY: Record<string, PlanCopy> = {
   [PORTFOLIO.id]: {
     source: "✔️ WORDPRESS PRÉ-INSTALLÉ\n✔️ 30 GB NVMe SSD\n✔️ 100 GB BANDE PASSANTE\n✔️ 1 FTP – 1 SQL",
     fr: {
       title: "Hébergement Portfolio",
-      features: ["WordPress préinstallé", "30 Go SSD NVMe", "100 Go de bande passante", "1 compte FTP · 1 base de données SQL"],
+      features: ["30 Go SSD NVMe", "100 Go de bande passante", "1 compte FTP · 1 base de données SQL"],
     },
     en: {
       title: "Portfolio Hosting",
-      features: ["WordPress pre-installed", "30 GB NVMe SSD", "100 GB bandwidth", "1 FTP account · 1 SQL database"],
+      features: ["30 GB NVMe SSD", "100 GB bandwidth", "1 FTP account · 1 SQL database"],
     },
   },
   [BRONZE.id]: {
     source: "✔ WordPress Pre-Installed\n✔ 1 TB Bandwidth\n✔ TAKATAK Portfolio Hosting Included\n✔ 50GB NVMe SSD Storage\n✔ 1 vCPU Core",
     fr: {
       title: "Hébergement Bronze",
-      features: ["WordPress préinstallé", "1 To de bande passante", "Hébergement Portfolio TAKATAK inclus", "50 Go de stockage SSD NVMe", "1 cœur vCPU"],
+      features: ["1 To de bande passante", "Hébergement Portfolio TAKATAK inclus", "50 Go de stockage SSD NVMe", "1 cœur vCPU"],
     },
     en: {
       title: "Bronze Hosting",
-      features: ["WordPress pre-installed", "1 TB bandwidth", "TAKATAK Portfolio Hosting included", "50 GB NVMe SSD storage", "1 vCPU core"],
+      features: ["1 TB bandwidth", "TAKATAK Portfolio Hosting included", "50 GB NVMe SSD storage", "1 vCPU core"],
     },
   },
   [SILVER.id]: {
     source: "✔ WordPress pré-installé\n✔ Bande passante illimitée\n✔ 100GB NVMe SSD\n✔ 1 cœur vCPU • 3GB RAM garantie",
     fr: {
       title: "Hébergement Silver",
-      features: ["WordPress préinstallé", "Bande passante illimitée", "100 Go SSD NVMe", "1 cœur vCPU · 3 Go de RAM garantie"],
+      features: ["Bande passante illimitée", "100 Go SSD NVMe", "1 cœur vCPU · 3 Go de RAM garantie"],
     },
     en: {
       title: "Silver Hosting",
-      features: ["WordPress pre-installed", "Unlimited bandwidth", "100 GB NVMe SSD", "1 vCPU core · 3 GB guaranteed RAM"],
+      features: ["Unlimited bandwidth", "100 GB NVMe SSD", "1 vCPU core · 3 GB guaranteed RAM"],
     },
   },
   [GOLD.id]: {
     source: "✔ WordPress pré-installé\n✔ Bande passante illimitée\n✔ 3 vCPU Cores\n✔ Stockage NVMe SSD illimité\n✔ 5 Go RAM",
     fr: {
       title: "Hébergement Gold",
-      features: ["WordPress préinstallé", "Bande passante illimitée", "3 cœurs vCPU", "Stockage SSD NVMe illimité", "5 Go de RAM"],
+      features: ["Bande passante illimitée", "3 cœurs vCPU", "Stockage SSD NVMe illimité", "5 Go de RAM"],
     },
     en: {
       title: "Gold Hosting",
-      features: ["WordPress pre-installed", "Unlimited bandwidth", "3 vCPU cores", "Unlimited NVMe SSD storage", "5 GB RAM"],
+      features: ["Unlimited bandwidth", "3 vCPU cores", "Unlimited NVMe SSD storage", "5 GB RAM"],
     },
   },
 };

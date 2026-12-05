@@ -10,12 +10,22 @@ publishing path with scheduling, durable records and safe reconciliation, on top
 the existing `SocialPost` / `Approval` / `Job` models, without a second identity,
 billing or connection system.
 
+## Current P0 release checkpoint — 2026-12-05
+
+- V1 main: `50ef07d1356c4b9e6fbd34e07f112a5775692809`. PR #504 is merged; the merged branch includes PR #506's safe reschedule/replay fix. PR #500's PostgreSQL NULL-metadata correction is also included.
+- Exact-main CI run `47493232190` completed successfully, including typecheck, lint, social publishing tests, ephemeral PostgreSQL queue/worker tests, Threads authorization database tests, production build and clean artifact startup. Artifact ID: `15921852939` (363 MB; retained until 2027-03-05).
+- **Not deployed yet.** `.github/workflows/coolify-production-deploy.yml` skipped because the owner-controlled repository variable `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` is not `true`. The separate Coolify image-build run `47493662609` built without push/secrets; it is not a deployment.
+- Current deployment authority is Coolify, per this runbook. Do not use the alternate cPanel `release-production.yml` path for this application.
+- Production scheduler: `.github/workflows/production-scheduler.yml` calls the real production cron routes every 15 minutes and requires repository secret `CRON_SECRET`, matching the Coolify runtime value. No successful scheduled-run evidence was found in this audit; after deployment, run it once manually and verify route receipts.
+- Threads grant code is merged, but the owner must authorize `threads_content_publish` through the eligible Meta app role/tester or App Review. No real Threads publish receipt is claimed.
+- The optional container-host scheduler PR #482 is 113 commits behind current main; leave it open for a separate rebase. The documented GitHub scheduler remains the current cadence.
+
 ## What exists now
 
 | Piece | Where | Status |
 | --- | --- | --- |
 | Reviewer decisions (approve / reject / request changes) | `src/lib/social/publishing/approval-actions.ts`, `POST /api/social/posts/[postId]/decision` | IMPLEMENTED AND TESTED (pure + service rules; real DB run pending) |
-| Durable publication queue on the existing `Job` model | `src/lib/social/publishing/publication-jobs.ts` (`queueSocialPostPublication`, `claimSocialPublicationJob`) | IMPLEMENTED AND TESTED (in-memory DB; the raw-SQL lease claim mirrors `facebook-page-sync-job.ts` and runs only on PostgreSQL) |
+| Durable publication queue on the existing `Job` model | `src/lib/social/publishing/publication-jobs.ts` (`queueSocialPostPublication`, `claimSocialPublicationJob`) | IMPLEMENTED AND TESTED (in-memory + CI ephemeral PostgreSQL via `qa:social-publishing-db`, including the SQL NULL metadata regression); live provider publishing remains separately unverified |
 | Facebook Page adapter (feed post, photo post, verify, reconcile) | `src/lib/social/publishing/facebook-page-publisher.ts` | IMPLEMENTED AND TESTED with a fake transport; **not yet VERIFIED LIVE** |
 | Bluesky adapter (text post with link facets, verify, reconcile) | `src/lib/social/publishing/bluesky-publisher.ts`; provider switch in `publication-jobs.ts` | IMPLEMENTED AND TESTED with a fake transport and a fake session; **not yet VERIFIED LIVE** (no app review, no per-call cost) |
 | Worker tick | `runSocialPublicationWorkerTick` wired into `GET/POST /api/cron/social-sync-jobs` and `scripts/run-social-sync-worker.ts` | IMPLEMENTED; production trigger is an owner step (below) |
@@ -25,12 +35,21 @@ billing or connection system.
 | AI Studio handoff chooses the delivery account (defaults to a publish-ready Facebook Page) | `src/lib/ai/handoff.ts` (`chooseHandoffAccount`), Saved outputs card | IMPLEMENTED AND TESTED |
 | Instagram adapter (container → status poll → media_publish → permalink, reconcile by caption) | `src/lib/social/publishing/instagram-publisher.ts` | IMPLEMENTED AND TESTED with a fake transport (2026-11-14); **not yet VERIFIED LIVE**; gated on `instagram_business_content_publish` |
 | Instagram "Grant publishing" (incremental authorization on the existing connection) | `startInstagramPublishingAuthorization`, `POST /api/social/connections/[connectionId]/instagram/publishing`, button in the Accounts manager | IMPLEMENTED; browser QA pending; Meta app review of the permission is an owner step |
-| Other networks (Threads, TikTok, YouTube, Pinterest, X, LinkedIn, Google Business) | — | NOT BUILT for publishing (connectors exist for OAuth, sync and analytics only); the capability profile states the exact missing scope or blocker per provider |
+| Studio → Social delivery verdict (2026-12-01): one rule, `textDraftDeliveryReadiness`, shared by Studio, AI Studio and the engine; each Studio account shows "TAKATAK can publish after approval" or "Review only" with the reason; the handoff answer carries `delivery` | `src/lib/social/publishing/publication-model.ts`, `src/lib/studio/delivery.ts`, `GET /api/studio/projects`, `POST /api/studio/handoff`, Studio workspace | IMPLEMENTED AND TESTED (pure rule + source guards + browser fixture); real DB and live publication pending |
+| Threads adapter (2026-12-02): text and text + one image; container → status → threads_publish → permalink; reconcile by text; gated on `threads_content_publish` | `src/lib/social/publishing/threads-publisher.ts`; provider switch in `publication-jobs.ts`; capability profile; Studio and AI Studio use the connection's scopes | IMPLEMENTED AND TESTED with a fake transport; **not yet VERIFIED LIVE** |
+| Threads granted scopes + Grant publishing (2026-12-05): the token exchange records the scopes the token can actually use (publishing-quota and insights probes) instead of a hard-coded `threads_basic`; "Grant publishing" requests `threads_content_publish` on an existing connection without disconnecting it | `src/lib/social/providers/threads-token.ts` (`probeThreadsGrantedScopes`), `threads-oauth.ts` (`threads_publishing` scope set), `startThreadsPublishingAuthorization`, `POST /api/social/connections/[connectionId]/threads/publishing`, accounts manager button | IMPLEMENTED AND TESTED with a fake fetch; **not yet VERIFIED LIVE**: needs the owner to grant the permission (Meta development mode: app admin or tester) or Meta app review |
+| Other networks (TikTok, YouTube, Pinterest, X, LinkedIn, Google Business) | — | NOT BUILT for publishing (connectors exist for OAuth, sync and analytics only); the capability profile states the exact missing scope or blocker per provider |
 
 
 No Prisma schema change. Job type `approve_post` with `metadata.source = "social_publication_v1"`
 is the publication delivery job; `PostStatus` keeps its existing values and the finer
 delivery state lives in `SocialPost.metadata.publication` (the receipt).
+
+## Scheduling and replay semantics
+
+- A queued publication can be rescheduled only when both the queued Job and its SocialPost update succeed in the same transaction.
+- A replay while the job is already running or retrying returns the persisted active schedule; it does not rewrite the in-flight job or post.
+- If the job is claimed or the post changes during a reschedule, the transaction fails closed with `publication_in_flight` rather than reporting a new schedule that was not saved.
 
 ## State machine
 
@@ -84,10 +103,10 @@ Rules enforced in code (`publication-model.ts`, re-checked under the job lease i
 
 ## Next steps (in order)
 
-1. Live Facebook Page publication on the owner's Page (above) and a real-database run of the lease claim (`qa` step against the ephemeral CI database).
-2. Studio → Social: send a Studio draft to the selected Facebook account with the existing handoff, then approve and publish through this engine (P0-D).
+1. Live Facebook Page publication on the owner's Page (above). The real-database run is **added on 2026-12-05**: `npm run qa:social-publishing-db` (CI, ephemeral Supabase) covers the queue, `Job.provider`, the lease claim, the worker receipt and job completion on PostgreSQL, with a fake Bluesky transport.
+2. Studio → Social (P0-D): **done in code on 2026-12-01**. Studio uses the engine's own rule to tell, per account, whether a draft can be published after approval. Remaining step: one real run, Studio draft → approval → publication on the owner's Facebook Page, with a verified receipt.
 3. Instagram: owner app review + first live post (above).
-4. Bluesky follow-ups: image posts (`com.atproto.repo.uploadBlob` + `app.bsky.embed.images`), external-link card embed, and letting `chooseHandoffAccount` treat a connected Bluesky account as publish-ready for Studio handoffs.
-5. Threads on the same receipt/job contract with a separate adapter.
+4. Bluesky follow-ups: image posts (`com.atproto.repo.uploadBlob` + `app.bsky.embed.images`), external-link card embed, and ~~letting `chooseHandoffAccount` treat a connected Bluesky account as publish-ready~~ (done 2026-12-01 through the shared rule).
+5. Threads on the same receipt/job contract: **adapter done in code on 2026-12-02**. Grant publishing for Threads and real scope recording done in code on 2026-12-05. Remaining: the owner grants `threads_content_publish` (as an app admin or tester in Meta development mode, or after Meta app review); then a first live post with a verified receipt.
 6. Calendar view with scheduled posts, bulk scheduling, per-network captions.
 

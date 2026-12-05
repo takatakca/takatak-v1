@@ -195,8 +195,7 @@ export default async function ReputationPage({
             />
           ) : (
             <HonestyNote>
-              Sélectionnez un espace client autorisé pour consulter ses réponses
-              IA.
+              {say("Sélectionnez un espace client autorisé pour consulter ses réponses IA. · Select an authorized client workspace to see its AI replies.")}
             </HonestyNote>
           )
         }

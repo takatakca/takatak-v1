@@ -1,3 +1,4 @@
+import { AccountText } from "@/components/dashboard/account-text";
 import { reauditDueAction } from "@/app/dashboard/seo/actions";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { isDue, latestByUrl, MAX_REAUDIT_PER_RUN, type SeoScoreSnapshot } from "@/lib/seo/score-history";
@@ -22,12 +23,12 @@ export function SeoScoreHistory({
       <CardBody className="space-y-4">
         {reauditCount !== null ? (
           <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-            Ré-audits terminés : {reauditCount}. Rien n&apos;est publié à l&apos;extérieur.
+            <AccountText text={`Ré-audits terminés : ${reauditCount}. Rien n’est publié à l’extérieur. · Re-audits done: ${reauditCount}. Nothing is published outside.`} />
           </p>
         ) : null}
         {rows.length === 0 ? (
           <p className="text-sm text-slate-600">
-            Aucun score enregistré pour cet espace. Lancez un audit : seul le résumé est conservé, pas le HTML.
+            <AccountText text="Aucun score enregistré pour cet espace. Lancez un audit : seul le résumé est conservé, pas le HTML. · No score saved for this workspace. Run an audit: only the summary is kept, not the HTML." />
           </p>
         ) : (
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
@@ -64,11 +65,11 @@ export function SeoScoreHistory({
               {`Lancer les ré-audits dus (${Math.min(due.length, MAX_REAUDIT_PER_RUN)})`}
             </button>
             {due.length > MAX_REAUDIT_PER_RUN ? (
-              <p className="text-xs text-slate-500">Les autres sites restent dus pour le prochain passage.</p>
+              <p className="text-xs text-slate-500"><AccountText text="Les autres sites restent dus pour le prochain passage. · The other sites stay due for the next run." /></p>
             ) : null}
           </form>
         ) : rows.length ? (
-          <p className="text-xs text-slate-500">Aucun site n&apos;a encore 7 jours depuis son dernier score.</p>
+          <p className="text-xs text-slate-500"><AccountText text="Aucun site n’a encore 7 jours depuis son dernier score. · No site is 7 days past its last score yet." /></p>
         ) : null}
       </CardBody>
     </Card>

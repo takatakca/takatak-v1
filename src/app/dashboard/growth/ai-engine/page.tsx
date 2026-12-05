@@ -15,7 +15,7 @@ import { listAgentRuns, listAgentSettings, type AgentSettingView, type RunView }
 import { getCreditSnapshot, listClientBalances, type CreditSnapshot } from "@/lib/ai-credits/ledger";
 import { aiCreditsCheckoutEnabled } from "@/lib/billing/ai-credits/stripe";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
-import { TAKBOT_ENGINES, TAKBOT_MODULE_FR as MODULE_FR, takbotActionLabel } from "@/lib/takbot/catalog";
+import { TAKBOT_ENGINES, TAKBOT_MODULE_FR as MODULE_FR, pausedEngines, takbotActionLabel } from "@/lib/takbot/catalog";
 import { connectedEngines } from "@/lib/takbot/server";
 import { buyCreditsAction } from "./actions";
 import { engineBestFor } from "@/lib/takbot/copy";
@@ -77,9 +77,8 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
   }
   const status = getAiEngineStatus();
   const engines = await connectedEngines().catch(() => new Set<string>());
-  const enginesConnected = TAKBOT_ENGINES.filter((engine) => engines.has(engine.key)).length;
-  const isConnected = (key: string) => engines.has(key) || status.providers.some((p) => p.key === key && p.configured);
-  const rosterConnected = AI_PROVIDERS.filter((p) => isConnected(p.key)).length;
+  const enginesConnected = engines.size;
+  const paused = pausedEngines();
   const running = status.gateway.configured || enginesConnected > 0;
 
   return (
@@ -105,7 +104,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
             hint={status.gateway.configured ? say("Passerelle externe · External gateway") : say("Intégré · Built in")}
           />
         )}
-        <GrowthKpi fr={fr} label={say("Moteurs IA branchés · AI engines connected")} value={`${rosterConnected} / ${AI_PROVIDERS.length}`} hint={say("TAK-TAK choisit pour vous · TAK-TAK picks for you")} />
+        <GrowthKpi fr={fr} label={say("Moteurs IA disponibles · Available AI engines")} value={`${enginesConnected} / ${TAKBOT_ENGINES.length}`} hint={say("TAK-TAK choisit pour vous · TAK-TAK picks for you")} />
         <GrowthKpi fr={fr} label={say("Agents autopilote · Autopilot agents")} value={String(AI_AGENTS.length)} hint={say("Avec votre approbation · Approval-gated")} />
         <GrowthKpi fr={fr} label={say("Actions tarifées · Priced actions")} value={String(AI_CREDIT_ACTIONS.length)} hint={say("Prix fixe par tâche · Fixed price per task")} />
       </section>
@@ -209,17 +208,22 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
           subtitle={growthFr(`${AI_PROVIDERS.length} moteurs ; TAK-TAK prend le meilleur moteur branché pour chaque tâche · ${AI_PROVIDERS.length} engines; TAK-TAK uses the best connected engine for each task.`, fr)}
         />
         <CardBody className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {AI_PROVIDERS.map((p) => (
-            <div key={p.key} className="rounded-lg border border-slate-200 px-3 py-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-slate-900">{p.name}</p>
-                <Badge tone={isConnected(p.key) ? "success" : "muted"}>{bi(isConnected(p.key) ? "Branché · Connected" : "Non branché · Not connected", fr)}</Badge>
+          {AI_PROVIDERS.map((p) => {
+            const available = engines.has(p.key);
+            return (
+              <div key={p.key} className="rounded-lg border border-slate-200 px-3 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-slate-900">{p.name}</p>
+                  <Badge tone={available ? "success" : "muted"}>{bi(available ? "Disponible · Available" : "Indisponible · Unavailable", fr)}</Badge>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-600">{engineBestFor(p.key, p.bestFor, fr ? "fr" : "en")}</p>
+                <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">{p.capabilities.map((c) => CAPABILITY_FR[c] ?? c).join(" · ")}</p>
+                {showSetupDetails && !available ? (
+                  <p className="mt-1 font-mono text-[10px] text-slate-400">{paused.has(p.key) ? say("Suspendu · Paused") : p.env}</p>
+                ) : null}
               </div>
-              <p className="mt-0.5 text-xs text-slate-600">{engineBestFor(p.key, p.bestFor, fr ? "fr" : "en")}</p>
-              <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">{p.capabilities.map((c) => CAPABILITY_FR[c] ?? c).join(" · ")}</p>
-              {showSetupDetails && !isConnected(p.key) ? <p className="mt-1 font-mono text-[10px] text-slate-400">{p.env}</p> : null}
-            </div>
-          ))}
+            );
+          })}
         </CardBody>
       </Card>
 
@@ -298,7 +302,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
                   <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">{pack.label}</p>
                   <p className="mt-1 text-lg font-bold text-slate-950">{pack.credits.toLocaleString(fr ? "fr-CA" : "en-CA")} {fr ? "crédits" : "credits"}</p>
                   <p className="text-sm text-slate-700">{cad.format(pack.priceCad)}</p>
-                  <p className="text-[11px] text-slate-400">{cad.format(pack.priceCad / pack.credits)} / crédit</p>
+                  <p className="text-[11px] text-slate-400">{cad.format(pack.priceCad / pack.credits)} / {fr ? "crédit" : "credit"}</p>
                   {canBuy ? (
                     <form action={buyCreditsAction} className="mt-2">
                       <input type="hidden" name="packKey" value={pack.key} />

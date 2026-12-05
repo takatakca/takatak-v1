@@ -123,20 +123,20 @@ export const servicePages: readonly ServicePage[] = [
       "Hébergement géré avec SSL, sauvegardes, courriel et cPanel — soutien au Canada.",
     ),
     intro: bi(
-      "Portfolio to Gold plans cover everything from a single landing page to ecommerce traffic. WordPress installs, SSL certificates, daily backups and mailboxes are configured by our team, not left to you.",
-      "Les forfaits Portfolio à Gold couvrent aussi bien une page unique qu'une boutique à fort trafic. Installations WordPress, certificats SSL, sauvegardes quotidiennes et boîtes courriel sont configurés par notre équipe.",
+      "Portfolio to Gold plans cover everything from a single landing page to ecommerce traffic. Site setup, SSL certificates, daily backups and mailboxes are configured by our team, not left to you.",
+      "Les forfaits Portfolio à Gold couvrent aussi bien une page unique qu'une boutique à fort trafic. Mise en place du site, certificats SSL, sauvegardes quotidiennes et boîtes courriel sont configurés par notre équipe.",
     ),
     flow: "hosting",
     steps: [
       bi("Choose a plan", "Choix du forfait"),
       bi("Server provisioned", "Serveur configuré"),
-      bi("SSL and WordPress installed", "SSL et WordPress installés"),
+      bi("SSL and site installed", "SSL et site installés"),
       bi("Site online with backups", "Site en ligne avec sauvegardes"),
     ],
     benefits: [
       bi("Free SSL on every plan", "SSL gratuit sur tous les forfaits"),
       bi("Daily backups with restore support", "Sauvegardes quotidiennes avec restauration assistée"),
-      bi("WordPress tuning and migrations", "Optimisation et migration WordPress"),
+      bi("Site tuning and migrations", "Optimisation et migration de site"),
       bi("cPanel access plus business mailboxes", "Accès cPanel et boîtes courriel d'affaires"),
       bi("Human support, not a ticket queue", "Un soutien humain, pas une file de billets"),
     ],
@@ -165,8 +165,8 @@ export const servicePages: readonly ServicePage[] = [
     eyebrow: bi("Build", "Conception"),
     title: bi("Website creation", "Création de sites web"),
     tagline: bi(
-      "Designed, built and launched by our team — from a starter site to full ecommerce.",
-      "Conçus, développés et lancés par notre équipe — du site de départ au commerce en ligne.",
+      "Designed, built and launched by our team — from a one-page portfolio to a full online store.",
+      "Conçus, développés et lancés par notre équipe — du portfolio d'une page à la boutique en ligne.",
     ),
     intro: bi(
       "You share your brief, we design pages, build them on managed hosting, connect forms, bookings, payments and analytics, then launch. Every project has a named contact and a fixed scope agreed up front.",
@@ -186,11 +186,12 @@ export const servicePages: readonly ServicePage[] = [
       bi("Analytics and search basics included", "Analytique et bases du référencement incluses"),
       bi("Hosting, domain and email handled together", "Hébergement, domaine et courriel gérés ensemble"),
     ],
-    packages: pricing.websites.map((w) => pack(w.key, w.name, frTier("websites", w.key, w.name), w.amount, w.cadence as Cadence)),
+    // Custom is priced on request, so it has no package price here.
+    packages: pricing.websites.filter((w) => w.amount > 0).map((w) => pack(w.key, w.name, frTier("websites", w.key, w.name), w.amount, w.cadence as Cadence)),
     faq: [
       {
         q: bi("How long does a website take?", "Combien de temps prend un site web ?"),
-        a: bi("A starter site launches in days; business and ecommerce builds typically run 3–6 weeks.", "Un site de départ est lancé en quelques jours ; un site d'affaires ou transactionnel prend généralement de 3 à 6 semaines."),
+        a: bi("A one-page Portfolio site launches in days; Services and E-Commerce sites typically take 3–6 weeks.", "Un site Portfolio d'une page est lancé en quelques jours ; un site Services ou E-Commerce prend généralement de 3 à 6 semaines."),
       },
       {
         q: bi("Do you write the content?", "Rédigez-vous le contenu ?"),
@@ -259,14 +260,14 @@ export const servicePages: readonly ServicePage[] = [
       "Du prototype cliquable au produit publié sur iOS et Android.",
     ),
     intro: bi(
-      "We scope your idea, wireframe the core screens, build an MVP you can test with real users, then handle store submission and post-launch updates.",
-      "Nous cadrons votre idée, dessinons les écrans clés, développons un MVP testable avec de vrais utilisateurs, puis gérons la soumission aux magasins et les mises à jour.",
+      "We define your project, design the core screens and build a first version you can validate with real users. We then handle app store submission and updates after launch.",
+      "Nous cadrons votre projet, concevons les écrans clés et développons une première version à valider avec de vrais utilisateurs. Nous gérons ensuite la soumission aux boutiques d’applications et les mises à jour après le lancement.",
     ),
     flow: "website",
     steps: [
       bi("App idea and scope", "Idée et portée"),
       bi("Wireframes and flows", "Maquettes et parcours"),
-      bi("Build and test", "Développement et tests"),
+      bi("Development and validation", "Développement et validation"),
       bi("Publish to stores", "Publication sur les magasins"),
     ],
     benefits: [
