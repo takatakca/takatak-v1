@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
+const WORKSPACE_FILES_BUCKET_DEFAULT = "workspace-files";
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const bucket = process.env.WORKSPACE_FILES_BUCKET?.trim() || WORKSPACE_FILES_BUCKET_DEFAULT;
 const apiUrl = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.SUPABASE_SECRET_KEY?.trim();
@@ -32,13 +34,13 @@ const { storage } = createClient(url.href, key, {
 let result = await storage.getBucket(bucket);
 if (result.error &&
     (result.error.status === 404 || result.error.statusCode === "404" || result.error.code === "NoSuchBucket")) {
-  await storage.createBucket(bucket, { public: false, fileSizeLimit: WORKSPACE_FILE_MAX_BYTES });
+  await storage.createBucket(bucket, { public: false, fileSizeLimit: MAX_UPLOAD_BYTES });
   result = await storage.getBucket(bucket);
 }
 
 if (!result.data) fail("Storage could not verify the bucket using the application's server credentials.");
 if (result.data.public !== false) fail("The workspace files bucket is public. Use a private bucket.");
-if (result.data.file_size_limit != null && result.data.file_size_limit < WORKSPACE_FILE_MAX_BYTES) {
+if (result.data.file_size_limit != null && result.data.file_size_limit < MAX_UPLOAD_BYTES) {
   fail("The private bucket has a per-file limit below 10 MiB.");
 }
 
