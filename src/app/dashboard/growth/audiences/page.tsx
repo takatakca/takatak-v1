@@ -9,6 +9,7 @@ import { growthReadsFrench } from "@/lib/growth/language";
 import { listAudiencesWithReach } from "@/lib/analytics/service";
 import { getConnectorStatusMap } from "@/lib/growth/status";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function AudiencesPage() {
   let audiences: Awaited<ReturnType<typeof listAudiencesWithReach>> | null = null;
   if (access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports")) {
     try {
-      audiences = await listAudiencesWithReach(access.activeClientId);
+      audiences = await listAudiencesWithReach(access.activeClientId, await loadBrandRestriction(access));
     } catch {
       console.error("[analytics] audiences unavailable");
     }

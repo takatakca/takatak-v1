@@ -14,8 +14,7 @@ const { chromium } = require("playwright");
 
 const BASE = (process.argv[2] || process.env.SMOKE_BASE_URL || "https://takatak.ca").replace(/\/+$/, "");
 const PAGES = [
-  "/",
-  "/?lang=fr",
+  "/login",
   "/seo",
   "/clover",
   "/foodhub",
@@ -35,7 +34,7 @@ const PAGES = [
 const LOCALES = ["fr-CA", "en-CA"];
 const ERROR_SCREEN = /something went wrong|une erreur est survenue/i;
 
-async function checkPage(context, path) {
+async function checkPage(context, path, language) {
   const page = await context.newPage();
   const problems = [];
   page.on("response", (response) => {
@@ -61,6 +60,9 @@ async function checkPage(context, path) {
     .catch(() => ({ lang: "", h1: "" }));
   if (status && status >= 400) problems.push(`HTTP ${status}`);
   if (ERROR_SCREEN.test(view.h1)) problems.push(`error screen: "${view.h1}"`);
+  if (view.lang.toLowerCase().split("-")[0] !== language) {
+    problems.push(`expected language ${language}, got ${view.lang || "none"}`);
+  }
   await page.close();
   return { path, status, lang: view.lang, h1: view.h1, problems };
 }
@@ -71,8 +73,11 @@ async function main() {
   try {
     for (const locale of LOCALES) {
       const context = await browser.newContext({ locale });
-      for (const path of PAGES) {
-        const result = await checkPage(context, path);
+      const [language] = locale.split("-");
+      // The first page selects the site language. The other pages rely on the saved choice.
+      const localizedPaths = [`/?lang=${language}`, ...PAGES];
+      for (const path of localizedPaths) {
+        const result = await checkPage(context, path, language);
         const ok = result.problems.length === 0;
         if (!ok) failures += 1;
         console.log(`${ok ? "ok  " : "FAIL"} ${locale} ${path} · HTTP ${result.status} · html lang=${result.lang} · h1="${result.h1}"`);
@@ -83,7 +88,7 @@ async function main() {
   } finally {
     await browser.close();
   }
-  console.log(`\n${failures ? `${failures} page view(s) broken` : "every page loaded in the browser"} (${PAGES.length * LOCALES.length} views, ${BASE})`);
+  console.log(`\n${failures ? `${failures} page view(s) broken` : "every page loaded in the browser"} (${(PAGES.length + 1) * LOCALES.length} views, ${BASE})`);
   process.exitCode = failures ? 1 : 0;
 }
 

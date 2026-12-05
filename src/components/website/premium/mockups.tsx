@@ -1,8 +1,6 @@
 "use client";
 
-// In-code product mock-ups used where no repo image fits. Figures shown inside
-// them are sample data for illustration (each frame carries an "Illustration"
-// tag); only the prices come from the code catalogs.
+// Product visuals include illustrated screens and the published hosting plan.
 import type { ReactNode } from "react";
 import {
   ArrowDown,
@@ -10,7 +8,7 @@ import {
   CircleDot,
   Globe2,
   HardDrive,
-  Lock,
+  Mail,
   MapPin,
   Phone,
   Plus,
@@ -25,7 +23,7 @@ import {
 
 import { pricing } from "@/lib/website/pricing";
 import type { MockKind } from "@/lib/website/core-categories";
-import { money, SoonTag, useCopy } from "./ui";
+import { cadenceSuffix, money, SoonTag, useCopy } from "./ui";
 
 function Window({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   return (
@@ -141,45 +139,33 @@ function DnsMock() {
   );
 }
 
-function ServerMock() {
+function HostingPlanSummary() {
   const { tk, lang } = useCopy();
-  const silver = pricing.hosting[2];
+  const silver = pricing.hosting.find((plan) => plan.key === "silver");
+  if (!silver) return null;
+
+  const features = [
+    { icon: HardDrive, label: tk("cat.hosting.tier.silver.f1") },
+    { icon: Server, label: tk("cat.hosting.tier.silver.f2") },
+    { icon: Mail, label: tk("cat.hosting.tier.silver.f3") },
+    { icon: Globe2, label: tk("cat.hosting.tier.silver.f4") },
+  ];
+
   return (
-    <Window
-      title={tk("mock.serverPlan")}
-      right={
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-          <StatusDot tone="ok" /> {tk("mock.online")}
-        </span>
-      }
-    >
+    <Window title={tk("cat.hosting.summary.title")}>
       <div className="grid h-full grid-cols-[1fr_auto] gap-3">
         <ul className="grid content-start gap-1.5 text-xs">
-          {[
-            { icon: Lock, label: tk("mock.sslActive") },
-            { icon: HardDrive, label: tk("mock.lastBackup") },
-            { icon: Server, label: tk("mock.staging") },
-          ].map(({ icon: Icon, label }) => (
+          {features.map(({ icon: Icon, label }) => (
             <li key={label} className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
               <Icon size={13} className="text-[var(--tk-accent-2)]" aria-hidden />
               <span className="text-white/85">{label}</span>
               <Check size={13} className="ml-auto text-emerald-300" aria-hidden />
             </li>
           ))}
-          <li className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
-            <div className="flex justify-between text-white/70">
-              <span>{tk("mock.storage")}</span>
-              <span>{tk("cat.hosting.tier.silver.f2")}</span>
-            </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-              <div className="tk-accent-bg h-full w-[34%] rounded-full" />
-            </div>
-          </li>
         </ul>
-        <div className="w-28 flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-3 flex">
-          <span className="text-[10px] uppercase tracking-[0.16em] text-white/50">Silver</span>
+        <div className="flex w-28 flex-col justify-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-3">
           <span className="text-lg font-extrabold text-white">{money(lang, silver.amount)}</span>
-          <span className="text-[10px] text-white/50">{tk("cadence.monthly")}</span>
+          <span className="text-[10px] text-white/50">{cadenceSuffix(tk, silver.cadence)}</span>
         </div>
       </div>
     </Window>
@@ -543,7 +529,7 @@ function CallFlowMock() {
 const MOCKS: Record<MockKind, () => ReactNode> = {
   domainSearch: DomainSearchMock,
   dns: DnsMock,
-  server: ServerMock,
+  hostingPlan: HostingPlanSummary,
   campaign: CampaignMock,
   socialCalendar: SocialCalendarMock,
   listing: ListingMock,

@@ -4,6 +4,12 @@ import { getSessionUser } from "@/lib/auth/supabase-server";
 import { ensureProfileForSupabaseUser } from "@/lib/auth/profile-sync";
 import { getApplicationOrigin } from "@/lib/config/app-origin";
 import { getPrisma } from "@/lib/db/prisma";
+import { getStripe } from "@/lib/billing/social/stripe-client";
+import {
+  buildCheckoutSessionParams,
+  checkPayable,
+  isPackagePaymentEnabled,
+} from "@/lib/website-leads/package-payment";
 import { jsonResponse } from "@/lib/security/api-response";
 import { redactSecrets } from "@/lib/security/redact";
 import { readJsonBody } from "@/lib/security/write-request";
@@ -154,10 +160,41 @@ export async function POST(request: NextRequest) {
         recorded.reference,
       );
     }
+    // Pay upfront: a signed-in visitor's package order goes straight to Stripe.
+    // Any failure here falls back to the plain "order received" answer.
+    let checkoutUrl: string | null = null;
+    if (value.kind === "package_order" && identity && isPackagePaymentEnabled()) {
+      try {
+        const lead = await prisma.lead.findUnique({
+          where: { id: recorded.leadId },
+          select: { id: true, email: true, metadata: true },
+        });
+        const payable = lead ? checkPayable(lead, identity.id) : null;
+        if (lead && payable?.ok) {
+          const session = await getStripe().checkout.sessions.create(
+            buildCheckoutSessionParams({
+              leadId: lead.id,
+              reference: recorded.reference,
+              email: lead.email ?? identity.email,
+              order: payable.order,
+              origin: getApplicationOrigin(),
+              lang: value.language === "fr" ? "fr" : "en",
+            }),
+          );
+          checkoutUrl = session.url ?? null;
+        }
+      } catch (error) {
+        console.error(
+          "[website-requests] payment session failed:",
+          redactSecrets(error instanceof Error ? error.message : "unknown_error"),
+        );
+      }
+    }
     return jsonResponse(
       {
         ok: true,
         reference: recorded.reference,
+        ...(checkoutUrl ? { checkoutUrl } : {}),
         ...(pricedOrder ? { totalCents: pricedOrder.totalCents } : {}),
         ...(value.kind === "project_request" && config.uploads
           ? {

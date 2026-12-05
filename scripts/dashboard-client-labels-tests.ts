@@ -269,11 +269,15 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     const source = readFileSync(join(ROOT, file), "utf8");
     assert.ok(source.includes(`<AccountText text="${text}`), `${file}: French first, one language shown`);
   }
-  for (const key of ["files", "hosting-email", "web-backups", "web-staging"]) {
+  for (const key of ["files", "hosting-email", "web-staging"]) {
     const def = MODULE_PLACEHOLDERS[key];
     assert.equal(def.title.split(" · ").length, 2, `${key}: title in French and English`);
     assert.equal(def.purpose.split(" · ").length, 2, `${key}: purpose in French and English`);
   }
+  const backups = readFileSync(join(ROOT, "src/app/dashboard/web-hosting/backups/page.tsx"), "utf8");
+  assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/web-hosting/backups"), "Authorized clients can open backup requests");
+  assert.match(backups, /say\("Sauvegardes et restauration · Backups and restoration"\)/);
+  assert.match(backups, /say\("Demander une restauration · Request a restoration"\)/);
   for (const product of ["beh4vior", "sc4nner"]) {
     const source = readFileSync(join(ROOT, `src/app/dashboard/${product}/page.tsx`), "utf8");
     assert.doesNotMatch(source, /en test privé|in private testing/i);

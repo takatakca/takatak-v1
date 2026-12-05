@@ -60,8 +60,8 @@ export const STAGE_WORLDS: readonly StageWorld[] = [
         fr: `Hébergement à partir de ${formatCAD(pricing.hosting[0].amount)}/mois`,
       },
       {
-        en: `Website from ${formatCAD(pricing.websites[0].amount)}`,
-        fr: `Site web à partir de ${formatCAD(pricing.websites[0].amount)}`,
+        en: `Website from ${formatCAD(pricing.websites[0].amount)}/year`,
+        fr: `Site web à partir de ${formatCAD(pricing.websites[0].amount)}/an`,
       },
     ],
     beats: 6,

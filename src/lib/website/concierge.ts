@@ -8,7 +8,7 @@ import { BUSINESS_TYPES } from "./home-funnel";
 export type Lang = "en" | "fr";
 
 const SERVICE_WORDS: Record<CategoryKey, readonly string[]> = {
-  website: ["site", "web", "website", "page", "vitrine", "wordpress", "boutique en ligne", "online store"],
+  website: ["site", "web", "website", "page", "vitrine", "boutique en ligne", "online store"],
   domains: ["domaine", "domain", ".ca", ".com", "nom de domaine", "url", "adresse web"],
   hosting: ["hebergement", "heberger", "hosting", "host", "serveur", "server", "ssl", "cpanel"],
   marketing: ["pub", "publicite", "ads", "marketing", "google ads", "facebook ads", "campagne", "campaign", "plus de clients", "more customers", "clients"],

@@ -2,6 +2,7 @@
 // Uses SocialPost, Approval, and SavedAiOutput.metadata. No new table.
 
 import type { Prisma, PrismaClient, SocialPlatform } from "@prisma/client";
+import { textDraftDeliveryReadiness } from "@/lib/social/publishing/publication-model";
 
 export type HandoffCode = "sent" | "already" | "refused" | "unavailable" | "denied" | "account_unavailable";
 
@@ -10,24 +11,20 @@ export type HandoffAccountOption = {
   platform: string;
   status: string;
   businessBrandId: string | null;
-  /** True when the connected account can publish through TAKATAK today (Facebook Page with publishing access). */
+  /** True when TAKATAK can publish a text draft on the account today (`textDraftDeliveryReadiness`: Facebook Page with publishing access, Bluesky). */
   publishReady: boolean;
   updatedAt: Date;
 };
 
+/** Same rule as Studio and the publishing engine: can TAKATAK publish this text draft on the account? */
 export function accountPublishReady(account: {
   platform: string;
   accountType: string | null;
   accessStatus: string | null;
   metadata: unknown;
+  connectionScopes?: readonly string[] | null;
 }): boolean {
-  if (account.platform !== "facebook" || account.accountType !== "facebook_page") return false;
-  if (account.accessStatus !== "selected") return false;
-  const metadata =
-    account.metadata && typeof account.metadata === "object" && !Array.isArray(account.metadata)
-      ? (account.metadata as Record<string, unknown>)
-      : {};
-  return metadata.canPublish !== false;
+  return textDraftDeliveryReadiness(account).ready;
 }
 
 /**
@@ -237,6 +234,7 @@ export async function commitSavedOutputHandoff(
           accessStatus: true,
           metadata: true,
           updatedAt: true,
+          providerConnection: { select: { scopes: true } },
         },
         orderBy: { updatedAt: "desc" },
         take: 50,
@@ -247,7 +245,7 @@ export async function commitSavedOutputHandoff(
           platform: candidate.platform,
           status: candidate.status,
           businessBrandId: candidate.businessBrandId,
-          publishReady: accountPublishReady(candidate),
+          publishReady: accountPublishReady({ ...candidate, connectionScopes: candidate.providerConnection?.scopes ?? null }),
           updatedAt: candidate.updatedAt,
         })),
         input.socialAccountId ?? null,

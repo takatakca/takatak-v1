@@ -7,6 +7,7 @@ import { requireGrowthAccess } from "@/lib/growth/access";
 import { getConnectorStatusMap } from "@/lib/growth/status";
 import { accountSay } from "@/lib/dashboard/account-language";
 import { growthReadsFrench } from "@/lib/growth/language";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function SeoKeywordsPage() {
   let live: Array<{ siteName: string; property: string; result: Awaited<ReturnType<typeof fetchSearchQueries>> }> = [];
   if (access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports") && googleServiceAccountConfigured()) {
     try {
-      const sites = (await listGoogleLinkedSites(access.activeClientId)).filter((x) => x.searchConsoleProperty).slice(0, 3);
+      const sites = (await listGoogleLinkedSites(access.activeClientId, await loadBrandRestriction(access))).filter((x) => x.searchConsoleProperty).slice(0, 3);
       live = await Promise.all(
         sites.map(async (x) => ({ siteName: x.name, property: x.searchConsoleProperty!, result: await fetchSearchQueries(x.searchConsoleProperty!, 28) })),
       );

@@ -584,6 +584,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:takbot-run-db
 
+      - name: Social publishing engine (queue, lease claim, worker receipt, Job.provider) against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-publishing-db
+
       - name: Homepage promo codes (FIRST10 once per account, seasonal dates) against the ephemeral database
         env:
           NODE_ENV: development

@@ -385,6 +385,7 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "Select a brand before connecting a provider.": "Choisissez une marque avant de brancher un fournisseur.",
   "A network error occurred while starting the provider connection.": "Une erreur réseau est survenue au début de la liaison du fournisseur.",
   "A network error occurred while requesting Instagram publishing access.": "Une erreur réseau est survenue pendant la demande d’accès de publication Instagram.",
+  "A network error occurred while requesting Threads publishing access.": "Une erreur réseau est survenue pendant la demande d’accès de publication Threads.",
   "You do not have permission to disconnect social providers.": "Vous n’avez pas l’autorisation de débrancher des fournisseurs sociaux.",
   "Use Cancel pending to abandon an unfinished authorization without disconnecting a live account.": "Utilisez « Annuler l’attente » pour abandonner une autorisation inachevée sans débrancher un compte actif.",
   "All brands — select one to connect": "Toutes les marques — choisissez-en une pour brancher",
@@ -403,6 +404,7 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "Last validated:": "Dernière validation :",
   "Last sync:": "Dernière synchro :",
   "Requests instagram_business_content_publish on this connection. The account stays connected.": "Demande instagram_business_content_publish sur cette liaison. Le compte reste branché.",
+  "Requests threads_content_publish on this connection. The account stays connected.": "Demande threads_content_publish sur cette liaison. Le compte reste branché.",
   "Grant publishing": "Autoriser la publication",
   "Disconnecting…": "Débranchement…",
   "Describe the brand voice, tone, and rules the assistant should follow for every platform.": "Décrivez la voix, le ton et les règles que l’assistant doit suivre sur chaque plateforme.",
@@ -2344,6 +2346,8 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   Sections: "Sections",
   // Label printer note (updated on main)
   "Prices checked October 20, 2026, in CAD before tax, shipping, labels and replacement ink/toner. Recheck price, stock, Québec delivery and return terms before buying. These options are based on product specifications. Confirm compatibility before buying.": "Prix vérifiés le 20 octobre 2026, en dollars canadiens avant taxes, livraison, étiquettes et encre ou toner de rechange. Revérifiez le prix, le stock, la livraison au Québec et les conditions de retour avant d’acheter. Ces choix reposent sur les fiches techniques des produits. Confirmez la compatibilité avant d’acheter.",
+  // Food Hub 86 badge
+  "86’d": "86 (épuisé)",
 };
 
 /**
