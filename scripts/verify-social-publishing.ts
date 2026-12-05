@@ -1160,11 +1160,31 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
   const later = new Date(NOW.getTime() + 3_600_000);
   const second = await queueSocialPostPublication({ clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: "pr-1", scheduledFor: later }, { db, now: () => NOW });
   assert.equal(second.ok && second.replayed, true);
+  assert.equal(second.ok && second.scheduledFor, later.toISOString());
   assert.equal(jobs.length, 1);
   assert.equal((jobs[0].scheduledFor as Date).getTime(), later.getTime());
+  assert.equal((posts[0].scheduledAt as Date).getTime(), later.getTime());
   const foreign = await queueSocialPostPublication({ clientId: "other", socialPostId: "post-1", requestedByProfileId: null, scheduledFor: NOW }, { db, now: () => NOW });
   assert.deepEqual(foreign, { ok: false, reason: "not_found" });
 });
+
+  await check("replaying a running or retrying delivery preserves its schedule", async () => {
+    const scheduledFor = new Date(NOW.getTime() + 3_600_000);
+    for (const status of ["running", "retrying"] as const) {
+      const { db, posts, jobs } = fakeDb({
+        posts: [postRow({ status: "scheduled", scheduledAt: NOW })],
+        jobs: [{ ...JOB, type: "approve_post", status, scheduledFor: NOW }],
+      });
+      const replayed = await queueSocialPostPublication(
+        { clientId: CLIENT, socialPostId: "post-1", requestedByProfileId: "pr-1", scheduledFor },
+        { db, now: () => NOW },
+      );
+      assert.deepEqual(replayed, { ok: true, jobId: JOB.id, replayed: true, scheduledFor: NOW.toISOString() });
+      assert.equal(jobs.length, 1);
+      assert.equal(jobs[0].scheduledFor, NOW);
+      assert.equal(posts[0].scheduledAt, NOW);
+    }
+  });
 
   await check("queueing refuses a pending approval and a published post", async () => {
   const pending = fakeDb({ posts: [postRow({ status: "pending_approval", approvals: [{ status: "pending" }] })] });
