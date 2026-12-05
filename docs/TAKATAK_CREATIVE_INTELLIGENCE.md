@@ -1,28 +1,27 @@
-## État réel du déploiement et activation canari — 2026-11-15
+## Production checkpoint — 2026-12-05
 
-**Rapport opérateur Coolify fourni par le propriétaire :** le code `f1cd567f` est déployé sur `vps1` via webhook Coolify (Success à 19:48 EST), application Running, `https://takatak.ca` 200/HSTS et `/api/health=ok`. Déploiements `ded63f7` et `ee06da2` Success également. Le rapport indique qu'aucune variable Creative Intelligence ne figure parmi les 188 variables Coolify. **Ne pas présenter cette vérification comme un accès Coolify direct de l'agent**. GitHub a indépendamment confirmé la CI push `43782535988` réussie et l'artefact de `main=f1cd567f` valide.
+- Last exact production attestation: `9f5ead944c27470d872ff144fb4e08102922aaa3`, public-browser run [47577798519](https://github.com/takatakca/takatak-v1/actions/runs/47577798519): `/api/health/ready` HTTP 200, process/database/Supabase OK, exact `X-TAKATAK-Release`, 32 FR/EN views passed.
+- Current main at this checkpoint: `07da0f117e8ad178b806c39ab629bf29223bbaa9`. Exact-main CI #47579103830 passed 143/143, artifact validation #47579937012 passed, and Docker image build #47579135869 passed but did not push/deploy. Main advanced after the live attestation; `07da0f1` is not yet proven live.
+- The previous Coolify production workflow run #47579937000 was skipped by the old `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` switch.
+- PR #515 [production rollout](https://github.com/takatakca/takatak-v1/pull/515) now combines: (1) automatic Coolify deployment only after successful current-main push CI, with exact SHA drift protection, protected production environment, approved webhook URL and required token/webhook secrets; (2) a post-webhook wait for exact `X-TAKATAK-Release` plus strict DB/Supabase readiness; (3) removal of the per-client pilot/UUID allowlist for Creative Intelligence.
+- After PR #515 is reviewed, merged and deployed, Creative Intelligence is available by default to authenticated workspaces with existing `view_social` permission and an active brand. `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` is a server-only emergency kill switch; no `NEXT_PUBLIC_` build flag or client pilot list remains.
+- The ad-level report and creative gallery remain **read-only and on-demand**: a user explicitly clicks Analyze; server resolves the signed active workspace, selected brand and canonical connected Meta ad account. OAuth requests `ads_read` + `business_management`, not `ads_management`. No campaign edits, publishing, ad spend, or automatic provider requests.
+- Still unverified: a real authorized Meta `ads_read` report on an existing TAKATAK-connected account, partial-field behavior against Meta's live v25 response, and a live second-tenant denial check. Do not claim complete provider validation until those receipts exist.
 
-### Pourquoi l'activation requiert un nouveau build de code (mais pas un flag public au build)
-L'ancien panneau utilisait `process.env.NEXT_PUBLIC_TAKATAK_CREATIVE_INTELLIGENCE_ENABLED`, figé à la compilation client. Mettre cette variable dans le conteneur Coolify après le build **ne rendrait pas** le bouton visible. La présente branche remplace donc ce mécanisme par une requête authentifiée `GET /api/social/meta-ads/creative-intelligence/capability` (réponse `Cache-Control: no-store`) et une configuration serveur seulement.
-
-### Activation canari verrouillée et prête pour essai
-1. Déployer le nouvel artefact issu de `main` après CI et fusion de cette branche (webhook Coolify existant, pas le workflow secondaire MochaHost/Passenger).
-2. Dans Coolify, conserver les deux valeurs côté serveur : `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` et `TAKATAK_CREATIVE_INTELLIGENCE_CANARY_CLIENT_IDS=` vide jusqu'à la validation de la procédure. L'absence de chacune des variables bloque tout accès.
-3. Sélectionner **un client pilote autorisé** dont le UUID réel est obtenu par l'opérateur directement depuis TAKATAK Auth/administration; ne jamais inscrire ce UUID, des tokens Meta ou des clés dans GitHub/Drive ou dans une URL. Ensuite configurer `TAKATAK_CREATIVE_INTELLIGENCE_CANARY_CLIENT_IDS` avec ce UUID unique et mettre `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=true` côté serveur, puis appliquer la configuration avec le redémarrage/redéploiement contrôlé prévu par Coolify. Ne pas utiliser `NEXT_PUBLIC_`.
-4. Vérifier avec une session de ce client et une marque active que le panneau apparaît; avec une autre session client, qu'il reste invisible, que l'API de capacité retourne disabled et que l'API de créations renvoie 404. Les deux requièrent `view_social` côté serveur. Éviter toute exposition des identifiants entre clients.
-5. À partir du client pilote, faire un seul chargement autorisé des données Meta Ads `ads_read` (période 7 jours), vérifier rapports ready/partial, exactitude des lignes/ad IDs, présence/absence des champs de créatif, quotas et éventuelles erreurs Meta. Ne pas créer ni modifier des campagnes.
-6. Vérifier le HTTPS, `X-TAKATAK-Release` exact du nouveau commit si fourni, `/api/health`, `/api/health/ready` DB/Supabase, console navigateur FR/EN/mobile, et disposer du rollback Coolify avant d'ouvrir à d'autres clients.
-7. En cas d'échec, remettre `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` et redéployer/recharger proprement la configuration. Aucune facturation ne s'active automatiquement.
-
-Ce canari est **intentionnellement limité à au plus 50 UUID clients valides**; pas de mode wildcard ni de divulgation publique. Aucun accès canari n'est autorisé tant que l'allowlist est vide, même avec le flag principal vrai. Ne pas considérer les tests synthétiques ou une app qui répond 200 comme preuve qu'une connexion Meta réelle fonctionne.
+### Remaining acceptance gates
+1. Finish exact-head CI for PR #515 and obtain designated release-coordinator review.
+2. After merge, verify the Coolify workflow succeeds and serves the exact triggering SHA with `/api/health/ready` HTTP 200 and DB/Supabase OK.
+3. Sign in to an existing entitled Social workspace, select its active brand and connect an authorized Meta Ads account if not already connected.
+4. Click Analyze once; confirm the report is ready/partial honestly, with no missing metrics fabricated and no cross-tenant data.
+5. Confirm a second tenant cannot see the first tenant's account or report; confirm billing and ad campaigns remain unchanged.
 
 ---
 
-## Active delivery branch (2026-11-15)
-- **Active draft PR:** https://github.com/takatakca/takatak-v1/pull/303, rebased from current main `176966c4` with existing Local Citation feature preserved.
-- Previous PR #300 was **closed unmerged** because its WORKLOG conflicted with the newly merged Local Citation #301. All Creative Intelligence files were transplanted to #303; do not revive the old branch.
-- Default-off flags and exact-SHA CI + live authorized Meta QA must be satisfied before enabling UI/API or calling this deployed.
-- Overall project percentage is **indicative ~20%** and actual live deployment of the new feature remains **0% verified**. The final product includes rights-cleared industry benchmarks, legitimate creative assets, attribution-aware analytics, FR/EN, and real on-site acceptance.
+## Superseded rollout design — 2026-11-15
+
+The earlier draft proposed a per-client UUID canary and default-OFF feature flags. That plan is superseded by PR #515 because the owner requires a real production release, not a pilot/test mode. **Do not follow the old canary instructions or add `TAKATAK_CREATIVE_INTELLIGENCE_CANARY_CLIENT_IDS`.** The current authorization boundary is the existing signed workspace session + `view_social` permission + active brand + canonical workspace-owned Meta ad account; the global runtime kill switch is default ON and may be set to `false` for emergency rollback.
+
+---
 
 # TAKATAK Creative Intelligence — foundation and release gates
 
@@ -68,7 +67,7 @@ References: https://developers.facebook.com/docs/marketing-api/reference/v27.0 ;
 - The read-only ad report remains user-triggered, and never uses browser-submitted client/account IDs. The server-side cooldown is bounded and fails closed when 500 active keys are present (no unconditional clearing of active rate limits).
 - The report status is **partial** when any ad-level Insight row lacks its matching /ads metadata, even if Meta independently completed both response page sets. No missing creative is represented as a fully confirmed join.
 - A user-initiated CSV export uses **only already-loaded authorized rows** (no additional Meta API reads) and writes coverage, period, currency, ad/creative IDs. CSV fields are quoted and potentially executable spreadsheet formulas are converted to text. Synthetic tests validate injection/missing-data behavior.
-- **Default-off flags:** `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` (server API) and `NEXT_PUBLIC_TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=false` (UI, build time) in `.env.example`. Both must be explicitly true on a validated release to expose this beta. A rollout needs CI, authenticated real Meta Ads read, two-client isolation smoke, served SHA + HTTPS readiness checks, and existing coordinator workflow. Never enable based on CI alone.
+- **Global production availability:** `TAKATAK_CREATIVE_INTELLIGENCE_ENABLED=true` is the `.env.example` default; set it to `false` only as an emergency server-side kill switch. No `NEXT_PUBLIC_` flag or per-client pilot allowlist remains. The existing `view_social` permission, active brand and server-resolved connected ad account remain mandatory. The report is user-click/on-demand, not an automatic background provider call. Verify a real Meta `ads_read` account and two-tenant isolation after deployment.
 - Neither a successful compiled build nor an attached GitHub artifact proves the module is served in production. This phase is not licensed industry benchmarking, actual video-asset fatigue analysis, profitability, or fully ready for paid users.
 
 ## M2 implementation increment: authorized same-campaign ad peers (2026-11-15)
@@ -76,18 +75,18 @@ References: https://developers.facebook.com/docs/marketing-api/reference/v27.0 ;
 - Eligible samples require a **complete** Meta ad-level report; at least three distinct ads in the same campaign; each ad >=1,000 impressions and >=10 account-currency spend. Every metric requires three valid reported values, and missing or malformed values are not inferred.
 - Display FR/EN campaign name, eligible ad count and median CTR/CPC/CPM (no creativity, return, success or ranking inference). Does not mix campaigns, brands, clients, time periods or currencies. Ads within the same campaign can still differ in audience, placements and attribution, so these medians are **not** causal ad performance or Motion industry benchmarks.
 - Implementation: `src/lib/social/analytics/meta-ad-peer-comparisons.ts`, `MetaAdPeerComparisonPanel`, pure synthetic tests `scripts/meta-ad-peer-comparison-tests.ts`, SSR FR/EN tests in `meta-creative-ui-render-tests.ts`; integrated into `qa:social-meta-ads`.
-- The new section inherits both **default-OFF** deployment flags from the parent Meta Ads dashboard. Real authorized Meta access, full CI, UI smoke, licensing for external benchmarks and on-host rollout still outstanding.
+- The new section inherits the **global default-ON** runtime gate from the parent Meta Ads dashboard and the existing `view_social` entitlement. No per-client pilot mode. Real authorized Meta access, full CI, UI smoke, licensing for external benchmarks and on-host rollout still require verification.
 
 ## Meta Marketing API version gate — verified 2026-11-15
 - Meta's official Marketing API v21 expired September 9, 2025, while its Graph API v21 is active until January 21, 2027. Marketing v24 expired October 6, 2026; v25 is documented as supported.
 - Ads account discovery and insights use the separate `getMetaMarketingApiVersion()` at v25.0, with optional server-only `META_ADS_MARKETING_API_VERSION=v25.0`. Unsupported overrides fail closed. Facebook and Instagram OAuth continue using the existing Graph API configuration; no global version migration.
-- This fixes a CODE DEFAULT compatibility risk, not a confirmed production failure. Validate actual ads_read and fields on an authorized Meta Ads test account before activation. Both Creative Intelligence feature flags stay OFF by default.
+- This fixes a CODE DEFAULT compatibility risk, not a confirmed production failure. Validate actual `ads_read` and fields against an existing authorized Meta Ads account before claiming provider validation. After PR #515 deployment the feature is visible to entitled Social workspaces by default; the global server kill switch can disable it.
 - Official schedule: https://developers.facebook.com/docs/graph-api/changelog/versions/ ; Insights permission: https://developers.facebook.com/docs/marketing-api/insights/v9.0
 
 ## M2 preview gallery — 2026-11-15 incremental implementation
 - A **read-only original creative gallery** is added below the per-ad report. Metadata is requested using an extended `creative{id,name,object_type,thumbnail_url,title,body,video_id,call_to_action_type}` field selection on the **existing, on-demand, account-bound `/ads` request**. No new endpoint, no additional calls, no actions or publication; the current `ads_read` grant remains the only source of authorization.
 - This previews thumbnails, title, body text, video identifier and call-to-action **when returned**; it does not fetch videos, render playable ads, break down Advantage+ dynamic assets or guarantee provider media permissions. Expiring thumbnails may become unavailable. At most 12 cards; only already-authorized report rows are rendered.
 - Thumbnail URLs are accepted only when HTTPS and hosted on Meta-controlled `facebook.com`, `fbcdn.net`, `fbsbx.com`, `cdninstagram.com` or `instagram.com` and subdomains. Credentials, unsafe credentials in URL, custom ports, fragments, access-token-like parameters or other domains are rejected. No thumbnail URL is included in the CSV. Titles, body, CTA and video identifiers are bounded/sanitized. No media is cached in TAKATAK.
-- CSV adds creative title, body, video ID and CTA, with spreadsheet-formula neutralization. Synthetic tests cover safe/unsafe domains, missing fields, metadata joins, FR/EN render and CSV protections. Report and gallery remain behind existing **default-OFF** client/server flags.
-- This is **not yet live-verified** and may need per-format fallback if Meta v25 rejects unsupported expanded creative fields on an authorized account. A real owned-account test is required before activating the feature flags.
+- CSV adds creative title, body, video ID and CTA, with spreadsheet-formula neutralization. Synthetic tests cover safe/unsafe domains, missing fields, metadata joins, FR/EN render and CSV protections. After PR #515 deployment, report and gallery are available to entitled Social workspaces under the global runtime switch.
+- This is **not yet provider-live-verified** and may need per-format fallback if Meta v25 rejects unsupported expanded creative fields on an authorized account. A real owned-account test is required before claiming full provider functionality.
 - Meta SDK field reference: https://github.com/facebook/facebook-php-business-sdk/blob/main/src/FacebookAds/Object/Fields/AdCreativeFields.php ; official Meta Marketing Postman creative reference: https://www.postman.com/meta/facebook-marketing-api/request/xowugm6/retrieving-adcreative-details-l-1 .
