@@ -96,7 +96,7 @@ async function main() {
     );
 
     const rls = await db.$queryRaw<Array<{ table_name: string; rls: boolean }>>`
-      SELECT c.relname AS table_name, c.relrowsecurity AS rls
+      SELECT c.relname::text AS table_name, c.relrowsecurity AS rls
       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname='public' AND c.relname IN ('workspace_file_folders','workspace_brand_files')
       ORDER BY c.relname
