@@ -10,7 +10,7 @@ import { isUuid } from "@/lib/validation/common";
 import { MAX_ATTACHMENT_BYTES, checkAttachment } from "@/lib/website-leads/attachments";
 import { scanForMalware } from "@/lib/website-leads/malware-scan";
 import { privateWorkspaceFileStorage, workspaceFilesBucket } from "@/lib/workspace-files/storage";
-import { MAX_WORKSPACE_BRAND_BYTES, MAX_WORKSPACE_BRAND_FILES, workspaceFileStoragePath } from "@/lib/workspace-files/policy";
+import { WORKSPACE_BRAND_MAX_BYTES, WORKSPACE_BRAND_MAX_FILES, workspaceFileStoragePath } from "@/lib/workspace-files/policy";
 
 export const runtime = "nodejs";
 
@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
           _count: true,
           _sum: { sizeBytes: true },
         });
-        if (total._count >= MAX_WORKSPACE_BRAND_FILES || (total._sum.sizeBytes ?? 0) + bytes.length > MAX_WORKSPACE_BRAND_BYTES) {
+        if (total._count >= WORKSPACE_BRAND_MAX_FILES || (total._sum.sizeBytes ?? 0) + bytes.length > WORKSPACE_BRAND_MAX_BYTES) {
           return "quota_reached";
         }
         await tx.workspaceFile.create({
