@@ -57,9 +57,6 @@ async function checkPage(context, path, language) {
     .evaluate(() => ({
       lang: document.documentElement.lang,
       h1: ((document.querySelector("h1") || {}).innerText || "").trim().slice(0, 80),
-      bodyText: (document.body?.innerText || "").toLowerCase(),
-      hasDomainField: Boolean(document.querySelector('input[autocomplete="url"]')),
-      hasTransferSubmit: Boolean(document.querySelector('form button[type="submit"]')),
       passwordFieldCount: document.querySelectorAll('input[type="password"]').length,
       hasMochaHostClientAreaLink: [...document.querySelectorAll("a[href]")].some((link) =>
         link.href.startsWith("https://clients.mochahost.com"),
@@ -68,9 +65,6 @@ async function checkPage(context, path, language) {
     .catch(() => ({
       lang: "",
       h1: "",
-      bodyText: "",
-      hasDomainField: false,
-      hasTransferSubmit: false,
       passwordFieldCount: 0,
       hasMochaHostClientAreaLink: false,
     }));
@@ -80,14 +74,22 @@ async function checkPage(context, path, language) {
     problems.push(`expected language ${language}, got ${view.lang || "none"}`);
   }
   if (path === "/transfert") {
-    if (!/notre serveur a déménagé|our server has moved/i.test(view.bodyText)) {
-      problems.push("missing server-moved notice");
+    const expected = language === "fr" ? {
+      title: "Notre serveur a déménagé. Votre transfert commence ici.",
+      domain: /^Nom de domaine concerné/,
+      submit: "Envoyer ma demande de transfert",
+    } : {
+      title: "Our server has moved. Your transfer starts here.",
+      domain: /^Domain name/,
+      submit: "Send my transfer request",
+    };
+    if (view.h1 !== expected.title) problems.push("missing server-moved notice");
+    if (!await page.getByRole("textbox", { name: expected.domain }).isVisible()) {
+      problems.push("missing public domain field");
     }
-    if (!/demander mon transfert|send my transfer request/i.test(view.bodyText)) {
+    if (!await page.getByRole("button", { name: expected.submit, exact: true }).isVisible()) {
       problems.push("missing public transfer-request CTA");
     }
-    if (!view.hasDomainField) problems.push("missing public domain field");
-    if (!view.hasTransferSubmit) problems.push("missing public transfer submit button");
     if (view.passwordFieldCount > 0) problems.push("transfer page unexpectedly asks for a password");
     if (view.hasMochaHostClientAreaLink) problems.push("transfer page redirects customers to MochaHost client area");
   }
