@@ -4,6 +4,8 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { getPrisma, disconnectPrisma } from "../src/lib/db/prisma";
+import { experimentsManagerEnabled } from "../src/lib/intelligence/experiments/flags";
+import { createDraftExperiment, listExperiments, normalizeDraftInput } from "../src/lib/intelligence/experiments/service";
 
 const TABLES = [
   "growth_experiments",
@@ -16,7 +18,44 @@ const TABLES = [
 
 const hex = (seed: string) => createHash("sha256").update(seed).digest("hex");
 
+function pureChecks() {
+  assert.equal(experimentsManagerEnabled({}), false, "manager is OFF by default");
+  assert.equal(experimentsManagerEnabled({ TAKATAK_EXPERIMENTS_MANAGER: "true" }), false, "only the exact value on enables it");
+  assert.equal(experimentsManagerEnabled({ TAKATAK_EXPERIMENTS_MANAGER: "on" }), true);
+  const site = randomUUID();
+  assert.equal(normalizeDraftInput({ siteId: "x", name: "Hero", hypothesis: "", goalKey: "lead_submit" }).ok, false, "site id must be a UUID");
+  assert.equal(normalizeDraftInput({ siteId: site, name: "H", hypothesis: "", goalKey: "lead_submit" }).ok, false, "name too short");
+  assert.equal(normalizeDraftInput({ siteId: site, name: "Hero", hypothesis: "", goalKey: "steal_cookies" }).ok, false, "goal must be allowlisted");
+  const ok = normalizeDraftInput({ siteId: site, name: "  Hero   CTA ", hypothesis: "  ", goalKey: "call_click" });
+  assert.ok(ok.ok && ok.name === "Hero CTA" && ok.hypothesis === null, "input is normalized");
+}
+
+async function serviceChecks(clientA: string, clientB: string, siteA: string, siteB: string) {
+  const actor = randomUUID();
+  const unverified = await createDraftExperiment(clientA, actor, { siteId: siteA, name: "Unverified", hypothesis: "", goalKey: "lead_submit" });
+  assert.ok("error" in unverified, "an unverified site cannot host a draft");
+  const db = getPrisma()!;
+  await db.analyticsSite.update({ where: { id: siteA }, data: { domainVerifiedAt: new Date() } });
+  await db.analyticsSite.update({ where: { id: siteB }, data: { domainVerifiedAt: new Date() } });
+  const cross = await createDraftExperiment(clientB, actor, { siteId: siteA, name: "Cross", hypothesis: "", goalKey: "lead_submit" });
+  assert.ok("error" in cross, "tenant B cannot create a draft on tenant A's site");
+  const draft = await createDraftExperiment(clientA, actor, { siteId: siteA, name: "Service draft", hypothesis: "Shorter form", goalKey: "lead_submit" });
+  assert.ok("id" in draft, "a verified site in the same workspace accepts a draft");
+  const row = await db.growthExperiment.findUniqueOrThrow({ where: { id: draft.id } });
+  assert.equal(row.status, "draft");
+  assert.equal(row.allocationBps, 0, "service drafts get zero traffic");
+  assert.equal(row.createdByProfileId, actor);
+  assert.equal(await db.growthExperimentAudit.count({ where: { experimentId: draft.id, action: "created" } }), 1, "draft creation is audited");
+  const restricted = await createDraftExperiment(clientA, actor, { siteId: siteA, name: "Restricted", hypothesis: "", goalKey: "lead_submit" }, new Set([randomUUID()]));
+  assert.ok("error" in restricted, "a brand-restricted member cannot use a site outside their brands");
+  const listedB = await listExperiments(clientB);
+  assert.equal(listedB.length, 0, "tenant B lists none of tenant A's experiments");
+  const listedA = await listExperiments(clientA);
+  assert.ok(listedA.some((item) => item.id === draft.id && item.siteName === "CI site A"), "tenant A lists its draft with its site");
+}
+
 async function main() {
+  pureChecks();
   const db = getPrisma();
   if (!db) throw new Error("growth_experiments_db_test_requires_migrated_disposable_database");
 
@@ -168,6 +207,8 @@ async function main() {
 
     assert.equal(await db.growthExperiment.count({ where: { clientId: clientB } }), 0, "tenant B sees no tenant A experiments");
 
+    await serviceChecks(clientA, clientB, siteA, siteB);
+
     // Fixed trusted SQL strings only; no user input reaches catalog introspection.
     const rls = await db.$queryRawUnsafe<Array<{ relname: string; relrowsecurity: boolean }>>(
       "SELECT c.relname::text AS relname, c.relrowsecurity FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname LIKE 'growth_experiment%' AND c.relkind = 'r'",
@@ -184,7 +225,7 @@ async function main() {
     );
     assert.equal(policies[0]?.n, 0, "no PostgREST policies: Prisma server path only");
 
-    console.log("Intelligence OS P1: two-tenant FKs, sticky HMAC assignment, idempotent events, append-only approvals/audits, RLS and zero Data API grants PASS");
+    console.log("Intelligence OS P1: two-tenant FKs, sticky HMAC assignment, idempotent events, append-only approvals/audits, RLS and zero Data API grants PASS; P1b draft service (verified site, tenant + brand scope, audit, 0% traffic, flag OFF by default) PASS");
   } finally {
     // Tenant removal cascades through the append-only guards (trigger depth > 1).
     await db.client.deleteMany({ where: { id: { in: [clientA, clientB] } } });
