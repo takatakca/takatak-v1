@@ -93,6 +93,7 @@ import {
   processSocialPublicationJob,
   queueSocialPostPublication,
   type PublicationDb,
+  type PublicationFailureAlert,
 } from "../src/lib/social/publishing/publication-jobs";
 
 let passed = 0;
@@ -824,15 +825,27 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
 
 // The worker decrypts the credential through social-crypto; a payload it
 // cannot read fails closed as needs_reconnect and nothing is sent.
-  await check("a post whose credential cannot be read is marked needs_reconnect, never sent", async () => {
+  await check("a post whose credential cannot be read is marked needs_reconnect, never sent, and alerts once", async () => {
   const { db, posts, jobs } = fakeDb({ posts: [postRow()], jobs: [{ ...JOB, status: "running" }] });
   const { transport, calls } = fakeTransport(() => ({ status: 200, body: { id: "x" } }));
-  const outcome = await processSocialPublicationJob(JOB, deps(db, transport));
+  const alerts: PublicationFailureAlert[] = [];
+  const outcome = await processSocialPublicationJob(JOB, {
+    ...deps(db, transport),
+    notifyPublicationFailure: async (alert) => { alerts.push(alert); },
+  });
   assert.deepEqual(outcome, { outcome: "blocked", socialPostId: "post-1", reason: "needs_reconnect" });
   assert.equal(calls.length, 0);
   assert.equal(posts[0].status, "failed");
   assert.equal(readPublicationReceipt(posts[0].metadata)?.state, "needs_reconnect");
   assert.equal(jobs[0].status, "failed");
+  assert.deepEqual(alerts, [{
+    clientId: CLIENT,
+    socialPostId: "post-1",
+    jobId: "job-1",
+    platform: "facebook",
+    provider: "meta",
+    category: "authorization_expired",
+  }]);
 });
 
   await check("a post without publishing scope is blocked before any network call", async () => {
@@ -1585,6 +1598,8 @@ const blueskyDeps = (db: PublicationDb, transport: BlueskyPublishTransport, rest
   const decisionRoute = readFileSync("src/app/api/social/posts/[postId]/decision/route.ts", "utf8");
   assert.doesNotMatch(jobs, /prisma\/migrations|\$executeRaw/);
   assert.match(jobs, /type = 'approve_post'/);
+  assert.match(jobs, /relatedEntityType = "social_publication_job"/, "terminal publishing failures create a deduplicated in-dashboard alert");
+  assert.match(jobs, /if \(!retry\) \{[\s\S]*emitPublicationFailureAlert/, "retryable failures alert only after retries are exhausted");
   assert.match(jobs, /FOR UPDATE SKIP LOCKED/);
   assert.match(jobs, /metadata->>'source' = /);
   assert.doesNotMatch(adapter, /console\./);
