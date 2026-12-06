@@ -62,3 +62,19 @@ Signed: GPT-6 @ ChatGPT — 2026-11-07.
 - The PR remains DRAFT and unmerged despite previous receipt of the last functional screenshots. Explicit newer instruction to hold overrides earlier merge-on-LAST-PAGE plan.
 
 Signed: GPT-6 @ ChatGPT — 2026-11-07.
+
+
+## Current merged and production-source status — 2026-12-05
+
+This section supersedes the older statements above that the work is unmerged, that Competitors is an empty anchor, or that the OAuth scope mismatch is unresolved.
+
+- PR #263 was merged into `main` on 2026-11-07 as `d88cfae436b24211faec70e2f85ce0e69abbbcc8`.
+- The four-section dashboard and competitor component are present in the production-attested source revision `9f5ead944c27470d872ff144fb4e08102922aaa3`. GitHub live-browser run [47577798519](https://github.com/takatakca/takatak-v1/actions/runs/47577798519) verified that this revision was served at `https://takatak.ca`, with process/database/Supabase readiness and the exact release header. That public-site proof did **not** sign in to a customer workspace or validate live YouTube Analytics numbers.
+- The only top-level sections remain Community, Published videos, Viewed videos and Competitors. Competitors now has its list/table and UI controls; it is no longer an empty anchor. The reference's zoomed-out capture is a structure reference only: do not reduce fonts, cards or charts to match its tiny on-screen scale.
+- YouTube uses the official YouTube Data API and YouTube Analytics API with the selected, tenant-scoped YouTube channel and encrypted Google credential. It does not read Metricool data or request Gmail API access. The Google OAuth purpose is YouTube connection only; it requests `youtube.readonly` and `yt-analytics-monetary.readonly` alongside OpenID identity scopes.
+- The server-side analytics provider accepts either `yt-analytics.readonly` or `yt-analytics-monetary.readonly`; estimated revenue is requested only when the monetary scope is actually granted. This PR corrects the connection capability profile to recognize either analytics scope, so a valid monetary grant is not falsely reported as missing.
+- TAKATAK's subscription behavior is preserved: paid and `SOCIAL_CONNECTION_SETUP_CLIENT_IDS`-exempt workspaces do not receive the non-subscriber setup prompt. Only locked, non-exempt workspaces see the setup/upgrade state. Metricool's own subscription banner is not copied.
+- Remaining acceptance gaps: reconnect a real owner-authorized YouTube account and verify the OAuth consent + callback + token refresh; verify actual channel, daily and per-video metrics against YouTube; test paid, exempt and locked workspaces; compare the rendered page at 100% desktop zoom and on mobile; verify comparison charts for Published/Viewed (not yet complete). The screenshot's Add to dashboard control remains disabled until a persistent workspace-scoped pinning contract is implemented. Do not label these gaps complete.
+- No Prisma migration or new production secret is introduced by the YouTube Analytics work. The current deployment-trigger investigation is tracked separately in the Coolify production handoff; do not create a second deployment path before the existing native Coolify trigger is identified.
+
+Signed: GPT-6 @ ChatGPT — 2026-12-05.

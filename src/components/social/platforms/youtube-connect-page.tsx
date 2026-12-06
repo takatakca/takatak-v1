@@ -405,7 +405,7 @@ export function YoutubeConnectPage({
             {fr ? "Branchez votre chaîne YouTube" : "Connect your YouTube channel"}
           </h2>
           <p className="mt-2 max-w-xl text-[15px] leading-6 text-[#505761]">
-            {fr ? "Connectez-vous avec Google : TAKATAK utilise ensuite la chaîne YouTube de ce compte. Google Business Profile ne fait pas partie de cette étape." : "Sign in with Google, then TAKATAK uses the YouTube channel on that account. Google Business Profile is not part of this step."}
+            {fr ? "Autorisez l'accès à votre chaîne YouTube avec Google. Cela ne change pas votre méthode de connexion à TAKATAK; Google Business Profile ne fait pas partie de cette étape." : "Authorize access to your YouTube channel with Google. This does not change how you sign in to TAKATAK. Google Business Profile is not part of this step."}
           </p>
           {error ? (
             <p className="mt-3 text-sm text-rose-700" role="alert">
@@ -443,8 +443,8 @@ export function YoutubeConnectPage({
             imageAlt="Video performance preview"
           />
           <EducationColumn
-            title={w("One Google login")}
-            description={w("YouTube uses your Google account. Business Profile will use the same Google app after Google approves access.")}
+            title={fr ? "Autorisation YouTube seulement" : "YouTube authorization only"}
+            description={fr ? "Google sert uniquement à autoriser l'accès à votre chaîne YouTube. La connexion à TAKATAK reste distincte." : "Google is used only to authorize access to your YouTube channel. TAKATAK sign-in remains separate."}
             icon={RefreshCw}
             image="/social/summary/ad-campaigns.webp"
             imageAlt="Connected networks preview"

@@ -1290,6 +1290,54 @@ const deps = (db: PublicationDb, transport: FacebookPublishTransport) => ({
     assert.equal(noPage.capabilities.find((c) => c.key === "publish")?.action, "select_account");
     const noTask = describeConnectionCapabilities({ ...base, provider: "meta", scopes: ["pages_manage_posts", "pages_read_engagement", "read_insights"], accounts: [{ ...page, canPublish: false }] });
     assert.equal(noTask.capabilities.find((c) => c.key === "publish")?.state, "missing_scope");
+
+    const youtubeAccount = { platform: "youtube", status: "connected", accessStatus: "selected", accountType: null, canPublish: null };
+    const youtubeMonetary = describeConnectionCapabilities({
+      ...base,
+      provider: "google",
+      scopes: [
+        "openid",
+        "email",
+        "profile",
+        "https://www.googleapis.com/auth/youtube.readonly",
+        "https://www.googleapis.com/auth/yt-analytics-monetary.readonly",
+      ],
+      accounts: [youtubeAccount],
+    });
+    const youtubeAnalytics = youtubeMonetary.capabilities.find((c) => c.key === "analytics");
+    assert.equal(youtubeAnalytics?.state, "available", "the monetary analytics scope requested by OAuth must count as analytics access");
+    assert.deepEqual(youtubeAnalytics?.missingScopes, []);
+    assert.deepEqual(youtubeAnalytics?.scopeAlternatives, [
+      "https://www.googleapis.com/auth/yt-analytics.readonly",
+      "https://www.googleapis.com/auth/yt-analytics-monetary.readonly",
+    ]);
+    assert.equal(youtubeMonetary.reconnectRequired, false);
+
+    const youtubeLegacy = describeConnectionCapabilities({
+      ...base,
+      provider: "google",
+      scopes: [
+        "https://www.googleapis.com/auth/youtube.readonly",
+        "https://www.googleapis.com/auth/yt-analytics.readonly",
+      ],
+      accounts: [youtubeAccount],
+    });
+    assert.equal(youtubeLegacy.capabilities.find((c) => c.key === "analytics")?.state, "available", "existing non-monetary grants remain valid");
+
+    const youtubeMissingAnalytics = describeConnectionCapabilities({
+      ...base,
+      provider: "google",
+      scopes: ["https://www.googleapis.com/auth/youtube.readonly"],
+      accounts: [youtubeAccount],
+    });
+    const youtubeMissing = youtubeMissingAnalytics.capabilities.find((c) => c.key === "analytics");
+    assert.equal(youtubeMissing?.state, "missing_scope");
+    assert.deepEqual(youtubeMissing?.missingScopes, [
+      "https://www.googleapis.com/auth/yt-analytics.readonly",
+      "https://www.googleapis.com/auth/yt-analytics-monetary.readonly",
+    ]);
+    assert.equal(youtubeMissingAnalytics.reconnectRequired, true);
+
     const igAccount = { platform: "instagram", status: "connected", accessStatus: "selected", accountType: "instagram_professional", canPublish: null };
     const ig = describeConnectionCapabilities({ ...base, provider: "instagram", scopes: ["instagram_business_basic", "instagram_business_manage_insights"], accounts: [igAccount] });
     const igPublish = ig.capabilities.find((c) => c.key === "publish");
