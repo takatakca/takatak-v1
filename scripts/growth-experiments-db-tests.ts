@@ -170,7 +170,7 @@ async function main() {
 
     // Fixed trusted SQL strings only; no user input reaches catalog introspection.
     const rls = await db.$queryRawUnsafe<Array<{ relname: string; relrowsecurity: boolean }>>(
-      "SELECT c.relname, c.relrowsecurity FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname LIKE 'growth_experiment%' AND c.relkind = 'r'",
+      "SELECT c.relname::text AS relname, c.relrowsecurity FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname LIKE 'growth_experiment%' AND c.relkind = 'r'",
     );
     for (const table of TABLES) {
       assert.equal(rls.find((row) => row.relname === table)?.relrowsecurity, true, `${table} must have RLS enabled`);
