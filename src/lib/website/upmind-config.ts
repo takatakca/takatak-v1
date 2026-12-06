@@ -8,9 +8,11 @@ function orDefault(value: string | undefined, fallback: string): string {
   return value?.trim() || fallback;
 }
 
+const DEFAULT_UPMIND_STORE_ORIGIN = "https://fimjpyw0mnzy.upmind.app";
+
 export const UPMIND_ORDER_CONFIG_URL = orDefault(
   process.env.NEXT_PUBLIC_UPMIND_ORDER_CONFIG_URL,
-  "https://fimjpyw0mnzy.upmind.app/order/product",
+  `${DEFAULT_UPMIND_STORE_ORIGIN}/order/product`,
 );
 
 export const UPMIND_WIDGET_SCRIPT_URL = orDefault(
@@ -70,18 +72,22 @@ export const UPMIND_WEBSITE_PRODUCTS = {
   custom: { id: "1e96d298-537d-4e79-630a-14e120637085", name: "Site web Custom" },
 } as const;
 
-/**
- * Order page of one catalog product. The order app opens a product with
- * `?pid=<product id>` (a `product_id` parameter falls back to the shop).
- */
-export function upmindProductOrderUrl(productId: string): string {
-  let origin = "https://fimjpyw0mnzy.upmind.app";
+function upmindStoreOrigin(): string {
   try {
-    origin = new URL(UPMIND_ORDER_CONFIG_URL).origin;
+    return new URL(UPMIND_ORDER_CONFIG_URL).origin;
   } catch {
-    /* keep the default order app */
+    return DEFAULT_UPMIND_STORE_ORIGIN;
   }
-  return `${origin}/order/product?pid=${encodeURIComponent(productId)}`;
+}
+
+/** The order app selects a catalog product with the `pid` parameter. */
+export function upmindProductOrderUrl(productId: string): string {
+  return `${upmindStoreOrigin()}/order/product?pid=${encodeURIComponent(productId)}`;
+}
+
+export function upmindClientPortalLoginUrl(): string {
+  const origin = upmindStoreOrigin();
+  return `${origin.startsWith("https://") ? origin : DEFAULT_UPMIND_STORE_ORIGIN}/login`;
 }
 
 export const UPMIND_DOMAIN_SEARCH_MODE = orDefault(
