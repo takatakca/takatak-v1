@@ -8,14 +8,14 @@ V1 PR #335 was **closed unmerged on 2026-11-29**. Its helper, tests and CI inser
 
 ## Current P0 continuation
 
-Branch: `feat/intelligence-experiment-policy-current-main-20261205-v2`; [draft PR #514](https://github.com/takatakca/takatak-v1/pull/514), head `48808d16`.
+The implementation is tracked in [PR #518](https://github.com/takatakca/takatak-v1/pull/518), branch `feat/intelligence-experiment-policy-current-main-20261205-v3`. PRs #513 and #514 were superseded.
 
 - `src/lib/intelligence/experiments/policy.ts` is a server-only, pure policy module. It does not read request data, database rows, cookies or environment variables itself.
 - It validates experiment IDs, site binding, revisions, traffic percentage, one control variant, 2–5 variant weights, goal key and time window.
 - Lifecycle transitions distinguish `manage_services` from `approve_content`; launch/resume require current workspace, active site, existing domain verification and an approval tied to the exact experiment revision.
 - Assignment requires an explicitly enabled server flag, running experiment, current revision approval, active domain-verified site, purpose-specific experimentation consent, non-expired consent, no Global Privacy Control, opaque UUID subject and server-only HMAC secret.
 - Output contains only experiment/revision/variant and an HMAC assignment-key hash; no raw visitor identifier or secret.
-- Synthetic test command: `npm run qa:analytics-experiments`, included in full CI. Exact-head CI for PR #518 is pending; the same policy/test content previously passed TypeScript, ESLint, dedicated policy QA and ephemeral PostgreSQL/RLS/tenant-isolation checks on earlier draft runs.
+- Synthetic test command: `npm run qa:analytics-experiments`, included in full CI. The [full CI run for the initial PR #518 implementation](https://github.com/takatakca/takatak-v1/actions/runs/47581148788) passed. Review the checks on the current PR commit after each update.
 - No dashboard/API, Prisma schema or migration, event persistence, cookie, visitor tracking, provider call, website mutation, AI spend or billing is included. Feature remains unconnected and cannot affect traffic.
 
 ## Existing authorities to reuse
