@@ -75,6 +75,17 @@ assert.ok(page.includes("LegacyTransferRequestForm"),"form is on existing transf
 assert.ok(form.includes("const { lang } = useLanguage();") && form.includes('"Send my transfer request"'),"form follows the site language (French first)");
 assert.ok(form.includes("language: lang,"),"the team knows the customer's language");
 assert.ok(page.includes('<LocalText fr="Notre serveur a déménagé. Votre transfert commence ici." en="Our server has moved. Your transfer starts here." />'),"page follows the site language");
+const legacyNotice=fs.readFileSync("deploy/legacy-mochahost/index.html","utf8");
+assert.ok(legacyNotice.includes("Bonjour, notre serveur a déménagé"),"legacy notice includes the moved-server message");
+assert.ok(legacyNotice.includes('href="https://takatak.ca/transfert"'),"legacy notice points to the public TAKATAK transfer request");
+assert.ok(legacyNotice.includes('name="robots" content="noindex,follow"'),"legacy transition page is not indexed");
+assert.ok(!legacyNotice.includes("clients.mochahost.com"),"legacy notice does not lock visitors into the MochaHost client area");
+const browserSmoke=fs.readFileSync("scripts/public-browser-smoke.cjs","utf8");
+assert.ok(browserSmoke.includes('  "/transfert",'),"live browser smoke opens the public transfer page");
+assert.ok(browserSmoke.includes("missing server-moved notice"),"live browser smoke checks the moved-server message");
+assert.ok(browserSmoke.includes("missing public transfer-request CTA"),"live browser smoke checks the request CTA");
+assert.ok(browserSmoke.includes("passwordFieldCount > 0"),"live browser smoke rejects password-gated transfer requests");
+assert.ok(browserSmoke.includes("hasMochaHostClientAreaLink"),"live browser smoke rejects mandatory MochaHost portal links");
 assert.ok(!form.includes("createCheckoutSession("),"no payment session");
 assert.ok(!form.includes("switchDns("),"no DNS action");
 console.log("Managed transfer intake: pricing isolation, dates, mail retention, input checks and no-write contract passed.");
