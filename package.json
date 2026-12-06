@@ -144,6 +144,7 @@
     "qa:ai-file-organizer": "tsx scripts/ai-file-organizer-policy-tests.ts && tsx scripts/ai-file-organizer-integration-tests.ts && tsx scripts/ai-file-organizer-settings-tests.ts && tsx scripts/ai-file-organizer-ui-tests.ts && tsx scripts/ai-file-organizer-preview-tests.ts && tsx scripts/ai-file-organizer-filing-tests.ts && tsx scripts/ai-file-organizer-inbox-tests.ts",
     "qa:ai-file-organizer-db": "tsx --require ./scripts/register-server-only.cjs scripts/ai-file-organizer-db-tests.ts",
     "qa:ai-file-organizer-filing-db": "tsx --require ./scripts/register-server-only.cjs scripts/ai-file-organizer-filing-db-tests.ts",
+    "qa:growth-experiments-db": "tsx --require ./scripts/register-server-only.cjs scripts/growth-experiments-db-tests.ts",
     "qa:ai-studio-generation": "tsx --require ./scripts/register-server-only.cjs scripts/verify-ai-studio-generation.ts",
     "qa:qmaps-sync": "tsx --require ./scripts/register-server-only.cjs scripts/verify-qmaps-sync.ts",
     "qa:1lv-legacy-seed": "tsx scripts/ci-seed-one-lv-legacy-schema.ts",
