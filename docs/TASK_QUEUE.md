@@ -1,3 +1,21 @@
+# FINALISATION executable queue — 2026-12-06
+
+**Completed by agent:** PR #530 merged to main `7dbaae67b5df7caa08aee15a829e43c7fbf279f1`; exact-main CI `47668041388` PASS; immutable artifact validation `47668920539` PASS; public FR/EN Chromium smoke PASS. The obsolete `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` switch has been removed from the production workflow.
+
+**Owner-only gates — parked, do not block other engineering:**
+1. Add GitHub **production environment secrets** `COOLIFY_TAKATAK_DEPLOY_WEBHOOK` and `COOLIFY_TAKATAK_API_TOKEN`. Verified deploy run `47668920587` failed closed only because both were empty. Then rerun the exact-main production deploy and require `/api/health/ready` to prove the served release SHA plus database/Supabase readiness.
+2. Reconcile staging Prisma history: staging reports applied `20261201010000_workspace_files`, absent from main. Do not use `prisma migrate resolve` or apply #519 until the owner/database history is identified and approved. #519 also requires its private storage bucket.
+3. Confirm production `CRON_SECRET` matches the runtime and obtain one truthful production scheduler receipt.
+4. Complete Meta/Threads permission/business-account owner authorization and one explicitly approved live provider post with remote receipt.
+5. If Phone2 is to be activated, set `PHONE2_WEBHOOK_SECRET` and configure the Zapier POST; receiver code is already merged and does not call externally by itself.
+6. Keep #518 parked until privacy/consent and a real LIVE runtime path are owner-approved; its prior source-only “feature OFF” state is not a LIVE deliverable.
+
+**Do not re-add:** `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED`. The production workflow now starts automatically after successful current-main CI and fails loudly when required production secrets are absent.
+
+Signed: Taktak
+
+---
+
 # TAKATAK V1 — Executable Task Queue
 
 ## Current P0 — Social Manager production release (2026-12-05)
