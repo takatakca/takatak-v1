@@ -1,8 +1,6 @@
-# Production scheduler. Production runs one web container with no cron, so
-# scheduled work never starts on its own: social publishing and syncs,
-# autopilot agents, the studio agent, the hourly review sync and the
-# automatic monthly reports (built on the 1st). This
-# workflow requests a tick every 15 minutes. GitHub can delay scheduled runs.
+# Backup trigger for the production calendar. The web container and GitHub
+# reserve work through the same production database before calling workers.
+# This workflow requests a tick every 15 minutes. GitHub can delay scheduled runs.
 #
 # It reports a configuration error until the repository secret CRON_SECRET exists, with the
 # same value as CRON_SECRET in the production environment (Coolify). It never

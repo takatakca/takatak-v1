@@ -29,8 +29,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Takatak Official website",
-  description: "takatak.ca official platform",
+  title: "TAKATAK",
+  description: "La plateforme officielle de TAKATAK.",
   applicationName: "TAKATAK",
   appleWebApp: { capable: true, title: "TAKATAK", statusBarStyle: "black" },
 };

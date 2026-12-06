@@ -49,6 +49,7 @@
     "qa:ai-control-center": "tsx scripts/verify-ai-control-center.ts",
     "qa:go-live": "tsx scripts/verify-go-live-checklist.ts",
     "qa:report-builder": "tsx scripts/verify-report-builder.ts",
+    "qa:production-scheduler-db": "tsx --require ./scripts/register-server-only.cjs scripts/production-scheduler-db-tests.ts",
     "qa:website-security": "tsx --require ./scripts/register-server-only.cjs scripts/verify-website-security.ts",
     "qa:native-agents": "tsx scripts/verify-native-agents.ts",
     "qa:instagram-live": "tsx scripts/verify-instagram-live-stats.ts",
