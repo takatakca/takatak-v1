@@ -240,7 +240,6 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/web-hosting/staging",
 ]);
 
 export function pageTitleForPath(pathname: string): string {
@@ -528,12 +527,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     purpose: "URL redirects and canonical rules.",
     status: "planned",
     functions: ["301 / 302 rules", "Bulk import", "Broken-link checks"],
-  },
-  "web-staging": {
-    title: "Préproduction · Staging",
-    purpose: "Environnements de préproduction pour préparer les mises en ligne · Staging environments for release preparation.",
-    status: "planned",
-    functions: ["Create staging", "Sync from production", "Promote"],
   },
   "web-performance": {
     title: "Performance",

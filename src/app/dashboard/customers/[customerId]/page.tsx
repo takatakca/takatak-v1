@@ -282,7 +282,7 @@ export default async function CustomerDetailPage({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-medium text-slate-800">
-                      {interaction.subject || "(no subject)"}
+                      {interaction.subject || say("(sans objet) · (no subject)")}
                     </p>
                     <p className="mt-1 text-xs text-slate-400">
                       {compactTimestamp(interaction.occurredAt)} · {interaction.channel}

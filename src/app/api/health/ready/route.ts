@@ -54,6 +54,7 @@ export async function GET() {
   const sourceCommit = process.env.SOURCE_COMMIT?.trim().toLowerCase();
   if (sourceCommit && /^[0-9a-f]{40}$/.test(sourceCommit)) {
     response.headers.set("X-TAKATAK-Release", sourceCommit);
+    response.headers.set("X-TAKATAK-Revision", sourceCommit);
   }
   return response;
 }

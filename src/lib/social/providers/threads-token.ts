@@ -180,6 +180,83 @@ export function mapThreadsIdentityFromRecord(
   };
 }
 
+const SCOPE_PROBE_TIMEOUT_MS = 6_000;
+
+/** Fetch used by the granted-scope probe; injectable for tests. */
+export type ThreadsScopeProbeFetch = (
+  url: string,
+  init: RequestInit,
+) => Promise<Pick<Response, "ok" | "status" | "json">>;
+
+async function probeHasData(
+  url: URL,
+  fetchImpl: ThreadsScopeProbeFetch,
+  matches: (item: Record<string, unknown>) => boolean,
+): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SCOPE_PROBE_TIMEOUT_MS);
+  try {
+    const response = await fetchImpl(url.toString(), {
+      method: "GET",
+      redirect: "error",
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) return false;
+    const body: unknown = await response.json();
+    if (typeof body !== "object" || body === null || Array.isArray(body)) return false;
+    const data = (body as Record<string, unknown>).data;
+    return Array.isArray(data) && data.some((item) =>
+      typeof item === "object" && item !== null && !Array.isArray(item) &&
+      matches(item as Record<string, unknown>)
+    );
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Threads' token exchange does not return the granted permissions, so read
+ * them from permission-specific response fields. threads_basic is proven by
+ * the /me read that precedes this call. A numeric quota_usage in the
+ * publishing-limit response proves the publish field is available; a views
+ * metric proves the insights field is available. HTTP 200 alone is not proof:
+ * the provider may omit fields that the token is not permitted to read.
+ * Failed/empty probes add nothing and never fail the connection. The token
+ * is sent as a query parameter as required by the Graph API and is never logged.
+ */
+export async function probeThreadsGrantedScopes(
+  options: { userId: string; accessToken: string },
+  fetchImpl: ThreadsScopeProbeFetch = fetch,
+): Promise<string[]> {
+  const scopes = ["threads_basic"];
+  if (!/^[0-9]+$/.test(options.userId) || !options.accessToken) {
+    return scopes;
+  }
+
+  const publishingLimit = new URL(
+    TOKEN_HOST + "/v1.0/" + options.userId + "/threads_publishing_limit",
+  );
+  publishingLimit.searchParams.set("fields", "quota_usage");
+  publishingLimit.searchParams.set("access_token", options.accessToken);
+
+  const insights = new URL(
+    TOKEN_HOST + "/v1.0/" + options.userId + "/threads_insights",
+  );
+  insights.searchParams.set("metric", "views");
+  insights.searchParams.set("access_token", options.accessToken);
+
+  const [canPublish, canReadInsights] = await Promise.all([
+    probeHasData(publishingLimit, fetchImpl, (item) => typeof item.quota_usage === "number"),
+    probeHasData(insights, fetchImpl, (item) => item.name === "views"),
+  ]);
+  if (canPublish) scopes.push("threads_content_publish");
+  if (canReadInsights) scopes.push("threads_manage_insights");
+  return scopes;
+}
+
 export async function exchangeThreadsCodeForStoredCredential(options: {
   code: string;
 }): Promise<ThreadsTokenExchangeResult> {
@@ -259,11 +336,16 @@ export async function exchangeThreadsCodeForStoredCredential(options: {
     );
   }
 
+  const scopes = await probeThreadsGrantedScopes({
+    userId: identity.externalSubjectId,
+    accessToken,
+  });
+
   return {
     accessToken,
     tokenType: readString(shortLived, "token_type") || "bearer",
     expiresAt,
-    scopes: ["threads_basic"],
+    scopes,
     externalSubjectId: identity.externalSubjectId,
     displayName: identity.displayName,
     handle: identity.handle,

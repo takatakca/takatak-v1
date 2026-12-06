@@ -515,6 +515,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:growth-backend
 
+      - name: Production scheduler reservations on ephemeral DB
+        env:
+          NODE_ENV: development
+        run: npm run qa:production-scheduler-db
+
       - name: AI File Organizer policy database constraints on ephemeral DB
         env:
           NODE_ENV: development
@@ -578,6 +583,11 @@ jobs:
         env:
           NODE_ENV: development
         run: npm run qa:takbot-run-db
+
+      - name: Social publishing engine (queue, lease claim, worker receipt, Job.provider) against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-publishing-db
 
       - name: Homepage promo codes (FIRST10 once per account, seasonal dates) against the ephemeral database
         env:

@@ -13,6 +13,37 @@ export const THREADS_OAUTH_START_SCOPES = [
   "threads_manage_insights",
 ] as const;
 
+/** Scope that lets TAKATAK publish posts on the Threads profile. */
+export const THREADS_OAUTH_PERMISSION_PUBLISH =
+  "threads_content_publish" as const;
+
+/**
+ * Scopes requested by the "Grant publishing" action on an existing
+ * connection (incremental authorization). The basic scopes stay listed so the
+ * re-issued token keeps identity and insights access.
+ */
+export const THREADS_OAUTH_PUBLISHING_SCOPES = [
+  ...THREADS_OAUTH_START_SCOPES,
+  THREADS_OAUTH_PERMISSION_PUBLISH,
+] as const;
+
+/**
+ * `threads_basic_insights` is the default for every new connection and stays
+ * so until the owner confirms Meta approved `threads_content_publish` (or the
+ * owner tests as an app admin or tester); `threads_publishing` is only used by
+ * the explicit Grant publishing action on an existing connection.
+ */
+export type ThreadsOAuthScopeSet = "threads_basic_insights" | "threads_publishing";
+
+export function resolveThreadsOAuthScopes(
+  scopeSet: ThreadsOAuthScopeSet = "threads_basic_insights",
+): readonly string[] {
+  if (scopeSet === "threads_publishing") {
+    return THREADS_OAUTH_PUBLISHING_SCOPES;
+  }
+  return THREADS_OAUTH_START_SCOPES;
+}
+
 function trimEnv(name: string): string | null {
   const value = process.env[name]?.trim();
   return value ? value : null;
@@ -87,6 +118,7 @@ export function getThreadsOAuthRedirectUri(): string {
 
 export function buildThreadsAuthorizationUrl(options: {
   state: string;
+  scopeSet?: ThreadsOAuthScopeSet;
 }): string {
   if (!options.state.trim()) {
     throw new ServiceError(
@@ -101,7 +133,10 @@ export function buildThreadsAuthorizationUrl(options: {
   url.searchParams.set("redirect_uri", getThreadsOAuthRedirectUri());
   url.searchParams.set("state", options.state);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("scope", THREADS_OAUTH_START_SCOPES.join(","));
+  url.searchParams.set(
+    "scope",
+    resolveThreadsOAuthScopes(options.scopeSet).join(","),
+  );
 
   if (url.origin !== THREADS_OAUTH_AUTHORIZE_HOST) {
     throw new ServiceError(

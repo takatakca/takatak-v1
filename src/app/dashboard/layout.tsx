@@ -3,6 +3,7 @@
 // getServerAccessContext. Denied states render safe screens — never demo
 // data, never another client's data, never owner defaults.
 import { getDashboardLanguage } from "@/lib/dashboard/language";
+import { accountSay } from "@/lib/dashboard/account-language";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -26,7 +27,11 @@ import { getAlkaoServiceModules } from "@/lib/ticketing/alkao-access";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata = { robots: { index: false, follow: false } };
+// Pages without a title of their own show "Tableau de bord" in the account's language.
+export async function generateMetadata() {
+  const say = await accountSay().catch(() => (text: string) => text.split(" · ")[0]);
+  return { title: say("Tableau de bord — TAKATAK · Dashboard — TAKATAK"), robots: { index: false, follow: false } };
+}
 
 export default async function DashboardLayout({
   children,

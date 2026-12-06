@@ -269,7 +269,8 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     const source = readFileSync(join(ROOT, file), "utf8");
     assert.ok(source.includes(`<AccountText text="${text}`), `${file}: French first, one language shown`);
   }
-  for (const key of ["files", "web-staging"]) {
+  {
+    const key = "files";
     const def = MODULE_PLACEHOLDERS[key];
     assert.equal(def.title.split(" · ").length, 2, `${key}: title in French and English`);
     assert.equal(def.purpose.split(" · ").length, 2, `${key}: purpose in French and English`);
@@ -278,6 +279,10 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/web-hosting/backups"), "Authorized clients can open backup requests");
   assert.match(backups, /say\("Sauvegardes et restauration · Backups and restoration"\)/);
   assert.match(backups, /say\("Demander une restauration · Request a restoration"\)/);
+  const staging = readFileSync(join(ROOT, "src/app/dashboard/web-hosting/staging/page.tsx"), "utf8");
+  assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/web-hosting/staging"), "Authorized clients can request staging");
+  assert.match(staging, /say\("Préproduction · Staging"\)/);
+  assert.match(staging, /say\("Demander un environnement de préproduction · Request a staging environment"\)/);
   const email = readFileSync(join(ROOT, "src/app/dashboard/hosting/email/page.tsx"), "utf8");
   assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/hosting/email"), "Authorized clients can open email accounts");
   assert.match(email, /say\("Comptes courriel · Email accounts"\)/);

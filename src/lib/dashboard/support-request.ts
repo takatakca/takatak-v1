@@ -12,6 +12,7 @@ const PREFILLED_REQUESTS: Record<string, string> = {
   "hosting-settings": "Bonjour, je veux modifier les réglages de mon hébergement. · Hello, I want to change my hosting settings.",
   "hosting-backup": "Bonjour, je souhaite connaître les sauvegardes disponibles pour mon site. · Hello, I would like to see the available backups for my site.",
   "hosting-restore": "Bonjour, je souhaite préparer la restauration de mon site. · Hello, I would like to arrange a restoration of my site.",
+  "hosting-staging": "Bonjour, je souhaite faire préparer un environnement de préproduction isolé pour mon site. · Hello, I would like the team to prepare an isolated staging environment for my site.",
   "website-settings": "Bonjour, je veux modifier les réglages de mon site Web. · Hello, I want to change my website settings.",
   "domain-settings": "Bonjour, je veux modifier les réglages d’un de mes domaines. · Hello, I want to change one of my domains' settings.",
   "website-connect": "Bonjour, je veux brancher mon site Web existant à TAKATAK (domaine, DNS et SSL). · Hello, I want to connect my existing website to TAKATAK (domain, DNS and SSL).",
@@ -35,7 +36,7 @@ export function readDashboardSupportRequest(demande: QueryValue, hosting: QueryV
   if (!kind || !Object.hasOwn(PREFILLED_REQUESTS, kind)) return null;
 
   const reference = singleQueryValue(hosting);
-  const needsHosting = kind === "hosting-backup" || kind === "hosting-restore";
+  const needsHosting = kind === "hosting-backup" || kind === "hosting-restore" || kind === "hosting-staging";
   const hostingId = needsHosting && reference && isUuid(reference) ? reference.toLowerCase() : null;
   const query = new URLSearchParams({ demande: kind });
   if (hostingId) query.set("hosting", hostingId);

@@ -9,7 +9,7 @@ export const SEO_TOOL_FR: Record<string, { title: string; description: string }>
   },
   "ai-search-audit": {
     title: "Audit de recherche IA",
-    description: "Tests des vraies réponses des assistants IA par une source de données branchée ; les résultats demandent un échantillonnage vérifié.",
+    description: "Analyse les réponses réelles des assistants IA à partir d’une source de données connectée et d’un échantillon vérifié.",
   },
   "chatgpt-visibility-checker": {
     title: "Visibilité dans ChatGPT",
