@@ -120,6 +120,29 @@ check("Google OAuth and callback files exist", () => {
   return `${files.length} files`;
 });
 
+check("YouTube Google authorization is separate from TAKATAK sign-in", () => {
+  const source = readSource("src/components/social/platforms/youtube-connect-page.tsx");
+  assert(
+    source.includes("This does not change how you sign in to TAKATAK."),
+    "English copy keeps TAKATAK sign-in separate",
+  );
+  assert(
+    source.includes("Google is used only to authorize access to your YouTube channel."),
+    "Google authorization is limited to YouTube connection",
+  );
+  assert(
+    source.includes("Cela ne change pas votre méthode de connexion à TAKATAK;"),
+    "French copy keeps TAKATAK sign-in separate",
+  );
+  assert(
+    source.includes("Google sert uniquement à autoriser l'accès à votre chaîne YouTube."),
+    "French Google authorization is YouTube-only",
+  );
+  assert(!source.includes("One Google login"), "do not imply Google is TAKATAK sign-in");
+  assert(!source.includes("Business Profile will use the same Google app"), "do not imply GBP access in this flow");
+  return "Google OAuth is for YouTube connection only";
+});
+
 check("Start OAuth builds a Google authorization URL", () => {
   const source = readSource(
     "src/lib/social/connections/social-connection-service.ts",
