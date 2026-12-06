@@ -138,6 +138,15 @@ export type PublicationDb = {
 /** The Bluesky identity a post is delivered through; the session itself stays in the encrypted OAuth store. */
 export type BlueskyPublicationTarget = { clientId: string; connectionId: string; did: string };
 
+export type PublicationFailureAlert = {
+  clientId: string;
+  socialPostId: string;
+  jobId: string;
+  platform: PublicationPlatform;
+  provider: PublicationProvider;
+  category: PublicationErrorCategory | "authorization_expired";
+};
+
 export type PublicationWorkerDependencies = {
   db?: PublicationDb;
   /** Facebook Graph transport (tests inject a fake). */
@@ -157,6 +166,8 @@ export type PublicationWorkerDependencies = {
   now?: () => Date;
   /** Re-checks workspace write access at dispatch time. Default uses billing entitlements. */
   workspaceCanWrite?: (clientId: string) => Promise<{ allowed: true } | { allowed: false; message: string }>;
+  /** User-visible, in-dashboard alert for terminal provider failures. Tests may inject a recorder. */
+  notifyPublicationFailure?: (alert: PublicationFailureAlert) => Promise<void>;
 };
 
 const now = () => new Date();
@@ -197,6 +208,51 @@ async function jobLog(db: PublicationDb, jobId: string, level: "info" | "warning
     await db.jobLog.create({ data: { jobId, level, message: message.slice(0, 500), metadata: metadata ?? undefined } });
   } catch {
     // Logging never fails a publication.
+  }
+}
+
+async function defaultNotifyPublicationFailure(alert: PublicationFailureAlert): Promise<void> {
+  const prisma = getPrisma();
+  if (!prisma) return;
+  const relatedEntityType = "social_publication_job";
+  const existing = await prisma.notification.findFirst({
+    where: {
+      clientId: alert.clientId,
+      type: "system",
+      relatedEntityType,
+      relatedEntityId: alert.jobId,
+    },
+    select: { id: true },
+  });
+  if (existing) return;
+  const providerLabel =
+    alert.platform === "bluesky"
+      ? "Bluesky"
+      : alert.platform === "instagram"
+        ? "Instagram"
+        : alert.platform === "threads"
+          ? "Threads"
+          : "Facebook";
+  await prisma.notification.create({
+    data: {
+      clientId: alert.clientId,
+      type: "system",
+      title: "Social publication needs attention",
+      message: `${providerLabel} could not publish a scheduled post (${alert.category}). Open Social › Planner to review the post or reconnect the account.`,
+      relatedEntityType,
+      relatedEntityId: alert.jobId,
+    },
+  });
+}
+
+async function emitPublicationFailureAlert(
+  dependencies: PublicationWorkerDependencies,
+  alert: PublicationFailureAlert,
+): Promise<void> {
+  try {
+    await (dependencies.notifyPublicationFailure ?? defaultNotifyPublicationFailure)(alert);
+  } catch {
+    // An alert must never change the publication outcome or cause a duplicate provider attempt.
   }
 }
 
@@ -780,6 +836,14 @@ export async function processSocialPublicationJob(
     await writeReceipt(db, post, receipt, { status: "failed" });
     await jobLog(db, job.id, "error", credential.message);
     await finalizeJob(db, job, { outcome: "failed", error: "needs_reconnect" }, at());
+    await emitPublicationFailureAlert(dependencies, {
+      clientId: post.clientId,
+      socialPostId,
+      jobId: job.id,
+      platform,
+      provider,
+      category: "authorization_expired",
+    });
     return { outcome: "blocked", socialPostId, reason: "needs_reconnect" };
   }
 
@@ -810,6 +874,14 @@ export async function processSocialPublicationJob(
       await writeReceipt(db, post, receipt, { status: "failed" });
       await jobLog(db, job.id, "error", message);
       await finalizeJob(db, job, { outcome: "failed", error: "needs_reconnect" }, at());
+      await emitPublicationFailureAlert(dependencies, {
+        clientId: post.clientId,
+        socialPostId,
+        jobId: job.id,
+        platform,
+        provider,
+        category: "authorization_expired",
+      });
       return { outcome: "blocked", socialPostId, reason: "needs_reconnect" };
     }
   }
@@ -956,6 +1028,16 @@ export async function processSocialPublicationJob(
       : { outcome: "failed", error: result.category },
     at(),
   );
+  if (!retry) {
+    await emitPublicationFailureAlert(dependencies, {
+      clientId: post.clientId,
+      socialPostId,
+      jobId: job.id,
+      platform,
+      provider,
+      category: result.category,
+    });
+  }
   return { outcome: "failed", socialPostId, category: result.category, retryable: retry };
 }
 

@@ -39,6 +39,8 @@ A plain local PostgreSQL 16 cannot replace the Supabase stack. With the `auth`, 
 
 Proposed fix, not in this PR: add the flag, and run the suite in CI after the ephemeral environment exists.
 
+**Update 2026-12-05.** Fixed on `claude/oauth-access-logs-fix`. The npm script now has the flag. On current `main`, the HTTP 500 is gone and the suite reports 8/8. A second defect was also fixed: the suite stopped only `npx`, so the `next dev` server it spawned stayed alive and the run never exited. The dev server now runs in its own process group, which is stopped as a whole, and the suite exits with its result code. The suite is still not in CI.
+
 ## `studio-ui-browser-check.mjs`: cause and fix
 
 It has been broken since `50cb7aa4` (2026-11-14) for three reasons:

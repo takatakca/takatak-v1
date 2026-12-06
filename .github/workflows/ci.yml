@@ -114,6 +114,10 @@ jobs:
           npm run qa:social-tiktok
           npm run qa:social-youtube
 
+      - name: Verify OAuth callback logging on a local Next.js server
+        timeout-minutes: 5
+        run: npm run qa:oauth-access-logs
+
       - name: Authentication tests
         run: npm run test:auth
 
