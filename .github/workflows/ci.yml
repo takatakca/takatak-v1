@@ -178,6 +178,9 @@ jobs:
       - name: Go-live checklist follows the real settings
         run: npm run qa:go-live
 
+      - name: TAKATAK Intelligence OS experiment policy (no DB or provider calls)
+        run: npm run qa:analytics-experiments
+
       - name: Report builder (monthly report from real numbers)
         run: npm run qa:report-builder
 

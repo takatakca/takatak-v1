@@ -13,6 +13,11 @@
 **Next exact actions:** owner configures the Coolify variable/secrets and `CRON_SECRET` before the next main push; merge the documentation handoff PR; observe the successful main CI and Coolify deploy workflow; verify the deployed SHA via `/api/health/ready` and `X-TAKATAK-Release`; manually run the production scheduler and inspect its real route receipts; then complete Meta permission and a real provider-confirmed post.
 
 
+## TAKATAK Intelligence OS — current-main continuation — 2026-12-05
+
+Signed GPT-6 @ ChatGPT. Previous V1 PR #335 was closed unmerged; #513 and #514 were superseded before review during concurrent main advancement. Canonical current implementation is [draft PR #518](https://github.com/takatakca/takatak-v1/pull/518), branch `feat/intelligence-experiment-policy-current-main-20261205-v3`, based on current main `b8de99f0`. It adds server-only `src/lib/intelligence/experiments/policy.ts`, lifecycle transitions, revision-bound approval evidence, canonical AnalyticsSite active/domain verification, purpose-specific experimentation consent, expiry/GPC gates, opaque UUID subject and HMAC assignment; synthetic tests wired into full CI. No UI/API, Prisma model/migration, cookie, event persistence, website changes, provider call, AI credits or billing. P1 data model and UI design: https://github.com/takatakca/TAKATAK-Intelligence-OS. Next: exact-head CI/review, then P1 schema/dashboard after privacy and protected backup gates. No staging. **NOT LIVE.**
+
+
 ---
 
 # AI File Organizer — new native human filing inbox — 2026-11-16
