@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
 import { ExperimentDraftForm } from "@/components/intelligence/experiment-draft-form";
+import { ExperimentStepForm, ExperimentVariantForm } from "@/components/intelligence/experiment-lifecycle-forms";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { requireGrowthAccess } from "@/lib/growth/access";
 import { bi } from "@/lib/growth/growth-fr";
@@ -43,6 +44,16 @@ export default async function GrowthExperimentsPage() {
   const fr = await growthReadsFrench(access);
   const scoped = access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports");
   const canManage = access.mode === "client_scoped" && hasEffectivePermission(access, "manage_services");
+  const canApprove = access.mode === "client_scoped" && hasEffectivePermission(access, "approve_content");
+  // Buttons only offer steps the role may try; the server re-checks everything (P0 policy).
+  const stepsFor = (status: string): string[] => {
+    const steps: string[] = [];
+    if (status === "draft" && canApprove) steps.push("approve");
+    if (status === "approved" && canManage) steps.push("launch");
+    if (status === "running" && canManage) steps.push("pause", "complete");
+    if (status === "paused" && canManage) steps.push("resume", "complete");
+    return steps;
+  };
 
   let experiments: ExperimentListItem[] = [];
   let sites: ExperimentSiteOption[] = [];
@@ -108,7 +119,8 @@ export default async function GrowthExperimentsPage() {
               ) : (
                 <ul className="divide-y divide-slate-100">
                   {experiments.map((experiment) => (
-                    <li key={experiment.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <li key={experiment.id} className="space-y-2 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-sm font-semibold text-slate-900">{experiment.name}</p>
                         <p className="text-xs text-slate-500">
@@ -116,8 +128,13 @@ export default async function GrowthExperimentsPage() {
                         </p>
                       </div>
                       <p className="text-xs text-slate-600">
-                        {bi(STATUS[experiment.status] ?? experiment.status, fr)} · {(experiment.allocationBps / 100).toFixed(0)} % · r{experiment.revision}
+                        {bi(STATUS[experiment.status] ?? experiment.status, fr)} · {(experiment.allocationBps / 100).toFixed(0)} % · r{experiment.revision} · {experiment.variantCount} {bi("variantes · variants", fr)}
                       </p>
+                      </div>
+                      <ExperimentStepForm experimentId={experiment.id} steps={stepsFor(experiment.status)} />
+                      {experiment.status === "draft" && canManage && experiment.variantCount < 5 ? (
+                        <ExperimentVariantForm experimentId={experiment.id} />
+                      ) : null}
                     </li>
                   ))}
                 </ul>

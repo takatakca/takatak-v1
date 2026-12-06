@@ -24,6 +24,7 @@ export type ExperimentListItem = Readonly<{
   siteId: string;
   siteName: string;
   siteDomain: string;
+  variantCount: number;
   updatedAt: Date;
 }>;
 
@@ -85,9 +86,16 @@ export async function listExperiments(clientId: string, restriction: BrandRestri
     orderBy: { updatedAt: "desc" },
     take: 200,
   });
+  const variants = rows.length
+    ? await prisma.growthExperimentVariant.findMany({
+        where: { clientId, experimentId: { in: rows.map((row) => row.id) } },
+        select: { experimentId: true, revision: true },
+      })
+    : [];
   return rows.map((row) => {
     const site = byId.get(row.siteId)!;
-    return { ...row, status: String(row.status), siteName: site.name, siteDomain: site.domain };
+    const variantCount = variants.filter((v) => v.experimentId === row.id && v.revision === row.revision).length;
+    return { ...row, status: String(row.status), siteName: site.name, siteDomain: site.domain, variantCount };
   });
 }
 
