@@ -26,7 +26,7 @@ jobs:
           github.event.workflow_run.event == 'push' &&
           github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     environment: production
     env:
       COOLIFY_DEPLOY_URL: ${{ secrets.COOLIFY_TAKATAK_DEPLOY_WEBHOOK }}
@@ -113,13 +113,13 @@ jobs:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          for attempt in $(seq 1 48); do
-            echo "Production readiness attempt $attempt/48 for $EXPECTED_SHA"
+          for attempt in $(seq 1 96); do
+            echo "Production readiness attempt $attempt/96 for $EXPECTED_SHA"
             if node scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha "$EXPECTED_SHA"; then
               echo "Exact release SHA and database/Supabase readiness confirmed."
               exit 0
             fi
-            if [ "$attempt" -lt 48 ]; then sleep 15; fi
+            if [ "$attempt" -lt 96 ]; then sleep 15; fi
           done
-          echo "::error::Coolify did not serve the exact CI-verified SHA with healthy database and Supabase within fifteen minutes."
+          echo "::error::Coolify did not serve the exact CI-verified SHA with healthy database and Supabase within thirty minutes."
           exit 1
