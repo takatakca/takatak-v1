@@ -537,6 +537,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:ai-file-organizer-filing-db
 
+      - name: TAKATAK Intelligence OS P1 experiment storage, tenant FKs and RLS on ephemeral DB
+        env:
+          NODE_ENV: development
+        run: npm run qa:growth-experiments-db
+
       - name: Rentauto booking lifecycle smoke test
         run: npx prisma db execute --file scripts/rentauto-core-smoke.sql --schema prisma/schema.prisma
 

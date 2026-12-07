@@ -107,6 +107,10 @@ const APPROVED_DEPLOY_MIGRATIONS = [
   "20261009100000_ai_provider_key_store",
   "20261010051000_integration_request_nonces",
   "20261010100000_revers_product_access",
+  // Owner-approved 2026-12-06 (Matt): P1a migration, with verified production
+  // backup — latest scheduled PHYSICAL backup 2026-12-06 02:31:48 UTC for
+  // Supabase project pcjfahhlozsseqqevimi.
+  "20261206190000_growth_experiments_p1",
 ];
 
 function fail(message) {
