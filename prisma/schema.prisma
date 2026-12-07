@@ -4572,6 +4572,7 @@ model AnalyticsSite {
   events        AnalyticsEvent[]
   audiences     AnalyticsAudience[]
 
+  @@unique([id, clientId], map: "analytics_sites_id_clientId_key")
   @@index([clientId])
   @@index([businessBrandId])
   @@map("analytics_sites")
@@ -5335,4 +5336,139 @@ model KnowledgeAIWorkspaceGrant {
   @@id([clientId, profileId])
   @@index([expiresAt])
   @@map("knowledgeai_workspace_grants")
+}
+
+// ---------------------------------------------------------------------------
+// TAKATAK Intelligence OS — P1 experiment storage (server-only, RLS on, no
+// anon/authenticated grants). Tenant consistency is enforced by composite
+// foreign keys in migration 20261206190000_growth_experiments_p1; append-only
+// and immutability guards are database triggers. Source-only until the owner
+// approves the production migration. Signed: Taktak
+// ---------------------------------------------------------------------------
+
+enum GrowthExperimentStatus {
+  draft
+  approved
+  running
+  paused
+  completed
+}
+
+enum GrowthExperimentApprovalDecision {
+  approved
+  revoked
+}
+
+enum GrowthExperimentEventType {
+  exposure
+  conversion
+}
+
+model GrowthExperiment {
+  id                     String                 @id @default(uuid()) @db.Uuid
+  clientId               String                 @db.Uuid
+  siteId                 String                 @db.Uuid
+  name                   String                 @db.VarChar(100)
+  hypothesis             String?
+  status                 GrowthExperimentStatus @default(draft)
+  revision               Int                    @default(1)
+  allocationBps          Int                    @default(0)
+  primaryGoalKey         String                 @db.VarChar(64)
+  attributionWindowHours Int                    @default(168)
+  createdByProfileId     String?                @db.Uuid
+  startsAt               DateTime?
+  endsAt                 DateTime?
+  pausedAt               DateTime?
+  completedAt            DateTime?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @default(now()) @updatedAt
+
+  @@unique([id, clientId], map: "growth_experiments_id_clientId_key")
+  @@index([clientId, status, updatedAt], map: "growth_experiments_clientId_status_updatedAt_idx")
+  @@index([siteId, status], map: "growth_experiments_siteId_status_idx")
+  @@map("growth_experiments")
+}
+
+model GrowthExperimentVariant {
+  id           String   @id @default(uuid()) @db.Uuid
+  clientId     String   @db.Uuid
+  experimentId String   @db.Uuid
+  revision     Int
+  key          String   @db.VarChar(32)
+  name         String   @db.VarChar(80)
+  weightBps    Int
+  isControl    Boolean  @default(false)
+  contentJson  Json     @default("{}")
+  contentHash  String   @db.Char(64)
+  createdAt    DateTime @default(now())
+
+  @@unique([experimentId, revision, key], map: "growth_experiment_variants_experimentId_revision_key_key")
+  @@unique([id, experimentId, clientId, revision], map: "growth_experiment_variants_tenant_revision_key")
+  @@index([clientId], map: "growth_experiment_variants_clientId_idx")
+  @@map("growth_experiment_variants")
+}
+
+model GrowthExperimentApproval {
+  id                String                           @id @default(uuid()) @db.Uuid
+  clientId          String                           @db.Uuid
+  experimentId      String                           @db.Uuid
+  revision          Int
+  approverProfileId String                           @db.Uuid
+  decision          GrowthExperimentApprovalDecision
+  reviewNote        String?                          @db.VarChar(1000)
+  decidedAt         DateTime                         @default(now())
+
+  @@index([clientId, experimentId, revision, decidedAt], map: "growth_experiment_approvals_lookup_idx")
+  @@map("growth_experiment_approvals")
+}
+
+model GrowthExperimentAssignment {
+  id                String    @id @default(uuid()) @db.Uuid
+  clientId          String    @db.Uuid
+  experimentId      String    @db.Uuid
+  variantId         String    @db.Uuid
+  revision          Int
+  assignmentKeyHash String    @db.Char(64)
+  consentVersion    String    @db.VarChar(64)
+  consentedAt       DateTime
+  assignedAt        DateTime  @default(now())
+  expiresAt         DateTime?
+
+  @@unique([experimentId, revision, assignmentKeyHash], map: "growth_experiment_assignments_sticky_key")
+  @@unique([id, experimentId, clientId], map: "growth_experiment_assignments_id_experimentId_clientId_key")
+  @@index([clientId, experimentId, assignedAt], map: "growth_experiment_assignments_client_assigned_idx")
+  @@index([variantId], map: "growth_experiment_assignments_variantId_idx")
+  @@map("growth_experiment_assignments")
+}
+
+model GrowthExperimentEvent {
+  id             String                    @id @default(uuid()) @db.Uuid
+  clientId       String                    @db.Uuid
+  experimentId   String                    @db.Uuid
+  assignmentId   String                    @db.Uuid
+  type           GrowthExperimentEventType
+  goalKey        String?                   @db.VarChar(64)
+  idempotencyKey String                    @db.VarChar(128)
+  metadata       Json                      @default("{}")
+  occurredAt     DateTime                  @default(now())
+
+  @@unique([clientId, idempotencyKey], map: "growth_experiment_events_clientId_idempotencyKey_key")
+  @@index([experimentId, type, goalKey, occurredAt], map: "growth_experiment_events_reporting_idx")
+  @@map("growth_experiment_events")
+}
+
+model GrowthExperimentAudit {
+  id             String                  @id @default(uuid()) @db.Uuid
+  clientId       String                  @db.Uuid
+  experimentId   String                  @db.Uuid
+  actorProfileId String?                 @db.Uuid
+  action         String                  @db.VarChar(40)
+  fromStatus     GrowthExperimentStatus?
+  toStatus       GrowthExperimentStatus?
+  revision       Int
+  reason         String?                 @db.VarChar(1000)
+  createdAt      DateTime                @default(now())
+
+  @@index([clientId, experimentId, createdAt], map: "growth_experiment_audits_clientId_experimentId_createdAt_idx")
+  @@map("growth_experiment_audits")
 }

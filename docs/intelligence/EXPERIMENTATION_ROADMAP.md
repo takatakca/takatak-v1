@@ -39,3 +39,19 @@ The implementation is tracked in [PR #518](https://github.com/takatakca/takatak-
 5. Pilot one verified first-party site with a server kill switch, rollback and real conversion proof.
 
 No production database migration without a verified protected backup and reviewed release plan. No staging environment. Do not claim LIVE until authenticated two-tenant tests and the actual Coolify-served SHA confirm it.
+
+## P1a — storage schema (2026-12-06, Taktak)
+
+Migration `prisma/migrations/20261206190000_growth_experiments_p1` adds six server-only tables
+(`growth_experiments`, `growth_experiment_variants`, `growth_experiment_approvals`,
+`growth_experiment_assignments`, `growth_experiment_events`, `growth_experiment_audits`) and one
+composite unique index on `analytics_sites (id, clientId)`. Existing data is untouched.
+
+- Tenant consistency: composite foreign keys bind site, experiment, variant, assignment and event to the same `clientId`.
+- Sticky assignment: unique `(experimentId, revision, assignmentKeyHash)`; only a 64-hex HMAC digest is storable.
+- Events: unique `(clientId, idempotencyKey)`, one exposure per assignment, conversions require an allowlisted goal key.
+- Approvals and audits are append-only; variants are immutable (DB triggers). Tenant removal still cascades.
+- RLS enabled, zero anon/authenticated/PUBLIC grants, no PostgREST policies.
+- Tested by `npm run qa:growth-experiments-db` on the disposable CI database.
+
+**Not applied to production.** It is intentionally absent from `APPROVED_DEPLOY_MIGRATIONS`; the owner applies it only after a verified protected backup and review. No route, UI, event collection or website change is included.
