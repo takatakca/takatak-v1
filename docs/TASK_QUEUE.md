@@ -1,5 +1,8 @@
 # FINALISATION executable queue — 2026-12-06
 
+**Refresh — 2026-12-07 (Taktak):** main is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this queue was written). Gate 1 below is superseded for the deploy path: production served `75a033bd` through the exact-SHA workflow after its build finished (PR #537 commit note), so the two Coolify production secrets are no longer the recorded deploy blocker. Gates 2–6 remain as recorded.
+
+
 **Completed by agent:** PR #530 merged to main `7dbaae67b5df7caa08aee15a829e43c7fbf279f1`; exact-main CI `47668041388` PASS; immutable artifact validation `47668920539` PASS; public FR/EN Chromium smoke PASS. The obsolete `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` switch has been removed from the production workflow.
 
 **Owner-only gates — parked, do not block other engineering:**
