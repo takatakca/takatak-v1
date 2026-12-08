@@ -13,6 +13,7 @@ CREATE TABLE "r2f_privacy_challenges" (
   "attempts" INTEGER NOT NULL DEFAULT 0,
   "expiresAt" TIMESTAMP(3) NOT NULL,
   "consumedAt" TIMESTAMP(3),
+  "emailSentAt" TIMESTAMP(3),
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "r2f_privacy_challenges_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "r2f_privacy_challenges_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "clients"("id") ON DELETE CASCADE ON UPDATE CASCADE
