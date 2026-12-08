@@ -5499,6 +5499,7 @@ model R2FPrivacyChallenge {
   attempts   Int      @default(0)
   expiresAt  DateTime
   consumedAt DateTime?
+  emailSentAt DateTime?
   createdAt  DateTime @default(now())
 
   client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
