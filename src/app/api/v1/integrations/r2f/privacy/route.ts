@@ -6,6 +6,7 @@ import { sendMailViaSmtp } from "@/lib/auth/otp/smtp";
 import { readR2FIntakeConfig } from "@/lib/integrations/r2f/config";
 import { verifyR2FRequest } from "@/lib/integrations/r2f/signature";
 import {
+  canIssueR2FPrivacyCode,
   hashR2FPrivacyCode,
   validateR2FPrivacyPayload,
   verifyR2FPrivacyCode,
@@ -101,6 +102,10 @@ export async function POST(request: Request) {
       where: { clientId: config.clientId, email: payload.email, createdAt: { gte: new Date(now.getTime() - CODE_WINDOW_MS) } },
     });
     if (count >= MAX_CODES_PER_HOUR) return failure(429, "verification_rate_limited");
+    const tenantCount = await prisma.r2FPrivacyChallenge.count({
+      where: { clientId: config.clientId, createdAt: { gte: new Date(now.getTime() - CODE_WINDOW_MS) } },
+    });
+    if (!canIssueR2FPrivacyCode(tenantCount)) return failure(429, "verification_tenant_rate_limited");
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const expiresAt = new Date(now.getTime() + CODE_TTL_MS);
