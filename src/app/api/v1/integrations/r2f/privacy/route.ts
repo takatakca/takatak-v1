@@ -20,7 +20,7 @@ const CODE_COOLDOWN_MS = 60 * 1000;
 const CODE_WINDOW_MS = 60 * 60 * 1000;
 const MAX_CODES_PER_HOUR = 3;
 const MAX_CODE_ATTEMPTS = 5;
-const EMAIL_RE = /^[^\s@<>"']{1,64}@[^^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
+const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 
 function noStore(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
