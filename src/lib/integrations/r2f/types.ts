@@ -29,7 +29,7 @@ export interface R2FLeadRequest {
     lastName: string;
     email: string | null;
     phone: string | null;
-    preferredLanguage: "fr" | "en";
+    preferredLanguage: "fr" | "en" | "es";
   };
   project: {
     needType: R2FNeedType;
