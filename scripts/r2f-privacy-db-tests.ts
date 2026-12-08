@@ -5,6 +5,25 @@ import { getPrisma } from "../src/lib/db/prisma";
 async function main() {
   const prisma = getPrisma();
   assert.ok(prisma, "ephemeral PostgreSQL must be configured");
+  const lockedTables = await prisma.$queryRaw<Array<{ relname: string; relrowsecurity: boolean }>>`
+    SELECT c.relname, c.relrowsecurity
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relkind = 'r'
+      AND c.relname IN ('r2f_privacy_challenges', 'r2f_privacy_requests', 'r2f_privacy_request_events')
+  `;
+  assert.equal(lockedTables.length, 3, "all three privacy tables exist");
+  assert.ok(lockedTables.every((table) => table.relrowsecurity), "RLS is enabled on every privacy table");
+  const dataApiGrants = await prisma.$queryRaw<Array<{ table_name: string; grantee: string }>>`
+    SELECT DISTINCT table_name, grantee
+    FROM information_schema.role_table_grants
+    WHERE table_schema = 'public'
+      AND grantee IN ('anon', 'authenticated')
+      AND table_name IN ('r2f_privacy_challenges', 'r2f_privacy_requests', 'r2f_privacy_request_events')
+  `;
+  assert.equal(dataApiGrants.length, 0, "privacy tables expose no anon/authenticated Data API grants");
+
   const suffix = randomUUID();
   const email = "r2f-privacy-" + suffix + "@example.test";
   const clientA = await prisma.client.create({ data: { name: "R2F privacy tenant A " + suffix } });
