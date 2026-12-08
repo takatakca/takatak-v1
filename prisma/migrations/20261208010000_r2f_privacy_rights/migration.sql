@@ -1,7 +1,7 @@
 -- R2F privacy-rights requests. Data remains in the TAKATAK master PostgreSQL database;
 -- R2F communicates only through the signed integration API.
 CREATE TYPE "R2FPrivacyAction" AS ENUM ('access', 'rectification', 'deletion', 'consent_withdrawal');
-CREATE TYPE "R2FPrivacyRequestStatus" AS ENUM ('received', 'fulfilled', 'rejected');
+CREATE TYPE "R2FPrivacyRequestStatus" AS ENUM ('received', 'processing', 'fulfilled', 'rejected');
 
 CREATE TABLE "r2f_privacy_challenges" (
   "id" UUID NOT NULL DEFAULT gen_random_uuid(),
