@@ -29,6 +29,13 @@ async function main() {
       data: { clientId: clientA.id, requestId: "request-" + suffix, reference: "R2F-" + suffix.replace(/-/g, "").slice(0, 12).toUpperCase(), email, action: "access", status: "fulfilled", language: "es", verifiedAt: new Date(), resultCount: 1, completedAt: new Date() },
     });
     await prisma.r2FPrivacyRequestEvent.create({ data: { requestId: request.id, clientId: clientA.id, eventType: "ACCESS_EXPORT_GENERATED", metadata: { count: 1 } } });
+    const deletionRequest = await prisma.r2FPrivacyRequest.create({
+      data: { clientId: clientA.id, requestId: "delete-" + suffix, reference: "R2F-D-" + suffix.replace(/-/g, "").slice(0, 10).toUpperCase(), email, action: "deletion", status: "received", language: "fr", verifiedAt: new Date() },
+    });
+    const processing = await prisma.r2FPrivacyRequest.update({
+      where: { id: deletionRequest.id }, data: { status: "processing" },
+    });
+    assert.equal(processing.status, "processing", "staff processing status persists in PostgreSQL");
     await prisma.auditLog.create({ data: { clientId: clientA.id, action: "r2f_privacy_request_fulfilled", entityType: "R2FPrivacyRequest", entityId: request.id, metadata: { action: "access" } } });
     await prisma.notification.create({ data: { clientId: clientA.id, type: "system", title: "R2F privacy request", message: "access · " + request.reference, relatedEntityType: "r2f_privacy_request", relatedEntityId: request.id } });
     const ownRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientA.id, email }, include: { events: true } });
@@ -48,7 +55,7 @@ async function main() {
     `;
     const updatedLead = await prisma.lead.findFirst({ where: { clientId: clientA.id, email } });
     assert.equal((updatedLead?.metadata as { consent?: { marketing?: boolean } })?.consent?.marketing, false);
-    assert.equal(ownRequests.length, 1);
+    assert.equal(ownRequests.length, 2);
     assert.equal(ownRequests[0]?.events.length, 1);
     assert.equal(ownRequests[0]?.events[0]?.clientId, clientA.id);
     assert.equal(otherTenantRequests.length, 0);
