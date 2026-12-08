@@ -45,6 +45,7 @@ CREATE TABLE "r2f_privacy_requests" (
 );
 CREATE UNIQUE INDEX "r2f_privacy_requests_requestId_key" ON "r2f_privacy_requests"("requestId");
 CREATE UNIQUE INDEX "r2f_privacy_requests_reference_key" ON "r2f_privacy_requests"("reference");
+CREATE UNIQUE INDEX "r2f_privacy_requests_id_clientId_key" ON "r2f_privacy_requests"("id", "clientId");
 CREATE INDEX "r2f_privacy_requests_clientId_email_createdAt_idx" ON "r2f_privacy_requests"("clientId", "email", "createdAt");
 CREATE INDEX "r2f_privacy_requests_clientId_status_createdAt_idx" ON "r2f_privacy_requests"("clientId", "status", "createdAt");
 
@@ -56,7 +57,7 @@ CREATE TABLE "r2f_privacy_request_events" (
   "metadata" JSONB,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "r2f_privacy_request_events_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "r2f_privacy_request_events_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "r2f_privacy_requests"("id") ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT "r2f_privacy_request_events_requestId_clientId_fkey" FOREIGN KEY ("requestId", "clientId") REFERENCES "r2f_privacy_requests"("id", "clientId") ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE INDEX "r2f_privacy_request_events_clientId_requestId_createdAt_idx" ON "r2f_privacy_request_events"("clientId", "requestId", "createdAt");
 
