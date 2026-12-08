@@ -17,7 +17,7 @@ import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-const TOOLS = [
+const TOOLS: Array<{ label: string; href: string; note: string; external?: boolean }> = [
   { label: "TAKATAKSTUDIO", href: "/dashboard/studio", note: "Scripts vidéo, plans de livre et paroles avec TAK-TAK · Video scripts, outlines and lyrics" },
   { label: "Générateur de contenu · Content generator", href: "/dashboard/ai-studio/content-generator", note: "Légendes, mots-clics, accroches · Captions, hashtags, hooks" },
   { label: "Planificateur de campagnes · Campaign builder", href: "/dashboard/ai-studio/campaign-builder", note: "Plans de campagne sur 4 semaines · 4-week campaign plans" },
@@ -25,6 +25,7 @@ const TOOLS = [
   { label: "Voix de marque · Brand voice", href: "/dashboard/ai-studio/brand-voice", note: "Votre ton, votre public, vos mots · Your tone, audience and words" },
   { label: "Brouillons · Saved drafts", href: "/dashboard/ai-studio/saved", note: "Envoyer un brouillon à l’approbation · Send a draft for approval" },
   { label: "Utilisation et coût · Usage & cost", href: "/dashboard/ai-studio/usage", note: "Solde de crédits et coût estimé · Credit balance and cost" },
+  { label: "Lab · Lab (lab.takatak.ca)", href: "https://lab.takatak.ca", note: "Espace de travail IA, s’ouvre dans un nouvel onglet avec sa propre connexion · AI workspace, opens in a new tab with its own sign-in", external: true },
   { label: "Moteurs IA · AI engines", href: "/dashboard/ai-studio/provider-status", note: "Les moteurs branchés en ce moment · Engines connected now" },
 ];
 
@@ -75,10 +76,17 @@ export default async function AiStudioOverviewPage() {
         <h2 className="text-sm font-semibold text-slate-900">{say("Outils · Tools")}</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {tools.map((t) => (
-            <Link key={t.href} href={t.href} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40">
+            t.external ? (
+              <a key={t.href} href={t.href} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40">
               <p className="text-sm font-semibold text-slate-900"><AccountText text={t.label} /></p>
               <p className="text-xs text-slate-500"><AccountText text={t.note} /></p>
-            </Link>
+                          </a>
+            ) : (
+              <Link key={t.href} href={t.href} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40">
+              <p className="text-sm font-semibold text-slate-900"><AccountText text={t.label} /></p>
+              <p className="text-xs text-slate-500"><AccountText text={t.note} /></p>
+                          </Link>
+            )
           ))}
         </div>
       </section>

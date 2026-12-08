@@ -25,3 +25,12 @@ Listed all `src/app/dashboard/**/page.tsx` (about 180 routes), read the stubs (u
 
 ## Remaining
 Per-action walk of the review inbox and the social composer on live; the "Lab" and "Plugins" definitions; screens listed in the audit that still read as description (to be re-run page by page: `academy`, `reports/templates`, `leads/sources`, `leads/activities`, `inventory/labels`, `sc4nner`, `beh4vior`).
+
+## Priority 1 — client feedback of 2026-12-07 ("nothing works, your AI does not work, your lab is not connected")
+Live checks from the sandbox (no client login available to this agent, so a logged-in walk-through is NOT yet proven):
+- `GET /api/takbot/catalog` live: engines connected = anthropic, gemini, mistral, perplexity, groq (openai, xai, deepseek, ollama not connected). AI engines exist.
+- `POST /api/ai-studio/generate` unauthenticated → 401 (gated as designed).
+- **Finding 1 (fixed in code):** a new client workspace has 0 credits and had to find and click a separate "get my credits" banner; the generate route refused with 402 first. The route now claims the one-time trial grant automatically when the balance is too low (idempotent ledger key; trial engine is economy, groq connected). Not live until merged.
+- **Finding 2:** `lab.takatak.ca` is up (Open WebUI sign-in page, 200, checked from the public internet via Firecrawl) but nothing in the dashboard linked to it and it has its own sign-in (no SSO). Added a "Lab" tool card in AI Studio (new tab). Single sign-on or automatic Lab accounts for clients is a separate owner/infra decision (Open WebUI trusted-header or OIDC) — not done, not claimed.
+- **Finding 3:** `knowledge.takatak.ca` does not resolve in DNS (docs/DEV-TODO.md 2.1–2.2, owner task). Nothing in the dashboard depends on it today.
+- Checks: tsc, eslint, `qa:ai-studio-generation` (11) pass.
