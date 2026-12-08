@@ -47,6 +47,9 @@ const SECRET_TABLES = [
   "google_business_oauth_states",
   "external_reviews",
   "growth_subscriptions",
+  "r2f_privacy_challenges",
+  "r2f_privacy_requests",
+  "r2f_privacy_request_events",
   "_prisma_migrations",
 ];
 
