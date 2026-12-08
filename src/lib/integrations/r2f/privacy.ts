@@ -22,7 +22,7 @@ type SubmitRequestPayload = {
 };
 export type R2FPrivacyPayload = RequestCodePayload | SubmitRequestPayload;
 
-const EMAIL_RE = /^[^\s@<>"']{1,64}@[^^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
+const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const REQUEST_ID_RE = /^[A-Za-z0-9._:-]{8,160}$/;
 
