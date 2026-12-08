@@ -35,8 +35,10 @@ function centsFromDollars(value: string): number | null {
 export function AdsCampaignCreator({
   scopes,
   publishers,
+  lockReason,
 }: {
   scopes: CampaignScope[];
+  lockReason?: string;
   publishers: PublisherOption[];
 }) {
   const w = useWord();
@@ -147,7 +149,7 @@ export function AdsCampaignCreator({
   if (scopes.length === 0) {
     return (
       <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-        {w("La création de campagnes nécessite un abonnement TAKATAK ADS admissible. Vous pouvez consulter les campagnes existantes sans en lancer de nouvelles. · Creating campaigns needs an eligible TAKATAK ADS subscription. You can view existing campaigns without launching new ones.")}
+        {w(lockReason ?? "La création de campagnes nécessite un abonnement TAKATAK ADS admissible. · Creating campaigns needs an eligible TAKATAK ADS subscription.")}
       </p>
     );
   }

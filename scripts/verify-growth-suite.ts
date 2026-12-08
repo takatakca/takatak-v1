@@ -250,7 +250,8 @@ function verifyAnalyticsParsing(): void {
 }
 
 function verifyReputationValidation(): void {
-  assert.equal(parseReviewProfileInput({ name: "Garage" }).ok, false, "needs a review destination");
+  assert.equal(parseReviewProfileInput({ name: "Garage" }).ok, true, "a review page works without a public destination (private feedback only)");
+  assert.equal(parseReviewProfileInput({ name: "G" }).ok, false, "name is still required");
   assert.equal(parseReviewProfileInput({ name: "Garage", facebookReviewUrl: "https://evil.example/fb" }).ok, false);
   assert.equal(parseReviewProfileInput({ name: "Garage", facebookReviewUrl: "https://www.facebook.com/garage/reviews" }).ok, true);
   const noConsent = parsePublicRatingInput({ rating: "4", contactEmail: "a@b.ca" });

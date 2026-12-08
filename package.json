@@ -157,7 +157,7 @@
     "qa:content-contributions": "tsx --require ./scripts/register-server-only.cjs scripts/content-contributions-tests.ts",
     "qa:ads": "tsx scripts/verify-takatak-ads.ts && node --test scripts/takatak-ads-sdk.test.cjs",
     "qa:growth-suite": "tsx --require ./scripts/register-server-only.cjs scripts/verify-growth-suite.ts",
-    "qa:connector-probes": "tsx --require ./scripts/register-server-only.cjs scripts/connector-probes-tests.ts",
+    "qa:connector-probes": "tsx --require ./scripts/register-server-only.cjs scripts/connector-probes-tests.ts && tsx --require ./scripts/register-server-only.cjs scripts/plugins-tests.ts",
     "qa:growth-backend": "tsx --require ./scripts/register-server-only.cjs scripts/verify-growth-backend.ts",
     "ops:readiness": "node scripts/ops/live-readiness.mjs",
     "ops:supabase-phone-auth": "node scripts/ops/supabase-phone-auth.mjs",
