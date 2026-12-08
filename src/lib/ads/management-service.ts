@@ -62,6 +62,15 @@ export async function getAdsWorkspaceSnapshot(
           businessBrand: {
             select: { id: true, name: true },
           },
+          creatives: {
+            orderBy: { createdAt: "asc" },
+            select: {
+              id: true,
+              name: true,
+              headline: true,
+              status: true,
+            },
+          },
           _count: {
             select: {
               creatives: true,

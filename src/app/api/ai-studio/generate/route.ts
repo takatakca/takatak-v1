@@ -5,6 +5,7 @@ import { callProvider } from "@/lib/ai/generation/provider-call";
 import { generateForWorkspace, type GenerationOutcome, type StudioCallResult } from "@/lib/ai/generation/service";
 import { resolveStudioEngine, studioCreditBalance, takbotStudioCall } from "@/lib/ai/generation/studio-engine";
 import { getPrisma } from "@/lib/db/prisma";
+import { claimTrial } from "@/lib/takbot/server";
 import { handleApiError, jsonResponse } from "@/lib/security/api-response";
 import { requireWorkspaceApiPermission } from "@/lib/security/workspace-api";
 import { readJsonBody } from "@/lib/security/write-request";
@@ -59,7 +60,14 @@ export async function POST(request: NextRequest) {
   const clientId = gate.access.activeClientId;
   if (engine.kind === "takbot") {
     // Clear refusal before any job is recorded; the ledger stays the authority.
-    const balance = await studioCreditBalance(clientId);
+    let balance = await studioCreditBalance(clientId);
+    if (balance !== null && balance < engine.credits) {
+      // A new workspace has no credits yet: give it its one-time trial grant
+      // (idempotent, economy engine) so its first draft works without a
+      // separate step. Refused as before when no trial is available.
+      const trial = await claimTrial(clientId).catch(() => null);
+      if (trial && trial.ok) balance = trial.balance;
+    }
     if (balance !== null && balance < engine.credits) {
       return jsonResponse({ ok: false, message: NO_CREDITS, balance }, 402);
     }
