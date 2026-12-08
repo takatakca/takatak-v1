@@ -29,10 +29,25 @@ async function main() {
       data: { clientId: clientA.id, requestId: "request-" + suffix, reference: "R2F-" + suffix.replace(/-/g, "").slice(0, 12).toUpperCase(), email, action: "access", status: "fulfilled", language: "es", verifiedAt: new Date(), resultCount: 1, completedAt: new Date() },
     });
     await prisma.r2FPrivacyRequestEvent.create({ data: { requestId: request.id, clientId: clientA.id, eventType: "ACCESS_EXPORT_GENERATED", metadata: { count: 1 } } });
+    await prisma.auditLog.create({ data: { clientId: clientA.id, action: "r2f_privacy_request_fulfilled", entityType: "R2FPrivacyRequest", entityId: request.id, metadata: { action: "access" } } });
+    await prisma.notification.create({ data: { clientId: clientA.id, type: "system", title: "R2F privacy request", message: "access · " + request.reference, relatedEntityType: "r2f_privacy_request", relatedEntityId: request.id } });
     const ownRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientA.id, email }, include: { events: true } });
     const otherTenantRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientB.id, email } });
     const ownLeads = await prisma.lead.findMany({ where: { clientId: clientA.id, email } });
     const otherTenantLeads = await prisma.lead.findMany({ where: { clientId: clientB.id, email } });
+    await prisma.$executeRaw`
+      UPDATE "leads"
+      SET "metadata" = jsonb_set(
+        COALESCE("metadata", '{}'::jsonb),
+        '{consent}',
+        COALESCE("metadata"->'consent', '{}'::jsonb) ||
+          jsonb_build_object('marketing', false, 'withdrawnAt', ${new Date().toISOString()}::text),
+        true
+      )
+      WHERE "clientId" = ${clientA.id}::uuid AND lower("email") = ${email}
+    `;
+    const updatedLead = await prisma.lead.findFirst({ where: { clientId: clientA.id, email } });
+    assert.equal((updatedLead?.metadata as { consent?: { marketing?: boolean } })?.consent?.marketing, false);
     assert.equal(ownRequests.length, 1);
     assert.equal(ownRequests[0]?.events.length, 1);
     assert.equal(ownRequests[0]?.events[0]?.clientId, clientA.id);
