@@ -33,7 +33,7 @@ export default async function R2FPrivacyRequestsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">R2F · Loi 25</p>
         <h1 className="text-2xl font-bold text-slate-950">Demandes de confidentialité · Privacy requests</h1>
         <p className="max-w-3xl text-sm leading-6 text-slate-600">
-          Les demandes sont isolées dans cet espace. Une demande de suppression ou de rectification doit être exécutée et vérifiée avant d'être marquée comme traitée. · Requests are scoped to this workspace. A deletion or correction must actually be completed and verified before it is marked fulfilled.
+          Les demandes sont isolées dans cet espace. Une demande de suppression ou de rectification doit être exécutée et vérifiée avant d&apos;être marquée comme traitée. · Requests are scoped to this workspace. A deletion or correction must actually be completed and verified before it is marked fulfilled.
         </p>
       </header>
 
