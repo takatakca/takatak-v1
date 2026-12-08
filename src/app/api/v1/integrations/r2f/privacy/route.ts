@@ -1,4 +1,4 @@
-import { createHmac, randomInt, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { getPrisma } from "@/lib/db/prisma";
@@ -132,7 +132,15 @@ export async function POST(request: Request) {
     if (previousRequest.clientId !== config.clientId || previousRequest.email !== payload.email || previousRequest.action !== payload.action) {
       return failure(409, "request_id_already_used");
     }
-    return noStore({ ok: true, reference: previousRequest.reference, status: previousRequest.status, resultCount: previousRequest.resultCount ?? 0, duplicate: true });
+    const duplicateRecords = payload.action === "access"
+      ? await prisma.lead.findMany({
+          where: { clientId: config.clientId, email: { equals: payload.email, mode: "insensitive" } },
+          orderBy: { createdAt: "asc" },
+          take: 500,
+          select: { id: true, name: true, email: true, phone: true, message: true, status: true, priority: true, valueCents: true, currency: true, metadata: true, createdAt: true, updatedAt: true },
+        })
+      : undefined;
+    return noStore({ ok: true, reference: previousRequest.reference, status: previousRequest.status, resultCount: previousRequest.resultCount ?? 0, ...(duplicateRecords ? { records: duplicateRecords } : {}), duplicate: true });
   }
 
   const challenge = await prisma.r2FPrivacyChallenge.findUnique({ where: { id: payload.challengeId } });
