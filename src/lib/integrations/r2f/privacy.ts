@@ -4,6 +4,11 @@ export const R2F_PRIVACY_ACTIONS = ["access", "rectification", "deletion", "cons
 export type R2FPrivacyAction = (typeof R2F_PRIVACY_ACTIONS)[number];
 export type R2FPrivacyLanguage = "fr" | "en" | "es";
 
+export const R2F_PRIVACY_MAX_CODES_PER_CLIENT_HOUR = 100;
+export function canIssueR2FPrivacyCode(totalCodesInWindow: number): boolean {
+  return Number.isSafeInteger(totalCodesInWindow) && totalCodesInWindow >= 0 && totalCodesInWindow < R2F_PRIVACY_MAX_CODES_PER_CLIENT_HOUR;
+}
+
 type RequestCodePayload = {
   operation: "request_code";
   requestId: string;
