@@ -13,6 +13,7 @@ import {
 import { resolveEffectiveSocialEntitlements } from '@/lib/billing/social/subscription-lifecycle';
 import { getPrisma } from '@/lib/db/prisma';
 import { ServiceError } from '@/lib/services/service-error';
+import { SOCIAL_LOCK_CAUSE } from '@/lib/billing/social/billing-banner-policy';
 
 type DbClient =
   | Prisma.TransactionClient
@@ -141,7 +142,7 @@ export async function assertClientCanAddBrand(clientId: string): Promise<void> {
     throw new ServiceError(
       'forbidden',
       context.allowance === 0
-        ? 'This workspace cannot add brands while Social access is locked.'
+        ? SOCIAL_LOCK_CAUSE
         : `This plan allows ${context.allowance} active brand${context.allowance === 1 ? '' : 's'}. Freeze another brand or upgrade to add more.`,
     );
   }

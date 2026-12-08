@@ -8,6 +8,13 @@ import type { SocialSubscriptionAccess } from './subscription-lifecycle';
 
 export const SOCIAL_BILLING_HREF = '/dashboard/social/settings?tab=billing';
 
+/**
+ * One exact cause for every "Social is locked" message: Social opens only with
+ * a valid paid Social plan or a workspace exemption set by TAKATAK staff.
+ */
+export const SOCIAL_LOCK_CAUSE =
+  'Social is locked because this workspace has no active paid Social plan (the lowest is Social Essential, CAD 20 per month before tax). Open Billing to choose a plan; if you already paid, contact TAKATAK support. Brands and posts are not deleted.';
+
 export type SocialBillingBannerTone = 'info' | 'warning' | 'danger';
 
 export type SocialBillingBannerModel = {
@@ -42,7 +49,7 @@ export function resolveSocialBillingBanner(
     return {
       tone: 'danger',
       title: 'Social is locked',
-      body: 'This workspace cannot use Social until billing is restored. Brands and posts were not deleted.',
+      body: SOCIAL_LOCK_CAUSE,
       actionLabel: 'View billing',
     };
   }
