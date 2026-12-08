@@ -12,7 +12,7 @@ export async function resolveTakatakAppMembership(verifiedAuthUserId: string, cl
     where: { authUserId: verifiedAuthUserId },
     select: { id: true, accountStatus: true, primaryEmailVerified: true,
       profile: { select: { authUserId: true, status: true,
-        memberships: { where: { clientId, status: "active" },
+        memberships: { where: { clientId, status: "active", client: { status: "active" } },
           select: { id: true, clientId: true } } } } },
   });
   if (!identity || identity.accountStatus !== "active" || !identity.primaryEmailVerified ||
