@@ -71,7 +71,7 @@ export async function PATCH(request: NextRequest) {
     where: {
       id: requestId,
       clientId: access.activeClientId,
-      action: { in: ["rectification", "deletion"] },
+      action: { in: ["access", "rectification", "deletion"] },
     },
     select: { id: true, reference: true, status: true },
   });
