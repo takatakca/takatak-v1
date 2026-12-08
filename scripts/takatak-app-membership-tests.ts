@@ -13,7 +13,7 @@ assert.equal(selectTakatakAppMembership({ ...base, accountStatus: "suspended" },
 assert.equal(selectTakatakAppMembership({ ...base, primaryEmailVerified: false }, user, client), null);
 assert.equal(selectTakatakAppMembership({ ...base, profile: null }, user, client), null);
 assert.equal(selectTakatakAppMembership({ ...base, profile: { ...base.profile, status: "disabled" } }, user, client), null);
-assert.equal(selectTakatakAppMembership({ ...base, profile: { ...base.profile, authUserId: "33333333-3333-4333-8333-333333333333" } }, user), null);
+assert.equal(selectTakatakAppMembership({ ...base, profile: { ...base.profile, authUserId: "33333333-3333-4333-8333-333333333333" } }, user, client), null);
 assert.equal(selectTakatakAppMembership({ ...base, profile: { ...base.profile, memberships: [] } }, user), null);
 assert.equal(selectTakatakAppMembership({ ...base, profile: { ...base.profile, memberships: [
   ...base.profile.memberships, { id: "membership-2", clientId: "44444444-4444-4444-8444-444444444444" },
