@@ -129,10 +129,10 @@ export async function POST(request: Request) {
 
   const previousRequest = await prisma.r2FPrivacyRequest.findUnique({ where: { requestId: payload.requestId } });
   if (previousRequest) {
-    if (previousRequest.clientId !== config.clientId || previousRequest.email !== payload.email || previousRequest.action !== payload.action) {
+    if (previousRequest.clientId !== config.clientId || previousRequest.email !== payload.email || previousRequest.action !== payload.action || previousRequest.details !== payload.details) {
       return failure(409, "request_id_already_used");
     }
-    const duplicateRecords = payload.action === "access"
+    const duplicateRecords = payload.action === "access" && previousRequest.status === "fulfilled"
       ? await prisma.lead.findMany({
           where: { clientId: config.clientId, email: { equals: payload.email, mode: "insensitive" } },
           orderBy: { createdAt: "asc" },
@@ -150,10 +150,9 @@ export async function POST(request: Request) {
     return failure(401, "verification_invalid_or_expired");
   }
   if (!verifyR2FPrivacyCode(config.secret, challenge.id, payload.code, challenge.codeHash)) {
-    const attempts = challenge.attempts + 1;
-    await prisma.r2FPrivacyChallenge.update({
-      where: { id: challenge.id },
-      data: { attempts, ...(attempts >= MAX_CODE_ATTEMPTS ? { consumedAt: now } : {}) },
+    await prisma.r2FPrivacyChallenge.updateMany({
+      where: { id: challenge.id, consumedAt: null, attempts: { lt: MAX_CODE_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
     });
     return failure(401, "verification_invalid_or_expired");
   }
@@ -162,22 +161,38 @@ export async function POST(request: Request) {
   let records: Array<Record<string, unknown>> = [];
   try {
     const result = await prisma.$transaction(async (tx) => {
-      await tx.r2FPrivacyChallenge.update({ where: { id: challenge.id }, data: { consumedAt: now } });
+      const consumed = await tx.r2FPrivacyChallenge.updateMany({
+        where: {
+          id: challenge.id,
+          clientId: config.clientId,
+          email: payload.email,
+          consumedAt: null,
+          expiresAt: { gt: now },
+          attempts: { lt: MAX_CODE_ATTEMPTS },
+        },
+        data: { consumedAt: now },
+      });
+      if (consumed.count !== 1) throw new Error("privacy_verification_already_consumed");
       let status: "received" | "fulfilled" = "received";
       let resultCount: number | null = null;
       let completedAt: Date | null = null;
 
       if (payload.action === "access") {
-        const rows = await tx.lead.findMany({
+        const total = await tx.lead.count({
           where: { clientId: config.clientId, email: { equals: payload.email, mode: "insensitive" } },
-          orderBy: { createdAt: "asc" },
-          take: 500,
-          select: { id: true, name: true, email: true, phone: true, message: true, status: true, priority: true, valueCents: true, currency: true, metadata: true, createdAt: true, updatedAt: true },
         });
-        records = rows as unknown as Array<Record<string, unknown>>;
-        resultCount = rows.length;
-        status = "fulfilled";
-        completedAt = now;
+        resultCount = total;
+        if (total <= 500) {
+          const rows = await tx.lead.findMany({
+            where: { clientId: config.clientId, email: { equals: payload.email, mode: "insensitive" } },
+            orderBy: { createdAt: "asc" },
+            take: 500,
+            select: { id: true, name: true, email: true, phone: true, message: true, status: true, priority: true, valueCents: true, currency: true, metadata: true, createdAt: true, updatedAt: true },
+          });
+          records = rows as unknown as Array<Record<string, unknown>>;
+          status = "fulfilled";
+          completedAt = now;
+        }
       } else if (payload.action === "consent_withdrawal") {
         const affected = await tx.$executeRaw`
           UPDATE "leads"
@@ -223,7 +238,7 @@ export async function POST(request: Request) {
       });
       return requestRow;
     });
-    return noStore({ ok: true, reference: result.reference, status: result.status, resultCount: result.resultCount ?? 0, ...(payload.action === "access" ? { records } : {}), duplicate: false });
+    return noStore({ ok: true, reference: result.reference, status: result.status, resultCount: result.resultCount ?? 0, ...(payload.action === "access" && result.status === "fulfilled" ? { records } : {}), ...(payload.action === "access" && result.status === "received" ? { requiresManualCompletion: true } : {}), duplicate: false });
   } catch (error) {
     console.error("[r2f-privacy] request transaction failed", error instanceof Error ? error.message : "unknown_error");
     return failure(503, "privacy_request_unavailable");
