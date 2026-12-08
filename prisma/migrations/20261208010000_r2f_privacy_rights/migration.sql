@@ -61,7 +61,25 @@ CREATE TABLE "r2f_privacy_request_events" (
 );
 CREATE INDEX "r2f_privacy_request_events_clientId_requestId_createdAt_idx" ON "r2f_privacy_request_events"("clientId", "requestId", "createdAt");
 
--- Private integration tables: no direct anon/authenticated PostgREST access.
-ALTER TABLE "r2f_privacy_challenges" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "r2f_privacy_requests" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "r2f_privacy_request_events" ENABLE ROW LEVEL SECURITY;
+-- Private integration tables: Prisma uses the server-side owner/BYPASSRLS path.
+-- No public, anon or authenticated Data API grants or policies are intended.
+ALTER TABLE public."r2f_privacy_challenges" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."r2f_privacy_requests" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."r2f_privacy_request_events" ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public."r2f_privacy_challenges" FROM PUBLIC;
+REVOKE ALL ON TABLE public."r2f_privacy_requests" FROM PUBLIC;
+REVOKE ALL ON TABLE public."r2f_privacy_request_events" FROM PUBLIC;
+
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON TABLE public."r2f_privacy_challenges" FROM anon;
+    REVOKE ALL ON TABLE public."r2f_privacy_requests" FROM anon;
+    REVOKE ALL ON TABLE public."r2f_privacy_request_events" FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON TABLE public."r2f_privacy_challenges" FROM authenticated;
+    REVOKE ALL ON TABLE public."r2f_privacy_requests" FROM authenticated;
+    REVOKE ALL ON TABLE public."r2f_privacy_request_events" FROM authenticated;
+  END IF;
+END $;
