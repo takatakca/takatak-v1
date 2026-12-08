@@ -127,6 +127,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Retargeting & Geo", href: "/dashboard/growth/audiences", icon: Target },
       { label: "AI Engine & Credits", href: "/dashboard/growth/ai-engine", icon: Bot },
       { label: "Connectors", href: "/dashboard/growth/connectors", icon: PlugZap },
+      { label: "Plugins", href: "/dashboard/plugins", icon: PlugZap },
       { label: "Plans & Pricing", href: "/dashboard/growth/pricing", icon: Tags },
     ],
   },
