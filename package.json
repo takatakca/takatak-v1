@@ -201,6 +201,7 @@
     "ahmv:team-feed:provision": "tsx --require ./scripts/register-server-only.cjs scripts/provision-ahmv-team-feed.ts",
     "qa:production-release": "node --test scripts/production-release.test.mjs scripts/production-rollback.test.mjs && python3 scripts/production-archive.test.py && node scripts/check-production-workflow.cjs",
     "qa:r2f-intake": "tsx --require ./scripts/register-server-only.cjs scripts/r2f-intake-tests.ts && tsx scripts/r2f-privacy-tests.ts",
+    "qa:r2f-privacy-db": "tsx --require ./scripts/register-server-only.cjs scripts/r2f-privacy-db-tests.ts",
     "qa:revers-experience": "tsx scripts/revers-experience-bridge-tests.ts",
     "qa:knowledgeai-issuer": "tsx scripts/knowledgeai-issuer-tests.ts",
     "qa:review-import-model": "tsx scripts/review-import-tests.ts",
