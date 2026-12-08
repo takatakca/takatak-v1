@@ -16,7 +16,9 @@ CREATE TABLE "r2f_privacy_challenges" (
   "emailSentAt" TIMESTAMP(3),
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "r2f_privacy_challenges_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "r2f_privacy_challenges_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "clients"("id") ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT "r2f_privacy_challenges_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "clients"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "r2f_privacy_challenges_attempts_check" CHECK ("attempts" >= 0 AND "attempts" <= 5),
+  CONSTRAINT "r2f_privacy_challenges_language_check" CHECK ("language" IN ('fr', 'en', 'es'))
 );
 CREATE UNIQUE INDEX "r2f_privacy_challenges_requestId_key" ON "r2f_privacy_challenges"("requestId");
 CREATE INDEX "r2f_privacy_challenges_clientId_email_createdAt_idx" ON "r2f_privacy_challenges"("clientId", "email", "createdAt");
@@ -38,7 +40,8 @@ CREATE TABLE "r2f_privacy_requests" (
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "r2f_privacy_requests_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "r2f_privacy_requests_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "clients"("id") ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT "r2f_privacy_requests_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "clients"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "r2f_privacy_requests_language_check" CHECK ("language" IN ('fr', 'en', 'es'))
 );
 CREATE UNIQUE INDEX "r2f_privacy_requests_requestId_key" ON "r2f_privacy_requests"("requestId");
 CREATE UNIQUE INDEX "r2f_privacy_requests_reference_key" ON "r2f_privacy_requests"("reference");
@@ -56,3 +59,8 @@ CREATE TABLE "r2f_privacy_request_events" (
   CONSTRAINT "r2f_privacy_request_events_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "r2f_privacy_requests"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE INDEX "r2f_privacy_request_events_clientId_requestId_createdAt_idx" ON "r2f_privacy_request_events"("clientId", "requestId", "createdAt");
+
+-- Private integration tables: no direct anon/authenticated PostgREST access.
+ALTER TABLE "r2f_privacy_challenges" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "r2f_privacy_requests" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "r2f_privacy_request_events" ENABLE ROW LEVEL SECURITY;
