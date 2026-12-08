@@ -1,4 +1,4 @@
-import { Activity, Bell, Bot, Briefcase, Building2, CarFront, ClipboardList, HeartPulse, KeyRound, MapPinned, PackageOpen, PlugZap, Receipt, Rocket, Settings, ShoppingBag, Users } from "lucide-react";
+import { Activity, Bell, Bot, Briefcase, Building2, CarFront, ClipboardList, HeartPulse, KeyRound, MapPinned, PackageOpen, PlugZap, Receipt, Rocket, Settings, ShieldCheck, ShoppingBag, Users } from "lucide-react";
 import { AdminAccessBanner } from "@/components/admin/admin-access-banner";
 import { AdminBoundaryWarning } from "@/components/admin/admin-boundary-warning";
 import { AdminHeader } from "@/components/admin/admin-header";
@@ -19,6 +19,7 @@ import { requireAdminAccess } from "@/lib/security/guard";
 export const dynamic = "force-dynamic";
 
 const OPERATIONS = [
+  { href: "/dashboard/admin/workspace-access", title: "Workspace access", description: "Why Social is locked, where Food Hub is activated, what blocks Facturations, with the exact names to set.", titleFr: "Accès des espaces", descriptionFr: "Pourquoi Social est verrouillé, où Food Hub est activé, ce qui bloque Facturations, avec les noms exacts à régler.", icon: ShieldCheck },
   { href: "/dashboard/admin/go-live", title: "Go-live checklist", description: "How close TAKATAK is to 100% in production, measured live, with exactly what closes each item.", titleFr: "Mise en service", descriptionFr: "À quel point TAKATAK est prêt à 100 % en production, mesuré en direct, avec ce qui ferme chaque point.", icon: Rocket },
   { href: "/dashboard/admin/ai", title: "AI Control Center", description: "Every AI on one screen: engines and keys, switches, credits, agents and their latest runs.", titleFr: "Centre de contrôle IA", descriptionFr: "Toutes les IA sur un écran : moteurs et clés, interrupteurs, crédits, agents et leurs derniers passages.", icon: Bot },
   { href: "/dashboard/admin/clients", title: "Clients", description: "Client accounts with brand, service, and member counts.", titleFr: "Clients", descriptionFr: "Comptes clients avec le nombre de marques, de services et de membres.", icon: Building2 },

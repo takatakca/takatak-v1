@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { AccountText } from "@/components/dashboard/account-text";
 import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
@@ -23,6 +25,11 @@ export function LeadActivityCard({ activity }: { activity: LeadActivitySummary }
           {activity.dueAt ? <span>Due {activity.dueAt}</span> : null}
           {activity.completedAt ? <span>Completed (internal) {activity.completedAt}</span> : null}
         </div>
+        {activity.leadId ? (
+          <Link href={`/dashboard/leads/${activity.leadId}`} className="inline-flex min-h-10 items-center text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            <AccountText text="Ouvrir le prospect : statut, note, suivi · Open the lead: status, note, follow-up" /> →
+          </Link>
+        ) : null}
       </CardBody>
     </Card>
   );
