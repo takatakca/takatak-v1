@@ -1,9 +1,29 @@
 import { en, type TranslationKey } from "./translations/en";
 import { fr } from "./translations/fr";
+import { es } from "./translations/es";
 
 export type Language = "en" | "fr";
 export const LANGUAGES: readonly Language[] = ["en", "fr"];
 export const STORAGE_KEY = "takatak.lang";
+
+/**
+ * Language shown in the site chrome (owner's directive, 2026-12-07: FR/EN/ES
+ * always visible). Spanish is layered on top of the bilingual site: the
+ * header, menu, footer, offer pop-up and help bubble are written in Spanish,
+ * and any text not yet translated falls back to English. Page content keeps
+ * using `Language` (fr/en), so "es" reads the English content.
+ */
+export type UiLanguage = Language | "es";
+export const UI_LANGUAGES: readonly UiLanguage[] = ["fr", "en", "es"];
+
+export function isUiLanguage(value: unknown): value is UiLanguage {
+  return value === "en" || value === "fr" || value === "es";
+}
+
+/** The content language behind a chrome language: Spanish reads English content. */
+export function contentLanguage(ui: UiLanguage): Language {
+  return ui === "es" ? "en" : ui;
+}
 
 const dicts: Record<Language, Record<string, string>> = { en, fr };
 
@@ -36,7 +56,7 @@ export function detectLanguage(): Language {
   return "fr";
 }
 
-export function storeLanguage(lang: Language): void {
+export function storeLanguage(lang: UiLanguage): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, lang);
   } catch {
@@ -53,11 +73,11 @@ export function storeLanguage(lang: Language): void {
 }
 
 export function translate(
-  lang: Language,
+  lang: UiLanguage,
   key: TranslationKey,
   vars?: Record<string, string | number>,
 ): string {
-  const raw = dicts[lang]?.[key] ?? dicts.en[key] ?? key;
+  const raw = (lang === "es" ? es[key] : dicts[lang]?.[key]) ?? dicts.en[key] ?? key;
   if (!vars) return raw;
   return raw.replace(/\{(\w+)\}/g, (m, name: string) =>
     name in vars ? String(vars[name]) : m,
@@ -65,8 +85,27 @@ export function translate(
 }
 
 /** Pick the right side of a bilingual content pair. */
-export function pick<T>(lang: Language, value: { en: T; fr: T }): T {
+export function pick<T>(lang: UiLanguage, value: { en: T; fr: T; es?: T }): T {
+  if (lang === "es") return value.es ?? value.en;
   return lang === "fr" ? value.fr : value.en;
+}
+
+/** The chrome language saved in this browser (?lang=, then storage), or null. */
+export function detectUiLanguage(): UiLanguage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const fromUrl = new URL(window.location.href).searchParams.get("lang");
+    if (isUiLanguage(fromUrl)) return fromUrl;
+  } catch {
+    /* malformed URL */
+  }
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (isUiLanguage(stored)) return stored;
+  } catch {
+    /* storage may be unavailable */
+  }
+  return null;
 }
 
 export type { TranslationKey };

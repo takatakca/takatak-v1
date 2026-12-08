@@ -172,7 +172,7 @@ export function ReputationWorkspace({
                 </p>
                 <p className="truncate font-mono text-xs text-slate-500">/r/{p.publicSlug}</p>
                 <p className="text-[11px] text-slate-400">
-                  {p.requestCount}{" "}{w("requests ·")}{" "}{p.responseCount}{" "}{w("ratings ·")}{" "}{[p.googlePlaceId ? "Google" : null, p.facebookReviewUrl ? "Facebook" : null].filter(Boolean).join(" + ")}
+                  {p.requestCount}{" "}{w("requests ·")}{" "}{p.responseCount}{" "}{w("ratings ·")}{" "}{[p.googlePlaceId ? "Google" : null, p.facebookReviewUrl ? "Facebook" : null].filter(Boolean).join(" + ") || w("private feedback only")}
                 </p>
               </div>
               <Badge tone={p.active ? "success" : "muted"}>{p.active ? w("Active") : w("Paused")}</Badge>

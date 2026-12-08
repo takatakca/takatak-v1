@@ -7,6 +7,8 @@ import {
   adsPlanHasFeature,
 } from "../src/lib/ads/plan-catalog";
 import {
+  adsLockReason,
+  allowedAdsScopes,
   resolveAdsSubscriptionAccess,
   resolveEffectiveAdsPlan,
 } from "../src/lib/ads/subscription-policy";
@@ -260,9 +262,8 @@ function verifyCampaignDraftUi(): void {
   );
 
   assert.ok(page.includes('hasEffectivePermission(access, "manage_ads")'));
-  assert.ok(page.includes('adsSubscriptionAllows(data.subscription, "single_site_campaigns")'));
-  assert.ok(page.includes('adsSubscriptionAllows(data.subscription, "network_campaigns")'));
-  assert.ok(page.includes('adsSubscriptionAllows(data.subscription, "max_lead_pro")'));
+  assert.ok(page.includes('allowedAdsScopes(data.subscription, isBillingExemptWorkspace(access.activeClientId))'));
+  assert.ok(page.includes('adsLockReason(data.subscription)'));
   assert.ok(editor.includes('fetch("/api/ads/campaigns"'));
   assert.ok(editor.includes('scope === "single_site" ? [placementId] : []'));
   assert.ok(editor.includes('router.refresh()'));
@@ -279,5 +280,16 @@ verifyTargeting();
 verifyPrivacyAndRoutes();
 verifyAhmvPublisherSeed();
 verifyCampaignDraftUi();
+function verifyScopeGating(): void {
+  assert.equal(allowedAdsScopes(null, false).length, 0);
+  assert.equal(allowedAdsScopes(null, true).length, 3, "exempt workspace may create every type");
+  const direct = allowedAdsScopes({ status: "active", planCode: "ads_direct" }, false);
+  assert.deepEqual(direct, ["single_site"]);
+  assert.equal(allowedAdsScopes({ status: "canceled", planCode: "ads_direct", currentPeriodEnd: new Date(0) }, false).length, 0);
+  assert.match(adsLockReason(null), /aucun abonnement/);
+  assert.match(adsLockReason({ status: "canceled", planCode: "ads_direct" }), /canceled/);
+  pass("ads scope gating mirrors the server rule and states the cause");
+}
+verifyScopeGating();
 console.log("===================================");
 console.log("PASS  TAKATAK ADS foundation verified");

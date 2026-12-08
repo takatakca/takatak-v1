@@ -463,6 +463,16 @@ export default function PrivacyPage() {
               15. Privacy requests
             </h2>
 
+            <p className="mt-2" id="privacy-officer">
+              <strong>Person in charge of the protection of personal
+              information (Québec Law 25, s. 3.1): Pierre Lévesque.</strong>{" "}
+              <span lang="fr">
+                Responsable de la protection des renseignements
+                personnels (Loi 25) : Pierre Lévesque.
+              </span>{" "}
+              Write to the attention of Pierre Lévesque at the address below.
+            </p>
+
             <p className="mt-2">
               Requests concerning access, correction, deletion,
               consent, connected Google or YouTube information, or

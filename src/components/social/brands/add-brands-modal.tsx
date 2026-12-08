@@ -20,6 +20,7 @@ import { requestSocialBrandSelectorRefresh } from "@/components/social/navigatio
 import { brandInitials } from "@/lib/brands/brand-display-image";
 import type { BrandSettingsBrandCard } from "@/lib/brands/brand-settings-data";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { SOCIAL_LOCK_CAUSE } from "@/lib/billing/social/billing-banner-policy";
 
 const PLATFORM_ROW = [
   "blog",
@@ -240,7 +241,7 @@ export function AddBrandsModal({
         canAddBrand
           ? null
           : brandAllowance === 0
-            ? "This workspace cannot add brands while Social access is locked."
+            ? SOCIAL_LOCK_CAUSE
             : "You need an upgraded plan to add more brands to your TAKATAK account.",
       );
       return;
@@ -296,7 +297,7 @@ export function AddBrandsModal({
     ? canAddBrand
       ? "Add another brand to this workspace. Each brand keeps its own connected accounts, image, and settings."
       : brandAllowance === 0
-        ? "This workspace cannot add brands while Social access is locked."
+        ? SOCIAL_LOCK_CAUSE
         : "You need an upgraded plan to add more brands to your TAKATAK account."
     : "You need an upgraded plan to add more brands to your TAKATAK account.";
 
