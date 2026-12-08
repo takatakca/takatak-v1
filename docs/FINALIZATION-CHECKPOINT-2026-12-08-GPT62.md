@@ -23,7 +23,7 @@ TAKATAK's deduplicated in-dashboard terminal publication-failure/reconnect alert
 6. Coolify workspace/provider setup: Social allowlist/subscription, Food Hub activation/client ID, Facturations variables/HMAC, Ads subscriptions/publishers/provider authorizations.
 7. Lab framing and SSO/account approach; Knowledge DNS.
 8. A real customer account or owner-run authenticated client journey.
-9. Owner decision on Plugins per-workspace registry migration.
+9. Plugins: Matt's 2026-12-08 16:13 HNE authorization for the WorkspacePlugin migration has been found in the Drive journal; schema implementation is in draft PR #551. Production apply remains gated on backup/restore and migration-history checks; server action/UI and tenant tests are still outstanding.
 10. Mobile app-store console submissions and approval receipts.
 11. #544 R2F privacy ledger, #541 membership/revocable sessions, #534/#535 Intelligence remain draft/owner-gated/default-off.
 
