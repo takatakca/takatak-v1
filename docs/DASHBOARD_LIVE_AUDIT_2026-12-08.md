@@ -34,3 +34,12 @@ Live checks from the sandbox (no client login available to this agent, so a logg
 - **Finding 2:** `lab.takatak.ca` is up (Open WebUI sign-in page, 200, checked from the public internet via Firecrawl) but nothing in the dashboard linked to it and it has its own sign-in (no SSO). Added a "Lab" tool card in AI Studio (new tab). Single sign-on or automatic Lab accounts for clients is a separate owner/infra decision (Open WebUI trusted-header or OIDC) — not done, not claimed.
 - **Finding 3:** `knowledge.takatak.ca` does not resolve in DNS (docs/DEV-TODO.md 2.1–2.2, owner task). Nothing in the dashboard depends on it today.
 - Checks: tsc, eslint, `qa:ai-studio-generation` (11) pass.
+
+## Page-by-page pass (academy, reports/templates, leads/sources, leads/activities, inventory/labels, sc4nner, beh4vior)
+| Page | Found | Action |
+|---|---|---|
+| `reports/templates` | Read-only list of templates; the only advice was "write to the team". | **Converted**: "Build a monthly report now" opens the working builder. |
+| `leads/sources` | Read-only cards. | **Converted**: opens the lead inbox, where leads are worked. |
+| `leads/activities` | Read-only cards with no way to act. | **Converted**: each activity opens its lead (status, priority, follow-up date, note — real form already on `leads/[id]`). `leadId` added to the summary. |
+| `inventory/labels` | Real tool (label studio, permission-gated). | None. |
+| `academy`, `sc4nner`, `beh4vior` | Launchers to separate apps with "one secure identity" (`/auth/start`) when `TAKATAK_*_URL` is set; honest "not connected yet" notice when it is not. Whether the variables are set in production cannot be seen from here. | None in code; **owner/ops: confirm the three URLs are set in Coolify**. |

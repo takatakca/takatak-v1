@@ -61,6 +61,8 @@ export interface LeadActivitySummary {
   title: string;
   notePreview: string | null;
   leadName: string | null;
+  /** Lead the activity belongs to; lets the card open the lead to work on it. */
+  leadId?: string | null;
   campaignName: string | null;
   dueAt: string | null;
   completedAt: string | null;

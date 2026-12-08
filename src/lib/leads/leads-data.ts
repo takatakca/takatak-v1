@@ -229,7 +229,7 @@ export async function getLeadActivitiesData(access?: TenantAccess): Promise<Sour
         activities: rows.map((a) => ({
           id: a.id, type: a.type, status: a.status, title: a.title,
           notePreview: preview(a.note),
-          leadName: a.lead?.name ?? null, campaignName: a.leadCampaign?.name ?? null,
+          leadName: a.lead?.name ?? null, leadId: a.leadId ?? null, campaignName: a.leadCampaign?.name ?? null,
           dueAt: day(a.dueAt), completedAt: day(a.completedAt),
         })),
       };
