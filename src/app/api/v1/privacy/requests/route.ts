@@ -5,7 +5,7 @@ import type { TenantAccess } from "@/lib/security/tenant-access";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { getPrisma } from "@/lib/db/prisma";
 import { jsonResponse } from "@/lib/security/api-response";
-import { readJsonBody } from "@/lib/security/write-request";
+import { isTrustedRequestOrigin, readJsonBody } from "@/lib/auth/trusted-origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,9 +41,14 @@ export async function GET() {
 export async function PATCH(request: NextRequest) {
   const { access } = await getServerAccessContext();
   if (!authorized(access)) return jsonResponse({ ok: false, code: "forbidden" }, 403);
-  const parsed = await readJsonBody(request, 8_000);
-  if (!parsed.ok) return jsonResponse({ ok: false, code: "invalid_request" }, parsed.status);
-  const body = parsed.body;
+  if (!isTrustedRequestOrigin(request)) return jsonResponse({ ok: false, code: "untrusted_origin" }, 403);
+  let body: unknown;
+  try {
+    body = await readJsonBody(request, 8_000);
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "INVALID_REQUEST_BODY";
+    return jsonResponse({ ok: false, code: code === "REQUEST_TOO_LARGE" ? "payload_too_large" : "invalid_request" }, code === "REQUEST_TOO_LARGE" ? 413 : 400);
+  }
   if (!isRecord(body)) return jsonResponse({ ok: false, code: "invalid_request" }, 400);
 
   const requestId = typeof body["requestId"] === "string" ? body.requestId : "";
