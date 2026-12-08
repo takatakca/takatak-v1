@@ -238,6 +238,25 @@ export async function POST(request: Request) {
           metadata: { action: payload.action, status, resultCount },
         },
       });
+      await tx.auditLog.create({
+        data: {
+          clientId: config.clientId,
+          action: "r2f_privacy_request_" + status,
+          entityType: "R2FPrivacyRequest",
+          entityId: requestRow.id,
+          metadata: { action: payload.action, reference: requestRow.reference, resultCount },
+        },
+      });
+      await tx.notification.create({
+        data: {
+          clientId: config.clientId,
+          type: "system",
+          title: "R2F privacy request",
+          message: (payload.action + " · " + requestRow.reference).slice(0, 500),
+          relatedEntityType: "r2f_privacy_request",
+          relatedEntityId: requestRow.id,
+        },
+      });
       return requestRow;
     });
     return noStore({ ok: true, reference: result.reference, status: result.status, resultCount: result.resultCount ?? 0, ...(payload.action === "access" && result.status === "fulfilled" ? { records } : {}), ...(payload.action === "access" && result.status === "received" ? { requiresManualCompletion: true } : {}), duplicate: false });
