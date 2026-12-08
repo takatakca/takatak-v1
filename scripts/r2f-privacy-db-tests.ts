@@ -70,6 +70,8 @@ async function main() {
   } finally {
     await prisma.r2FPrivacyChallenge.deleteMany({ where: { clientId: clientA.id } });
     await prisma.r2FPrivacyRequest.deleteMany({ where: { clientId: clientA.id } });
+    await prisma.notification.deleteMany({ where: { clientId: clientA.id, relatedEntityType: "r2f_privacy_request" } });
+    await prisma.auditLog.deleteMany({ where: { clientId: clientA.id, entityType: "R2FPrivacyRequest" } });
     await prisma.lead.deleteMany({ where: { clientId: clientA.id, email } });
     await prisma.client.deleteMany({ where: { id: { in: [clientA.id, clientB.id] } } });
     await prisma.$disconnect();
