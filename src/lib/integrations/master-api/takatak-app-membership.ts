@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/db/prisma";
 
 type MembershipIdentity = {
   id: string;
-  accountStatus: string;
+  accountStatus: string | null;
   primaryEmailVerified: boolean;
   profile: null | {
     authUserId: string | null;
