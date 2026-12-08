@@ -70,7 +70,7 @@ REVOKE ALL ON TABLE public."r2f_privacy_challenges" FROM PUBLIC;
 REVOKE ALL ON TABLE public."r2f_privacy_requests" FROM PUBLIC;
 REVOKE ALL ON TABLE public."r2f_privacy_request_events" FROM PUBLIC;
 
-DO $
+DO $r2f_privacy$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
     REVOKE ALL ON TABLE public."r2f_privacy_challenges" FROM anon;
@@ -82,4 +82,4 @@ BEGIN
     REVOKE ALL ON TABLE public."r2f_privacy_requests" FROM authenticated;
     REVOKE ALL ON TABLE public."r2f_privacy_request_events" FROM authenticated;
   END IF;
-END $;
+END $r2f_privacy$;
