@@ -88,6 +88,7 @@ export async function POST(request: Request) {
       if (previous.clientId !== config.clientId || previous.email !== payload.email || previous.expiresAt <= now || previous.consumedAt) {
         return failure(409, "request_id_already_used");
       }
+      if (!previous.emailSentAt) return failure(503, "verification_delivery_uncertain");
       return noStore({ ok: true, challengeId: previous.id, expiresInSeconds: Math.max(0, Math.floor((previous.expiresAt.getTime() - now.getTime()) / 1000)), duplicate: true });
     }
     const recent = await prisma.r2FPrivacyChallenge.findFirst({
@@ -103,22 +104,23 @@ export async function POST(request: Request) {
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const expiresAt = new Date(now.getTime() + CODE_TTL_MS);
+    const challengeId = randomUUID();
     const challenge = await prisma.r2FPrivacyChallenge.create({
       data: {
+        id: challengeId,
         clientId: config.clientId,
         requestId: payload.requestId,
         email: payload.email,
-        codeHash: hashR2FPrivacyCode(config.secret, "pending", code),
+        codeHash: hashR2FPrivacyCode(config.secret, challengeId, code),
         language: payload.language,
         expiresAt,
       },
       select: { id: true, expiresAt: true },
     });
-    const codeHash = hashR2FPrivacyCode(config.secret, challenge.id, code);
-    await prisma.r2FPrivacyChallenge.update({ where: { id: challenge.id }, data: { codeHash } });
     try {
       const message = codeMessage(payload.language, code);
       await sendMailViaSmtp({ ...smtp, to: payload.email, subject: message.subject, text: message.text });
+      await prisma.r2FPrivacyChallenge.update({ where: { id: challenge.id }, data: { emailSentAt: new Date() } });
     } catch {
       await prisma.r2FPrivacyChallenge.delete({ where: { id: challenge.id } }).catch(() => undefined);
       console.error("[r2f-privacy] SMTP verification delivery failed");
