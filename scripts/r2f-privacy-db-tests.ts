@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { getPrisma } from "../src/lib/db/prisma";
+
+async function main() {
+  const prisma = getPrisma();
+  assert.ok(prisma, "ephemeral PostgreSQL must be configured");
+  const suffix = randomUUID();
+  const email = "r2f-privacy-" + suffix + "@example.test";
+  const clientA = await prisma.client.create({ data: { name: "R2F privacy tenant A " + suffix } });
+  const clientB = await prisma.client.create({ data: { name: "R2F privacy tenant B " + suffix } });
+  try {
+    await prisma.lead.create({ data: { clientId: clientA.id, name: "Synthetic R2F Data Subject", email, message: "Synthetic privacy DB test only" } });
+    const challenge = await prisma.r2FPrivacyChallenge.create({
+      data: { clientId: clientA.id, requestId: "code-" + suffix, email, codeHash: "a".repeat(64), language: "es", expiresAt: new Date(Date.now() + 300_000) },
+    });
+    const request = await prisma.r2FPrivacyRequest.create({
+      data: { clientId: clientA.id, requestId: "request-" + suffix, reference: "R2F-" + suffix.replace(/-/g, "").slice(0, 12).toUpperCase(), email, action: "access", status: "fulfilled", language: "es", verifiedAt: new Date(), resultCount: 1, completedAt: new Date() },
+    });
+    await prisma.r2FPrivacyRequestEvent.create({ data: { requestId: request.id, clientId: clientA.id, eventType: "ACCESS_EXPORT_GENERATED", metadata: { count: 1 } } });
+    const ownRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientA.id, email }, include: { events: true } });
+    const otherTenantRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientB.id, email } });
+    const ownLeads = await prisma.lead.findMany({ where: { clientId: clientA.id, email } });
+    const otherTenantLeads = await prisma.lead.findMany({ where: { clientId: clientB.id, email } });
+    assert.equal(ownRequests.length, 1);
+    assert.equal(ownRequests[0]?.events.length, 1);
+    assert.equal(ownRequests[0]?.events[0]?.clientId, clientA.id);
+    assert.equal(otherTenantRequests.length, 0);
+    assert.equal(ownLeads.length, 1);
+    assert.equal(otherTenantLeads.length, 0);
+    assert.equal(challenge.clientId, clientA.id);
+    console.log("R2F privacy PostgreSQL persistence and tenant-isolation tests passed.");
+  } finally {
+    await prisma.r2FPrivacyChallenge.deleteMany({ where: { clientId: clientA.id } });
+    await prisma.r2FPrivacyRequest.deleteMany({ where: { clientId: clientA.id } });
+    await prisma.lead.deleteMany({ where: { clientId: clientA.id, email } });
+    await prisma.client.deleteMany({ where: { id: { in: [clientA.id, clientB.id] } } });
+    await prisma.$disconnect();
+  }
+}
+void main().catch((error) => { console.error(error instanceof Error ? error.message : "r2f_privacy_db_test_failed"); process.exitCode = 1; });
