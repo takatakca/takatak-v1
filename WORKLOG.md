@@ -641,6 +641,8 @@
 - 2026-10-10 | ChatGPT/GitHub agent | feat/revers-experience-bridge → PR #162 | TESTED / CI IN PROGRESS | Added REVERS entitlement, one-time launch/exchange, signed event intake and nonce replay protection; corrected migration order and typecheck issues | wait for CI; owner merges PR #162 only after checks are green
 # Work log
 
+- 2026-12-08 | ChatGPT @ Chat | feat/r2f-privacy-rights-20261208 → PR #544 (draft) | active | email OTP privacy API + PostgreSQL + tenant staff workflow; CI latest head pending | certify ephemeral DB and operator APIs, owner runtime/release gates
+
 - 2026-12-08 | ChatGPT @ Chat | feat/r2f-privacy-rights-20261208 → PR #544 (draft) | active | email OTP privacy API, PostgreSQL ledger, ES contract; CI in progress | verify ephemeral DB + R2F client PR #16; no merge/deploy
 - 2026-10-14 | ChatGPT/GitHub agent | feat/ads-dashboard-draft-creator-20261014 → PR #177 | PR open / CI pending | Enable permission-aware TAKATAK ADS campaign draft creation from /dashboard/advertising using existing API and plan entitlements; add ADS QA guard | open PR; coordinator review and merge after CI
 
