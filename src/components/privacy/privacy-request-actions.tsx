@@ -51,7 +51,7 @@ export function PrivacyRequestActions({ requestId, currentStatus }: { requestId:
           <option value="rejected">Refusé / Rejected</option>
         </select>
       </div>
-      <label className="block text-sm font-medium" htmlFor={`privacy-note-${requestId}`}>Note d'historique / Audit note</label>
+      <label className="block text-sm font-medium" htmlFor={`privacy-note-${requestId}`}>Note d&apos;historique / Audit note</label>
       <textarea id={`privacy-note-${requestId}`} rows={3} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="Action effectuée, motif ou prochaine étape…" />
       {status === "fulfilled" && (
         <label className="flex items-start gap-2 text-sm">
