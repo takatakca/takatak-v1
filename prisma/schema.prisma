@@ -403,6 +403,7 @@ model Client {
   businessBrands            BusinessBrand[]
   serviceInstances          ServiceInstance[]
   integrationAccounts       IntegrationAccount[]
+  workspacePlugins          WorkspacePlugin[]
   jobs                      Job[]
   reports                   Report[]
   notifications             Notification[]
@@ -5471,4 +5472,24 @@ model GrowthExperimentAudit {
 
   @@index([clientId, experimentId, createdAt], map: "growth_experiment_audits_clientId_experimentId_createdAt_idx")
   @@map("growth_experiment_audits")
+}
+
+
+/// Tenant-scoped enablement registry for the connector/plugin catalog.
+/// Config is non-secret metadata only; credentials remain in server runtime.
+model WorkspacePlugin {
+  id                   String   @id @default(uuid()) @db.Uuid
+  clientId             String   @db.Uuid
+  pluginKey            String   @db.VarChar(100)
+  enabled              Boolean  @default(false)
+  config               Json?
+  enabledByProfileId   String?  @db.Uuid
+  createdAt            DateTime @default(now()) @db.Timestamptz
+  updatedAt            DateTime @updatedAt @db.Timestamptz
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, pluginKey], map: "workspace_plugins_clientId_pluginKey_key")
+  @@index([clientId, enabled], map: "workspace_plugins_clientId_enabled_idx")
+  @@map("workspace_plugins")
 }
