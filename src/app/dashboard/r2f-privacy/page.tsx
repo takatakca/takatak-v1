@@ -65,7 +65,7 @@ export default async function R2FPrivacyRequestsPage() {
                   ))}
                 </ol>
               </div>
-              <PrivacyRequestActions requestId={request.id} currentStatus={request.status} />
+              <PrivacyRequestActions requestId={request.id} currentStatus={request.status} action={request.action} />
             </article>
           ))}
         </section>
