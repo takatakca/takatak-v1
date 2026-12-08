@@ -1,19 +1,20 @@
-# Plugins: what exists and what needs an owner-approved migration
+# Plugins: per-workspace registry — implementation checkpoint
 
-Date: 2026-12-08. Signed: Claude Code (cloud, takatak-v1). No secrets.
+Date: 2026-12-08. Signed: GPT-6.2 @ ChatGPT.
 
-## Built now (no migration)
-`/dashboard/plugins` (menu: Growth Suite > Plugins) lists every connector in the catalog (`src/lib/growth/connectors.ts`) as a plugin with its real state:
-- Active: built in, or all server credentials present.
-- Needs setup: a credential is missing (variable names shown to platform staff only).
-- Planned: no adapter yet.
-It has search and category/state filters, an "Open" link to the page that manages each plugin, and, for platform staff, a real read-only connection test (Stripe, Twilio SMS, Cloudflare, Upmind).
+## Owner authorization
+Matt's 2026-12-08 16:13 HNE direction in the Drive journal authorizes the `WorkspacePlugin` migration with unique `(clientId, pluginKey)`. This authorizes implementation and testing of the schema. It is not evidence of a protected production backup or authorization to mutate the live database without the documented release gate.
 
-## Why no per-workspace install/activate
-The schema has no per-workspace settings or key-value store. `IntegrationAccount` is keyed by the fixed `Provider` enum (metricool, upmind, tryholo, openai, qmaps, flexs, stripe, supabase, internal, rentauto), so it cannot hold arbitrary plugins without changing the enum (a migration). Nothing was invented.
+## Source implemented on branch `feat/workspace-plugin-registry-20261208`
+- Prisma model `WorkspacePlugin` and `Client.workspacePlugins` relation.
+- Migration `20261208170000_workspace_plugins` creates a tenant-owned row with a constrained plugin key, object-only optional config, default-disabled state, unique `(clientId, pluginKey)`, and client cascade.
+- RLS is enabled. There are no Data API policies or grants to PUBLIC/anon/authenticated; reads/writes must use trusted server-side Prisma. `config` is non-secret metadata only; provider credentials/tokens are prohibited.
 
-## Migration needed (owner approval required)
-Add `WorkspacePlugin { id, clientId -> Client, pluginKey text, enabled bool, config Json?, enabledByProfileId, createdAt, updatedAt, @@unique([clientId, pluginKey]) }` with RLS matching other tenant tables, then:
-1. Server action to enable/disable (permission `manage_integrations`, audit-logged).
-2. Plugins page reads the rows to show per-workspace enabled state.
-3. Features consult `isPluginEnabled(clientId, key)`.
+## Not yet implemented / not claimed
+- No production migration has been run.
+- No per-workspace enable/disable server action or UI is wired yet; current `/dashboard/plugins` remains a catalog/status page until the application layer is completed.
+- No provider is activated by this schema.
+- Before production apply: inspect a protected backup/restore point, reconcile migration history, run the migration through the approved release path, then verify RLS and tenant A/B isolation on disposable/staging PostgreSQL. Do not use `prisma migrate resolve` or mutate production as a shortcut.
+
+## Next step
+Add the permission-checked, audit-logged server action and workspace-aware Plugins UI, with tests for cross-tenant isolation, unknown catalog keys, default-off and safe config validation. Run exact-head full CI. Production deployment/migration remains gated by backup and migration-history evidence.
