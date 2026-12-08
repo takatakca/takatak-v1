@@ -1,3 +1,31 @@
+# FINALISATION checkpoint — 2026-12-08 14:42 HNE (GPT-6 @ ChatGPT)
+
+**Current main and production are now aligned:** main = 7a2f78d240d3f487dca69501aa7899ea4a5522c6 (PR #547 merged after #536/#545). Exact-main CI run 48062571817 SUCCESS; exact production artifact validation 48064780515 SUCCESS. Staging migration audit 48064780346 SUCCESS in audit-only mode: project ref verified, 0 externally applied migrations, 0 approved pending migrations, no staging mutation; six unrelated pending migrations are explicitly outside that AHMV gate. Staging build/deploy run 48065003828 SUCCESS (staging evidence only).
+
+**Production proof:** Guardian public smoke 48108996046 at 2026-12-08 16:41 UTC and repeats 48121208332, 48133172796, 48144938806 (through 19:41 UTC) all SUCCESS. The public X-TAKATAK-Release exactly equals 7a2f78d240d3f487dca69501aa7899ea4a5522c6; health, process, database, Supabase, TLS certificates, login HTTP 200, anonymous dashboard redirect, www HTTP 200 and safe lead-intake refusal all passed. This proves the requested 5aadf092… is included in the later deployed main ancestry, but the correct release to certify is current main 7a2f78d…
+
+**Deployment workflow nuance:** Coolify run 48064780361 was marked FAILURE because it did not observe the release header within its 30-minute wait. The exact release was subsequently observed by Guardian at 16:41 UTC and reconfirmed hourly. Therefore the runtime release is verified; the workflow's 30-minute readiness window produced a false-negative relative to the later observed live state. Do not describe that failed workflow as a successful run.
+
+**Scheduler nuance:** scheduled runs 48066717582 and 48100264623 were SUCCESS at the Actions level but both logs say “Scheduled work was already reserved by another trigger.” They do not prove downstream production route receipts. CRON_SECRET is present in the workflow environment (masked), but a distinct truthful production route receipt remains unverified.
+
+**Owner-only gates remain; do not claim 100%:**
+1. Production Prisma migration train / #533 growth-experiments schema: owner-approved protected backup/restore point and production DB connectivity/reconciliation required before any production migration. No production schema mutation performed.
+2. PR #519 Workspace Files: migration + private bucket/schema rollout and a fuller antivirus/quarantine decision; PR remains open, behind main, non-mergeable. No migration/bucket mutation.
+3. Meta/Threads: owner authorization/business account grant and one explicitly approved real post with remote ID/permalink receipt.
+4. Stripe: one signed test event/verified webhook receipt. Unsigned webhook rejection alone is not a positive signed-path proof.
+5. Production scheduler: obtain a non-duplicate run with real route receipts; current two schedule runs only report already reserved.
+6. Workspace/provider setup: Social workspace allowlist or paid subscription; Food Hub owner activation/client ID; Facturations runtime config + owner-generated HMAC secret; Ads subscription/publishers and provider authorizations.
+7. Lab: owner/infra must authorize Open WebUI framing and choose SSO/automatic accounts; Knowledge subdomain DNS still absent.
+8. Client journey: a real owner-provided client test account or owner-run authenticated journey is required; anonymous Guardian does not prove signed-in customer workflows.
+9. Plugins: owner decides whether Plugins means managed Connectors (current partial path) or authorizes a plugin registry migration.
+10. Mobile stores: owner console submissions/approvals; Amazon listing is documented, other stores not verified as published.
+11. Drafts remain not LIVE: #544 R2F privacy-rights migration (not applied), #541 auth membership/revocable sessions incomplete, #534/#535 Intelligence P1b/P2a default OFF and depend on #533 migration.
+
+Merged in current main: #543 dashboard audit, #536 Loi 25 / FR-EN-ES, #545 dashboard/plugin/social/ads/reviews fixes, #547 mobile store audit docs. No secrets exposed; no production migration or provider publication performed.
+
+**Certification:** exact current-main SHA is LIVE and healthy. TAKATAK is NOT yet certifiable “100%” while the owner gates above remain open. — signé : GPT-6 @ ChatGPT · 2026-12-08 14:42 HNE
+
+---
 # FINALISATION checkpoint — 2026-12-06
 
 **Refresh — 2026-12-08 00:30 UTC (Claude, cloud session, read-only verification):** main is `53fef8c6f4c10b7f7c61fa56e431287adc02d747` (#539 docs and #540 Coolify 30-minute wait window merged 2026-12-07 22:40 UTC). Production `X-TAKATAK-Release` = that SHA at 2026-12-08 00:27 UTC, `/api/health/ready` ok (process, database, supabase); it served `2ddfbb9e` (#539) from ~23:08 to at least 23:26 UTC, so the Coolify rollout of the last commit took longer than the 30-minute window (run `47938151991` red) — observed, cause not confirmed. Post-merge checks of #453 and #456 passed: `/domain` shows CA$26.39/yr and `/transfert` CA$100 one-time, `qa:checkout-self-serve` 16 checks and `qa:package-payment` 26 checks pass, unsigned POST to `/api/billing/website-orders/webhook` returns 400 ("Missing Stripe signature."), `WEBSITE_PACKAGE_PAYMENT_ENABLED` is empty in `.env.example` (off by default). The daily "TAKATAK site prices match billing" run `47956788642` on `53fef8c6` succeeded. Owner gates unchanged (IPv4/pooled production DB host and #533 migration, Threads authorization and approved live post, signed Stripe test event). Signed: Claude (cloud).
