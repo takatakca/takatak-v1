@@ -1,0 +1,23 @@
+import "server-only";
+import { getPrisma } from "@/lib/db/prisma";
+
+// Internal service only. Caller must supply a server-verified auth user ID,
+// never an identity asserted by the satellite or browser.
+export async function resolveTakatakAppMembership(verifiedAuthUserId: string, clientId: string) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(verifiedAuthUserId) || !uuid.test(clientId)) return null;
+  const prisma = getPrisma();
+  if (!prisma) throw new Error("Membership verification unavailable");
+  const identity = await prisma.masterIdentity.findUnique({
+    where: { authUserId: verifiedAuthUserId },
+    select: { id: true, accountStatus: true, primaryEmailVerified: true,
+      profile: { select: { authUserId: true, status: true,
+        memberships: { where: { clientId, status: "active" },
+          select: { id: true, clientId: true } } } } },
+  });
+  if (!identity || identity.accountStatus !== "active" || !identity.primaryEmailVerified ||
+      identity.profile?.status !== "active" || identity.profile.authUserId !== verifiedAuthUserId ||
+      identity.profile.memberships.length !== 1) return null;
+  const membership = identity.profile.memberships[0];
+  return { subjectId: identity.id, tenantId: membership.clientId, membershipId: membership.id };
+}
