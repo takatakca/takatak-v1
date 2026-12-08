@@ -23,7 +23,7 @@ export default async function R2FPrivacyRequestsPage() {
   if (!prisma) return <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm">{say("Le service PostgreSQL est indisponible. · PostgreSQL is unavailable.")}</p>;
 
   const requests = await prisma.r2FPrivacyRequest.findMany({
-    where: { clientId: access.activeClientId, action: { in: ["rectification", "deletion"] } },
+    where: { clientId: access.activeClientId, action: { in: ["access", "rectification", "deletion"] } },
     orderBy: { createdAt: "desc" },
     take: 100,
     include: { events: { orderBy: { createdAt: "asc" } } },
@@ -35,19 +35,19 @@ export default async function R2FPrivacyRequestsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">R2F · Loi 25</p>
         <h1 className="text-2xl font-bold text-slate-950">{say("Demandes de confidentialité · Privacy requests")}</h1>
         <p className="max-w-3xl text-sm leading-6 text-slate-600">
-          {say("Les demandes sont isolées dans cet espace. Une demande de suppression ou de rectification doit être exécutée et vérifiée avant d'être marquée comme traitée. · Requests are scoped to this workspace. A deletion or correction must actually be completed and verified before it is marked fulfilled.")}
+          {say("Les demandes sont isolées dans cet espace. Un export d'accès doit être remis intégralement; une rectification ou suppression doit être exécutée et vérifiée avant fermeture. · Requests are scoped to this workspace. Access data must be fully delivered; corrections and deletions must actually be completed before closure.")}
         </p>
       </header>
 
       {requests.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">{say("Aucune demande de rectification ou de suppression. · No correction or deletion requests.")}</div>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">{say("Aucune demande d'accès, de rectification ou de suppression. · No access, correction or deletion requests.")}</div>
       ) : (
         <section className="space-y-4">
           {requests.map((request) => (
             <article key={request.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{say(request.action === "deletion" ? "Suppression / Deletion" : "Rectification / Correction")}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{say(request.action === "access" ? "Accès / Access" : request.action === "deletion" ? "Suppression / Deletion" : "Rectification / Correction")}</p>
                   <h2 className="mt-1 text-lg font-bold text-slate-950">{request.reference}</h2>
                   <p className="mt-1 text-sm text-slate-600">{request.email}</p>
                 </div>
