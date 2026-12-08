@@ -1,3 +1,21 @@
+# FINALISATION checkpoint — 2026-12-06
+
+**Refresh — 2026-12-07 (Taktak):** Current merged main code SHA is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PR #537; PRs #532 and #533 also merged since this checkpoint). Production served `75a033bd` after its build finished (PR #537 commit note), which supersedes the Dec 6 deploy state below (secrets empty / production not proven) for the deploy path. The staging migration-history drift and the other owner gates below remain as recorded.
+
+
+- Current merged main code SHA: `7dbaae67b5df7caa08aee15a829e43c7fbf279f1` (PR #530). *(superseded — see the 2026-12-07 refresh above)*
+- Exact-main CI run `47668041388`: **PASS**. Exact production artifact validation run `47668920539`: **PASS**. PR #530 public Chromium FR/EN smoke: **PASS**.
+- Non-owner-gated work merged in #530: terminal social-publication failure alerts; Hosted Email → authorized live Upmind portal; OAuth access-log QA in CI; `/transfert` in public FR/EN browser smoke; secure Phone2 webhook receiver source; exact-SHA Coolify production delivery workflow.
+- Production is **not proven on this SHA**. Run `47668920587` reached the Coolify deploy request and failed closed because GitHub production environment secrets `COOLIFY_TAKATAK_DEPLOY_WEBHOOK` and `COOLIFY_TAKATAK_API_TOKEN` are empty. The previous `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` variable gate is no longer part of the production workflow.
+- Staging migration audit run `47668920517` failed safely because staging reports applied migration `20261201010000_workspace_files`, which is missing from this checkout. Do not mark/resolve/apply migrations until the owner/database history is reconciled. PR #519's separate workspace-files migration/private bucket remains owner-gated.
+- Other owner gates remain explicit: #518 privacy/consent/runtime decision; production `CRON_SECRET` alignment/scheduler receipt; Meta/Threads permission and first approved live provider receipt; Phone2 secret/Zapier wiring; provider billing/top-ups where applicable.
+- Competitor benchmark: HighLevel's Social Planner can trigger workflows/notifications on failed posts; TAKATAK now creates a deduplicated in-dashboard notification only when a publication reaches terminal provider failure or requires reconnect. Retryable attempts remain silent until exhausted.
+- **No “project completed 100%” claim is valid while the production secrets, exact live SHA/readiness, migration-history reconciliation and owner-controlled provider receipts remain outstanding.**
+
+Signed: Taktak
+
+---
+
 # TAKATAK V1 — Project Status
 
 ## Current Social Manager P0 checkpoint — 2026-12-05
