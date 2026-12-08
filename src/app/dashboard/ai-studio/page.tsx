@@ -25,7 +25,7 @@ const TOOLS: Array<{ label: string; href: string; note: string; external?: boole
   { label: "Voix de marque · Brand voice", href: "/dashboard/ai-studio/brand-voice", note: "Votre ton, votre public, vos mots · Your tone, audience and words" },
   { label: "Brouillons · Saved drafts", href: "/dashboard/ai-studio/saved", note: "Envoyer un brouillon à l’approbation · Send a draft for approval" },
   { label: "Utilisation et coût · Usage & cost", href: "/dashboard/ai-studio/usage", note: "Solde de crédits et coût estimé · Credit balance and cost" },
-  { label: "Lab · Lab (lab.takatak.ca)", href: "https://lab.takatak.ca", note: "Espace de travail IA, s’ouvre dans un nouvel onglet avec sa propre connexion · AI workspace, opens in a new tab with its own sign-in", external: true },
+  { label: "Lab", href: "/dashboard/lab", note: "Votre espace de travail IA, dans le tableau de bord · Your AI workspace, inside the dashboard" },
   { label: "Moteurs IA · AI engines", href: "/dashboard/ai-studio/provider-status", note: "Les moteurs branchés en ce moment · Engines connected now" },
 ];
 
