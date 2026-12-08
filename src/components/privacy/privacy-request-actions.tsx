@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 type RequestStatus = "received" | "processing" | "fulfilled" | "rejected";
+type RequestAction = "access" | "rectification" | "deletion" | "consent_withdrawal";
 
-export function PrivacyRequestActions({ requestId, currentStatus }: { requestId: string; currentStatus: RequestStatus }) {
+export function PrivacyRequestActions({ requestId, currentStatus, action }: { requestId: string; currentStatus: RequestStatus; action: RequestAction }) {
   const router = useRouter();
   const [status, setStatus] = useState<"processing" | "fulfilled" | "rejected">("processing");
   const [note, setNote] = useState("");
@@ -56,7 +57,13 @@ export function PrivacyRequestActions({ requestId, currentStatus }: { requestId:
       {status === "fulfilled" && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1" />
-          <span>Je confirme que la rectification ou suppression a réellement été effectuée avant de fermer la demande.</span>
+          <span>{action === "access"
+            ? "Je confirme que l'ensemble des renseignements demandés a été remis à la personne concernée."
+            : action === "deletion"
+              ? "Je confirme que la suppression a réellement été exécutée, y compris les copies applicables, avant de fermer la demande."
+              : action === "rectification"
+                ? "Je confirme que la rectification a réellement été exécutée dans les systèmes concernés avant de fermer la demande."
+                : "Je confirme que le retrait du consentement a été appliqué à toutes les utilisations concernées."}</span>
         </label>
       )}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
