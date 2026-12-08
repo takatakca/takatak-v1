@@ -55,3 +55,22 @@ Live checks from the sandbox (no client login available to this agent, so a logg
 | 6 | Reviews | A home-made review page exists at `/r/[slug]` (public funnel). Source connections: Google Business, Facebook, Yelp, Tripadvisor need provider approvals (docs/REVEW_PROVIDER_API_CATALOG.md). | Provider approvals and credentials; walk-through not done. |
 | 7 | Connectors | Staff-only "Test connection" on Stripe, Twilio SMS, Cloudflare and Upmind cards: one real read-only API call, result shown (ok / refused / unreachable), never a secret. Unit-tested with a mocked provider (`qa:connector-probes`). Not yet run against the real providers: needs the production server environment. | Run the tests on the live Connectors page as platform staff after deploy; Meta, GA4, Search Console etc. need credentials the owner holds. |
 | 8 | Facturations | The admin page now lists the exact missing variable names. | Owner: `FACTURATIONS_INTEGRATION_ENABLED=1` plus the origin, issuer, audience, business id and the shared HMAC secret (32+ chars) set in Coolify; no agent creates or reads that secret. |
+
+## Re-check against main `7a2f78d` — 2026-12-08 ~20:30 UTC (Claude, thread « Pousser takatak.ca au niveau premium »)
+Before any new code, as ordered. Read only; no code changed in this pass. Open PRs #453, #456, #460, #461 not touched; #519, #534, #535, #541, #544, #548 not touched.
+
+- **Live = main.** Guardian run 48152075373 (20:17 UTC): `apex_release` = `7a2f78d240d3f487dca69501aa7899ea4a5522c6` = main, 0 failed checks. So PR #543 (this audit's code), #536 (Loi 25 + FR/EN/ES) and #545 (dashboard live fixes) are all served. Public check: `/privacy-manager` shows « Responsable de la protection des renseignements personnels (Loi 25) — Pierre Lévesque » and the footer offers Français / English / Español (Firecrawl, live fetch).
+- Main moved after this audit by #536, #545, #547 (docs). Row by row:
+
+| # | Audit row | State on main `7a2f78d` |
+|---|---|---|
+| 1 | Lab | Unchanged: `/dashboard/lab` present and served. Framing/SSO on lab.takatak.ca still unverified (owner/infra). |
+| 2 | Plugins | **Changed by #545**: `/dashboard/plugins` now lists every catalog connector as a plugin with its real state and the staff connection test. Per-workspace enable/disable still needs the owner-approved `WorkspacePlugin` migration (docs/PLUGINS_MIGRATION_NEEDED.md). Row 2 above is superseded on that point. |
+| 3 | Social locked | **Changed by #545**: one exact lock message (`SOCIAL_LOCK_CAUSE`: no active paid Social plan, lowest Social Essential CAD 20/month before tax). Owner action unchanged: `SOCIAL_CONNECTION_SETUP_CLIENT_IDS` in Coolify for own workspaces. |
+| 4 | Food Hub | Unchanged (owner presses Activate or sets `FOOD_HUB_CLIENT_ID`). |
+| 5 | Ads | **Changed by #545**: billing-exempt workspaces may create every campaign type (`allowedAdsScopes`), others get an exact bilingual lock reason; empty-publisher message reworded. Provider tokens/authorizations still owner. |
+| 6 | Reviews | **Changed by #545**: review page works without a Google Place ID or Facebook link (ratings collected privately). Provider approvals still owner. |
+| 7 | Connectors | Unchanged in code; the live staff "Test connection" run still needs a platform-staff login (not available to agents). |
+| 8 | Facturations | Unchanged (owner sets the variables and the shared HMAC secret). |
+
+- Not provable from an agent session: any logged-in walk-through (no client or staff login), Coolify variables, Lab frame headers.
