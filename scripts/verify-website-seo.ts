@@ -202,6 +202,10 @@ check("language URLs have reciprocal alternates, canonical and localized sharing
   }
   assert.equal(homeLanguage(["fr", "en"]), "fr");
   assert.equal(homeLanguage("<script>"), "fr");
+  // Spanish (2026-12-07) is a chrome layer over the English content.
+  assert.equal(homeLanguage("es"), "en");
+  assert.equal(requestedHomeLanguage("es"), "en");
+  assert.equal(serverLanguage(null, "es"), "en");
   assert.equal(homeLanguage(null), "fr", "French first");
   assert.equal(homeLanguage("en"), "en");
 });

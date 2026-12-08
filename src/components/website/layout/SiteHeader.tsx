@@ -103,8 +103,9 @@ export function SiteHeader() {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <div className="hidden lg:block">
-            <LanguageSwitcher className="mr-1" />
+          {/* FR/EN/ES stays visible on every screen (owner's directive, 2026-12-07). */}
+          <div className="block">
+            <LanguageSwitcher className="mr-1" compact />
           </div>
 
           <div className="hidden items-center gap-1 lg:flex">
@@ -145,11 +146,11 @@ export function SiteHeader() {
             onClick={toggleMenu}
             aria-expanded={menuOpen}
             aria-controls="tk-site-menu"
-            aria-label={menuOpen ? tx({ en: "Close menu", fr: "Fermer le menu" }) : tx({ en: "Open menu", fr: "Ouvrir le menu" })}
+            aria-label={menuOpen ? tx({ en: "Close menu", fr: "Fermer le menu", es: "Cerrar el menú" }) : tx({ en: "Open menu", fr: "Ouvrir le menu", es: "Abrir el menú" })}
             className="group ml-1 inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card/60 px-2.5 text-[13px] font-semibold text-foreground transition-all hover:border-primary/50 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
           >
             <Menu size={17} className="text-primary transition-transform duration-200 group-hover:scale-110" />
-            <span className="hidden lg:inline">{tx({ en: "Menu", fr: "Menu" })}</span>
+            <span className="hidden lg:inline">{tx({ en: "Menu", fr: "Menu", es: "Menú" })}</span>
           </button>
         </div>
       </nav>

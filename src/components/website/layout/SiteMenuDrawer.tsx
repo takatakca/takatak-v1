@@ -8,59 +8,59 @@ import { useLanguage } from "@/lib/website/use-language";
 import { LanguageSwitcher } from "@/components/website/layout/LanguageSwitcher";
 import { useAuth } from "@/lib/website/auth-context";
 
-type Item = { to: string; label: { en: string; fr: string }; search?: Record<string, unknown> };
-type Group = { heading: { en: string; fr: string }; items: Item[] };
+type Item = { to: string; label: { en: string; fr: string; es?: string }; search?: Record<string, unknown> };
+type Group = { heading: { en: string; fr: string; es?: string }; items: Item[] };
 
 const GROUPS: Group[] = [
   {
-    heading: { en: "Discover", fr: "Découvrir" },
+    heading: { en: "Discover", fr: "Découvrir", es: "Descubrir" },
     items: [
-      { to: "/marketplace", label: { en: "Marketplace", fr: "Place de marché" } },
-      { to: "/deals", label: { en: "Deals", fr: "Offres" } },
-      { to: "/pricing", label: { en: "Pricing", fr: "Tarifs" } },
+      { to: "/marketplace", label: { en: "Marketplace", fr: "Place de marché", es: "Mercado de servicios" } },
+      { to: "/deals", label: { en: "Deals", fr: "Offres", es: "Ofertas" } },
+      { to: "/pricing", label: { en: "Pricing", fr: "Tarifs", es: "Precios" } },
       {
         to: "/marketplace/search",
-        label: { en: "Trending", fr: "Tendances" },
+        label: { en: "Trending", fr: "Tendances", es: "Tendencias" },
         search: { q: "", category: "", sort: "recommended", group: "trending" },
       },
     ],
   },
   {
-    heading: { en: "Build", fr: "Construire" },
+    heading: { en: "Build", fr: "Construire", es: "Crear" },
     items: [
-      { to: "/services/websites", label: { en: "Websites", fr: "Sites web" } },
-      { to: "/services/mobile-apps", label: { en: "Mobile apps", fr: "Applications mobiles" } },
-      { to: "/services/logo-branding", label: { en: "Branding", fr: "Image de marque" } },
-      { to: "/services/menu-flyer-design", label: { en: "Menu & flyer design", fr: "Menus et dépliants" } },
+      { to: "/services/websites", label: { en: "Websites", fr: "Sites web", es: "Sitios web" } },
+      { to: "/services/mobile-apps", label: { en: "Mobile apps", fr: "Applications mobiles", es: "Aplicaciones móviles" } },
+      { to: "/services/logo-branding", label: { en: "Branding", fr: "Image de marque", es: "Imagen de marca" } },
+      { to: "/services/menu-flyer-design", label: { en: "Menu & flyer design", fr: "Menus et dépliants", es: "Diseño de menús y folletos" } },
     ],
   },
   {
-    heading: { en: "Grow", fr: "Croître" },
+    heading: { en: "Grow", fr: "Croître", es: "Crecer" },
     items: [
-      { to: "/services/marketing", label: { en: "Marketing", fr: "Marketing" } },
-      { to: "/services/social-media", label: { en: "Social media", fr: "Réseaux sociaux" } },
-      { to: "/services/local-listings", label: { en: "Local visibility", fr: "Visibilité locale" } },
-      { to: "/services/lead-generation", label: { en: "Lead generation", fr: "Génération de prospects" } },
+      { to: "/services/marketing", label: { en: "Marketing", fr: "Marketing", es: "Marketing" } },
+      { to: "/services/social-media", label: { en: "Social media", fr: "Réseaux sociaux", es: "Redes sociales" } },
+      { to: "/services/local-listings", label: { en: "Local visibility", fr: "Visibilité locale", es: "Visibilidad local" } },
+      { to: "/services/lead-generation", label: { en: "Lead generation", fr: "Génération de prospects", es: "Generación de clientes potenciales" } },
     ],
   },
   {
-    heading: { en: "Operate", fr: "Opérer" },
+    heading: { en: "Operate", fr: "Opérer", es: "Operar" },
     items: [
-      { to: "/domain", label: { en: "Domains", fr: "Domaines" } },
-      { to: "/hosting", label: { en: "Hosting", fr: "Hébergement" } },
-      { to: "/services/voip", label: { en: "VoIP", fr: "Téléphonie VoIP" } },
-      { to: "/services/automation", label: { en: "Automation", fr: "Automatisation" } },
-      { to: "/services/ai-business-tools", label: { en: "AI business tools", fr: "Outils IA d'affaires" } },
-      { to: "/services/data-admin", label: { en: "Data & admin", fr: "Données et administration" } },
+      { to: "/domain", label: { en: "Domains", fr: "Domaines", es: "Dominios" } },
+      { to: "/hosting", label: { en: "Hosting", fr: "Hébergement", es: "Alojamiento" } },
+      { to: "/services/voip", label: { en: "VoIP", fr: "Téléphonie VoIP", es: "Telefonía VoIP" } },
+      { to: "/services/automation", label: { en: "Automation", fr: "Automatisation", es: "Automatización" } },
+      { to: "/services/ai-business-tools", label: { en: "AI business tools", fr: "Outils IA d'affaires", es: "Herramientas de IA para empresas" } },
+      { to: "/services/data-admin", label: { en: "Data & admin", fr: "Données et administration", es: "Datos y administración" } },
     ],
   },
   {
-    heading: { en: "Company", fr: "Entreprise" },
+    heading: { en: "Company", fr: "Entreprise", es: "Empresa" },
     items: [
-      { to: "/services", label: { en: "How TAKATAK works", fr: "Comment TAKATAK fonctionne" } },
-      { to: "/dashboard/support", label: { en: "Support", fr: "Soutien" } },
-      { to: "/marketplace/post-project", label: { en: "Start a project", fr: "Démarrer un projet" } },
-      { to: "/freelancers", label: { en: "Partner / freelancer", fr: "Partenaire / pigiste" } },
+      { to: "/services", label: { en: "How TAKATAK works", fr: "Comment TAKATAK fonctionne", es: "Cómo funciona TAKATAK" } },
+      { to: "/dashboard/support", label: { en: "Support", fr: "Soutien", es: "Soporte" } },
+      { to: "/marketplace/post-project", label: { en: "Start a project", fr: "Démarrer un projet", es: "Iniciar un proyecto" } },
+      { to: "/freelancers", label: { en: "Partner / freelancer", fr: "Partenaire / pigiste", es: "Socio / freelancer" } },
     ],
   },
 ];
@@ -117,17 +117,17 @@ export function SiteMenuDrawer({ open, onClose }: { open: boolean; onClose: () =
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={tx({ en: "Site navigation", fr: "Navigation du site" })}
+        aria-label={tx({ en: "Site navigation", fr: "Navigation du site", es: "Navegación del sitio" })}
         className="tk-menu-in absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col border-l border-border bg-popover shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <span className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            {tx({ en: "Menu", fr: "Menu" })}
+            {tx({ en: "Menu", fr: "Menu", es: "Menú" })}
           </span>
           <button
             type="button"
             onClick={onClose}
-            aria-label={tx({ en: "Close menu", fr: "Fermer le menu" })}
+            aria-label={tx({ en: "Close menu", fr: "Fermer le menu", es: "Cerrar el menú" })}
             className="grid h-9 w-9 place-items-center rounded-md border border-border text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
           >
             <X size={17} />
@@ -175,7 +175,7 @@ export function SiteMenuDrawer({ open, onClose }: { open: boolean; onClose: () =
                 onClick={onClose}
                 className="flex-1 rounded-md border border-border px-3 py-2 text-center text-sm font-medium"
               >
-                {tx({ en: "Dashboard", fr: "Tableau de bord" })}
+                {tx({ en: "Dashboard", fr: "Tableau de bord", es: "Panel" })}
               </Link>
             ) : (
               <>
@@ -184,14 +184,14 @@ export function SiteMenuDrawer({ open, onClose }: { open: boolean; onClose: () =
                   onClick={onClose}
                   className="flex-1 rounded-md border border-border px-3 py-2 text-center text-sm font-medium"
                 >
-                  {tx({ en: "Sign in", fr: "Connexion" })}
+                  {tx({ en: "Sign in", fr: "Connexion", es: "Iniciar sesión" })}
                 </Link>
                 <Link
                   to="/register"
                   onClick={onClose}
                   className="flex-1 rounded-md bg-primary px-3 py-2 text-center text-sm font-semibold text-primary-foreground"
                 >
-                  {tx({ en: "Get started", fr: "Commencer" })}
+                  {tx({ en: "Get started", fr: "Commencer", es: "Empezar" })}
                 </Link>
               </>
             )}
