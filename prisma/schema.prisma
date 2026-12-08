@@ -5530,6 +5530,7 @@ model R2FPrivacyRequest {
   events R2FPrivacyRequestEvent[]
 
   @@index([clientId, email, createdAt])
+  @@unique([id, clientId])
   @@index([clientId, status, createdAt])
   @@map("r2f_privacy_requests")
 }
@@ -5542,7 +5543,7 @@ model R2FPrivacyRequestEvent {
   metadata  Json?
   createdAt DateTime @default(now())
 
-  request R2FPrivacyRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  request R2FPrivacyRequest @relation(fields: [requestId, clientId], references: [id, clientId], onDelete: Cascade)
 
   @@index([clientId, requestId, createdAt])
   @@map("r2f_privacy_request_events")
