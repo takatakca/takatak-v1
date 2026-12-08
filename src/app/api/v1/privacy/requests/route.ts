@@ -29,7 +29,7 @@ export async function GET() {
   const requests = await prisma.r2FPrivacyRequest.findMany({
     where: {
       clientId: access.activeClientId,
-      action: { in: ["rectification", "deletion"] },
+      action: { in: ["access", "rectification", "deletion"] },
     },
     orderBy: { createdAt: "desc" },
     take: 100,
