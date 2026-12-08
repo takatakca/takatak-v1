@@ -41,6 +41,11 @@ export function CreateProfileForm({ brands }: { brands: Array<{ id: string; name
           <input name="facebookReviewUrl" maxLength={300} placeholder="https://www.facebook.com/…/reviews" className={inputClass} />
         </label>
       </div>
+      <p className="text-xs text-slate-500">
+        {fr
+          ? "Facultatif : sans identifiant Google ni lien Facebook, la page recueille quand même les notes et commentaires en privé ; les clients satisfaits ne sont simplement pas envoyés vers un site public."
+          : "Optional: without a Google Place ID or Facebook link the page still collects ratings and comments privately; happy customers just are not sent on to a public site."}
+      </p>
       <label className="block space-y-1 text-xs font-medium text-slate-700">
         {fr ? "Mot de remerciement affiché aux clients (facultatif)" : "Thank-you note shown to customers (optional)"}
         <input name="thankYouMessage" maxLength={280} placeholder={w("Merci de nous faire confiance ! · Thank you for trusting us!")} className={inputClass} />

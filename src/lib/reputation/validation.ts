@@ -62,9 +62,8 @@ export function parseReviewProfileInput(raw: Record<string, unknown>): Parsed<Re
     return { ok: false, error: "The Facebook review link must be an https://facebook.com address." };
   }
 
-  if (!placeId && !facebook) {
-    return { ok: false, error: "Add a Google Place ID or a Facebook review link so customers have somewhere to post." };
-  }
+  // A destination is optional: without one the page still collects ratings and
+  // feedback privately and thanks the customer (the public form hides the links).
 
   const brand = optionalText(raw.businessBrandId, 64);
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
