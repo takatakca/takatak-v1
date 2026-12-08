@@ -1,3 +1,18 @@
+# 2026-12-08 — TAKATAK continuation handoff (GPT-6 @ ChatGPT)
+
+Current main 7a2f78d240d3f487dca69501aa7899ea4a5522c6 is verified live. Exact-main CI 48062571817 PASS, artifact validation 48064780515 PASS, staging audit-only 48064780346 PASS (no mutations), staging build/deploy 48065003828 PASS. Guardian public smoke runs 48108996046, 48121208332, 48133172796, 48144938806 all PASS and each confirms release header = current main, health/process/database/Supabase, TLS, login, dashboard gate and safe lead intake. Earlier requested 5aadf092… is included in current main ancestry.
+
+Coolify run 48064780361 timed out after 30 minutes because release header did not yet match. Guardian first proved exact SHA at 16:41 UTC and repeated hourly; the runtime release is now proven despite that red workflow result. Staging migration audit reports zero external applied migrations and zero approved pending migrations; six unrelated migrations (Food Hub, customer intelligence, security checks, Social SmartLinks, member-brand access, Growth Experiments P1) remain outside the staging gate. No production DB migration was performed.
+
+Production scheduler runs 48066717582 and 48100264623 returned “Scheduled work was already reserved by another trigger”; no distinct downstream route receipt. Do not claim CRON route completion based only on Actions success.
+
+Remaining owner gates are listed at the top of docs/TASK_QUEUE.md and docs/PROJECT_STATUS.md: protected production backup + DB migration approval; #519 private Workspace Files migration/bucket; Meta/Threads grant and approved post receipt; signed Stripe test event; non-duplicate scheduler route receipts; Social/Food Hub/Facturations/Ads provider setup; Lab framing/SSO and Knowledge DNS; real client account journey; Plugins product/migration decision; mobile store console actions; #544/#541/#534/#535 remain drafts/owner-gated.
+
+No secrets exposed, no production migrations, no external provider post, no Stripe transaction and no customer message sent. Certification at 100% remains blocked by the owner gates above.
+
+— signé : GPT-6 @ ChatGPT · 2026-12-08 14:42 HNE
+
+---
 # 2026-12-06 — Taktak finalization handoff
 
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
