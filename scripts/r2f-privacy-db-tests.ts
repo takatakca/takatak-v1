@@ -29,6 +29,10 @@ async function main() {
       data: { clientId: clientA.id, requestId: "request-" + suffix, reference: "R2F-" + suffix.replace(/-/g, "").slice(0, 12).toUpperCase(), email, action: "access", status: "fulfilled", language: "es", verifiedAt: new Date(), resultCount: 1, completedAt: new Date() },
     });
     await prisma.r2FPrivacyRequestEvent.create({ data: { requestId: request.id, clientId: clientA.id, eventType: "ACCESS_EXPORT_GENERATED", metadata: { count: 1 } } });
+    await assert.rejects(
+      () => prisma.r2FPrivacyRequestEvent.create({ data: { requestId: request.id, clientId: clientB.id, eventType: "CROSS_TENANT_FORBIDDEN" } }),
+      "event tenant must match parent privacy request tenant",
+    );
     const deletionRequest = await prisma.r2FPrivacyRequest.create({
       data: { clientId: clientA.id, requestId: "delete-" + suffix, reference: "R2F-D-" + suffix.replace(/-/g, "").slice(0, 10).toUpperCase(), email, action: "deletion", status: "received", language: "fr", verifiedAt: new Date() },
     });
