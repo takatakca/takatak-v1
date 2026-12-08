@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { getServerAccessContext } from "@/lib/security/access-context";
+import type { TenantAccess } from "@/lib/security/tenant-access";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { getPrisma } from "@/lib/db/prisma";
 import { jsonResponse } from "@/lib/security/api-response";
@@ -9,7 +10,7 @@ import { readJsonBody } from "@/lib/security/write-request";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function authorized(access: Awaited<ReturnType<typeof getServerAccessContext>>["access"]) {
+function authorized(access: TenantAccess): access is Extract<TenantAccess, { mode: "client_scoped" }> {
   return access.mode === "client_scoped" &&
     hasEffectivePermission(access, "view_dashboard") &&
     hasEffectivePermission(access, "manage_integrations");
@@ -45,10 +46,10 @@ export async function PATCH(request: NextRequest) {
   const body = parsed.body;
   if (!isRecord(body)) return jsonResponse({ ok: false, code: "invalid_request" }, 400);
 
-  const requestId = typeof body.requestId === "string" ? body.requestId : "";
-  const status = body.status;
-  const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : "";
-  const completionConfirmed = body.completionConfirmed === true;
+  const requestId = typeof body["requestId"] === "string" ? body.requestId : "";
+  const status = body["status"];
+  const note = typeof body["note"] === "string" ? body.note.trim().slice(0, 1000) : "";
+  const completionConfirmed = body["completionConfirmed"] === true;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
       !["processing", "fulfilled", "rejected"].includes(String(status)) ||
       note.length < 10) {
