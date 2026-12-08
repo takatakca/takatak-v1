@@ -38,7 +38,7 @@ async function main() {
     assert.equal(processing.status, "processing", "staff processing status persists in PostgreSQL");
     await prisma.auditLog.create({ data: { clientId: clientA.id, action: "r2f_privacy_request_fulfilled", entityType: "R2FPrivacyRequest", entityId: request.id, metadata: { action: "access" } } });
     await prisma.notification.create({ data: { clientId: clientA.id, type: "system", title: "R2F privacy request", message: "access · " + request.reference, relatedEntityType: "r2f_privacy_request", relatedEntityId: request.id } });
-    const ownRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientA.id, email }, include: { events: true } });
+    const ownRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientA.id, email }, orderBy: { createdAt: "asc" }, include: { events: true } });
     const otherTenantRequests = await prisma.r2FPrivacyRequest.findMany({ where: { clientId: clientB.id, email } });
     const ownLeads = await prisma.lead.findMany({ where: { clientId: clientA.id, email } });
     const otherTenantLeads = await prisma.lead.findMany({ where: { clientId: clientB.id, email } });
