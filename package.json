@@ -224,7 +224,8 @@
     "qa:inventory-labels": "tsx scripts/inventory-label-tests.ts",
     "qa:sc4nner-inventory": "tsx scripts/sc4nner-inventory-bridge-tests.ts",
     "qa:sc4nner-provisioning": "tsx --require ./scripts/register-server-only.cjs scripts/sc4nner-provisioning-tests.ts",
-    "qa:analytics-experiments": "tsx --require ./scripts/register-server-only.cjs scripts/analytics-experiment-policy-tests.ts"
+    "qa:analytics-experiments": "tsx --require ./scripts/register-server-only.cjs scripts/analytics-experiment-policy-tests.ts",
+    "qa:takatak-app-membership": "tsx --require ./scripts/register-server-only.cjs scripts/takatak-app-membership-tests.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.1",
