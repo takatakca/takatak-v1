@@ -32,3 +32,19 @@ No secret values belong in source control or agent-board comments.
 - Access scope is currently R2F leads only; additional R2F data stores must be included before claiming a complete data export.
 - Email OTP proves mailbox control only; phone-only records and higher-assurance identity verification remain open.
 - Owner must configure SMTP and integration secrets, then authorize merge, migration and deployment separately.
+
+## Staff processing workflow
+
+- `GET /api/v1/privacy/requests` and `PATCH /api/v1/privacy/requests` require a client-scoped session with `view_dashboard` and `manage_integrations`, plus a trusted Origin on writes.
+- `/dashboard/r2f-privacy` lists tenant-scoped rectification/deletion requests, references, email, request details and append-only events. It is linked from the Leads quick links.
+- Staff can move requests through received → processing → fulfilled/rejected. Marking fulfilled requires an explicit confirmation and a detailed audit note; the staff member must actually complete the correction/deletion first.
+- Status changes write a request event, AuditLog row and tenant notification. Event rows use a composite (requestId, clientId) foreign key to prevent cross-tenant attachment.
+
+## Current boundaries
+
+- Email OTP proves control of the mailbox only; it is not a government-ID check or a full TAKATAK Auth session. Phone-only records are not covered.
+- Access exports include R2F Lead records only and automatically fulfil up to 500 matches; larger sets remain pending for manual completion.
+- Marketing-consent withdrawal is applied to matching lead metadata. It does not revoke other consent categories.
+- Rectification/deletion are staff-reviewed and manually executed; no automatic deletion is performed.
+- Retention periods, processors/recipients, the complete set of data stores, and final privacy contact details require owner verification.
+- Migration is source-only; no staging/production migration, merge or deployment has been performed.
