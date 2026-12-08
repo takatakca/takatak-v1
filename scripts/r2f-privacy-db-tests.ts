@@ -10,10 +10,21 @@ async function main() {
   const clientA = await prisma.client.create({ data: { name: "R2F privacy tenant A " + suffix } });
   const clientB = await prisma.client.create({ data: { name: "R2F privacy tenant B " + suffix } });
   try {
-    await prisma.lead.create({ data: { clientId: clientA.id, name: "Synthetic R2F Data Subject", email, message: "Synthetic privacy DB test only" } });
+    await prisma.lead.create({ data: { clientId: clientA.id, name: "Synthetic R2F Data Subject", email, message: "Synthetic privacy DB test only", metadata: { consent: { marketing: true } } } });
     const challenge = await prisma.r2FPrivacyChallenge.create({
       data: { clientId: clientA.id, requestId: "code-" + suffix, email, codeHash: "a".repeat(64), language: "es", expiresAt: new Date(Date.now() + 300_000) },
     });
+    const consumedOnce = await prisma.r2FPrivacyChallenge.updateMany({
+      where: { id: challenge.id, consumedAt: null, attempts: { lt: 5 } },
+      data: { consumedAt: new Date() },
+    });
+    const consumedTwice = await prisma.r2FPrivacyChallenge.updateMany({
+      where: { id: challenge.id, consumedAt: null, attempts: { lt: 5 } },
+      data: { consumedAt: new Date() },
+    });
+    assert.equal(consumedOnce.count, 1, "verified challenge can be consumed once");
+    assert.equal(consumedTwice.count, 0, "verified challenge cannot be replayed");
+
     const request = await prisma.r2FPrivacyRequest.create({
       data: { clientId: clientA.id, requestId: "request-" + suffix, reference: "R2F-" + suffix.replace(/-/g, "").slice(0, 12).toUpperCase(), email, action: "access", status: "fulfilled", language: "es", verifiedAt: new Date(), resultCount: 1, completedAt: new Date() },
     });
