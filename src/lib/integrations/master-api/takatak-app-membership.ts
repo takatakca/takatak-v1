@@ -12,10 +12,10 @@ type MembershipIdentity = {
   };
 };
 
-export function selectTakatakAppMembership(identity: MembershipIdentity | null, verifiedAuthUserId: string) {
+export function selectTakatakAppMembership(identity: MembershipIdentity | null, verifiedAuthUserId: string, requestedClientId: string) {
   if (!identity || identity.accountStatus !== "active" || !identity.primaryEmailVerified ||
       identity.profile?.status !== "active" || identity.profile.authUserId !== verifiedAuthUserId ||
-      identity.profile.memberships.length !== 1) return null;
+      identity.profile.memberships.length !== 1 || identity.profile.memberships[0].clientId !== requestedClientId) return null;
   const membership = identity.profile.memberships[0];
   return { subjectId: identity.id, tenantId: membership.clientId, membershipId: membership.id };
 }
@@ -34,5 +34,5 @@ export async function resolveTakatakAppMembership(verifiedAuthUserId: string, cl
         memberships: { where: { clientId, status: "active", client: { status: "active" } },
           select: { id: true, clientId: true } } } } },
   });
-  return selectTakatakAppMembership(identity, verifiedAuthUserId);
+  return selectTakatakAppMembership(identity, verifiedAuthUserId, clientId);
 }
