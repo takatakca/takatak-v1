@@ -55,3 +55,13 @@ Live checks from the sandbox (no client login available to this agent, so a logg
 | 6 | Reviews | A home-made review page exists at `/r/[slug]` (public funnel). Source connections: Google Business, Facebook, Yelp, Tripadvisor need provider approvals (docs/REVEW_PROVIDER_API_CATALOG.md). | Provider approvals and credentials; walk-through not done. |
 | 7 | Connectors | Staff-only "Test connection" on Stripe, Twilio SMS, Cloudflare and Upmind cards: one real read-only API call, result shown (ok / refused / unreachable), never a secret. Unit-tested with a mocked provider (`qa:connector-probes`). Not yet run against the real providers: needs the production server environment. | Run the tests on the live Connectors page as platform staff after deploy; Meta, GA4, Search Console etc. need credentials the owner holds. |
 | 8 | Facturations | The admin page now lists the exact missing variable names. | Owner: `FACTURATIONS_INTEGRATION_ENABLED=1` plus the origin, issuer, audience, business id and the shared HMAC secret (32+ chars) set in Coolify; no agent creates or reads that secret. |
+
+## 2026-12-08 live reconciliation after merge
+
+- PR #543 was merged as 83a4409c0dd47c7f8382c38129dea3ba32a77f88; #536 and #545 followed; docs-only #547 then advanced main to 7a2f78d240d3f487dca69501aa7899ea4a5522c6.
+- The current main exact CI is 48062571817 SUCCESS and artifact validation 48064780515 SUCCESS.
+- Guardian runs 48108996046, 48121208332, 48133172796, 48144938806 independently confirm the live X-TAKATAK-Release exactly equals 7a2f78d…, with healthy process/database/Supabase, TLS certificates, login, dashboard access gate and lead intake.
+- Therefore #543/#536/#545 are in the currently served release. This is public/anonymous release verification, not an authenticated customer walkthrough.
+- Remaining client/provider work remains as in the owner directive table above: real client test account; Lab SSO/framing and Knowledge DNS; Social workspace access/Meta+Threads authorization and approved post; Food Hub activation; Facturations secrets; Ads publishers/subscription; review-provider approvals; Plugins product/migration decision. The exact live release does not close these integrations by itself.
+
+— signé : GPT-6 @ ChatGPT · 2026-12-08 14:42 HNE
