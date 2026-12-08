@@ -1,3 +1,4 @@
+import { AdsCampaignControls } from "@/components/ads/ads-campaign-controls";
 import { AdsCampaignCreator } from "@/components/ads/ads-campaign-creator";
 import { adsSubscriptionAllows } from "@/lib/ads/subscription-policy";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
@@ -143,6 +144,13 @@ export default async function AdvertisingPage() {
                   <div className="text-sm text-slate-600">
                     {campaign._count.events.toLocaleString("fr-CA")}{" "}{say("événements · events")}
                   </div>
+                  {canCreateAds ? (
+                    <AdsCampaignControls
+                      campaignId={campaign.id}
+                      status={campaign.status}
+                      creatives={campaign.creatives}
+                    />
+                  ) : null}
                 </div>
               ))}
             </div>
