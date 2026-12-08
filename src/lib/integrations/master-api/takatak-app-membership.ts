@@ -1,6 +1,25 @@
 import "server-only";
 import { getPrisma } from "@/lib/db/prisma";
 
+type MembershipIdentity = {
+  id: string;
+  accountStatus: string;
+  primaryEmailVerified: boolean;
+  profile: null | {
+    authUserId: string | null;
+    status: string;
+    memberships: Array<{ id: string; clientId: string }>;
+  };
+};
+
+export function selectTakatakAppMembership(identity: MembershipIdentity | null, verifiedAuthUserId: string) {
+  if (!identity || identity.accountStatus !== "active" || !identity.primaryEmailVerified ||
+      identity.profile?.status !== "active" || identity.profile.authUserId !== verifiedAuthUserId ||
+      identity.profile.memberships.length !== 1) return null;
+  const membership = identity.profile.memberships[0];
+  return { subjectId: identity.id, tenantId: membership.clientId, membershipId: membership.id };
+}
+
 // Internal service only. Caller must supply a server-verified auth user ID,
 // never an identity asserted by the satellite or browser.
 export async function resolveTakatakAppMembership(verifiedAuthUserId: string, clientId: string) {
@@ -15,9 +34,5 @@ export async function resolveTakatakAppMembership(verifiedAuthUserId: string, cl
         memberships: { where: { clientId, status: "active", client: { status: "active" } },
           select: { id: true, clientId: true } } } } },
   });
-  if (!identity || identity.accountStatus !== "active" || !identity.primaryEmailVerified ||
-      identity.profile?.status !== "active" || identity.profile.authUserId !== verifiedAuthUserId ||
-      identity.profile.memberships.length !== 1) return null;
-  const membership = identity.profile.memberships[0];
-  return { subjectId: identity.id, tenantId: membership.clientId, membershipId: membership.id };
+  return selectTakatakAppMembership(identity, verifiedAuthUserId);
 }
