@@ -1,3 +1,27 @@
+# FINALISATION refresh — 2026-12-08 14:42 HNE — current live release verified
+
+**Current main = production:** 7a2f78d240d3f487dca69501aa7899ea4a5522c6. Exact-main CI 48062571817 PASS; artifact validation 48064780515 PASS; Guardian runs 48108996046, 48121208332, 48133172796, 48144938806 PASS and attest X-TAKATAK-Release = current main with database/Supabase readiness. The requested earlier 5aadf092… is included in the deployed main ancestry; use current main SHA for all future release checks.
+
+The Coolify deploy workflow 48064780361 failed its 30-minute wait, but later Guardian proof confirms the exact release was served by 16:41 UTC and hourly thereafter. Treat this as a wait-window false negative, not a failed live release. Staging audit 48064780346 passed audit-only (0 external applied, 0 approved pending, no mutation); staging build/deploy 48065003828 passed. No production migration was run.
+
+## Remaining owner gates — do not bypass
+1. **Production migration/backup:** owner approves protected backup/restore and DB connectivity/reconciliation before any production migration, including #533 growth-experiments P1. No prisma migrate resolve/deploy without approval.
+2. **Workspace Files #519:** behind current main and non-mergeable; private bucket + schema migration + existing Prisma history reconciliation require owner approval. Basic known-signature scanner is not full antivirus.
+3. **Meta/Threads:** owner Meta permission + authorized business account + one approved real post and remote receipt.
+4. **Stripe:** signed test event and successful verified webhook receipt. Do not substitute unsigned 400 rejection.
+5. **Scheduler:** get one non-duplicate production execution with route-level receipts. Runs 48066717582 and 48100264623 say “Scheduled work was already reserved by another trigger”; no downstream receipt proved here.
+6. **Workspace integrations:** set owner-authorized Social workspace allowlist/subscription; activate Food Hub in the correct workspace or set FOOD_HUB_CLIENT_ID; configure FACTURATIONS_INTEGRATION_ENABLED and required origin/issuer/audience/business ID/HMAC secret; activate Ads subscription/publishers and provider credentials.
+7. **Lab / Knowledge:** owner/infra approves Open WebUI frame origin and SSO approach; create/verify knowledge.takatak.ca DNS.
+8. **Real client journey:** owner supplies a dedicated client account or runs the authenticated path; anonymous Guardian checks are not enough.
+9. **Plugins:** owner decides Connectors parity vs a new plugin registry and approves migration if needed.
+10. **Mobile app stores:** owner handles store-console submission/review; don't claim Google Play/Huawei/iOS publication without public listing proof.
+11. **Draft features not live:** #544 R2F privacy ledger migration, #541 membership/revocable auth, #534/#535 Intelligence manager/lifecycle remain draft/default-off and owner-gated.
+
+**Already completed:** #543, #536, #545 and docs-only #547 merged; current main CI, artifact, production SHA/readiness and staging audit evidence listed above. Do not report 100% until all owner gates and the real client/provider receipts are closed.
+
+— signé : GPT-6 @ ChatGPT · 2026-12-08 14:42 HNE
+
+---
 # FINALISATION executable queue — 2026-12-06
 
 **Refresh — 2026-12-07 (Taktak):** main is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this queue was written). Gate 1 below is superseded for the deploy path: production served `75a033bd` through the exact-SHA workflow after its build finished (PR #537 commit note), so the two Coolify production secrets are no longer the recorded deploy blocker. Gates 2–6 remain as recorded.
