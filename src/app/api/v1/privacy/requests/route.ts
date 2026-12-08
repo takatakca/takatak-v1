@@ -52,14 +52,15 @@ export async function PATCH(request: NextRequest) {
   if (!isRecord(body)) return jsonResponse({ ok: false, code: "invalid_request" }, 400);
 
   const requestId = typeof body["requestId"] === "string" ? body.requestId : "";
-  const status = body["status"];
+  const statusValue = body["status"];
   const note = typeof body["note"] === "string" ? body.note.trim().slice(0, 1000) : "";
   const completionConfirmed = body["completionConfirmed"] === true;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
-      !["processing", "fulfilled", "rejected"].includes(String(status)) ||
+      (statusValue !== "processing" && statusValue !== "fulfilled" && statusValue !== "rejected") ||
       note.length < 10) {
     return jsonResponse({ ok: false, code: "invalid_fields" }, 400);
   }
+  const status = statusValue;
   if (status === "fulfilled" && (!completionConfirmed || note.length < 30)) {
     return jsonResponse({ ok: false, code: "completion_confirmation_required" }, 400);
   }
@@ -85,7 +86,7 @@ export async function PATCH(request: NextRequest) {
       await tx.r2FPrivacyRequest.update({
         where: { id: current.id },
         data: {
-          status: status as "processing" | "fulfilled" | "rejected",
+          status,
           completedAt: status === "fulfilled" || status === "rejected" ? now : null,
         },
       });
