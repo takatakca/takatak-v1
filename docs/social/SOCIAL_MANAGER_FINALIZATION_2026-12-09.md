@@ -1,0 +1,45 @@
+# Social Manager — finalization checkpoint (2026-12-09)
+
+Status: **NOT FINALIZED / LIVE acceptance incomplete**. This is an evidence checkpoint, not a 100% completion claim.
+
+## Scope and source of truth
+- Canonical repository: `takatakca/takatak-v1`, branch `main`.
+- Current main observed from GitHub: `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1`.
+- Project notes reviewed: `docs/AGENT_HANDOFF.md`, `docs/SOCIAL_PUBLISHING_ENGINE.md`, `AGENTS.md`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`; Drive Social Manager journals dated 2026-12-01 and 2026-12-02 and the 2026-12-05/09 TAKATAK handoff journals.
+
+## Verified source/CI status
+- PR #483 merged: publication queue writes valid Prisma `Job.provider = internal`; regression tests prevent social provider names from entering the enum.
+- PR #466 merged: shared per-account delivery readiness rule across Studio, AI Studio and Social; unsupported text-only destinations are explicitly review-only.
+- PR #484 merged: Threads text/text+image adapter with permission gate, read-back receipt and reconciliation.
+- PR #500/#504/#506 and related social fixes are on main per handoff; CI on exact main `a6b859b` passed (run 48162721838).
+- These results prove source/CI, not live provider publishing.
+
+## Production evidence and blockers
+- Latest recorded Guardian public smoke run 48239172523 passed its public checks at 2026-12-09 05:52 UTC. It observed `X-TAKATAK-Release = 7a2f78d240d3f487dca69501aa7899ea4a5522c6`, not current main `a6b859b...`. Health, database, Supabase, TLS, login and anonymous dashboard gate were healthy on that older served release.
+- Exact-main Coolify deploy run 48165209690 (head `a6b859b...`) reached the authenticated deploy request, then failed after 96/96 readiness attempts because the served release header did not match the requested SHA. Logs show HTTP 200 health with DB/Supabase OK, but exact release SHA failed. Therefore current main is not proven live.
+- Production scheduler runs 48198093011 and 48208574806 are documented as GitHub-success but returned “Scheduled work was already reserved by another trigger”; no distinct downstream route receipt is established. Re-run only after safe coordination and verify route-level receipts.
+- The latest handoff identifies a Browser host-permission blocker for `https://coolify.takatak.ca`; this session cannot inspect/operate the Coolify UI. Do not start competing deploys blindly.
+- Owner-controlled provider gates remain: authorize Meta `threads_content_publish` and `instagram_business_content_publish` as applicable; connect an owner-authorized Facebook Page/Instagram/Threads account; approve the first real post; capture remote ID/permalink receipt. Do not publish a test post without an explicitly authorized real account/content.
+- Workspace onboarding/configuration still has owner-side dependency `SOCIAL_CONNECTION_SETUP_CLIENT_IDS`; the current dashboard audit records the Social lock cause and the need for Coolify workspace configuration.
+- Live browser QA with an authenticated customer workspace, real PostgreSQL Social/Studio route flow, token refresh/reconnect, schedule/cancel/replay, and remote publication receipts are not evidenced in this checkpoint.
+- Publishing adapters are implemented only for Facebook, Instagram, Bluesky and Threads. TikTok, YouTube, LinkedIn, Pinterest, X and Google Business may have connect/sync/analytics surfaces, but publishing is explicitly not built for them in the current engine notes.
+
+## Competitor benchmark — HighLevel Social Planner
+Official HighLevel documentation describes a Social Planner with a cross-platform planner/calendar, drafts and scheduling, approvals, platform/account/category/type/tag filters, and workflow triggers for approval requested, approved, rejected, scheduled, published and failed posts. It also documents account pre-expiry/expired and post-failed notifications with configurable recipients/templates.
+- Notifications: https://help.gohighlevel.com/support/solutions/articles/155000002407
+- Social Planner workflow trigger: https://help.gohighlevel.com/support/solutions/articles/155000009162
+- Planner setup and capabilities: https://help.gohighlevel.com/support/solutions/articles/155000005063
+
+TAKATAK parity already present in source: approval lifecycle, durable queue, scheduling/cancel/replay protections, provider capability profile, verified receipts/reconciliation design and deduplicated terminal-failure/reconnect alerts. Material gaps versus HighLevel: broader platform publishing coverage, configurable account-expiry notifications, and user-configurable event-triggered workflows. Priority after the P0 LIVE gates: (1) production proof for the existing four publishing adapters; (2) account-expiry alerting and event automation; (3) add providers only with supported official APIs and verified live receipts.
+
+## Next actions (ordered)
+1. Restore authorized Browser/Work host permission or operator access to Coolify; inspect the existing application queue and deployment logs. Do not create a duplicate application or concurrent deployment.
+2. Deploy current main `a6b859b...` through the approved Coolify path; require Guardian proof of exact `X-TAKATAK-Release` plus `/api/health/ready` DB/Supabase readiness.
+3. Align production `CRON_SECRET` with the Coolify runtime; manually run the documented production scheduler once and verify each Social route's distinct HTTP/result receipt and durable worker outcome (not merely a GitHub green status).
+4. Owner completes Meta permissions/account connections and approves a first real publication. Verify the remote permalink/ID and stored receipt; repeat per adapter that is claimed LIVE.
+5. Perform authenticated customer-workspace E2E for draft → approval → schedule/publish → receipt → cancel/replay → failure/reconnect, including tenant isolation and real PostgreSQL.
+6. Update provider capability matrix and client instructions; keep unsupported networks clearly review-only until their publishing adapters are implemented.
+
+## Change log
+- 2026-12-09: read-only verification of current main, exact-main CI, deploy run and latest Guardian proof; competitor benchmark refreshed against official HighLevel support docs. No production secrets, migrations, provider permissions, customer posts, billing or external customer messages changed.
+- 2026-12-09: GitHub/Drive handoff updated with this checkpoint. Status remains **NOT FINALIZED**; no completion email sent because the requested 100% LIVE acceptance is not met.
