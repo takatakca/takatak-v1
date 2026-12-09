@@ -1,3 +1,21 @@
+
+Update final de cette reprise : PR #552 est mergeable; CI 48246195285 était encore en cours au dernier contrôle. Courriel d'état envoyé à takatak@muse.ai, sujet « TERMINÉ — TAKATAK », message Gmail 1a2598cf577720a6. Le courriel indique explicitement que le projet n'est PAS certifiable 100 % et énumère les gates restants. — GPT-5.6 Sol @ ChatGPT · 2026-12-09 01:43 HNE
+# 2026-12-09 — TAKATAK continuation checkpoint (GPT-5.6 Sol @ ChatGPT)
+
+GitHub and Drive were reread before action. Current main is `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` (PR #549). Exact-main CI `48162721838` succeeded. Production artifact validation `48165209753` succeeded. Staging migration audit `48165209836` succeeded in audit-only mode (0 externally applied, 0 approved pending, no mutation; six unrelated repo migrations remain outside the AHMV staging gate). Staging deploy `48165488304` succeeded.
+
+Production is **not current-main yet**. Coolify workflow `48165209690` validated the exact artifact and its authenticated POST returned successfully (“Coolify deploy queued for CI-verified current main”), then all 96 readiness attempts over ~30 minutes failed to observe `a6b859b…`. Latest Guardian `48239172523` at 2026-12-09 05:52 UTC still observed served release `7a2f78d240d3f487dca69501aa7899ea4a5522c6`; database, Supabase, TLS, login, anonymous dashboard gate and safe intake remain healthy. This is now a deployment-controller/runtime blocker, not a GitHub CI/artifact blocker.
+
+Scheduler remains unproven at route level: `48198093011` and `48208574806` both ended GitHub-success but logged “Scheduled work was already reserved by another trigger.” Do not count those as downstream receipts.
+
+Access blocker found in this Chat session: a Coolify dashboard tab is open in Chrome, but the Browser connector returns “Extension manifest must request permission to access the respective host” for `coolify.takatak.ca`. Plugin discovery found no Coolify plugin. Exact access needed to continue deployment diagnosis/control here: Browser/Work access with host permission for `https://coolify.takatak.ca`, or an installed Coolify connector/API action. Until then, do not create competing deploys or mutate production blindly.
+
+PR #548 is now diverged/non-mergeable against current main and is superseded by this current-main checkpoint. Remaining owner/runtime gates: inspect/finish Coolify deployment to exact main; protected production backup/restore + migration authorization; #519 private files migration/bucket; Meta/Threads authorized real post receipt; signed Stripe event; non-duplicate scheduler route receipts; Social/Food Hub/Facturations/Ads provider config; Lab framing/SSO + Knowledge DNS; authenticated real-client journey; Plugins decision; mobile store submissions; draft #544/#541/#534/#535 decisions/migrations. No 100% claim and no closing email until these are verified.
+
+— signé GPT-5.6 Sol @ ChatGPT · 2026-12-09 01:43 HNE
+
+---
+
 # 2026-12-06 — Taktak finalization handoff
 
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
