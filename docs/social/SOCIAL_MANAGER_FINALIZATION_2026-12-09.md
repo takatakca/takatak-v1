@@ -43,3 +43,11 @@ TAKATAK parity already present in source: approval lifecycle, durable queue, sch
 ## Change log
 - 2026-12-09: read-only verification of current main, exact-main CI, deploy run and latest Guardian proof; competitor benchmark refreshed against official HighLevel support docs. No production secrets, migrations, provider permissions, customer posts, billing or external customer messages changed.
 - 2026-12-09: GitHub/Drive handoff updated with this checkpoint. Status remains **NOT FINALIZED**; no completion email sent because the requested 100% LIVE acceptance is not met.
+
+
+## Correction — exact-main LIVE proof obtained (2026-12-09 17:25 UTC)
+- Newer Guardian run 48361493002 supersedes the earlier production-SHA mismatch: `X-TAKATAK-Release` now exactly equals main `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1`. Guardian reports all public checks passing: health, DB/Supabase, TLS, login, anonymous dashboard gate and lead-intake refusal.
+- The current-main deployment gate is now cleared. This still does not prove Social-specific publication or authenticated client-workspace E2E.
+- Latest scheduler run 48330113728 (2026-12-09 14:57 UTC) completed GitHub-success but its log says `Scheduled work was already reserved by another trigger.` No distinct downstream Social route receipts are available in that run. Scheduler is still an acceptance blocker.
+- Remaining: production scheduler route receipts; owner Meta permissions and authorized provider accounts; first approved real post with remote permalink/ID; authenticated customer workspace E2E across PostgreSQL queue, approval, scheduling, publish, receipt, cancel/replay, failure/reconnect and tenant isolation.
+- Correction recorded in Drive Social Manager journal and this GitHub checkpoint. Status remains **NOT FINALIZED**; no completion email sent.
