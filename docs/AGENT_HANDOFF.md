@@ -1,3 +1,27 @@
+# 2026-12-06 — Taktak finalization handoff
+
+**Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
+
+
+Owner order: finish all non-owner-gated work LIVE; park owner-controlled actions without pretending they are complete.
+
+Verified current state:
+- PR #530 merged: `7dbaae67b5df7caa08aee15a829e43c7fbf279f1`.
+- Exact-main CI `47668041388` PASS; production artifact validation `47668920539` PASS; PR public FR/EN browser smoke PASS.
+- Coolify deploy workflow is no longer silently skipped. Run `47668920587` reached the deploy request and failed closed because `COOLIFY_TAKATAK_DEPLOY_WEBHOOK` and `COOLIFY_TAKATAK_API_TOKEN` are missing from the GitHub production environment.
+- Staging migration audit `47668920517` reports applied migration `20261201010000_workspace_files` missing from the checkout. Do not fabricate/resolve migration history.
+- #519 remains owner-gated on migration/private bucket; #518 remains owner/privacy-gated; production CRON/Meta provider receipts and Phone2 activation remain owner actions.
+- Authentication owner order from 2026-11-12 remains unchanged: TAKATAK login/register offer **email code or Google only**; do not reactivate phone sign-in/Twilio unless the owner explicitly reverses that decision.
+- HighLevel competitor benchmark was checked against current official docs; TAKATAK gained the useful low-risk parity item: one deduplicated in-dashboard alert on terminal social publication failure/reconnect requirement.
+
+Exact next owner action: set the two Coolify production secrets, rerun exact-main production deploy, and require exact served SHA/readiness. Separately reconcile the staging migration-history drift before any migration apply.
+
+Do not claim “project completed 100%” until those owner gates and the exact LIVE release/provider receipts are verified.
+
+Signed: Taktak
+
+---
+
 # Latest handoff — Social Manager P0 / Coolify production (2026-12-05)
 
 **Canonical code:** `takatakca/takatak-v1`. Current main is `50ef07d1356c4b9e6fbd34e07f112a5775692809`.
@@ -11,6 +35,11 @@
 - Optional container-host scheduler PR #482 is 113 commits behind main. Leave it open for a separate rebase; the documented GitHub scheduler remains the current cadence.
 
 **Next exact actions:** owner configures the Coolify variable/secrets and `CRON_SECRET` before the next main push; merge the documentation handoff PR; observe the successful main CI and Coolify deploy workflow; verify the deployed SHA via `/api/health/ready` and `X-TAKATAK-Release`; manually run the production scheduler and inspect its real route receipts; then complete Meta permission and a real provider-confirmed post.
+
+
+## TAKATAK Intelligence OS — current-main continuation — 2026-12-05
+
+Signed GPT-6 @ ChatGPT. Previous V1 PR #335 was closed unmerged; #513 and #514 were superseded before review during concurrent main advancement. Canonical current implementation is [draft PR #518](https://github.com/takatakca/takatak-v1/pull/518), branch `feat/intelligence-experiment-policy-current-main-20261205-v3`, based on current main `b8de99f0`. It adds server-only `src/lib/intelligence/experiments/policy.ts`, lifecycle transitions, revision-bound approval evidence, canonical AnalyticsSite active/domain verification, purpose-specific experimentation consent, expiry/GPC gates, opaque UUID subject and HMAC assignment; synthetic tests wired into full CI. No UI/API, Prisma model/migration, cookie, event persistence, website changes, provider call, AI credits or billing. P1 data model and UI design: https://github.com/takatakca/TAKATAK-Intelligence-OS. Next: exact-head CI/review, then P1 schema/dashboard after privacy and protected backup gates. No staging. **NOT LIVE.**
 
 
 ---

@@ -1,5 +1,6 @@
-# Direct production only. Deliberately disabled until the owner configures
-# COOLIFY_TAKATAK_AUTODEPLOY_ENABLED=true and production environment secrets.
+# Owner-authorized automatic production delivery: only after successful CI
+# for the current main push. Missing Coolify secrets fail closed; never deploy
+# pull requests, stale commits, staging or unverified artifacts.
 name: TAKATAK Coolify production deploy
 
 on:
@@ -9,10 +10,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # A newly queued run replaces a pending run of the same group. A run that can
 # only skip (not a successful push CI of main) gets a group of its own, so it
-# cannot cancel a pending production deploy of main. Deploy conditions unchanged.
+# cannot cancel a pending production deploy of main. The main-only, green-CI guard remains explicit.
 concurrency:
   group: takatak-coolify-production${{ (github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.event != 'push' || github.event.workflow_run.head_branch != 'main') && format('-skip-{0}', github.run_id) || '' }}
   cancel-in-progress: false
@@ -20,17 +22,26 @@ concurrency:
 jobs:
   deploy:
     if: >-
-      ${{ vars.COOLIFY_TAKATAK_AUTODEPLOY_ENABLED == 'true' &&
-          github.event.workflow_run.conclusion == 'success' &&
+      ${{ github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.event == 'push' &&
           github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 50
     environment: production
     env:
       COOLIFY_DEPLOY_URL: ${{ secrets.COOLIFY_TAKATAK_DEPLOY_WEBHOOK }}
       COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_TAKATAK_API_TOKEN }}
     steps:
+      - name: Checkout the exact CI-verified source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Node 22 for passive production readiness verification
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.x
+
       - name: Verify this successful CI checked current main
         uses: actions/github-script@v7
         env:
@@ -44,12 +55,42 @@ jobs:
               core.setFailed("Main has moved since CI: refusing stale production deploy.");
             }
 
+      - name: Wait for exact production artifact validation
+        uses: actions/github-script@v7
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const expectedSha = process.env.EXPECTED_SHA;
+            const deadline = Date.now() + 8 * 60 * 1000;
+            while (Date.now() < deadline) {
+              const response = await github.rest.actions.listWorkflowRuns({
+                owner,
+                repo,
+                workflow_id: "validate-production-artifact.yml",
+                branch: "main",
+                per_page: 100,
+              });
+              const run = response.data.workflow_runs.find(item => item.head_sha === expectedSha);
+              if (run?.status === "completed") {
+                if (run.conclusion !== "success") {
+                  core.setFailed(`Production artifact validation for ${expectedSha} concluded ${run.conclusion}.`);
+                  return;
+                }
+                core.info(`Exact production artifact validated by run ${run.id}.`);
+                return;
+              }
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+            core.setFailed(`Timed out waiting for exact production artifact validation for ${expectedSha}; deployment is blocked.`);
+
       - name: Request Coolify deploy from exact main source
         shell: bash
         run: |
           set -euo pipefail
           if [ -z "${COOLIFY_DEPLOY_URL:-}" ] || [ -z "${COOLIFY_DEPLOY_TOKEN:-}" ]; then
-            echo "::error::Configure COOLIFY_TAKATAK_DEPLOY_WEBHOOK and COOLIFY_TAKATAK_API_TOKEN in GitHub production environment"
+            echo "::error::Production deploy blocked: set COOLIFY_TAKATAK_DEPLOY_WEBHOOK and COOLIFY_TAKATAK_API_TOKEN in the GitHub production environment; no fallback or staging deploy will run."
             exit 1
           fi
           case "$COOLIFY_DEPLOY_URL" in
@@ -64,4 +105,21 @@ jobs:
             -X POST \
             -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}" \
             "$COOLIFY_DEPLOY_URL" >/dev/null
-          echo "Coolify deploy queued for CI-verified current main. Confirm deployment health in Coolify."
+          echo "Coolify deploy queued for CI-verified current main."
+
+      - name: Wait for exact live release and strict runtime readiness
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 96); do
+            echo "Production readiness attempt $attempt/96 for $EXPECTED_SHA"
+            if node scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha "$EXPECTED_SHA"; then
+              echo "Exact release SHA and database/Supabase readiness confirmed."
+              exit 0
+            fi
+            if [ "$attempt" -lt 96 ]; then sleep 15; fi
+          done
+          echo "::error::Coolify did not serve the exact CI-verified SHA with healthy database and Supabase within thirty minutes."
+          exit 1

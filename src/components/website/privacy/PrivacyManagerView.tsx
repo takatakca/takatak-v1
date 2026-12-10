@@ -110,8 +110,27 @@ const COPY = {
   notifications: { fr: "Préférences de notification", en: "Notification preferences" },
 } as const;
 
+/**
+ * Law 25 (Québec), s. 3.1: the person in charge of the protection of personal
+ * information, with title and contact, is published on the site. Owner's
+ * directive of 2026-12-07: Pierre Lévesque.
+ */
+const PRIVACY_OFFICER = {
+  name: "Pierre Lévesque",
+  title: {
+    fr: "Responsable de la protection des renseignements personnels (Loi 25)",
+    en: "Person in charge of the protection of personal information (Québec Law 25)",
+    es: "Responsable de la protección de los datos personales (Ley 25 de Quebec)",
+  },
+  body: {
+    fr: "Pour toute question, plainte ou demande d’accès, de rectification ou de retrait de consentement, écrivez à l’attention de Pierre Lévesque à",
+    en: "For any question, complaint, or request for access, correction or withdrawal of consent, write to the attention of Pierre Lévesque at",
+    es: "Para cualquier pregunta, queja o solicitud de acceso, rectificación o retiro del consentimiento, escriba a la atención de Pierre Lévesque a",
+  },
+};
+
 export function PrivacyManagerView() {
-  const { lang } = useLanguage();
+  const { lang, tx } = useLanguage();
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-16">
@@ -139,6 +158,27 @@ export function PrivacyManagerView() {
             <li key={right.en}>{right[lang]}</li>
           ))}
         </ul>
+      </section>
+
+      <section
+        id="responsable-loi-25"
+        aria-labelledby="privacy-officer-title"
+        className="mt-10 rounded-xl border border-primary/40 bg-card p-6"
+      >
+        <h2 id="privacy-officer-title" className="text-lg font-semibold text-foreground">
+          {tx(PRIVACY_OFFICER.title)}
+        </h2>
+        <p className="mt-2 text-base font-semibold text-foreground">{PRIVACY_OFFICER.name}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {tx(PRIVACY_OFFICER.body)}{" "}
+          <a
+            href="mailto:support@takatak.ca?subject=Loi%2025%20%E2%80%94%20Pierre%20L%C3%A9vesque"
+            className="text-primary underline underline-offset-2"
+          >
+            support@takatak.ca
+          </a>
+          .
+        </p>
       </section>
 
       <section className="mt-10 rounded-xl border border-border bg-card p-6">

@@ -269,7 +269,8 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     const source = readFileSync(join(ROOT, file), "utf8");
     assert.ok(source.includes(`<AccountText text="${text}`), `${file}: French first, one language shown`);
   }
-  for (const key of ["files", "hosting-email"]) {
+  {
+    const key = "files";
     const def = MODULE_PLACEHOLDERS[key];
     assert.equal(def.title.split(" · ").length, 2, `${key}: title in French and English`);
     assert.equal(def.purpose.split(" · ").length, 2, `${key}: purpose in French and English`);
@@ -282,6 +283,10 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/web-hosting/staging"), "Authorized clients can request staging");
   assert.match(staging, /say\("Préproduction · Staging"\)/);
   assert.match(staging, /say\("Demander un environnement de préproduction · Request a staging environment"\)/);
+  const email = readFileSync(join(ROOT, "src/app/dashboard/hosting/email/page.tsx"), "utf8");
+  assert.ok(!STAFF_ONLY_ROUTES.has("/dashboard/hosting/email"), "Authorized clients can open email accounts");
+  assert.match(email, /say\("Comptes courriel · Email accounts"\)/);
+  assert.match(email, /say\("Ouvrir le portail Upmind · Open the Upmind portal"\)/);
   for (const product of ["beh4vior", "sc4nner"]) {
     const source = readFileSync(join(ROOT, `src/app/dashboard/${product}/page.tsx`), "utf8");
     assert.doesNotMatch(source, /en test privé|in private testing/i);

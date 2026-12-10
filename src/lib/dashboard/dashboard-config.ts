@@ -8,6 +8,7 @@ import {
   Bell,
   Bot,
   BotMessageSquare,
+  FlaskConical,
   Briefcase,
   Building2,
   CalendarClock,
@@ -110,6 +111,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Local Listings", href: "/dashboard/local-listings", icon: MapPin },
       { label: "Leads", href: "/dashboard/leads", icon: Filter },
       { label: "AI Studio", href: "/dashboard/ai-studio", icon: Sparkles },
+      { label: "Lab", href: "/dashboard/lab", icon: FlaskConical },
       { label: "Content Moderation", href: "/dashboard/contributions", icon: ListChecks },
     ],
   },
@@ -125,6 +127,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Retargeting & Geo", href: "/dashboard/growth/audiences", icon: Target },
       { label: "AI Engine & Credits", href: "/dashboard/growth/ai-engine", icon: Bot },
       { label: "Connectors", href: "/dashboard/growth/connectors", icon: PlugZap },
+      { label: "Plugins", href: "/dashboard/plugins", icon: PlugZap },
       { label: "Plans & Pricing", href: "/dashboard/growth/pricing", icon: Tags },
     ],
   },
@@ -240,7 +243,6 @@ export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => flattenNavItems(
 export const STAFF_ONLY_ROUTES: ReadonlySet<string> = new Set([
   "/dashboard/clients",
   "/dashboard/integrations",
-  "/dashboard/hosting/email",
 ]);
 
 export function pageTitleForPath(pathname: string): string {
@@ -540,13 +542,6 @@ export const MODULE_PLACEHOLDERS: Record<string, ModulePlaceholderDef> = {
     purpose: "WAF, SSL, and environment secrets.",
     status: "planned",
     functions: ["SSL status", "Firewall", "Env vars", "Incidents"],
-  },
-  "hosting-email": {
-    title: "Comptes courriel · Email Accounts",
-    purpose: "La gestion des boîtes courriel de vos domaines hébergés · Mailbox management for hosted domains.",
-    status: "not_connected",
-    functions: ["Mailboxes", "Forwarders", "Catch-all", "Webmail"],
-    note: "Email accounts appear after hosting mail is connected.",
   },
 };
 

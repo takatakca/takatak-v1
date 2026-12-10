@@ -2,43 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import {
-  ArrowUpRight,
-  Bot,
-  Globe2,
-  Headset,
-  LayoutTemplate,
-  MapPin,
-  Megaphone,
-  Server,
-  Share2,
-  Store,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-
-import { openLiveChat } from "@/lib/website/chat-provider";
-import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
 import { useReducedMotion } from "@/lib/website/use-reduced-motion";
 import { Eyebrow, Rise, Section, TwoTone, useSeen } from "./primitives";
 
 type Lang = "fr" | "en";
 type Bi = Record<Lang, string>;
-
-/** The ten services, in the BRAND.md order. */
-const SERVICES: { key: string; Icon: LucideIcon; name: Bi; line: Bi; to?: string }[] = [
-  { key: "websites", Icon: LayoutTemplate, name: { fr: "Sites web", en: "Websites" }, line: { fr: "Sur mesure et SEO", en: "Custom & SEO" }, to: "/services/websites" },
-  { key: "hosting", Icon: Server, name: { fr: "Hébergement", en: "Hosting" }, line: { fr: "Rapide et sécurisé", en: "Fast & secure" }, to: "/hosting" },
-  { key: "domains", Icon: Globe2, name: { fr: "Domaines", en: "Domains" }, line: { fr: "Votre marque en ligne", en: "Your brand online" }, to: "/domain" },
-  { key: "marketing", Icon: Megaphone, name: { fr: "Marketing", en: "Marketing" }, line: { fr: "Stratégie et publicité", en: "Strategy & ads" }, to: "/services/marketing" },
-  { key: "social", Icon: Share2, name: { fr: "Réseaux sociaux", en: "Social media" }, line: { fr: "Contenu et croissance", en: "Content & growth" }, to: "/services/social-media" },
-  { key: "local", Icon: MapPin, name: { fr: "Fiches locales", en: "Local listings" }, line: { fr: "Soyez trouvé", en: "Get found" }, to: "/services/local-listings" },
-  { key: "crm", Icon: Users, name: { fr: "CRM et prospects", en: "CRM & leads" }, line: { fr: "Des visiteurs aux clients", en: "Turn visitors into customers" }, to: "/services/lead-generation" },
-  { key: "ai", Icon: Bot, name: { fr: "Outils IA", en: "AI tools" }, line: { fr: "Travaillez plus vite", en: "Work smarter" }, to: "/takbot" },
-  { key: "marketplace", Icon: Store, name: { fr: "Marketplace", en: "Marketplace" }, line: { fr: "Vendez et grandissez", en: "Sell & scale" }, to: "/marketplace" },
-  { key: "support", Icon: Headset, name: { fr: "Soutien", en: "Support" }, line: { fr: "Toujours là", en: "Always here" } },
-];
 
 const T = {
   eyebrow: { fr: "Un seul tableau de bord", en: "One dashboard" },
@@ -81,7 +50,7 @@ function Loop({ src, poster, className }: { src: string; poster: string; classNa
   );
 }
 
-/** A laptop and a phone showing the real TAKATAK app, then the ten services in brand order. */
+/** A laptop and a phone showing the real TAKATAK app. */
 export function DeviceShowcase() {
   const { lang: l } = useLanguage();
   const lang = l as Lang;
@@ -133,37 +102,6 @@ export function DeviceShowcase() {
         </Rise>
         <p className="mt-12 text-center text-[13px] text-white/45">{T.real[lang]}</p>
 
-        {/* Services in brand order */}
-        <ul className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {SERVICES.map((s, i) => {
-            const inner = (
-              <>
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[linear-gradient(135deg,#1F8BFF,#29C3FF)] text-white shadow-[0_10px_24px_-10px_rgb(31_139_255/0.8)]">
-                  <s.Icon size={18} aria-hidden />
-                </span>
-                <span className="mt-3 flex items-center gap-1 text-[15px] font-semibold text-white">
-                  {s.name[lang]}
-                  <ArrowUpRight size={14} className="text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" aria-hidden />
-                </span>
-                <span className="mt-0.5 text-[13px] text-[#B8C4D3]">{s.line[lang]}</span>
-              </>
-            );
-            const cls = "group hp-glow flex h-full w-full flex-col rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-white/10 transition-colors hover:bg-white/[0.08] hover:ring-[#29C3FF]/40";
-            return (
-              <Rise as="li" key={s.key} delay={i * 50} className="hp-build">
-                {s.to ? (
-                  <Link to={s.to} className={cls}>
-                    {inner}
-                  </Link>
-                ) : (
-                  <button type="button" onClick={() => openLiveChat({ page: "/", intent: "support", lang })} className={`${cls} text-left`}>
-                    {inner}
-                  </button>
-                )}
-              </Rise>
-            );
-          })}
-        </ul>
       </div>
     </Section>
   );
