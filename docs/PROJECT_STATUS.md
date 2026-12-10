@@ -1,3 +1,7 @@
+## Workspace plugins — 2026-12-10
+
+PR #551 adds workspace-specific settings. Its migration and service passed on disposable PostgreSQL 16.16. Production readiness returned HTTP 200 with the main SHA a6b859b during this pass. Issue #522 remains open for intermittent availability and the natural scheduler receipt.
+
 # FINALISATION checkpoint — 2026-12-06
 
 **Refresh — 2026-12-08 00:30 UTC (Claude, cloud session, read-only verification):** main is `53fef8c6f4c10b7f7c61fa56e431287adc02d747` (#539 docs and #540 Coolify 30-minute wait window merged 2026-12-07 22:40 UTC). Production `X-TAKATAK-Release` = that SHA at 2026-12-08 00:27 UTC, `/api/health/ready` ok (process, database, supabase); it served `2ddfbb9e` (#539) from ~23:08 to at least 23:26 UTC, so the Coolify rollout of the last commit took longer than the 30-minute window (run `47938151991` red) — observed, cause not confirmed. Post-merge checks of #453 and #456 passed: `/domain` shows CA$26.39/yr and `/transfert` CA$100 one-time, `qa:checkout-self-serve` 16 checks and `qa:package-payment` 26 checks pass, unsigned POST to `/api/billing/website-orders/webhook` returns 400 ("Missing Stripe signature."), `WEBSITE_PACKAGE_PAYMENT_ENABLED` is empty in `.env.example` (off by default). The daily "TAKATAK site prices match billing" run `47956788642` on `53fef8c6` succeeded. Owner gates unchanged (IPv4/pooled production DB host and #533 migration, Threads authorization and approved live post, signed Stripe test event). Signed: Claude (cloud).

@@ -10,11 +10,12 @@ Matt's 2026-12-08 16:13 HNE direction in the Drive journal authorizes the `Works
 - Migration `20261208170000_workspace_plugins` creates a tenant-owned row with a constrained plugin key, object-only optional config, default-disabled state, unique `(clientId, pluginKey)`, and client cascade.
 - RLS is enabled. There are no Data API policies or grants to PUBLIC/anon/authenticated; reads/writes must use trusted server-side Prisma. `config` is non-secret metadata only; provider credentials/tokens are prohibited.
 
-## Not yet implemented / not claimed
-- No production migration has been run.
-- No per-workspace enable/disable server action or UI is wired yet; current `/dashboard/plugins` remains a catalog/status page until the application layer is completed.
-- No provider is activated by this schema.
-- Before production apply: inspect a protected backup/restore point, reconcile migration history, run the migration through the approved release path, then verify RLS and tenant A/B isolation on disposable/staging PostgreSQL. Do not use `prisma migrate resolve` or mutate production as a shortcut.
+## Application and verification — 2026-12-10
 
-## Next step
-Add the permission-checked, audit-logged server action and workspace-aware Plugins UI, with tests for cross-tenant isolation, unknown catalog keys, default-off and safe config validation. Run exact-head full CI. Production deployment/migration remains gated by backup and migration-history evidence.
+The Plugins page reads enabled keys for the selected workspace and shows controls to users with manage_integrations. In the workspace catalog, the Open link follows the saved state. Existing product routes retain their own authorization and billing rules. A missing registry is shown as unavailable. The form accepts the desired state and catalog key, accepts no configuration payload, and checks the displayed workspace against the active server session before writing. An enable or disable and its audit entry commit together. Retries are idempotent.
+
+The branch migration and the application service passed on a disposable PostgreSQL 16.16 instance with two synthetic workspaces. The test covers default-off, isolation, stale workspace submissions, missing permissions, unknown keys, config rejection, concurrent retries, audit rollback, and RLS/grants for the two Data API roles. CI runs the same test after its ephemeral database migration and seed.
+
+## Production handoff
+
+Issue 522 records an intermittent readiness failure and failed scheduler reservation. Verify a subsequent natural reservation. Reconcile staging and production migration histories, including the distinct workspace_files migration IDs, and verify a protected backup by restoring it separately before production apply. Then verify the exact release, database privileges, authenticated workspace flows and provider-specific entitlements in the deployed application.
