@@ -83,7 +83,14 @@ function pass(label: string): void {
 
 function routeExists(href: string): boolean {
   const clean = href.split("?")[0].replace(/\/$/, "");
-  return fs.existsSync(path.join("src/app", clean, "page.tsx"));
+  if (fs.existsSync(path.join("src/app", clean, "page.tsx"))) return true;
+  // Dynamic segments: /dashboard/social/<platform> is served by [platform]/page.tsx.
+  const parent = path.dirname(clean);
+  const dir = path.join("src/app", parent);
+  if (!fs.existsSync(dir)) return false;
+  return fs
+    .readdirSync(dir)
+    .some((entry) => /^\[[^\]]+\]$/.test(entry) && fs.existsSync(path.join(dir, entry, "page.tsx")));
 }
 
 function unique(values: string[], label: string): void {
@@ -243,7 +250,8 @@ function verifyAnalyticsParsing(): void {
 }
 
 function verifyReputationValidation(): void {
-  assert.equal(parseReviewProfileInput({ name: "Garage" }).ok, false, "needs a review destination");
+  assert.equal(parseReviewProfileInput({ name: "Garage" }).ok, true, "a review page works without a public destination (private feedback only)");
+  assert.equal(parseReviewProfileInput({ name: "G" }).ok, false, "name is still required");
   assert.equal(parseReviewProfileInput({ name: "Garage", facebookReviewUrl: "https://evil.example/fb" }).ok, false);
   assert.equal(parseReviewProfileInput({ name: "Garage", facebookReviewUrl: "https://www.facebook.com/garage/reviews" }).ok, true);
   const noConsent = parsePublicRatingInput({ rating: "4", contactEmail: "a@b.ca" });

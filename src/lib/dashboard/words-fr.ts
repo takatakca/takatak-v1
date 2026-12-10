@@ -1666,6 +1666,7 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "Share the link or print it as a QR code at the counter. Anyone can rate; tracked requests add open and rating tracking.": "Partagez le lien ou imprimez-le en code QR au comptoir. Tout le monde peut noter ; les demandes suivies ajoutent le suivi des ouvertures et des notes.",
   "requests ·": "demandes ·",
   "ratings ·": "notes ·",
+  "private feedback only": "commentaires privés seulement",
   "Open ↗": "Ouvrir ↗",
   Resume: "Reprendre",
   "Copy showcase code": "Copier le code de la vitrine",

@@ -155,6 +155,7 @@ export const CONNECTORS: ConnectorDef[] = [
     ],
     kind: "external",
     docsUrl: "https://developers.google.com/google-ads/api/docs/start",
+    managedIn: "/dashboard/social/google_ads",
   },
   {
     key: "meta_ads",
@@ -164,6 +165,7 @@ export const CONNECTORS: ConnectorDef[] = [
     env: ["META_APP_ID", "META_APP_SECRET", "META_ADS_ACCESS_TOKEN"],
     kind: "external",
     docsUrl: "https://developers.facebook.com/docs/marketing-apis",
+    managedIn: "/dashboard/social/meta_ads",
   },
   {
     key: "tiktok_ads",
@@ -173,6 +175,7 @@ export const CONNECTORS: ConnectorDef[] = [
     env: ["TIKTOK_ADS_APP_ID", "TIKTOK_ADS_SECRET", "TIKTOK_ADS_ACCESS_TOKEN"],
     kind: "external",
     docsUrl: "https://business-api.tiktok.com/portal/docs",
+    managedIn: "/dashboard/social/tiktok",
   },
   {
     key: "microsoft_ads",
