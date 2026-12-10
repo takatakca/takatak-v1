@@ -12,7 +12,7 @@ export const LOCATIONS = [
   { code: 'SAINT_LEONARD', name: 'SAINT-LÉONARD — 5837 Jean-Talon E' },
 ];
 
-export async function api<T = any>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+export async function api<T = unknown>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const res = await fetch(path, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
@@ -49,7 +49,8 @@ export function ModeBanner({ mode }: { mode?: string }) {
   );
 }
 
-export function ResultsTable({ results }: { results: Array<{ channel: string; brandName: string; locationCode: string; channelStoreId: string; result: { status: string; message: string } }> }) {
+export type ChannelResult = { channel: string; brandName: string; locationCode: string; channelStoreId: string; result: { status: string; message: string } };
+export function ResultsTable({ results }: { results: ChannelResult[] }) {
   const fr = useDashboardLanguage() === "fr";
   if (!results?.length) return null;
   return (
@@ -87,7 +88,7 @@ export function Section({ title, children, right }: { title: string; children: R
 // Shared hooks & widgets (RC8)
 // ---------------------------------------------------------------------------
 
-export type CatalogLocation = { code: string; name: string; address: string; city?: string; active: boolean };
+export type CatalogLocation = { code: string; name: string; address: string; city?: string; postalCode?: string; active: boolean };
 export type CatalogBrand = { name: string; active: boolean };
 
 /** Brands & locations from Food Hub (seed + added). Falls back to the built-in list while loading. */
@@ -169,7 +170,7 @@ function readNotify(): NotifySettings {
 
 export function playTone(tone: NotifySettings['tone'], urgent = false) {
   try {
-    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();
     const notes = tone === 'bell' ? [988, 1319] : tone === 'beep' ? [880] : [784, 1047, 1319];
     notes.forEach((f, i) => {

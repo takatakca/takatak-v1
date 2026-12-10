@@ -19,7 +19,7 @@ type Order = {
 };
 const MARKET_TENDER: Record<string, string> = { uber_eats: 'Uber Eats', doordash: 'DoorDash', skip: 'SkipTheDishes', tgtg: 'Too Good To Go' };
 const COURIER: Record<string, string> = { assigned: 'Courier assigned', arriving: 'Courier arriving (about 400 m away)', at_store: 'Courier at the store', picked_up: 'Picked up', delivered: 'Delivered', unassigned: 'Courier unassigned' };
-type Event = { type: string; detail: Record<string, any>; at: string };
+type Event = { type: string; detail: Record<string, string | number | boolean | null | undefined>; at: string };
 
 const ACTION_LABEL: Record<string, string> = { accept: 'Accept', deny: 'Reject', ready: 'Mark ready', dispatch: 'Courier picked up', complete: 'Mark done', retry_pos: 'Send to Clover', print: 'Reprint kitchen ticket', cancel: 'Cancel order…', report_missing: 'Report missing item…' };
 const EVENT_LABEL: Record<string, string> = {
