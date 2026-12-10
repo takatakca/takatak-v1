@@ -1,5 +1,27 @@
 # FINALISATION checkpoint — 2026-12-06
 
+**Refresh — 2026-12-10 (Claude Code, cloud session; verification only, no owner-gated action taken):** main is `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` (merge of #549). Production serves the same SHA (`X-TAKATAK-Release` on `/api/health/ready`, checked 2026-12-10). Eleven PRs are open; none was merged by this agent. Nos. 453/456/460/461 (coordinator queue) were not touched. Heads below are dated snapshots: revalidate SHA and CI before acting.
+
+| PR | Head | Draft | State vs main a6b859ba | CI (exact head) | Gate before merge |
+|---|---|---|---|---|---|
+| #555 docs | c7b20ce8 | no | clean, 0 behind | green | Matt's yes |
+| #554 intelligence P1b+P2a | 451e64a2 | yes | clean, 0 behind | green | Matt's yes; re-applies #534/#535 on current main (per its title) |
+| #553 deploy guard fix | ea1bd903 | no | clean, 0 behind | green | coordinator review of workflow change |
+| #552 docs | d0a21c65 | no | clean, 0 behind | green | Matt's yes |
+| #551 WorkspacePlugin registry | c4fd8979 | yes | clean, 0 behind | green | owner: production DB migration |
+| #550 docs | 9dbb8324 | no | clean, 0 behind | green | Matt's yes |
+| #544 R2F privacy rights | 0436c7a6 | yes | clean (main merged in) | green | owner: migration `20261208010000_r2f_privacy_rights` |
+| #541 TAKATAK-APP scope | af07d2ba | yes | clean (main merged in) | green on 8f0bfbfd; af07d2ba is WORKLOG-only | Matt's yes |
+| #535 / #534 intelligence (stacked) | 0d96a7fc / e0a9fb2d | yes | clean, 40 behind | green | possibly superseded by #554: Matt decides |
+| #519 workspace files | 57fd1edb | no | clean (main merged in) | green | owner: staging migration-history reconciliation, then migration |
+
+Fixed in this slice (branch heads only, nothing merged): #541 typecheck (missing 3rd argument in two membership assertions); #544 typecheck (vitest import replaced by repo assert/tsx tests) and `qa:r2f-privacy-db` (Postgres `name` columns cast to text); #541, #544 and #519 brought up to date with main by merging main into each head (no rebase, no force-push).
+
+Still owner-controlled, unchanged: production DB migrations (#533/#544/#519/#551), Coolify environment and secrets, Meta/Threads authorization, Stripe signed test event, provider credentials, mobile store accounts and signing, test client/staff accounts for the live walk-through. **No “project completed 100%” claim is valid until these are verified.**
+
+Signed: Claude Code (cloud session)
+
+
 **Refresh — 2026-12-08 00:30 UTC (Claude, cloud session, read-only verification):** main is `53fef8c6f4c10b7f7c61fa56e431287adc02d747` (#539 docs and #540 Coolify 30-minute wait window merged 2026-12-07 22:40 UTC). Production `X-TAKATAK-Release` = that SHA at 2026-12-08 00:27 UTC, `/api/health/ready` ok (process, database, supabase); it served `2ddfbb9e` (#539) from ~23:08 to at least 23:26 UTC, so the Coolify rollout of the last commit took longer than the 30-minute window (run `47938151991` red) — observed, cause not confirmed. Post-merge checks of #453 and #456 passed: `/domain` shows CA$26.39/yr and `/transfert` CA$100 one-time, `qa:checkout-self-serve` 16 checks and `qa:package-payment` 26 checks pass, unsigned POST to `/api/billing/website-orders/webhook` returns 400 ("Missing Stripe signature."), `WEBSITE_PACKAGE_PAYMENT_ENABLED` is empty in `.env.example` (off by default). The daily "TAKATAK site prices match billing" run `47956788642` on `53fef8c6` succeeded. Owner gates unchanged (IPv4/pooled production DB host and #533 migration, Threads authorization and approved live post, signed Stripe test event). Signed: Claude (cloud).
 
 **Refresh — 2026-12-07 (Taktak):** Current merged main code SHA is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PR #537; PRs #532 and #533 also merged since this checkpoint). Production served `75a033bd` after its build finished (PR #537 commit note), which supersedes the Dec 6 deploy state below (secrets empty / production not proven) for the deploy path. The staging migration-history drift and the other owner gates below remain as recorded.
