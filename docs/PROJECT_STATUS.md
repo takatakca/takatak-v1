@@ -4,6 +4,10 @@
 
 | PR | Head | Draft | State vs main a6b859ba | CI (exact head) | Gate before merge |
 |---|---|---|---|---|---|
+| #562 lint: documented exceptions | 3f73b60c | yes | clean, 0 behind | green | Matt's yes (comments only) |
+| #561 lint: unused vars, useMemo deps | 3e09bc84 | yes | clean, 0 behind | green | Matt's yes |
+| #560 lint: Food Hub dashboard/route types | 5b72fe06 | yes | clean, 0 behind | green | Matt's yes |
+| #559 lint: unused imports | 0b0371c5 | yes | clean, 0 behind | green | Matt's yes |
 | #555 docs | c7b20ce8 | no | clean, 0 behind | green | Matt's yes |
 | #554 intelligence P1b+P2a | 451e64a2 | yes | clean, 0 behind | green | Matt's yes; re-applies #534/#535 on current main (per its title) |
 | #553 deploy guard fix | ea1bd903 | no | clean, 0 behind | green | coordinator review of workflow change |
@@ -18,6 +22,8 @@
 Fixed in this slice (branch heads only, nothing merged): #541 typecheck (missing 3rd argument in two membership assertions); #544 typecheck (vitest import replaced by repo assert/tsx tests) and `qa:r2f-privacy-db` (Postgres `name` columns cast to text); #541, #544 and #519 brought up to date with main by merging main into each head (no rebase, no force-push).
 
 Still owner-controlled, unchanged: production DB migrations (#533/#544/#519/#551), Coolify environment and secrets, Meta/Threads authorization, Stripe signed test event, provider credentials, mobile store accounts and signing, test client/staff accounts for the live walk-through. **No “project completed 100%” claim is valid until these are verified.**
+
+Lint PRs #559–#562 touch disjoint source lines (checked with `git merge-tree`); the only overlap is the top line of WORKLOG.md, resolved by keeping both lines when merging one at a time. About 59 `no-explicit-any` warnings remain, all in Food Hub business logic (webhook parsers, `db.ts`, `readJson`, `repo.ts`); typing them awaits Matt's go-ahead.
 
 Signed: Claude Code (cloud session)
 
