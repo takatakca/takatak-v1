@@ -224,6 +224,7 @@ export default function MenuPage() {
                       <tr key={i.ref}>
                         <td>
                           <div className="fh-row" style={{ flexWrap: 'nowrap' }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- item image URL, remote and size unknown */}
                             {i.imageUrl ? <img src={i.imageUrl} alt="" className="fh-thumb" /> : <span className="fh-thumb empty" aria-hidden />}
                             <input value={i.name} disabled={!editable} onChange={(e) => updateItem(i.ref, { name: e.target.value })} style={{ minWidth: 170 }} />
                           </div>
@@ -371,6 +372,7 @@ function ItemDialog({ item, groups, editable, onChange, onClose }: { item: Item;
           <label>{fr ? "Description (anglais)" : "Description (English)"}<textarea rows={3} style={{ width: '100%' }} value={item.description ?? ''} disabled={!editable} onChange={(e) => onChange({ description: e.target.value })} /></label>
           <label>{w("Description (français) · Description (French)")}<textarea rows={3} style={{ width: '100%' }} value={item.descriptionFr ?? ''} disabled={!editable} onChange={(e) => onChange({ descriptionFr: e.target.value || undefined })} /></label>
           <label>{w("Photo URL (https, at least 1200×800 recommended)")}<input style={{ width: '100%' }} value={item.imageUrl ?? ''} disabled={!editable} onChange={(e) => onChange({ imageUrl: e.target.value.trim() || undefined })} placeholder="https://…" /></label>
+          {/* eslint-disable-next-line @next/next/no-img-element -- item image URL, remote and size unknown */}
           {item.imageUrl && <img src={item.imageUrl} alt={item.name} style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 10, objectFit: 'cover' }} />}
           <div className="small">{w("Clover item:")}{" "}<span className="fh-mono">{item.posItemRef || 'not linked — reaches Clover as a custom line'}</span></div>
         </div>
