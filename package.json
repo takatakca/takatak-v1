@@ -225,6 +225,7 @@
     "qa:inventory-labels": "tsx scripts/inventory-label-tests.ts",
     "qa:sc4nner-inventory": "tsx scripts/sc4nner-inventory-bridge-tests.ts",
     "qa:sc4nner-provisioning": "tsx --require ./scripts/register-server-only.cjs scripts/sc4nner-provisioning-tests.ts",
+    "qa:workspace-files": "tsx scripts/workspace-files-policy-tests.ts && tsx --require ./scripts/register-server-only.cjs scripts/workspace-files-db-tests.ts",
     "qa:analytics-experiments": "tsx --require ./scripts/register-server-only.cjs scripts/analytics-experiment-policy-tests.ts"
   },
   "dependencies": {

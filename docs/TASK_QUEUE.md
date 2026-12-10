@@ -97,6 +97,17 @@ The general V1 backlog remains `docs/DEV-TODO.md`. This file tracks the addition
 - [ ] Review, test and merge native Studio filing inbox with Proposer / Approuver / Modifier / Refuser / Annuler and post-cancellation undo, branch `feat/ai-file-organizer-native-inbox-20261116`.
 - [ ] Real protected production database backup + verified migration manifest for organizer policy, consent gate and approval ledger; no automatic migration or new table claim until actual production evidence.
 - [ ] Provision dedicated private files bucket only with actual tenant RLS, upload limits, scanner/quarantine, retention/export/delete and source preservation; test on signed client A/client B.
-- [ ] Connect bounded Ollama classification only with provider-specific consent and cost/credit caps, zero auto-move on failed classification; implement approvals as metadata association only.
+- [ ] Verify the owner-identified TAKATAK Knowledge/Ollama endpoint, authentication, data locality and tenant boundaries; then integrate only with explicit client consent and bounded cost/credit caps. Never auto-move originals.
 - [ ] Review existing billing USD20/month add-on product/tax/trial/refund/expired status, test webhook idempotency and enforce server entitlements; no charges until live proof and owner payment launch approval.
 - [ ] Verify authentic production served commit + real client journeys/undo, then move flag from OFF only for the approved canary workspace.
+
+
+## Workspace file library and AI File Organizer — 2026-12-05
+- [x] Carry forward the open #469 implementation onto current main; preserve legacy `workspace_files` and use brand-scoped `workspace_brand_files` / `workspace_file_folders`.
+- [x] Use dedicated private `workspace-files` bucket (10 MiB app limit), server-only storage access, tenant+brand composite ownership, 60-second signed downloads.
+- [x] Add uploader profile, SHA-256 integrity value, upload/folder/download audit entries, folder validation and DB isolation tests.
+- [ ] Finish exact-head CI and hand successor PR to designated V1 release coordinator; no merge/deploy by non-coordinator.
+- [ ] Verify production backup/restore evidence; reconcile unresolved `20261007190000_customer_intelligence_foundation` Prisma history before applying `20261201233500_workspace_files`.
+- [ ] Confirm Coolify runtime `WORKSPACE_FILES_BUCKET=workspace-files`, then run signed-in A/B tenant+brand upload/download tests and verify audit entries.
+- [ ] Add a real malware scanner and quarantine lifecycle; the current EICAR/executable signature screen is not full antivirus.
+- [ ] Integrate uploaded file metadata/content with AI Organizer only after explicit workspace consent, bounded Ollama processing, source hashes/provenance and human approval. Keep original objects immutable; no auto-move.

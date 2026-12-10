@@ -540,6 +540,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:ai-file-organizer-filing-db
 
+      - name: Workspace brand file library on ephemeral PostgreSQL
+        env:
+          NODE_ENV: development
+        run: npm run qa:workspace-files
+
       - name: TAKATAK Intelligence OS P1 experiment storage, tenant FKs and RLS on ephemeral DB
         env:
           NODE_ENV: development
