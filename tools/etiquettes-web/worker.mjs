@@ -20,7 +20,7 @@ function response(data, status = 200, headers = {}) {
     },
   });
 }
-export default {
+const worker = {
   async fetch(req, env) {
     const url = new URL(req.url),
       path = url.pathname;
@@ -265,3 +265,5 @@ export default {
     }
   },
 };
+
+export default worker;

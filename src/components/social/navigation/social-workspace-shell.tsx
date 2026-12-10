@@ -385,7 +385,6 @@ function ConnectedPlatformIcons({ platforms }: { platforms: string[] }) {
 function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand: () => void }) {
   const w = useWord();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
