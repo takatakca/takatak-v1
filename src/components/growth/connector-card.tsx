@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import type { ConnectorState, ConnectorStatus } from "@/lib/growth/types";
 import { bi, growthFr } from "@/lib/growth/growth-fr";
+import { ConnectorTestButton } from "@/components/growth/connector-test-button";
+
+const TESTABLE = new Set(["stripe", "twilio_sms", "cloudflare", "upmind"]);
 
 const STATE_LABEL: Record<ConnectorState, string> = {
   built_in: "Intégré · Built in",
@@ -50,6 +53,9 @@ export function ConnectorCard({
           <Link href={connector.managedIn} className="inline-flex min-h-10 items-center text-indigo-600 hover:text-indigo-800">
             {pair("Ouvrir · Open")} →
           </Link>
+        ) : null}
+        {showSetupDetails && connector.state === "configured_untested" && TESTABLE.has(connector.key) ? (
+          <ConnectorTestButton connectorKey={connector.key} fr={fr} />
         ) : null}
         {showSetupDetails && connector.docsUrl ? (
           <a href={connector.docsUrl} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-10 items-center text-slate-500 hover:text-slate-800">

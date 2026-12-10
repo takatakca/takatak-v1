@@ -5,7 +5,8 @@ export const HOME_LANGUAGE_HEADER = "x-takatak-home-language";
 
 /** The site language: French unless English is asked for (owner's decision, 2026-11-30). */
 export function homeLanguage(value: unknown): HomeLanguage {
-  return value === "en" ? "en" : "fr";
+  // Spanish (2026-12-07) is a chrome layer over the English content.
+  return value === "en" || value === "es" ? "en" : "fr";
 }
 
 /** Cookie that remembers the language a visitor chose, so the server writes it. */
@@ -15,6 +16,7 @@ export const LANGUAGE_COOKIE = "takatak_lang";
  * The language the address asks for (?lang=fr or ?lang=en), or null.
  */
 export function requestedHomeLanguage(value: string | null): HomeLanguage | null {
+  if (value === "es") return "en"; // Spanish chrome over English content (2026-12-07)
   return value === "fr" || value === "en" ? value : null;
 }
 

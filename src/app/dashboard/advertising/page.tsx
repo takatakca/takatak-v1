@@ -1,5 +1,7 @@
+import { AdsCampaignControls } from "@/components/ads/ads-campaign-controls";
 import { AdsCampaignCreator } from "@/components/ads/ads-campaign-creator";
-import { adsSubscriptionAllows } from "@/lib/ads/subscription-policy";
+import { adsLockReason, allowedAdsScopes } from "@/lib/ads/subscription-policy";
+import { isBillingExemptWorkspace } from "@/lib/billing/billing-exemption-policy";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getAdsWorkspaceSnapshot } from "@/lib/ads/management-service";
@@ -23,18 +25,7 @@ export default async function AdvertisingPage() {
   );
   const data = await getAdsWorkspaceSnapshot(access.activeClientId);
   const canCreateAds = hasEffectivePermission(access, "manage_ads");
-  const allowedScopes: Array<"single_site" | "local_network" | "max_lead_pro"> = [];
-  if (data.subscription) {
-    if (adsSubscriptionAllows(data.subscription, "single_site_campaigns")) {
-      allowedScopes.push("single_site");
-    }
-    if (adsSubscriptionAllows(data.subscription, "network_campaigns")) {
-      allowedScopes.push("local_network");
-    }
-    if (adsSubscriptionAllows(data.subscription, "max_lead_pro")) {
-      allowedScopes.push("max_lead_pro");
-    }
-  }
+  const allowedScopes = allowedAdsScopes(data.subscription, isBillingExemptWorkspace(access.activeClientId));
 
   const plan =
     data.subscription?.planName ??
@@ -94,6 +85,7 @@ export default async function AdvertisingPage() {
           <CardBody>
             <AdsCampaignCreator
               scopes={allowedScopes}
+              lockReason={adsLockReason(data.subscription)}
               publishers={data.publishers.map((publisher) => ({
                 id: publisher.id,
                 name: publisher.name,
@@ -143,6 +135,13 @@ export default async function AdvertisingPage() {
                   <div className="text-sm text-slate-600">
                     {campaign._count.events.toLocaleString("fr-CA")}{" "}{say("événements · events")}
                   </div>
+                  {canCreateAds ? (
+                    <AdsCampaignControls
+                      campaignId={campaign.id}
+                      status={campaign.status}
+                      creatives={campaign.creatives}
+                    />
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -158,7 +157,7 @@ export default async function AdvertisingPage() {
         <CardBody className="space-y-4">
           {data.publishers.length === 0 ? (
             <p className="text-sm text-slate-500">
-              {say("Aucun publisher n’est encore enregistré. Exécuter le seed AHMV après la migration ADS. · No publisher is saved yet.")}
+              {say("Aucun emplacement publicitaire n’est encore publié par TAKATAK. Les campagnes « un emplacement » deviendront disponibles dès l’ajout des éditeurs ; les campagnes réseau ne l’exigent pas. · TAKATAK has not published any ad placement yet. Single-placement campaigns open once publishers are added; network campaigns do not need one.")}
             </p>
           ) : (
             data.publishers.map((publisher) => (

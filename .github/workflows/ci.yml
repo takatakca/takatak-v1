@@ -303,6 +303,9 @@ jobs:
       - name: TAKATAK Growth Suite safeguards
         run: npm run qa:growth-suite
 
+      - name: Connector probes and Lab origin
+        run: npm run qa:connector-probes
+
       - name: AI provider keys safeguards
         run: npm run qa:ai-provider-keys
 

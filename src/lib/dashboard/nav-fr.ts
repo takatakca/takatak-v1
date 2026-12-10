@@ -36,6 +36,8 @@ export const NAV_FR: Record<string, string> = {
   "Local Listings": "Fiches locales",
   Leads: "Prospects",
   "AI Studio": "AI Studio",
+  "Lab": "Lab",
+  "Plugins": "Extensions",
   "Content Moderation": "Modération du contenu",
   "Growth Hub": "Centre de croissance",
   Analytics: "Statistiques",
