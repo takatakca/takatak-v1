@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import {
+  canIssueR2FPrivacyCode,
   hashR2FPrivacyCode,
+  R2F_PRIVACY_MAX_CODES_PER_CLIENT_HOUR,
   validateR2FPrivacyPayload,
   verifyR2FPrivacyCode,
 } from "../src/lib/integrations/r2f/privacy";
@@ -49,5 +51,23 @@ const hash = hashR2FPrivacyCode(secret, challengeId, "042913");
 assert.equal(verifyR2FPrivacyCode(secret, challengeId, "042913", hash), true);
 assert.equal(verifyR2FPrivacyCode(secret, challengeId, "042914", hash), false);
 assert.equal(verifyR2FPrivacyCode(secret, challengeId, "042913", "not-a-hash"), false);
+
+// Tenant-wide verification email cap and keyed-HMAC safeguards (ported from the former vitest file).
+assert.equal(R2F_PRIVACY_MAX_CODES_PER_CLIENT_HOUR, 100);
+assert.equal(canIssueR2FPrivacyCode(0), true);
+assert.equal(canIssueR2FPrivacyCode(99), true);
+assert.equal(canIssueR2FPrivacyCode(100), false);
+assert.equal(canIssueR2FPrivacyCode(101), false);
+assert.equal(canIssueR2FPrivacyCode(-1), false);
+assert.equal(canIssueR2FPrivacyCode(Number.NaN), false);
+{
+  const secret = "a-secret-with-at-least-32-characters";
+  const hash = hashR2FPrivacyCode(secret, "challenge-1", "012345");
+  assert.match(hash, /^[a-f0-9]{64}$/);
+  assert.equal(verifyR2FPrivacyCode(secret, "challenge-1", "012345", hash), true);
+  assert.equal(verifyR2FPrivacyCode(secret, "challenge-2", "012345", hash), false);
+  assert.equal(verifyR2FPrivacyCode(secret, "challenge-1", "999999", hash), false);
+  assert.equal(verifyR2FPrivacyCode(secret, "challenge-1", "012345", "invalid"), false);
+}
 
 console.log("R2F privacy validation and OTP hashing tests passed.");
