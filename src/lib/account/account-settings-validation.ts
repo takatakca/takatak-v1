@@ -12,7 +12,9 @@ import {
   type ValidationResult,
 } from "@/lib/validation/common";
 
-export const ACCOUNT_LANGUAGES = ["en", "fr"] as const;
+import { dashboardLocales } from "@/lib/dashboard/ui-language";
+
+export const ACCOUNT_LANGUAGES = dashboardLocales;
 export type AccountLanguage = (typeof ACCOUNT_LANGUAGES)[number];
 
 export const WEEK_STARTS = ["sunday", "monday"] as const;

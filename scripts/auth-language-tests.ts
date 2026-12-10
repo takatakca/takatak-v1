@@ -87,10 +87,10 @@ check("on phones the sign-up form comes before the 10 % panel (owner, 2026-11-30
   assert.match(register, /className="order-1 rounded-2xl[^"]*lg:order-2"/);
 });
 
-check("a new account's dashboard opens in the language used on the site, French by default", () => {
+check("a new account's dashboard opens in the site or browser language, French when neither is available", () => {
   const sync = read("src/lib/auth/profile-sync.ts");
   assert.match(sync, /language: await siteLanguageForNewProfile\(\),/);
-  assert.match(sync, /return homeLanguage\(\(await cookies\(\)\)\.get\(LANGUAGE_COOKIE\)\?\.value\);/);
+  assert.match(sync, /return await requestDashboardLocale\('fr'\);/);
   assert.match(sync, /\/\/ Outside a web request \(scripts, jobs\): French first\.\s*return 'fr';/);
   // Only at creation: an existing account keeps the language chosen in Préférences.
   assert.equal((sync.match(/siteLanguageForNewProfile\(\)/g) ?? []).length, 2);

@@ -1,3 +1,6 @@
+import { browserDashboardLocale, isDashboardLocale } from "../src/lib/dashboard/ui-language";
+import { NAV_ES } from "../src/lib/dashboard/nav-es";
+import { labText } from "../src/lib/lab/copy";
 // Owner's order (Nov 2026): no prototype in front of a client. These checks
 // keep build-phase labels, dead "Coming soon" buttons and developer notes out
 // of the client dashboard.
@@ -123,6 +126,17 @@ assert.equal(navLabel("Monthly Reports", "fr"), "Rapports mensuels");
 assert.equal(navLabel("Monthly Reports", "en"), "Monthly Reports");
 assert.equal(asDashboardLanguage("fr"), "fr");
 assert.equal(asDashboardLanguage("de"), "en");
+assert.deepEqual(Object.keys(NAV_ES).sort(), Object.keys(NAV_FR).sort());
+assert.equal(navLabel("Monthly Reports", "es"), "Informes mensuales");
+assert.equal(labText.es.open, "Abrir en otra pestaña");
+assert.equal(isDashboardLocale("es"), true);
+assert.equal(isDashboardLocale("de"), false);
+assert.equal(browserDashboardLocale("de, es-MX;q=0.9, fr;q=0.7"), "es");
+assert.equal(browserDashboardLocale("es;q=0, fr-CA;q=0.9"), "fr");
+assert.equal(browserDashboardLocale(null), "en");
+assert.equal(browserDashboardLocale("it", "fr"), "fr");
+assert.ok(ACCOUNT_LANGUAGES.includes("es"));
+
 assert.ok((ACCOUNT_LANGUAGES as readonly string[]).includes("fr"), "French is offered in Account settings");
 assert.match(readFileSync(join(ROOT, "src/components/account/account-settings-view.tsx"), "utf8"), /<option value="fr">Français<\/option>/);
 // The dashboard home and its quick actions follow the account language too.
@@ -142,9 +156,9 @@ assert.match(readFileSync(join(ROOT, "src/lib/social/social-data.ts"), "utf8"), 
 assert.equal([...homeData.matchAll(/prisma\.socialAnalyticsDaily\.(?:aggregate|findMany)\(\{\s*where: \{ \.\.\.socialWhere,/g)].length, 3);
 // Seed report templates ("… Foundation") stay in the local demo.
 assert.match(readFileSync(join(ROOT, "src/lib/reports/reporting-data.ts"), "utf8"), /scope\.allowMockFallback \? all : all\.filter\(\(t\) => !isSeedTemplate\(t\)\)/);
-// One-click FR / EN switch: only "en" or "fr", only the caller's own profile.
+// One-click FR / EN switch: only supported locales, only the caller's own profile.
 const switchAction = readFileSync(join(ROOT, "src/app/dashboard/language-actions.ts"), "utf8");
-assert.match(switchAction, /if \(raw !== "en" && raw !== "fr"\) return;/);
+assert.match(switchAction, /if \(!isDashboardLocale\(raw\)\) return;/);
 assert.match(switchAction, /where: \{ id: profileDetails\.id \}/, "the switch changes the caller's own profile only");
 assert.match(readFileSync(join(ROOT, "src/components/layout/dashboard-topbar.tsx"), "utf8"), /<LanguageSwitch \/>/);
 assert.equal(homeText("Total Reach", "en"), "Total Reach");

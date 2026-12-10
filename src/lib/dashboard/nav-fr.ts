@@ -1,3 +1,6 @@
+import { NAV_ES } from "./nav-es";
+import type { DashboardLocale } from "./ui-language";
+
 // French names of the dashboard menu (sections and items), keyed by the
 // English label used in dashboard-config.ts. Shown when the account language
 // is French; the English label stays the key, the tooltip and the page title.
@@ -92,7 +95,8 @@ export const NAV_FR: Record<string, string> = {
 };
 
 /** The menu label to show in the account's language (English when no French name exists). */
-export function navLabel(label: string, language: DashboardLanguage): string {
+export function navLabel(label: string, language: DashboardLocale): string {
+  if (language === "es") return NAV_ES[label] ?? label;
   return language === "fr" ? (NAV_FR[label] ?? label) : label;
 }
 

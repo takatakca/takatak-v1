@@ -10,7 +10,7 @@ import type { NavItem } from "@/lib/dashboard/types";
 import type { SessionSnapshot } from "@/lib/auth/session-snapshot";
 import { MODULE_ACCESS } from "@/lib/security/roles";
 import { navLabel } from "@/lib/dashboard/nav-fr";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 function collectHrefs(items: NavItem[]): string[] {
   return items.flatMap((item) => [item.href, ...(item.children ? collectHrefs(item.children) : [])]);
@@ -43,7 +43,7 @@ function NavRow({
   nested?: boolean;
 }) {
   const Icon = item.icon;
-  const language = useDashboardLanguage();
+  const language = useDashboardLocale();
   const label = navLabel(item.label, language);
   const children = item.children ?? [];
   const hasChildren = children.length > 0 || item.hasDropdown;
@@ -132,7 +132,7 @@ function NavRow({
           <button
             type="button"
             aria-expanded={open}
-            aria-label={language === "fr" ? (open ? `Replier ${label}` : `Déplier ${label}`) : open ? `Collapse ${label}` : `Expand ${label}`}
+            aria-label={language === "es" ? (open ? `Contraer ${label}` : `Expandir ${label}`) : language === "fr" ? (open ? `Replier ${label}` : `Déplier ${label}`) : open ? `Collapse ${label}` : `Expand ${label}`}
             onClick={() => setOpen((current) => !current)}
             className="px-2 py-2 text-white/45 hover:text-white"
           >
@@ -161,7 +161,7 @@ function NavRow({
 
 function NavLinks({ session, onNavigate }: { session: SessionSnapshot; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const language = useDashboardLanguage();
+  const language = useDashboardLocale();
   const allHrefs = collectHrefs(NAV_SECTIONS.flatMap((section) => section.items));
 
   return (

@@ -10,7 +10,7 @@ import { LanguageSwitch } from "@/components/layout/language-switch";
 import type { SessionSnapshot } from "@/lib/auth/session-snapshot";
 import { pageSubtitleForPath, pageTitleForPath } from "@/lib/dashboard/dashboard-config";
 import { navLabel } from "@/lib/dashboard/nav-fr";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 function isoDate(value: Date): string {
   return value.toISOString().slice(0, 10);
@@ -146,9 +146,9 @@ export function DashboardTopbar({
 }) {
   const w = useWord();
   const pathname = usePathname();
-  const language = useDashboardLanguage();
+  const language = useDashboardLocale();
   // The English subtitles have no French version yet: shown only in English.
-  const subtitle = language === "fr" ? null : pageSubtitleForPath(pathname);
+  const subtitle = language === "en" ? pageSubtitleForPath(pathname) : null;
   const showDateRange =
     pathname === "/dashboard" ||
     pathname === "/dashboard/web-hosting" ||
@@ -219,7 +219,7 @@ export function DashboardTopbar({
             href="/hosting"
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            {language === "fr" ? "+ Ajouter un hébergement" : "+ Add hosting"}
+            {language === "es" ? "+ Añadir alojamiento" : language === "fr" ? "+ Ajouter un hébergement" : "+ Add hosting"}
           </Link>
         ) : null}
       </div>
