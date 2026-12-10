@@ -160,6 +160,12 @@ jobs:
       - name: 1LV master API safeguards
         run: npm run qa:1lv-master-api
 
+      - name: ON2GO and reserved TAKATAK-APP scope isolation
+        run: npm run qa:on2go-master-api
+
+      - name: TAKATAK-APP client membership fail-closed tests
+        run: npm run qa:takatak-app-membership
+
       - name: CUBAFOOD master contract safeguards (offline, no live route)
         run: npm run qa:cubafood-contract
 

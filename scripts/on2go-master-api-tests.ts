@@ -60,7 +60,7 @@ assert.equal(sourceForScope("on2go", "1lv").ok, false);
 assert.equal(sourceForScope(undefined, "foodhub").ok, false);
 assert.equal(isMasterApiScope("foodhub"), true);
 assert.equal(isMasterApiScope("academy"), false);
-assert.deepEqual(Object.values(MASTER_API_SCOPE_ENV), ["TAKATAK_1LV_API_KEY", "TAKATAK_ON2GO_API_KEY", "TAKATAK_FOODHUB_API_KEY"]);
+assert.deepEqual(Object.values(MASTER_API_SCOPE_ENV), ["TAKATAK_1LV_API_KEY", "TAKATAK_ON2GO_API_KEY", "TAKATAK_FOODHUB_API_KEY", "TAKATAK_APP_API_KEY"]);
 
 // The 1LV surface did not move: every 1LV-only route still calls the default authorizer.
 for (const file of [
@@ -100,3 +100,17 @@ assert.equal(on2goIdentityUsable({ ...base, primaryPhoneVerified: false, primary
 assert.equal(on2goIdentityUsable(null), false);
 
 console.log("on2go master api tests: OK");
+
+// TAKATAK-APP is reserved, not enabled on existing routes.
+const appKey = "fixture-app-" + "a".repeat(40);
+process.env.TAKATAK_APP_API_KEY = appKey;
+assert.equal(isMasterApiScope("takatak-app"), true);
+assert.deepEqual(verifyMasterApiRequest(bearer(appKey), ["takatak-app"]), { valid: true, scope: "takatak-app" });
+for (const key of [key1lv,keyOn2go,keyFoodhub]) assert.equal(verifyMasterApiRequest(bearer(key), ["takatak-app"]).valid,false);
+for (const scopes of Object.values(MASTER_API_ROUTE_SCOPES)) assert.equal(verifyMasterApiRequest(bearer(appKey), scopes).valid,false);
+assert.equal(verifyMasterApiRequest(bearer(appKey)).valid,false);
+assert.equal(sourceForScope("on2go","takatak-app").ok,false);
+assert.equal(sourceForScope("takatak-app","foodhub").ok,false);
+assert.deepEqual(sourceForScope("takatak-app","takatak-app"),{ok:true,source:"takatak-app"});
+delete process.env.TAKATAK_APP_API_KEY;
+assert.equal(verifyMasterApiRequest(bearer(appKey),["takatak-app"]).valid,false);
