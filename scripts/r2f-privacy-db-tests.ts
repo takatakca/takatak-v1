@@ -6,7 +6,7 @@ async function main() {
   const prisma = getPrisma();
   assert.ok(prisma, "ephemeral PostgreSQL must be configured");
   const lockedTables = await prisma.$queryRaw<Array<{ relname: string; relrowsecurity: boolean }>>`
-    SELECT c.relname, c.relrowsecurity
+    SELECT c.relname::text AS relname, c.relrowsecurity
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public'
@@ -16,7 +16,7 @@ async function main() {
   assert.equal(lockedTables.length, 3, "all three privacy tables exist");
   assert.ok(lockedTables.every((table) => table.relrowsecurity), "RLS is enabled on every privacy table");
   const dataApiGrants = await prisma.$queryRaw<Array<{ table_name: string; grantee: string }>>`
-    SELECT DISTINCT table_name, grantee
+    SELECT DISTINCT table_name::text AS table_name, grantee::text AS grantee
     FROM information_schema.role_table_grants
     WHERE table_schema = 'public'
       AND grantee IN ('anon', 'authenticated')
