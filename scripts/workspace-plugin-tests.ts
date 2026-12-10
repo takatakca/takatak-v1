@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { getPrisma, disconnectPrisma } from "../src/lib/db/prisma";
-import { isPluginEnabled, readEnabledPlugins, setWorkspacePlugin } from "../src/lib/growth/workspace-plugins";
+import { isPluginEnabled, readEnabledPlugins, setWorkspacePlugin, workspacePluginDestination } from "../src/lib/growth/workspace-plugins";
 import type { ClientScopedAccess } from "../src/lib/security/workspace-guard";
 
 type Seed = { clientId: string; profileId: string };
@@ -48,11 +48,15 @@ async function run() {
   assert.equal(await check(a), false);
   assert.deepEqual(await Promise.all([setWorkspacePlugin(a, enable), setWorkspacePlugin(a, enable)]), ["saved", "saved"]);
   assert.equal(await check(a), true);
+  assert.equal(await workspacePluginDestination(a, a.activeClientId, key), "/dashboard/social");
+  assert.equal(await workspacePluginDestination(b, a.activeClientId, key), null);
+  assert.equal(await workspacePluginDestination(b, b.activeClientId, key), null);
   assert.equal(await check(b), false);
   assert.equal(await setWorkspacePlugin(b, change(b.activeClientId, true)), "saved");
   assert.equal(await setWorkspacePlugin(a, change(a.activeClientId, false)), "saved");
   assert.equal(await check(a), false);
   assert.equal(await check(b), true);
+  assert.equal(await workspacePluginDestination(a, a.activeClientId, key), null);
   const rows = await db.auditLog.findMany({ where: { clientId: a.activeClientId, entityType: "workspace_plugin", entityId: key } });
   assert.deepEqual(rows.map(row => row.action).sort(), ["plugin.disabled", "plugin.enabled"]);
   assert.ok(rows.every(row => row.profileId === a.profileId));

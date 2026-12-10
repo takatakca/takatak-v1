@@ -77,7 +77,9 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
         {workspace && enabledKeys === null ? <p>{say("Le registre de cet espace est indisponible. · This workspace’s plugin registry is unavailable.")}</p> : null}
       </HonestyNote>
       {filter.result ? (
-        <p role="status">{filter.result === "saved"
+        <p role="status">{filter.result === "unavailable_plugin"
+          ? say("Cette extension est indisponible dans cet espace. · This plugin is unavailable in this workspace.")
+          : filter.result === "saved"
           ? say("Préférence enregistrée. · Preference saved.")
           : say("Modification non enregistrée. Vérifiez l’espace sélectionné et la disponibilité du plugin. · Change not saved. Check the selected workspace and plugin availability.")}</p>
       ) : null}
@@ -93,7 +95,10 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map(p => {
                   const enabled = isPluginEnabled(enabledKeys, p.key);
-                  const connector = workspace && !enabled ? { ...p, managedIn: undefined } : p;
+                  const openInWorkspace = enabled && p.pluginState === "active" && p.managedIn
+                    ? `/dashboard/plugins/open/${encodeURIComponent(p.key)}?workspace=${encodeURIComponent(workspace ?? "")}`
+                    : undefined;
+                  const connector = workspace ? { ...p, managedIn: openInWorkspace } : p;
                   return (
                     <div key={p.key} className="flex flex-col gap-2">
                       <ConnectorCard connector={connector} showSetupDetails={showSetupDetails} fr={fr} />

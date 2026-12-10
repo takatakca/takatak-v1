@@ -25,6 +25,14 @@ export function isPluginEnabled(enabledKeys: ReadonlySet<string> | null, key: st
   return enabledKeys?.has(key) === true;
 }
 
+/** Resolve only catalog destinations that are enabled in the current server-selected workspace. */
+export async function workspacePluginDestination(access: TenantAccess, workspace: string | null, key: string) {
+  if (access.mode !== "client_scoped" || workspace !== access.activeClientId) return null;
+  const plugin = getConnectorStatusMap().get(key);
+  if (!plugin?.managedIn || (plugin.state !== "built_in" && plugin.state !== "configured_untested")) return null;
+  return isPluginEnabled(await readEnabledPlugins(access), key) ? plugin.managedIn : null;
+}
+
 export async function setWorkspacePlugin(access: TenantAccess, form: FormData) {
   if (access.mode !== "client_scoped" || !hasEffectivePermission(access, "manage_integrations")) return "forbidden";
   // Reject stale forms if the user switched workspaces in another tab.

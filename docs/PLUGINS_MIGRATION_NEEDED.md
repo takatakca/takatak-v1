@@ -12,7 +12,7 @@ Matt's 2026-12-08 16:13 HNE direction in the Drive journal authorizes the `Works
 
 ## Application and verification — 2026-12-10
 
-The Plugins page reads enabled keys for the selected workspace and shows controls to users with manage_integrations. In the workspace catalog, the Open link follows the saved state. Existing product routes retain their own authorization and billing rules. A missing registry is shown as unavailable. The form accepts the desired state and catalog key, accepts no configuration payload, and checks the displayed workspace against the active server session before writing. An enable or disable and its audit entry commit together. Retries are idempotent.
+The Plugins page reads enabled keys for the selected workspace and shows controls to users with manage_integrations. In the workspace catalog, the Open link rechecks the current server-selected workspace, availability and saved state at launch, including after a workspace switch or a concurrent disable. Existing product routes retain their own authorization and billing rules. A missing registry is shown as unavailable. The form accepts the desired state and catalog key, accepts no configuration payload, and checks the displayed workspace against the active server session before writing. An enable or disable and its audit entry commit together. Retries are idempotent.
 
 The branch migration and the application service passed on a disposable PostgreSQL 16.16 instance with two synthetic workspaces. The test covers default-off, isolation, stale workspace submissions, missing permissions, unknown keys, config rejection, concurrent retries, audit rollback, and RLS/grants for the two Data API roles. CI runs the same test after its ephemeral database migration and seed.
 
