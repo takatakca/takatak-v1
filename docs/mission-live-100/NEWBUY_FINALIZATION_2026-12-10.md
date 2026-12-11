@@ -64,3 +64,20 @@ RÉSULTAT — PROGRÈS LIVE PARTIEL. Apex/www : 2 sondes complètes consécutive
 ## ADDENDUM — Render inventory — 2026-12-11 00:40 HNE
 
 Read-only inventory of the only connected Render workspace (« My Workspace ») returned five existing services: emploidirect-preview (web), besoinavocat (static), takatak-frontend (web), isexy (static), and takatak (web). There is no Render background_worker or cron_job service in that workspace. This confirms the independent Monitoring worker is not deployed there. It does not reveal the state of the separate Coolify/Contabo environment. No Render resource was created, changed, deployed, or suspended; no cost was incurred. — GPT-6 @ Chat
+
+## NEWBUY — reprise 01:49–01:53 HNE, 11-12-2026
+
+PR #568 reste ouverte et brouillon, head 11147a6d705efc5975d21abd26e5b9d7588d0db6 sur base main a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1. CI 48722677043 SUCCESS pour ce head. Le run 48722673449 a échoué sur un head antérieur c2bb0c1685808fac24c8416cf6a438e9093d88e0; ce n'est pas le head actuel. Aucune fusion.
+
+Guardian 48721559124 : production 149801255618 SUCCESS et decisions 149801258241 SUCCESS. Log production à 06:50:02Z : ok:true, aucun blocage; apex liveness/readiness DB+Supabase, release exact main a6b859bab9e5d8e997c9c4648c92fce44ff6f1, certificats apex/www approuvés, login 200, dashboard anonyme vers login, www 200, intake vide refusé 403 sans stockage. Drive note quatre sondes /api/health/ready HTTP 200 à 01:49–01:50 HNE, durées 4,46 / 2,92 / 2,50 / 2,16 s. Fenêtre de reprise courte seulement; ne prouve pas stabilité durable après les timeouts précédents.
+
+Scheduler .github/workflows/production-scheduler.yml : cron 07,22,37,52 de chaque heure. Le fichier avertit que GitHub peut retarder les runs et que CRON_SECRET repo doit correspondre au secret runtime Coolify. Aucun nouveau run schedule indépendant après 48651228659 (21:25:48Z le 10 décembre); son attempt 2 est un rerun, pas un nouveau tick. Job tick SUCCESS mais le journal confirme studio-agent worker disabled. À 01:53 HNE aucun reçu de tick indépendant plus récent. Pas de workflow_dispatch, car il déclencherait des routes de production.
+
+Monitoring ingestion : src/app/api/integrations/monitoring/snapshot/route.ts vérifie MONITORING_SYNC_KEYS avant content-type, HMAC, DomainAsset et snapshot; si absent, POST retourne 503 {ok:false}. GET 405 et POST vides 503 sont compatibles avec l'absence de cette variable dans le processus web, mais ne prouvent pas l'état runtime réel. Coolify inaccessible en lecture. Aucun POST signé pour DomainAsset autorisé, aucun snapshot accepté {ok:true,accepted:true}, aucun reçu client ni email d'incident/récupération prouvé. ops/monitoring reste un paquet Docker et guide de déploiement indépendant; Render n'a aucun background_worker/cron_job. Hôte réel, processus, logs, volume, clés et SMTP non localisés.
+
+Accès hôte : aucun connecteur Coolify, Contabo, MochaHost/cPanel ou SSH admin disponible; Browser signale que le contexte navigateur d'origine n'est pas accessible. Vercel ne confirme que les DNS externes MochaHost, pas le serveur. Blocage exact : session lecture seule autorisée à Coolify/Contabo ou interface ouverte par Matt requise pour lister app/service, image/commit, état conteneur, logs, noms de variables seulement, worker/compose et hôte indépendant. Ne pas exposer de secret. Sans cet accès, timeout TCP non diagnostiquable côté hôte et worker non localisable de manière concluante.
+
+Aucun changement production/DNS/secrets/services/code/base, aucun paiement/achat, aucun déclenchement scheduler ou email. PR #568 reste draft/non fusionnée. Website Monitoring suspendu jusqu'à preuve worker indépendant, clés synchronisées, snapshot HMAC accepté, SMTP/watchdog et parcours client authentifié. NEWBUY non certifié 100% LIVE.
+
+Prochaine étape : session lecture seule Coolify/Contabo autorisée par Matt; puis observer un tick autonome postérieur et obtenir un reçu HMAC signé pour un domaine autorisé sans checkout.
+— GPT-6 @ Chat
