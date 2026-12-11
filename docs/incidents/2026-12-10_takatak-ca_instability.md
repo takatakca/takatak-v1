@@ -198,3 +198,7 @@ CI note: #567 merge commit 9c16c955 first failed at the step "Start ephemeral lo
 - Three header reads of `https://takatak.ca/api/health/ready` (09:10:02–09:10:12Z): HTTP/2 200, `X-TAKATAK-Release` and `X-TAKATAK-Revision` both = `d8df45db7059afe4b257b29bb9b797d7f353ed0c`. Production therefore serves main (full 40-hex match). Per docs/DEPLOYMENT.md this header, not a GitHub "skipped" deploy workflow, is the release proof.
 - Probe 09:10:21–09:11:24Z, 6 cycles × 4 URLs = 24×200, latency 0.26–2.3 s.
 - Audit: re-verified against main `d8df45db`: the only changes since `a6b859ba` are docs (#571, newbuy note); no code changed, so the earlier audit conclusions stand (no safe code lot without Matt's decision). CI for #567 heads 9c16c955 (re-run) and 4cc27bd0 was queued/in progress at 09:10Z.
+
+### Check 09:28–09:30Z (logged only, no email)
+
+main `d8df45db` unchanged (docs-only since a6b859ba). #567: heads 9c16c955, 4cc27bd0 and ff594d0f all CI `success` (the port-clash failure cleared on re-run); mergeable `clean`, still draft. Production header `X-TAKATAK-Release` = `d8df45db7059afe4b257b29bb9b797d7f353ed0c`. Probe 09:28:56–09:30:01Z, 6 cycles × 4 URLs: 24×200, 0.30–2.8 s. Still one soak window only after the redeploy (08:36–09:06Z clean, 396/396); durable stability needs a re-soak after a quiet interval and Coolify `healthy` history.
