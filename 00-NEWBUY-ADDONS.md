@@ -1,3 +1,8 @@
+
+
+## ADDENDUM — Render inventory — 2026-12-11 00:40 HNE
+
+Read-only inventory of the only connected Render workspace (« My Workspace ») returned five existing services: emploidirect-preview (web), besoinavocat (static), takatak-frontend (web), isexy (static), and takatak (web). There is no Render background_worker or cron_job service in that workspace. This confirms the independent Monitoring worker is not deployed there. It does not reveal the state of the separate Coolify/Contabo environment. No Render resource was created, changed, deployed, or suspended; no cost was incurred. — GPT-6 @ Chat
 ## NEWBUY — reprise LIVE, réseau et worker — 2026-12-11 00:33–00:39 HNE
 
 AVANT — Relecture obligatoire effectuée : AGENTS.md, WORKLOG.md, docs/AGENT_HANDOFF.md, docs/PROJECT_STATUS.md, docs/DEPLOYMENT.md, docs/COOLIFY_DIRECT_PRODUCTION.md, docs/TASK_QUEUE.md, docs/DECISIONS.md, 00-NEWBUY-ADDONS.md et dossier maître Drive. Le runbook de production actuel désigne uniquement https://takatak.ca et documente Coolify sur 31.220.96.134; l'adresse 209.145.49.63 du checkpoint du 7 novembre est historique et ne doit pas être reprise comme cible actuelle. L'attachement/redirect de www et les changements de DNS/traffic restent soumis au release coordinator et à la décision du propriétaire.
