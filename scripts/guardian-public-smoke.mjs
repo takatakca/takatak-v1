@@ -153,7 +153,16 @@ export async function probeCertificate(host, connect = tls.connect) {
       });
       socket.end();
     });
-    socket.on("error", reject);
+    const rejectTransport = (error) => {
+      socket.destroy?.();
+      reject(error);
+    };
+    socket.on("error", rejectTransport);
+    socket.on("timeout", () => {
+      const error = new Error(`TLS timeout for ${host}`);
+      error.code = "ETIMEDOUT";
+      rejectTransport(error);
+    });
   });
 }
 
