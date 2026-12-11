@@ -15,6 +15,8 @@ Signed: Claude Code @ cloud (takatak-v1), branch `claude/stoic-ramanujan-n9mt6v`
 | 00:40:29–00:41:24 | `/robots.txt` 10×200, 0.36–3.7 s (TLS handshake 0.2–2.7 s). |
 | 00:48:16–00:51:06 | ready 3×200 / 7×503 / 2 timeouts; login 2×200 / 6×503 / 4 timeouts. Seven consecutive 503s on ready and login 00:48:16–00:49:14: degraded again after the restart. |
 | 00:58:40–01:01:45 | ready 9×200 / 3×503 / 2 timeouts (0.4–10 s); login 9×200 / 1×503 / 4 timeouts. Final header read: HTTP 503 with `X-TAKATAK-Release` a6b859ba (the proxy/app answered the header request with 503 while still serving the same release). |
+| 01:09:35–01:13:38 | ready 7×200 / 3×503 / 4 timeouts; login 8×200 / 6 timeouts. Final header HTTP 200, release a6b859ba. |
+| 01:19:27–01:22:26 | ready 6×503 / 2 timeouts / 0×200 (15–30 s spacing); login 4×503 / 3 timeouts. Seven consecutive 503s from 01:21:07; down, not merely slow. |
 
 Constant in every successful read: `X-TAKATAK-Release` = `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` = `main` (unchanged since 2026-12-08T21:13Z). DNS `takatak.ca` → `31.220.96.134` (stable; this is the Contabo/Coolify server in `docs/COOLIFY_DIRECT_PRODUCTION.md`). Port 80 answers 302 in ~0.45 s. Certificate valid to 2027-01-09. GitHub deploy/staging/migration/validation runs "skipped" at 22:33–22:46Z are not deployment evidence (`docs/DEPLOYMENT.md`).
 
@@ -46,3 +48,24 @@ Owner report (19:35 EST): after the Coolify restart ordered at 19:29 EST the app
 curl -sI https://takatak.ca/api/health/ready | grep -i -E '^HTTP|x-takatak-release'
 curl -s -o /dev/null -w '%{http_code} tcp=%{time_connect} tls=%{time_appconnect} total=%{time_total}\n' --max-time 10 https://takatak.ca/robots.txt
 ```
+
+## Read-only log checklist for the owner (run on the Coolify host; nothing here restarts or changes anything)
+
+Resource names are placeholders: take the real container id/name from the Coolify `takatak-v1` application page. The app id in `docs/DEPLOYMENT.md` dates from 2026-11-07, so confirm it.
+
+```bash
+# 1. Is the container flapping? (status, restart count, health history)
+docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.RunningFor}}' | grep -i takatak
+docker inspect <container> --format 'restarts={{.RestartCount}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}} health={{.State.Health.Status}}'
+docker inspect <container> --format '{{range .State.Health.Log}}{{.Start}} exit={{.ExitCode}} {{.Output}}{{"\n"}}{{end}}'   # last health probes and why they failed
+
+# 2. Host pressure around 17:00Z-now
+uptime; free -m; df -h /; docker stats --no-stream
+dmesg -T | grep -i -E 'out of memory|oom|killed process' | tail -20
+journalctl --since '2026-12-10 17:00' -p warning --no-pager | tail -100
+
+# 3. Proxy view (Traefik container name from `docker ps`)
+docker logs --since 8h <traefik-container> 2>&1 | grep -i -E 'takatak|no available server|unhealthy|handshake|timeout|502|503' | tail -100
+```
+
+How to read it: `OOMKilled=true` or climbing `RestartCount` = container instability; health log entries failing on `database`/`supabase` = cause 2 (readiness gate); `no available server` in Traefik with a healthy-looking container = routing/health-state problem; high load/swap/OOM in `dmesg` with Traefik handshake timeouts = cause 1 (host saturation). Also check the Supabase dashboard (pooler connections, slow queries) for the same window.
