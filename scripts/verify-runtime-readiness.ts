@@ -82,7 +82,7 @@ async function verifyLivenessIntegration() {
     await ready.text();
     const runCheck = () => new Promise<number>((resolveExit, reject) => {
       execFile(process.execPath, [resolve(process.cwd(), "scripts/container-healthcheck.cjs")],
-        { env: { PATH: process.env.PATH, PORT: String(port), HEALTH_DETAILS_ENABLED: "true" }, timeout: 8000 },
+        { env: { NODE_ENV: "production", PATH: process.env.PATH, PORT: String(port), HEALTH_DETAILS_ENABLED: "true" }, timeout: 8000 },
         (error) => {
           if (!error) resolveExit(0);
           else if (typeof error.code === "number") resolveExit(error.code);
