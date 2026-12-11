@@ -191,3 +191,10 @@ Release `d8df45db` = main. 99 cycles × 4 URLs (`/`, `/pricing`, ready, `/login`
 Verdict at 09:07Z: the 30-minute criterion (no 503/timeout, normal latency) is **met for this window**. It is one window; the 03:48Z recovery proved short-lived, so durable stability still needs a later re-soak after a quiet interval and Coolify's `healthy` history. Cause of the original flapping remains unproven (no host/container logs); the post-redeploy improvement is consistent with a container reset or less host pressure.
 
 CI note: #567 merge commit 9c16c955 first failed at the step "Start ephemeral local Supabase" with `failed to bind host port 0.0.0.0:54326/tcp: address already in use` (runner port clash, infrastructure, unrelated to this docs-only change; the lint output is the usual warnings). Failed jobs were re-run once (run 48746302238); result to be read.
+
+### Proof production serves main (09:10Z, logged only, no email)
+
+- `origin/main` = `d8df45db7059afe4b257b29bb9b797d7f353ed0c`.
+- Three header reads of `https://takatak.ca/api/health/ready` (09:10:02–09:10:12Z): HTTP/2 200, `X-TAKATAK-Release` and `X-TAKATAK-Revision` both = `d8df45db7059afe4b257b29bb9b797d7f353ed0c`. Production therefore serves main (full 40-hex match). Per docs/DEPLOYMENT.md this header, not a GitHub "skipped" deploy workflow, is the release proof.
+- Probe 09:10:21–09:11:24Z, 6 cycles × 4 URLs = 24×200, latency 0.26–2.3 s.
+- Audit: re-verified against main `d8df45db`: the only changes since `a6b859ba` are docs (#571, newbuy note); no code changed, so the earlier audit conclusions stand (no safe code lot without Matt's decision). CI for #567 heads 9c16c955 (re-run) and 4cc27bd0 was queued/in progress at 09:10Z.
