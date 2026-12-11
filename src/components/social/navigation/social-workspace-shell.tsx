@@ -1,8 +1,7 @@
 'use client';
 
-import { useWord } from "@/components/dashboard/use-word";
-import { setDashboardLanguageAction } from '@/app/dashboard/language-actions';
-import { useDashboardLanguage } from '@/components/layout/dashboard-language';
+import { useDashboardLocale } from '@/components/layout/dashboard-language';
+import { LanguageSwitch } from '@/components/layout/language-switch';
 import {
   ArrowLeft,
   BarChart3,
@@ -58,6 +57,7 @@ import { SOCIAL_BRAND_SELECTOR_REFRESH_EVENT } from '@/components/social/navigat
 import { FaLinkedin } from 'react-icons/fa';
 import { brandInitials as resolveBrandInitials } from '@/lib/brands/brand-display-image';
 import { orderSidebarAccounts } from '@/lib/social/connections/social-sidebar-accounts';
+import { socialNavigationText, type SocialNavigationLabel } from '@/lib/social/navigation-text';
 import { SocialBillingBanner } from '@/components/social/billing/social-billing-banner';
 import type { SocialBillingBannerModel } from '@/lib/billing/social/billing-banner-policy';
 import { SocialOnboardingModal } from '@/components/social/onboarding/social-onboarding-modal';
@@ -123,6 +123,11 @@ interface StarterPlatform {
   label: string;
   href: string;
   premium: boolean;
+}
+
+function useSocialNavigationText() {
+  const locale = useDashboardLocale();
+  return (label: SocialNavigationLabel) => socialNavigationText(label, locale);
 }
 
 function isSocialSettingsPage(pathname: string): boolean {
@@ -383,7 +388,7 @@ function ConnectedPlatformIcons({ platforms }: { platforms: string[] }) {
 }
 
 function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand: () => void }) {
-  const w = useWord();
+  const t = useSocialNavigationText();
   const router = useRouter();
   const searchParams = useSearchParams();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -577,7 +582,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
       } | null;
 
       if (!response.ok) {
-        setMessage(result?.message ?? 'The brand could not be changed.');
+        setMessage(result?.message ?? t('The brand could not be changed.'));
         return;
       }
 
@@ -591,18 +596,20 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
       setOpen(false);
       router.refresh();
     } catch {
-      setMessage('The brand could not be changed.');
+      setMessage(t('The brand could not be changed.'));
     }
   }
 
-  const collapsedName = activeDisplayLabel ?? 'Empty brand';
   const activeBrand = brands.find((brand) => brand.id === activeBrandId);
+  const collapsedName = !activeDisplayLabel || (activeDisplayLabel === 'Empty brand' && !activeBrand?.connectedPlatforms.length)
+    ? t('Empty brand')
+    : activeDisplayLabel;
   const activeIsEmpty =
     (activeBrand?.connectedPlatforms.length ?? 0) === 0 &&
     !activeDisplayImageUrl;
 
   return (
-    <div className="relative" ref={rootRef}>
+    <div className="relative min-w-0" ref={rootRef}>
       <button
         ref={triggerRef}
         type="button"
@@ -617,7 +624,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
         aria-haspopup="listbox"
         aria-label={collapsedName}
         title={truncated ? collapsedName : undefined}
-        className={`flex h-11 min-w-[200px] max-w-[260px] items-center gap-2.5 rounded-lg border px-2 text-left transition ${
+        className={`flex h-11 w-full min-w-0 max-w-[260px] items-center gap-1 rounded-lg border px-2 text-left transition sm:min-w-[200px] sm:gap-2.5 ${
           open
             ? 'border-white/30 bg-[#766f75]'
             : 'border-white/10 bg-white/10 hover:bg-white/15'
@@ -664,7 +671,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
       {open ? (
         <div
           role="listbox"
-          aria-label={w("Brands")}
+          aria-label={t("Brands")}
           className="absolute right-0 top-[52px] z-50 w-[300px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.22)]"
         >
           {data.canManageBrands ? (
@@ -679,14 +686,14 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
               <span className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800">
                 <Plus className="h-5 w-5" strokeWidth={2} />
               </span>
-              {w("Add brand")}
+              {t("Add brand")}
             </button>
           ) : null}
 
           <div className="max-h-80 overflow-y-auto py-1">
             {loadingBrands && brands.length === 0 ? (
               <p className="px-4 py-5 text-sm text-slate-500">
-                {w("Loading brands…")}
+                {t("Loading brands…")}
               </p>
             ) : null}
 
@@ -694,7 +701,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
               const selected = brand.id === activeBrandId;
               const isEmpty = brand.connectedPlatforms.length === 0;
               const label = isEmpty
-                ? 'Empty brand'
+                ? t('Empty brand')
                 : brand.displayLabel || brand.name;
 
               return (
@@ -723,7 +730,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
 
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-slate-900">
-                      {w(label)}
+                      {label}
                     </span>
                     <ConnectedPlatformIcons
                       platforms={brand.connectedPlatforms}
@@ -733,7 +740,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
                   {selected ? (
                     <Check
                       className="h-4 w-4 shrink-0 text-slate-600"
-                      aria-label={w("Selected")}
+                      aria-label={t("Selected")}
                     />
                   ) : (
                     <span className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -744,7 +751,7 @@ function BrandSelector({ data, onAddBrand }: { data: SocialShellData; onAddBrand
 
             {brands.length === 0 && !loadingBrands ? (
               <p className="px-4 py-5 text-sm text-slate-500">
-                {w("No brands are available in this workspace.")}
+                {t("No brands are available in this workspace.")}
               </p>
             ) : null}
           </div>
@@ -785,7 +792,6 @@ function DrawerRow({
   active?: boolean;
   onClose: () => void;
 }) {
-  const w = useWord();
   const rowClassName = `flex min-h-[46px] w-full items-center gap-2.5 px-4 text-left text-[14px] font-normal transition-colors ${
     active
       ? 'bg-[#e8ecee] text-slate-950'
@@ -806,7 +812,7 @@ function DrawerRow({
         </span>
       )}
 
-      <span className="min-w-0 flex-1 truncate">{w(label)}</span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
 
       {languageCode ? (
         <span className="inline-flex h-6 min-w-8 items-center justify-center rounded bg-[#d8e7ec] px-1.5 text-[11px] font-medium text-[#26343d]">
@@ -838,203 +844,6 @@ function DrawerRow({
   );
 }
 
-// The two languages the dashboard really offers (saved on the account, the
-// same setting as the FR / EN switch in the top bar).
-const SOCIAL_LANGUAGES = [
-  { label: 'Français', code: 'fr' },
-  { label: 'English', code: 'en' },
-] as const;
-
-function LanguageFlyout() {
-  const current = useDashboardLanguage();
-  const anchorRef = useRef<HTMLButtonElement | null>(null);
-
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const [open, setOpen] = useState(false);
-
-  const [position, setPosition] = useState({
-    top: 12,
-    right: 348,
-  });
-
-  function cancelClose() {
-    if (closeTimerRef.current) {
-      clearTimeout(closeTimerRef.current);
-
-      closeTimerRef.current = null;
-    }
-  }
-
-  function updatePosition() {
-    const anchor = anchorRef.current;
-
-    if (!anchor) {
-      return;
-    }
-
-    const rectangle = anchor.getBoundingClientRect();
-
-    const availableHeight = window.innerHeight - 24;
-
-    const estimatedPanelHeight = Math.min(570, availableHeight);
-
-    const top = Math.max(
-      12,
-      Math.min(
-        rectangle.top - 12,
-        window.innerHeight - estimatedPanelHeight - 12,
-      ),
-    );
-
-    setPosition({
-      top,
-      right: window.innerWidth - rectangle.left + 12,
-    });
-  }
-
-  function openMenu() {
-    cancelClose();
-    updatePosition();
-    setOpen(true);
-  }
-
-  function scheduleClose() {
-    cancelClose();
-
-    closeTimerRef.current = setTimeout(() => {
-      setOpen(false);
-    }, 140);
-  }
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    function handlePositionChange() {
-      updatePosition();
-    }
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false);
-      }
-    }
-
-    window.addEventListener('resize', handlePositionChange);
-
-    window.addEventListener('scroll', handlePositionChange, true);
-
-    window.addEventListener('keydown', handleEscape);
-
-    return () => {
-      window.removeEventListener('resize', handlePositionChange);
-
-      window.removeEventListener('scroll', handlePositionChange, true);
-
-      window.removeEventListener('keydown', handleEscape);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    return () => {
-      cancelClose();
-    };
-  }, []);
-
-  return (
-    <>
-      <button
-        ref={anchorRef}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onMouseEnter={openMenu}
-        onMouseLeave={scheduleClose}
-        onFocus={openMenu}
-        onClick={() => {
-          if (open) {
-            setOpen(false);
-          } else {
-            openMenu();
-          }
-        }}
-        className={`flex min-h-[46px] w-full items-center gap-2.5 px-4 text-left text-[14px] font-normal transition-colors ${
-          open
-            ? 'bg-[#e8edf0] text-[#2a2a2a]'
-            : 'bg-white text-[#2a2a2a] hover:bg-slate-50'
-        }`}
-      >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center text-[#5368ff]">
-          <Globe2 className="h-[18px] w-[18px]" strokeWidth={1.9} />
-        </span>
-
-        <span className="min-w-0 flex-1 truncate">{current === 'fr' ? 'Langue' : 'Language'}</span>
-
-        <span className="inline-flex h-6 min-w-8 items-center justify-center rounded bg-[#d8e7ec] px-1.5 text-[11px] font-medium text-[#26343d]">
-          EN
-        </span>
-
-        <ChevronRight
-          className={`h-[18px] w-[18px] shrink-0 text-[#5368ff] transition-transform ${
-            open ? 'rotate-180' : ''
-          }`}
-          strokeWidth={1.8}
-        />
-      </button>
-
-      {open && typeof document !== 'undefined'
-        ? createPortal(
-            <div
-              role="menu"
-              aria-label={current === 'fr' ? 'Choisir la langue' : 'Select language'}
-              onMouseEnter={cancelClose}
-              onMouseLeave={scheduleClose}
-              style={{
-                top: position.top,
-                right: position.right,
-              }}
-              className="fixed z-[120] w-[300px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.22)]"
-            >
-              <div className="max-h-[calc(100vh-24px)] overflow-y-auto py-2">
-                {SOCIAL_LANGUAGES.map((language) => {
-                  const selected = language.code === current;
-
-                  return (
-                    <form key={language.code} action={setDashboardLanguageAction}>
-                      <input type="hidden" name="language" value={language.code} />
-                      <button
-                        type="submit"
-                        role="menuitem"
-                        disabled={selected}
-                        title={selected ? (current === 'fr' ? 'Langue actuelle' : 'Current language') : language.label}
-                        className={`flex min-h-[48px] w-full items-center gap-3 px-5 text-left text-[15px] transition ${
-                          selected
-                            ? 'bg-[#e4e9ed] font-semibold text-slate-950'
-                            : 'bg-white text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        <span className="min-w-0 flex-1">
-                          {language.label} - {language.code.toUpperCase()}
-                        </span>
-
-                        {selected ? (
-                          <Check className="h-5 w-5 shrink-0 text-[#5368ff]" />
-                        ) : null}
-                      </button>
-                    </form>
-                  );
-                })}
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
-    </>
-  );
-}
-
 function ModuleDrawer({
   open,
   data,
@@ -1044,8 +853,7 @@ function ModuleDrawer({
   data: SocialShellData;
   onClose: () => void;
 }) {
-  const w = useWord();
-  const fr = useDashboardLanguage() === 'fr';
+  const t = useSocialNavigationText();
   const pathname = usePathname();
 
   const searchParams = useSearchParams();
@@ -1072,7 +880,7 @@ function ModuleDrawer({
     <div className="fixed inset-0 z-[90]">
       <button
         type="button"
-        aria-label={fr ? 'Fermer le menu du compte' : 'Close account menu'}
+        aria-label={t('Close account menu')}
         onClick={onClose}
         className="absolute inset-0 bg-slate-950/20"
       />
@@ -1082,7 +890,7 @@ function ModuleDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label={fr ? 'Fermer le menu du compte' : 'Close account menu'}
+            aria-label={t('Close account menu')}
             className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white transition hover:bg-white/15"
           >
             <X className="h-6 w-6" strokeWidth={1.8} />
@@ -1106,11 +914,11 @@ function ModuleDrawer({
                     <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
                   </span>
 
-                  <span className="min-w-0 flex-1 truncate">{w(item.label)}</span>
+                  <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
 
                   {item.label === 'Reporting' ? (
                     <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-medium text-emerald-700">
-                      {w("New")}
+                      {t("New")}
                     </span>
                   ) : null}
                 </>
@@ -1122,7 +930,7 @@ function ModuleDrawer({
                     key={item.label}
                     type="button"
                     disabled
-                    title={w("This section will be activated when its real backend is implemented.")}
+                    title={t("This section will be activated when its real backend is implemented.")}
                     className="flex min-h-[46px] w-full cursor-not-allowed items-center gap-2.5 px-4 text-left text-[14px] text-slate-500 opacity-70"
                   >
                     {navigationContent}
@@ -1164,7 +972,7 @@ function ModuleDrawer({
 
           <section className="border-b border-[#e5edef] py-1">
             <DrawerRow
-              label={fr ? "Ajouter une marque" : "Add brand"}
+              label={t('Add brand')}
               href={withSocialPreview(
                 '/dashboard/social?addBrand=1',
                 searchParams,
@@ -1176,7 +984,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label={fr ? "Connexions" : "Connections"}
+              label={t('Connections')}
               href={withSocialPreview(
                 '/dashboard/social/brands/settings?tab=connections',
                 searchParams,
@@ -1187,7 +995,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label={fr ? "Configuration IA" : "AI Configuration"}
+              label={t('AI Configuration')}
               href={withSocialPreview(
                 '/dashboard/social/brands/settings?tab=ai',
                 searchParams,
@@ -1198,7 +1006,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label={fr ? "Réglages de la marque" : "Brand settings"}
+              label={t('Brand settings')}
               href={withSocialPreview(
                 '/dashboard/social/brands/settings',
                 searchParams,
@@ -1211,7 +1019,7 @@ function ModuleDrawer({
 
           <section className="border-b border-[#e5edef] py-1">
             <DrawerRow
-              label={fr ? "Gestion des utilisateurs" : "User management"}
+              label={t('User management')}
               href={withSocialPreview('/dashboard/social/users', searchParams)}
               icon={ShieldCheck}
               premiumLocked={premiumLocked}
@@ -1223,7 +1031,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label={fr ? "Forfaits et facturation" : "Plans and billing"}
+              label={t('Plans and billing')}
               href={withSocialPreview(
                 '/dashboard/social/settings?tab=billing',
                 searchParams,
@@ -1238,7 +1046,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label={fr ? "Mes tâches" : "My tasks"}
+              label={t('My tasks')}
               href={withSocialPreview(
                 '/dashboard/social/approvals',
                 searchParams,
@@ -1249,10 +1057,16 @@ function ModuleDrawer({
               onClose={onClose}
             />
 
-            <LanguageFlyout />
+            <div className="flex min-h-[46px] items-center gap-2.5 bg-white px-4 text-sm text-[#2a2a2a]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center text-[#5368ff]">
+                <Globe2 className="h-[18px] w-[18px]" strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0 flex-1">{t('Language')}</span>
+              <LanguageSwitch />
+            </div>
 
             <DrawerRow
-              label={fr ? "Paramètres du compte" : "Account settings"}
+              label={t('Account settings')}
               href={withSocialPreview(
                 '/dashboard/social/settings',
                 searchParams,
@@ -1270,7 +1084,7 @@ function ModuleDrawer({
 
           <section className="py-1">
             <DrawerRow
-              label={fr ? "Centre d’aide" : "Help center"}
+              label={t('Help center')}
               href="/dashboard/support"
               icon={CircleHelp}
               active={pathname.startsWith('/dashboard/support')}
@@ -1278,7 +1092,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label={w("Notifications")}
+              label={t("Notifications")}
               href="/dashboard/notifications"
               icon={Megaphone}
               active={pathname.startsWith('/dashboard/notifications')}
@@ -1286,7 +1100,7 @@ function ModuleDrawer({
             />
 
             <DrawerRow
-              label={fr ? "Programme partenaire" : "Partner program"}
+              label={t('Partner program')}
               href="/freelancers"
               icon={Handshake}
               active={pathname.startsWith('/freelancers')}
@@ -1303,13 +1117,13 @@ function ModuleDrawer({
               className="flex items-center gap-2.5 text-[14px] font-normal text-[#303030] transition hover:text-rose-600"
             >
               <LogOut className="h-5 w-5 text-red-500" strokeWidth={1.8} />
-              {w("Logout")}
+              {t("Logout")}
             </button>
           </form>
 
           <p className="mt-5 text-[14px] font-medium text-[#7c8e98]">
             <Link href="/terms" className="hover:text-slate-700">
-              {w("Legal terms")}
+              {t("Legal terms")}
             </Link>
           </p>
         </footer>
@@ -1329,7 +1143,7 @@ function SocialTopbar({
   onAddBrand: () => void;
   hideSidebar: boolean;
 }) {
-  const w = useWord();
+  const t = useSocialNavigationText();
   const pathname = usePathname();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1341,7 +1155,7 @@ function SocialTopbar({
           <button
             type="button"
             onClick={onOpenMobile}
-            aria-label={w("Open Social Media menu")}
+            aria-label={t("Open Social Media menu")}
             className="mr-1 rounded-lg p-2 text-white hover:bg-white/10 lg:hidden"
           >
             <Menu className="h-5 w-5" />
@@ -1350,8 +1164,9 @@ function SocialTopbar({
 
         <Link
           href="/dashboard"
-          title={w("Back to TAKATAK Dashboard")}
-          className="mr-5 flex h-full items-center px-2"
+          title={t("Back to TAKATAK Dashboard")}
+          aria-label={t("Back to TAKATAK Dashboard")}
+          className="mr-1 flex h-full shrink-0 items-center px-1 sm:mr-5 sm:px-2"
         >
           <TakatakMark />
         </Link>
@@ -1371,11 +1186,11 @@ function SocialTopbar({
                   key={item.label}
                   type="button"
                   disabled
-                  title={w("This section will be activated when its real backend is implemented.")}
+                  title={t("This section will be activated when its real backend is implemented.")}
                   className="flex h-11 cursor-not-allowed items-center gap-2 rounded-lg px-4 text-sm font-medium text-white/70"
                 >
                   <Icon className="h-5 w-5" />
-                  {w(item.label)}
+                  {t(item.label)}
                 </button>
               );
             }
@@ -1394,7 +1209,7 @@ function SocialTopbar({
                   className={itemClassName}
                 >
                   <Icon className="h-5 w-5" />
-                  {w(item.label)}
+                  {t(item.label)}
                 </span>
               );
             }
@@ -1407,22 +1222,26 @@ function SocialTopbar({
                 className={itemClassName}
               >
                 <Icon className="h-5 w-5" />
-                {w(item.label)}
+                {t(item.label)}
               </Link>
             );
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
           {data.hasPaidPlan !== true ? (
             <Link
               href="/dashboard/social/settings?tab=billing"
               className="hidden h-10 items-center gap-2 rounded-lg bg-[#dfff32] px-4 text-sm font-semibold text-[#2a1728] transition hover:bg-[#d5f526] xl:flex"
             >
               <Gem className="h-4 w-4" />
-              {w("Upgrade your plan")}
+              {t("Upgrade your plan")}
             </Link>
           ) : null}
+
+          <div className="flex shrink-0 rounded-md bg-white">
+            <LanguageSwitch />
+          </div>
 
           <BrandSelector data={data} onAddBrand={onAddBrand} />
 
@@ -1431,8 +1250,8 @@ function SocialTopbar({
             onClick={() => {
               setDrawerOpen(true);
             }}
-            aria-label={w("Open account menu")}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-white transition hover:bg-white/10"
+            aria-label={t("Open account menu")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition hover:bg-white/10"
           >
             <Menu className="h-6 w-6" />
           </button>
@@ -1451,7 +1270,6 @@ function SocialTopbar({
 }
 
 function AccountAvatar({ account }: { account: SocialShellAccount }) {
-  const w = useWord();
   const [broken, setBroken] = useState(false);
   const label =
     account.displayName || account.handle || platformLabel(account.platform);
@@ -1462,7 +1280,7 @@ function AccountAvatar({ account }: { account: SocialShellAccount }) {
       <img
         src={account.profileImageUrl}
         alt=""
-        title={w(label)}
+        title={label}
         referrerPolicy="no-referrer"
         className="h-7 w-7 shrink-0 rounded-full border border-slate-200 object-cover"
         onError={() => setBroken(true)}
@@ -1472,7 +1290,7 @@ function AccountAvatar({ account }: { account: SocialShellAccount }) {
 
   return (
     <span
-      title={w(label)}
+      title={label}
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[10px] font-bold text-slate-600"
     >
       {brandInitials(label) || '•'}
@@ -1522,8 +1340,7 @@ function SocialSidebarContent({
   onToggleCollapsed?: () => void;
   mobile?: boolean;
 }) {
-  const w = useWord();
-  const fr = useDashboardLanguage() === 'fr';
+  const t = useSocialNavigationText();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -1548,7 +1365,7 @@ function SocialSidebarContent({
         <Link
           href={withSocialPreview('/dashboard/social', searchParams)}
           onClick={onNavigate}
-          title={collapsed ? (fr ? 'Résumé' : 'Summary') : undefined}
+          title={collapsed ? t('Summary') : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
             summaryActive
               ? 'bg-[#2a1728] text-white'
@@ -1557,7 +1374,7 @@ function SocialSidebarContent({
         >
           <ClipboardList className="h-5 w-5 shrink-0" />
 
-          {!collapsed ? <span>{fr ? 'Résumé' : 'Summary'}</span> : null}
+          {!collapsed ? <span>{t('Summary')}</span> : null}
         </Link>
 
         <div className="mt-2 space-y-1">
@@ -1594,7 +1411,7 @@ function SocialSidebarContent({
                 <SidebarPlatformIcon platform={platform} active={active} />
 
                 {!collapsed ? (
-                  <span className="min-w-0 flex-1 truncate">{w(label)}</span>
+                  <span className="min-w-0 flex-1 truncate">{label}</span>
                 ) : null}
 
                 {!collapsed ? <AccountAvatar account={account} /> : null}
@@ -1618,7 +1435,7 @@ function SocialSidebarContent({
               );
             });
           }}
-          title={collapsed ? (fr ? 'Autres connexions' : 'More connections') : undefined}
+          title={collapsed ? t('More connections') : undefined}
           className={`mt-3 flex items-center justify-center gap-2 rounded-xl border border-slate-900 text-sm font-medium text-slate-900 transition hover:bg-slate-100 disabled:cursor-wait disabled:opacity-70 ${
             collapsed ? 'h-11 w-11 px-0' : 'px-3 py-2.5'
           }`}
@@ -1631,7 +1448,7 @@ function SocialSidebarContent({
 
           {!collapsed ? (
             <span>
-              {isOpeningConnections ? (fr ? 'Ouverture…' : 'Opening...') : fr ? 'Autres connexions' : 'More connections'}
+              {isOpeningConnections ? t('Opening...') : t('More connections')}
             </span>
           ) : null}
         </button>
@@ -1641,7 +1458,7 @@ function SocialSidebarContent({
         <Link
           href={withSocialPreview('/dashboard/social/reports', searchParams)}
           onClick={onNavigate}
-          title={collapsed ? (fr ? 'Rapports' : 'Reports') : undefined}
+          title={collapsed ? t('Reports') : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
             pathname.startsWith('/dashboard/social/reports')
               ? 'bg-[#2a1728] text-white'
@@ -1650,18 +1467,18 @@ function SocialSidebarContent({
         >
           <FileBarChart2 className="h-5 w-5 shrink-0" />
 
-          {!collapsed ? <span>{fr ? 'Rapports' : 'Reports'}</span> : null}
+          {!collapsed ? <span>{t('Reports')}</span> : null}
         </Link>
 
         <Link
           href={`${withSocialPreview('/dashboard/social/reports', searchParams)}#hashtag`}
           onClick={onNavigate}
-          title={collapsed ? (fr ? 'Suivi de mots-clics' : 'Hashtag Tracker') : undefined}
+          title={collapsed ? t('Hashtag Tracker') : undefined}
           className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
         >
           <Hash className="h-5 w-5 shrink-0" />
 
-          {!collapsed ? <span>{fr ? 'Suivi de mots-clics' : 'Hashtag Tracker'}</span> : null}
+          {!collapsed ? <span>{t('Hashtag Tracker')}</span> : null}
         </Link>
 
         <Link
@@ -1670,7 +1487,7 @@ function SocialSidebarContent({
             searchParams,
           )}
           onClick={onNavigate}
-          title={collapsed ? (fr ? 'Réglages de la marque' : 'Brand settings') : undefined}
+          title={collapsed ? t('Brand settings') : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
             brandSettingsActive
               ? 'bg-[#2a1728] text-white'
@@ -1679,7 +1496,7 @@ function SocialSidebarContent({
         >
           <Settings2 className="h-5 w-5 shrink-0" />
 
-          {!collapsed ? <span>{fr ? 'Réglages de la marque' : 'Brand settings'}</span> : null}
+          {!collapsed ? <span>{t('Brand settings')}</span> : null}
         </Link>
       </div>
 
@@ -1689,20 +1506,20 @@ function SocialSidebarContent({
             <Link
               href="/dashboard"
               onClick={onNavigate}
-              title={collapsed ? (fr ? 'Retour à TAKATAK' : 'Back to TAKATAK') : undefined}
+              title={collapsed ? t('Back to TAKATAK') : undefined}
               className={`flex items-center rounded-xl py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${
                 collapsed ? 'justify-center px-0' : 'gap-3 px-3'
               }`}
             >
               <ArrowLeft className="h-5 w-5 shrink-0" />
 
-              {!collapsed ? <span>{fr ? 'Retour à TAKATAK' : 'Back to TAKATAK'}</span> : null}
+              {!collapsed ? <span>{t('Back to TAKATAK')}</span> : null}
             </Link>
 
             <button
               type="button"
               onClick={onToggleCollapsed}
-              title={collapsed ? (fr ? 'Agrandir la barre' : 'Expand sidebar') : fr ? 'Réduire la barre' : 'Collapse sidebar'}
+              title={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
               className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 text-slate-600 transition hover:bg-slate-100"
             >
               {collapsed ? (
@@ -1719,7 +1536,7 @@ function SocialSidebarContent({
             className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
           >
             <ArrowLeft className="h-5 w-5" />
-            {w("Back to TAKATAK")}
+            {t("Back to TAKATAK")}
           </Link>
         )}
       </div>
@@ -1731,7 +1548,7 @@ export function SocialWorkspaceShell({
   children,
   data,
 }: SocialWorkspaceShellProps) {
-  const w = useWord();
+  const t = useSocialNavigationText();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -1862,7 +1679,7 @@ export function SocialWorkspaceShell({
         >
           <button
             type="button"
-            aria-label={w("Close Social Media menu")}
+            aria-label={t("Close Social Media menu")}
             onClick={() => {
               setMobileOpen(false);
             }}
@@ -1875,7 +1692,7 @@ export function SocialWorkspaceShell({
 
               <button
                 type="button"
-                aria-label={w("Close Social Media menu")}
+                aria-label={t("Close Social Media menu")}
                 onClick={() => {
                   setMobileOpen(false);
                 }}
@@ -1929,7 +1746,7 @@ export function SocialWorkspaceShell({
                   <p>{oauthNotice.message}</p>
                   <button
                     type="button"
-                    aria-label={w("Dismiss")}
+                    aria-label={t("Dismiss")}
                     onClick={() => setOauthNotice(null)}
                     className="rounded p-1 opacity-70 hover:opacity-100"
                   >
@@ -1960,7 +1777,7 @@ export function SocialWorkspaceShell({
                 <p>{oauthNotice.message}</p>
                 <button
                   type="button"
-                  aria-label={w("Dismiss")}
+                  aria-label={t("Dismiss")}
                   onClick={() => setOauthNotice(null)}
                   className="rounded p-1 opacity-70 hover:opacity-100"
                 >

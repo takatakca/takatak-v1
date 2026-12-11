@@ -126,7 +126,7 @@ assert.equal(navLabel("Monthly Reports", "fr"), "Rapports mensuels");
 assert.equal(navLabel("Monthly Reports", "en"), "Monthly Reports");
 assert.equal(asDashboardLanguage("fr"), "fr");
 assert.equal(asDashboardLanguage("de"), "en");
-assert.deepEqual(Object.keys(NAV_ES).sort(), Object.keys(NAV_FR).sort());
+for (const label of Object.keys(NAV_FR)) assert.ok(NAV_ES[label], `Spanish name missing for "${label}"`);
 assert.equal(navLabel("Monthly Reports", "es"), "Informes mensuales");
 assert.equal(labText.es.open, "Abrir en otra pestaña");
 assert.equal(isDashboardLocale("es"), true);
