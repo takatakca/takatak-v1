@@ -111,7 +111,7 @@ export function YoutubeCompetitorsSection({
     return () => abort.abort();
   }, [load]);
 
-  const allRows = data?.competitors ?? [];
+  const allRows = useMemo(() => data?.competitors ?? [], [data?.competitors]);
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return allRows.filter((row) =>
