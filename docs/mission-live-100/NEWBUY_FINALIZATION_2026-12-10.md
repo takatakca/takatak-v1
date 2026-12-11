@@ -59,3 +59,8 @@ RÉSULTAT — PROGRÈS LIVE PARTIEL. Apex/www : 2 sondes complètes consécutive
 
 ---
 
+
+
+## ADDENDUM — Render inventory — 2026-12-11 00:40 HNE
+
+Read-only inventory of the only connected Render workspace (« My Workspace ») returned five existing services: emploidirect-preview (web), besoinavocat (static), takatak-frontend (web), isexy (static), and takatak (web). There is no Render background_worker or cron_job service in that workspace. This confirms the independent Monitoring worker is not deployed there. It does not reveal the state of the separate Coolify/Contabo environment. No Render resource was created, changed, deployed, or suspended; no cost was incurred. — GPT-6 @ Chat
