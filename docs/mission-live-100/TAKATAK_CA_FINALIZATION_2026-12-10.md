@@ -124,3 +124,53 @@ Rechecked plugin availability on 2026-12-11: Google Drive is still **`DISABLED_B
 **Actions not taken:** no `main` change; no Coolify/host/DNS/runtime action; no database or migration write; no secret inspection or exposure; no Studio enablement or AI-credit use; no Social/provider post; no authenticated sign-in, OTP, email, customer message, purchase, payment, or PR merge. The production deploy job's most recent main event in this audit was skipped (no steps); the live exact-SHA proof above comes from Guardian, not that skipped job.
 
 — GPT-6 @ ChatGPT, 2026-12-11
+
+---
+
+## 8. Fresh continuation — 2026-12-11 12:06 HNE
+
+This continuation is read-only for production and records only verified current observations. It supersedes no historical evidence except where the timestamps below provide a newer state.
+
+### 8.1 Source and PR state
+
+- Canonical production main is **d8df45db7059afe4b257b29bb9b797d7f353ed0c**. The latest main commit is unchanged from 10:53 HNE and remains documentation-only. The main branch has protection disabled and no required status checks configured.
+- Exact-main push CI #48733752379 = SUCCESS; production artifact validation #48735592313 = SUCCESS. These are the latest confirmed green CI/validation runs bound to the current main SHA.
+- The documentation branch for PR #564 at the prior note head 14359e79c7d7612f9493f96722c089db1d07231f completed exact-head CI #48819570583 = SUCCESS and emitted artifact #16541896358. This section 8 is a new documentation commit; it needs its own exact-head CI before any review/merge.
+- PR #564 remains OPEN/DRAFT. Its base ref is main, but its recorded base SHA remains a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1; comparing its pre-section-8 head 14359e79... directly to current main d8df45db... reports **diverged, 3 ahead / 3 behind**, merge base a6b859ba.... GitHub's PR metadata reporting mergeable/clean is not evidence that this base is current. Exact action: coordinator must reconcile/rebase the docs branch against current main without overwriting other agents' concurrent work; rerun exact-head CI after that work; obtain review before merge. No branch rewrite or merge was performed here.
+- PR #567: OPEN/ready, clean against current main, exact CI #48812805096 SUCCESS; the only review entry says automated review skipped due exhausted organization extra usage; no human review approval recorded.
+- PR #572: OPEN/ready (title retains “draft” wording, but draft flag is false), clean against current main; exact CI #48769271827 and image build #48769271807 SUCCESS. It remains a code change without a recorded human review/approval; it is not merged or deployed.
+- PR #573 is the separate BMBD scope; no changes were made to it. Social Manager #555 and TAKATAK Backend remain separate-chat/project scopes.
+
+### 8.2 Deployment workflow interpretation — guard, not an operator incident diagnosis
+
+Current .github/workflows/coolify-production-deploy.yml was read at the main ref. It starts on completion of workflow CI, but the deploy job is conditioned on all three: parent conclusion success, parent event push, and parent head branch main. It deliberately skips PR CI, manual CI, and non-push completions. The production artifact validation workflow separately requires a successful parent and head_branch == main; the stale-SHA check inside its job refuses a SHA that no longer equals current main. Staging release has separate migration-approval and staging-configuration gates.
+
+- The newest workflow-run children for the main SHA include production deploy #48821297818 and #48821749965, artifact validation #48821297862 and #48821750116, staging reconciliation #48821297822 and #48821749903, and staging release #48821308508 and #48821761608. These show **SKIPPED** with no job steps executed.
+- The public child-run metadata does not expose the upstream workflow_run.event / parent CI run ID in the fields available through this read-only connector. Therefore I cannot determine from these child records alone whether the skips were the intended PR/non-push guard or an unexpected skip of a successful main push. Do not describe them as a Coolify deploy failure or a completed deployment.
+- The last actual production delivery result still in the main-run history is #48735592009 = FAILURE after exact-SHA readiness polling failed to converge during that attempt. Later, the separate Guardian probe in §7 demonstrated that exact main SHA was being served at 09:12:51 HNE; that clears the release header for that timestamp, not as a continuous guarantee at 12:06 HNE.
+
+**Exact operator action:** inspect the original CI parent run/event payload for #48821297818 and #48821749965 and record the parent's run ID, event, head branch, head SHA and conclusion. If the parents were not successful push CI on main, the skips were expected guard behavior. If they were successful push runs on current main, investigate the workflow_run trigger/conditional and provide a verified reason. Do not dispatch a deployment or alter secrets while diagnosing.
+
+### 8.3 Current public LIVE proof and freshness
+
+- A fresh read-only page fetch at 2026-12-11 12:06 HNE retrieved https://takatak.ca/. It exposes FR/EN/ES controls; the service list and catalogue render, including public hosting/domain/website prices. The public reader's direct reads of /api/health and /api/health/ready remain unavailable through that reader; this is not evidence of origin HTTP failure.
+- The latest Guardian result still known to this session is run #48727887752 attempt 3 / production job #150034787156, at 09:12:51 HNE. It reported blocking: [], database/Supabase readiness, and exact served release d8df45db7059afe4b257b29bb9b797d7f353ed0c, plus trusted apex/WWW certificates, WWW HTTP 200, public login/dashboard gate and safe empty-intake rejection.
+- No newer Guardian record appeared in the latest 100 repository workflow runs read during this continuation. The Guardian workflow is a read-only live probe on schedule or manual dispatch; no workflow-dispatch control was available in this session. Do not imply a new Guardian run was dispatched or that the exact release was freshly reconfirmed at 12:06 HNE.
+
+### 8.4 Scheduler freshness
+
+- Exact-main scheduled backup workflow records remain #48760918389 (05:09 HNE) and #48769720888 (06:05 HNE), both SUCCESS but each reporting that work was already reserved by another trigger.
+- The latest host_schedule/AuditLog and hourly-route receipts recorded in issue #522 still end at 09:07 HNE. No newer host AuditLog or route receipt has been made available to this session.
+- **Exact next action:** an authorized operator with production read-only SQL/AuditLog access must query from 09:07 HNE through the current 12:06 HNE slot for action=scheduler.slot_claimed, entityType=production_scheduler; capture created_at, slot key, metadata.source, metadata.runId; correlate hourly growth-reviews-sync and monthly-reports route receipts by that run/source with HTTP status, failed count and exact served release SHA. Do not manually dispatch these real jobs or replay duplicate slots. This session has no direct production SQL/host connection to perform that read.
+
+### 8.5 Google Drive and overall status
+
+- Google Drive plugin discovery was repeated at this check: status **DISABLED_BY_ADMIN**, installation policy **NOT_AVAILABLE**, installed=false. No Drive read/write/sync is claimed. No alternate account, approval retry or duplicate master document was attempted.
+- The public homepage and dated Guardian proof remain positive evidence, but 100% end-to-end acceptance is **NOT CERTIFIED**: fresh Guardian/release check after 09:12:51 HNE; host scheduler receipts after 09:07 HNE; authenticated A/B client and staff browser acceptance; protected database backup+restore and migration-ledger decision before #519/#551; Monitoring worker/signed snapshot/SMTP/watchdog receipt; Studio owner decision before default-off flags/credit-consuming work; and coordinator review/reconciliation for applicable PRs remain.
+- No secret value was read or exposed; no client/staff identity or personal data was requested or shared; no sign-in/OTP, email, customer message, production mutation, DNS change, migration, provider post, purchase, payment, PR approval, or PR merge was performed.
+
+### 8.6 Worklog record — 12:06 HNE
+
+2026-12-11 12:06 HNE | GPT-6 @ Chat | PR #564 continuation note | rechecked main d8df45db; main CI #48733752379 and validation #48735592313 still green; prior PR #564 head exact CI #48819570583 green with artifact #16541896358; #564 still divergent 3 ahead/3 behind and draft; #567/#572 clean and CI green but no recorded human review; production deploy workflow YAML gate requires successful push CI on main; latest child deploy/artifact/staging workflows #48821297818/#48821749965 etc skipped with no steps and upstream event not exposed; homepage read live at 12:06 HNE; latest Guardian remains 09:12:51 HNE; host scheduler receipts still end 09:07 HNE; Google Drive DISABLED_BY_ADMIN / NOT_AVAILABLE; no production mutation or email | next: owner inspect upstream CI event payload for skipped children; operator refresh read-only Guardian and AuditLog/route receipts; owner authenticated A/B session, DB backup/restore + ledger decision, Monitoring receipts, Studio approval; coordinator reconciles/reviews PRs
+
+— GPT-6 @ ChatGPT, 2026-12-11 12:06 HNE
