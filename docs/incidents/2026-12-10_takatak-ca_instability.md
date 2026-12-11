@@ -17,6 +17,8 @@ Signed: Claude Code @ cloud (takatak-v1), branch `claude/stoic-ramanujan-n9mt6v`
 | 00:58:40–01:01:45 | ready 9×200 / 3×503 / 2 timeouts (0.4–10 s); login 9×200 / 1×503 / 4 timeouts. Final header read: HTTP 503 with `X-TAKATAK-Release` a6b859ba (the proxy/app answered the header request with 503 while still serving the same release). |
 | 01:09:35–01:13:38 | ready 7×200 / 3×503 / 4 timeouts; login 8×200 / 6 timeouts. Final header HTTP 200, release a6b859ba. |
 | 01:19:27–01:22:26 | ready 6×503 / 2 timeouts / 0×200 (15–30 s spacing); login 4×503 / 3 timeouts. Seven consecutive 503s from 01:21:07; down, not merely slow. |
+| 01:53:46–01:57:05 | ready 7×200 (0.4–9.6 s) / 3×503; login 10×200. |
+| 02:02:31–02:05:41 | ready 3×200 / 6×503 / 1 timeout; login 8×200 / 1×503 / 1 timeout. **Mode change:** from 02:03 `/login` answers 200 while `/api/health/ready` answers 503. |
 
 Constant in every successful read: `X-TAKATAK-Release` = `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` = `main` (unchanged since 2026-12-08T21:13Z). DNS `takatak.ca` → `31.220.96.134` (stable; this is the Contabo/Coolify server in `docs/COOLIFY_DIRECT_PRODUCTION.md`). Port 80 answers 302 in ~0.45 s. Certificate valid to 2027-01-09. GitHub deploy/staging/migration/validation runs "skipped" at 22:33–22:46Z are not deployment evidence (`docs/DEPLOYMENT.md`).
 
@@ -69,3 +71,10 @@ docker logs --since 8h <traefik-container> 2>&1 | grep -i -E 'takatak|no availab
 ```
 
 How to read it: `OOMKilled=true` or climbing `RestartCount` = container instability; health log entries failing on `database`/`supabase` = cause 2 (readiness gate); `no available server` in Traefik with a healthy-looking container = routing/health-state problem; high load/swap/OOM in `dmesg` with Traefik handshake timeouts = cause 1 (host saturation). Also check the Supabase dashboard (pooler connections, slow queries) for the same window.
+
+## Two failure modes seen (added 02:05Z)
+
+1. **Proxy-level:** ready AND login both 503 (0.2–1 s) or both time out; static `/robots.txt` also affected. Points at the proxy/host (causes 1 and 2).
+2. **Readiness-only:** `/login` 200 while `/api/health/ready` 503 (02:03–02:05Z, and earlier 01:55–01:56Z). The app answers, so the application process is up and routed; the 503 comes from the readiness gate, i.e. database or Supabase reported `unavailable` or slow (cause 3). If the container health check uses the same endpoint, this mode can also trigger mode 1 by getting the container marked unhealthy.
+
+Owner check to separate them: the container health log (checklist above) and the Supabase pooler/latency graphs for 01:55–02:05Z.
