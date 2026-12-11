@@ -144,3 +144,9 @@ Reading: the site alternates between near-normal and full 503 within ten minutes
 Context from the coordinator (23:33 EST): a deployment finished and the Coolify app shows `running:unhealthy`, which matches the HEALTHCHECK hypothesis (container unhealthy while the app still answers some requests). Release header unchanged (`a6b859ba` = main), so this deployment was a redeploy of the same commit.
 
 State: improving but NOT proven stable. Stability proof needs a sustained run (for example 30 minutes with no 503/timeout and normal latency), the container health log, and a `healthy` status in Coolify.
+
+### Window 04:48:02–04:53:30Z (14 cycles × 3 URLs = 42 requests; logged only, no email)
+
+Result: 37×200, 3×503 (ready 04:48:02, 04:49:03, 04:51:11), 2 root timeouts/near-timeouts (04:48:02, 04:51:11; root at 04:48:35 and 04:49:57 answered 200 at 10.0 s, i.e. at the client limit). `/login` 14×200. The last 7 cycles (04:51:49–04:53:30) were all 200 with latency 0.4–5 s. Final header read HTTP/2 200, release `a6b859ba`.
+
+Trend: 0/30 (04:09Z) -> 6/30 (04:37Z) -> 29/36 (04:42Z) -> 37/42 (04:48Z). Improving, but errors and 10 s root responses still occur: not proven stable. The proof criterion stays: at least 30 minutes with no 503/timeout, normal latency, and Coolify showing `healthy`.
