@@ -9,6 +9,7 @@ import {
   assessLoginLanguage,
   assessPageStatus,
   assessReady,
+  probeCertificate,
   runLiveSmoke,
   summarize,
 } from "./guardian-public-smoke.mjs";
@@ -137,6 +138,29 @@ test("the live probe sends only an empty body to the intake", async () => {
   assert.equal(intakeCall.init.headers.origin, undefined);
   assert.equal(report.ok, false);
   assert.deepEqual(report.blocking, ["lead_intake"]);
+});
+
+test("certificate probe rejects a transport timeout instead of hanging", async () => {
+  const handlers = {};
+  let destroyed = false;
+  const connect = () => {
+    const socket = {
+      on(event, handler) {
+        handlers[event] = handler;
+        if (event === "timeout") queueMicrotask(handler);
+      },
+      destroy() {
+        destroyed = true;
+      },
+    };
+    return socket;
+  };
+
+  await assert.rejects(
+    probeCertificate("takatak.ca", connect),
+    (error) => error?.code === "ETIMEDOUT",
+  );
+  assert.equal(destroyed, true);
 });
 
 test("health transport failure is reported without aborting later checks", async () => {
