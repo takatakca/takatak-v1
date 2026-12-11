@@ -13,6 +13,8 @@ Signed: Claude Code @ cloud (takatak-v1), branch `claude/stoic-ramanujan-n9mt6v`
 | 00:28:28–00:31:01 | ready 8×200 / 3×503 / 2 timeouts. Three consecutive 503s on both ready and login at 00:30:45–00:31:01. |
 | 00:38:24–00:39:51 (after the owner restart ordered 19:29 EST) | ready 8×200 / 4×503 (00:38:59–00:39:20, four consecutive on ready+login) / 0 timeouts. Latency 0.2–4 s. |
 | 00:40:29–00:41:24 | `/robots.txt` 10×200, 0.36–3.7 s (TLS handshake 0.2–2.7 s). |
+| 00:48:16–00:51:06 | ready 3×200 / 7×503 / 2 timeouts; login 2×200 / 6×503 / 4 timeouts. Seven consecutive 503s on ready and login 00:48:16–00:49:14: degraded again after the restart. |
+| 00:58:40–01:01:45 | ready 9×200 / 3×503 / 2 timeouts (0.4–10 s); login 9×200 / 1×503 / 4 timeouts. Final header read: HTTP 503 with `X-TAKATAK-Release` a6b859ba (the proxy/app answered the header request with 503 while still serving the same release). |
 
 Constant in every successful read: `X-TAKATAK-Release` = `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` = `main` (unchanged since 2026-12-08T21:13Z). DNS `takatak.ca` → `31.220.96.134` (stable; this is the Contabo/Coolify server in `docs/COOLIFY_DIRECT_PRODUCTION.md`). Port 80 answers 302 in ~0.45 s. Certificate valid to 2027-01-09. GitHub deploy/staging/migration/validation runs "skipped" at 22:33–22:46Z are not deployment evidence (`docs/DEPLOYMENT.md`).
 
