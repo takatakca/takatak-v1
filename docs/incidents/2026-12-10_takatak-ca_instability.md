@@ -122,3 +122,13 @@ CI on PR head `ae7804df` (this note): success.
 | 3. Host-side: free memory/CPU, move or limit co-hosted apps, check Traefik | Yes (if confirmed) | No | None | Needs host access; the most likely main cause given TLS handshake stalls and static 503s |
 
 Evidence so far favours option 3 as the primary fix and option 1 as hardening: TLS handshakes stall before any app code and static files return 503. Option 1 alone will not clear mode 1.
+
+## Full-outage window and partial recovery (added)
+
+| Window (UTC) | Result |
+|---|---|
+| 03:31:24–03:39:43 | ready 10×200 / 6×503 / 4 timeouts over two windows; login mostly 200. High latency (TLS to 7.5 s, TTFB to 8.7 s). |
+| 03:48:02–03:49:57 | `/`, ready, login all 200 (24/24), root 1.2–9.2 s; final header read HTTP/2 503. `www` not testable (blocked by the probing session's network policy, not a site finding). |
+| 03:58:11–04:01:16 | **Full outage:** 10 cycles, `/`, `/api/health/ready` and `/login` = 0×200 out of 30; every request 503 (0.2–9.4 s) or timeout (4 root timeouts at 10 s). Last header HTTP/2 503, release a6b859ba. |
+
+Reading: the site alternates between near-normal and full 503 within ten minutes while the release never changes. A 503 on `/` and `/login` together (not only readiness) is a proxy-level "no healthy backend" answer, consistent with the container being marked unhealthy and re-admitted in cycles. This matches the HEALTHCHECK flapping hypothesis; the container health log (checklist above) is the one artefact that would confirm or refute it.
