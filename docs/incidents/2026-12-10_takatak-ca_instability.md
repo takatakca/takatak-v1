@@ -103,3 +103,22 @@ Recommendation: read the container health log first (checklist above). If it sho
 - At 03:12:31 and 03:12:48 `/api/health/ready` AND the static `/robots.txt` both returned 503, with `/robots.txt` TTFB up to 3.4 s. A static file cannot depend on Postgres, so these 503s are proxy-level (no healthy backend, or backend overloaded).
 - Reading: the dominant fault is host/proxy saturation or flapping backend health (causes 1 and 2), with DB-driven readiness 503s (mode 2) as a secondary contributor. Still hypotheses: only the host/Traefik/container logs can confirm.
 - Release header still `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` = main.
+
+## Probe windows 03:18–03:28Z (added)
+
+| Window (UTC) | Result |
+|---|---|
+| 03:18:15–03:22:21 | ready 0×200 / 4×503 / 6 timeouts; /robots.txt 0×200 / 4×503 / 6 timeouts; TLS 3–9 s or unfinished. Site effectively down about 4 min; static file fails with ready, so proxy/host level. |
+| 03:24:31–03:28:14 | ready 1×200 / 5×503 / 4 timeouts; login 2×200 / 3×503 / 5 timeouts. Only one cycle (03:26:03) where both answered 200. Last header HTTP/2 503, release a6b859ba. |
+
+CI on PR head `ae7804df` (this note): success.
+
+### Option comparison, kept current for the coordinator (nothing applied)
+
+| | Fixes proxy/host saturation | Fixes DB-driven unhealthy flapping | Code change | Risk |
+|---|---|---|---|---|
+| 1. Liveness-only container HEALTHCHECK | No | Yes | Small (script + optionally a light route) | Low; real DB failures no longer remove the container from routing, keep `/api/health/ready` for external monitors |
+| 2. Relax retries/timeouts, DB ping > 2.5 s | No | Partly | Tiny | Low, slower failure detection |
+| 3. Host-side: free memory/CPU, move or limit co-hosted apps, check Traefik | Yes (if confirmed) | No | None | Needs host access; the most likely main cause given TLS handshake stalls and static 503s |
+
+Evidence so far favours option 3 as the primary fix and option 1 as hardening: TLS handshakes stall before any app code and static files return 503. Option 1 alone will not clear mode 1.
