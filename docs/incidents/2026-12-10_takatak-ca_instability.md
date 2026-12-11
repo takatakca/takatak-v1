@@ -206,3 +206,7 @@ main `d8df45db` unchanged (docs-only since a6b859ba). #567: heads 9c16c955, 4cc2
 ### Check after a quiet interval, 10:08–10:10Z (logged only, no email)
 
 main `d8df45db` unchanged. Branch diff vs main: only `WORKLOG.md` (+1) and this note (+204), docs only. CI on #567 head cc5b047c: success. Production header `X-TAKATAK-Release` = `d8df45db7059afe4b257b29bb9b797d7f353ed0c` = main. Probe 10:08:54–10:09:58Z, 6 cycles × 4 URLs: 24×200, 0.27–1.6 s. This is about 1 h after the 08:36–09:06Z soak (396/396) with no failure seen at either point and about 1 h 36 min after the 08:32Z first clean window. Evidence of stability is now two clean windows separated by a quiet interval; continuous monitoring (Guardian/uptime) or Coolify `healthy` history is still needed to claim durability, and the cause of the 03:58–04:12Z / 04:37Z flapping is still not established.
+
+### Check 10:34–10:36Z (logged only, no email)
+
+main `d8df45db` unchanged (branch differs from main only by WORKLOG.md and this note). CI on #567 head bf5239b1: success. Production header = `d8df45db7059afe4b257b29bb9b797d7f353ed0c` = main. Probe 10:34:47–10:35:54Z, 6 cycles × 4 URLs: 24×200, 0.34–2.1 s. Third clean window since the ~08:30Z redeploy (08:36–09:06Z soak 396/396; 09:28Z; 10:08Z; 10:34Z), about 2 h after the redeploy with no failure observed. No continuous monitoring or Coolify history available to this session, so durable stability is still an inference; cause of the 03:58–04:37Z flapping still not established.
