@@ -170,3 +170,9 @@ Verdict at 05:42Z: clearly better than 04:09–05:05Z (0/30 -> 6/30 -> 29/36 -> 
 Result: 265×200, **0×503**, 2 hard timeouts (both at 06:14:21, one cycle, two URLs), 3 further answers at the 10 s client limit (05:51:00, 05:54:36, 06:11:37). Latency of the 200s: median 1.0 s, p95 5.7 s, max 10.0 s. Final header read HTTP/2 200, release `a6b859ba` = main. CI on #567 head ee3fc2bb: success. main unchanged.
 
 Verdict at 06:16Z: the long outage pattern (0/30 at 04:09Z, repeated 503 runs) did not recur over 30 minutes; 99.3% of requests succeeded, but the criterion "no 503/timeout and normal latency for 30 minutes" is NOT fully met: one short timeout cycle (06:14:21) and occasional 6–10 s answers remain (p95 5.7 s is above a healthy target of ~2 s). Status: **recovered but degraded and not yet proven stable**; a second soak after a quiet interval, the Coolify `healthy` history, and the host logs are still needed. Cause still not established; do not close the incident.
+
+### Window 06:19:09–06:22:15Z (8 cycles × 5 URLs = 40 requests: `/`, `/pricing`, ready, `/dashboard`, `/login`; logged only, no email)
+
+Result: 36×200 or expected 307, 4 failures: 2 `/login`/root timeouts at 06:19:09 and 06:20:09 (10 s), one `/pricing` answer at 10.0 s (06:20:09). `/dashboard` answers 307 -> `/login?next=%2Fdashboard` on 8/8 (expected for an unauthenticated visitor; the authenticated dashboard cannot be checked without a test account, which is an owner item). `/api/health/ready` 8/8 at 200 (0.44–5.4 s). The last 3 cycles (06:21:42–06:22:15) were fully clean (0.2–2.6 s). Final header HTTP/2 200, release `a6b859ba` = main.
+
+CI on #567 head 0edecfb4 was in progress at 06:19Z (previous head ee3fc2bb: success). Status unchanged: recovered, degraded, not proven stable.
