@@ -443,6 +443,8 @@ model Client {
   leadSources               LeadSource[]
   leadCampaigns             LeadCampaign[]
   leads                     Lead[]
+  r2fPrivacyChallenges      R2FPrivacyChallenge[]
+  r2fPrivacyRequests        R2FPrivacyRequest[]
   leadAttachments           LeadAttachment[]
   billingInvoiceRequests    BillingInvoiceRequest[]
   leadPipelineStages        LeadPipelineStage[]
@@ -5471,4 +5473,78 @@ model GrowthExperimentAudit {
 
   @@index([clientId, experimentId, createdAt], map: "growth_experiment_audits_clientId_experimentId_createdAt_idx")
   @@map("growth_experiment_audits")
+}
+
+
+enum R2FPrivacyAction {
+  access
+  rectification
+  deletion
+  consent_withdrawal
+}
+
+enum R2FPrivacyRequestStatus {
+  received
+  processing
+  fulfilled
+  rejected
+}
+
+model R2FPrivacyChallenge {
+  id         String   @id @default(uuid()) @db.Uuid
+  clientId   String   @db.Uuid
+  requestId  String   @unique
+  email      String
+  codeHash   String
+  language   String   @default("fr")
+  attempts   Int      @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  emailSentAt DateTime?
+  createdAt  DateTime @default(now())
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, email, createdAt])
+  @@index([expiresAt])
+  @@map("r2f_privacy_challenges")
+}
+
+model R2FPrivacyRequest {
+  id          String                    @id @default(uuid()) @db.Uuid
+  clientId    String                    @db.Uuid
+  requestId   String                    @unique
+  reference   String                    @unique
+  email       String
+  action      R2FPrivacyAction
+  status      R2FPrivacyRequestStatus   @default(received)
+  language    String                    @default("fr")
+  details     String?                   @db.VarChar(4000)
+  verifiedAt  DateTime
+  resultCount Int?
+  completedAt DateTime?
+  createdAt   DateTime                  @default(now())
+  updatedAt   DateTime                  @updatedAt
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  events R2FPrivacyRequestEvent[]
+
+  @@index([clientId, email, createdAt])
+  @@unique([id, clientId])
+  @@index([clientId, status, createdAt])
+  @@map("r2f_privacy_requests")
+}
+
+model R2FPrivacyRequestEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  requestId String   @db.Uuid
+  clientId  String   @db.Uuid
+  eventType String   @db.VarChar(80)
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  request R2FPrivacyRequest @relation(fields: [requestId, clientId], references: [id, clientId], onDelete: Cascade)
+
+  @@index([clientId, requestId, createdAt])
+  @@map("r2f_privacy_request_events")
 }

@@ -151,6 +151,9 @@ jobs:
       - name: R2F opportunity lifecycle contract
         run: npm run qa:r2f-opportunity-contract
 
+      - name: R2F signed privacy contract and Spanish language validation
+        run: npm run qa:r2f-intake
+
       - name: Rentauto synchronization safeguards
         run: npm run qa:rentauto-sync
 
@@ -453,6 +456,11 @@ jobs:
         env:
           NODE_ENV: development
         run: npm run qa:1lv-legacy-upgrade
+
+      - name: R2F privacy PostgreSQL persistence and tenant isolation
+        env:
+          NODE_ENV: development
+        run: npm run qa:r2f-privacy-db
 
       - name: Seed synthetic Auth identities
         env:
