@@ -124,13 +124,13 @@ check("the price comparison catches a different, missing or matching price", () 
 check("the domain \"from\" price is the lowest yearly price of the billing catalog", () => {
   const yearly = (price: number) => [{ months: 12, price }];
   const [ca, com, net, org] = UPMIND_DOMAIN_PRODUCTS.map((row) => row.id);
-  const catalog = { [ca]: yearly(26.39), [com]: yearly(33.73), [net]: yearly(31.73), [org]: yearly(32.3) };
-  const ok = compareDomainFrom(catalog, 26.39);
+  const catalog = { [ca]: yearly(35.82), [com]: yearly(46.94), [net]: yearly(43.51), [org]: yearly(44.33) };
+  const ok = compareDomainFrom(catalog, 35.82);
   assert.equal(ok.ok, true);
   assert.equal(ok.lowestTld, "ca");
   assert.equal(compareDomainFrom(catalog, 19.99).ok, false, "a lower site price than any real price is caught");
-  assert.equal(compareDomainFrom({ ...catalog, [org]: null }, 26.39).ok, false, "a missing extension is caught");
-  assert.equal(pricing.domain.register.amount, 26.39, "the site shows the catalog's lowest price (.ca)");
+  assert.equal(compareDomainFrom({ ...catalog, [org]: null }, 35.82).ok, false, "a missing extension is caught");
+  assert.equal(pricing.domain.register.amount, 35.82, "the site shows the catalog's lowest price (.ca)");
   const perTld = sitePriceExpectations().filter((row) => row.label.startsWith("Domain ."));
   assert.ok(comparePrices(perTld, catalog).every((row) => row.ok), "every extension has its own site price");
 });

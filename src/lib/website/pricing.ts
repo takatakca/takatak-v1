@@ -17,12 +17,16 @@ export interface PriceTier {
 export const pricing = {
   domain: {
     // "From" price = the lowest yearly registration in the billing catalog where the
-    // visitor pays (.ca, CA$26.39 on 2026-12-01). `npm run qa:upmind-prices` fails
+    // visitor pays (.ca, CA$35.82 since 2026-12-11). `npm run qa:upmind-prices` fails
     // when this or any price in `byTld` differs from the catalog.
-    register: { key: "domain-register", name: "Domain registration", amount: 26.39, cadence: "yearly" as Cadence },
+    register: { key: "domain-register", name: "Domain registration", amount: 35.82, cadence: "yearly" as Cadence },
     transfer: { key: "domain-transfer", name: "Domain transfer", amount: 100, cadence: "one-time" as Cadence },
-    // Yearly price per extension (CAD): registrar renewal + ICANN fee + CA$5 (owner rule).
-    byTld: { ca: 26.39, com: 33.73, net: 31.73, org: 32.3 },
+    // Yearly price per extension (CAD), owner decision 2026-12-11: registrar cost
+    // is billed in USD, converted at 1 USD = 1.4408 CAD (2026-12-10), plus CA$5
+    // margin. .ca: US$21.39 -> CA$30.82 + 5 = 35.82. .com: US$29.11 -> CA$41.94
+    // + 5 = 46.94. .net: US$26.73 -> CA$38.51 + 5 = 43.51. .org: US$27.30 ->
+    // CA$39.33 + 5 = 44.33. Review when the exchange rate moves.
+    byTld: { ca: 35.82, com: 46.94, net: 43.51, org: 44.33 },
   },
   // Same prices and features as the TAKATAK billing catalog where hosting is
   // paid (monthly term, CAD). `npm run qa:upmind-prices` compares them daily.
