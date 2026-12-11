@@ -223,3 +223,7 @@ If the coordinator chooses option 1 (liveness-only container HEALTHCHECK), the c
 ### Option 1 prepared as a draft PR (10:55Z; not merged, not deployed)
 
 Requested by the coordinator: draft PR [#572](https://github.com/takatakca/takatak-v1/pull/572) from branch `claude/healthcheck-liveness-1781151000` (head 6cd2f1f1, based on main d8df45db). It makes the container HEALTHCHECK liveness-only (`/api/health`, `alive === true`) and rewrites the contract test in `scripts/verify-runtime-readiness.ts` accordingly; `/api/health/ready` is unchanged (still 503 unless database and Supabase are ok) and must stay the Guardian/monitor target. Local checks: contract test PASS, typecheck OK, lint 0 errors, handoff PASS; the script was exercised against a stub server (alive 200 -> exit 0, alive with DB down -> exit 0, 503 -> exit 1, no alive flag -> exit 1). Needs a Coolify redeploy to take effect (owner/coordinator). Trade-off documented in the PR: Coolify "healthy" no longer means "database ready".
+
+### CI result for #572 and production proof (11:09–11:16Z, logged only, no email)
+
+Draft PR #572 head 6cd2f1f1: `build` (Coolify image build) = success and `linux-quality-and-artifact` = success; mergeable state was `unstable` only while checks ran. #567 head 0122e53c: success. Production header `X-TAKATAK-Release` = `d8df45db7059afe4b257b29bb9b797d7f353ed0c` = main (unchanged); probe 11:09:40–11:10:47Z, 6 cycles × 4 URLs: 24×200, 0.29–2.4 s. Pending owner/coordinator: merge #572 (and #567) and Coolify redeploy.
