@@ -19,6 +19,8 @@ Signed: Claude Code @ cloud (takatak-v1), branch `claude/stoic-ramanujan-n9mt6v`
 | 01:19:27–01:22:26 | ready 6×503 / 2 timeouts / 0×200 (15–30 s spacing); login 4×503 / 3 timeouts. Seven consecutive 503s from 01:21:07; down, not merely slow. |
 | 01:53:46–01:57:05 | ready 7×200 (0.4–9.6 s) / 3×503; login 10×200. |
 | 02:02:31–02:05:41 | ready 3×200 / 6×503 / 1 timeout; login 8×200 / 1×503 / 1 timeout. **Mode change:** from 02:03 `/login` answers 200 while `/api/health/ready` answers 503. |
+| 02:08:43–02:12:25 | ready 6×200 / 2×503 / 2 timeouts; login 6×200 / 4 timeouts (mostly mode 1). |
+| 02:25:06–02:29:20 | ready 3×200 (3.1–7.9 s) / 4×503 / 3 timeouts; login 5×200 (6.7–9.5 s) / 5 timeouts (10 s). Final header read HTTP/2 200, release a6b859ba. No improvement. |
 
 Constant in every successful read: `X-TAKATAK-Release` = `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` = `main` (unchanged since 2026-12-08T21:13Z). DNS `takatak.ca` → `31.220.96.134` (stable; this is the Contabo/Coolify server in `docs/COOLIFY_DIRECT_PRODUCTION.md`). Port 80 answers 302 in ~0.45 s. Certificate valid to 2027-01-09. GitHub deploy/staging/migration/validation runs "skipped" at 22:33–22:46Z are not deployment evidence (`docs/DEPLOYMENT.md`).
 
@@ -78,3 +80,19 @@ How to read it: `OOMKilled=true` or climbing `RestartCount` = container instabil
 2. **Readiness-only:** `/login` 200 while `/api/health/ready` 503 (02:03–02:05Z, and earlier 01:55–01:56Z). The app answers, so the application process is up and routed; the 503 comes from the readiness gate, i.e. database or Supabase reported `unavailable` or slow (cause 3). If the container health check uses the same endpoint, this mode can also trigger mode 1 by getting the container marked unhealthy.
 
 Owner check to separate them: the container health log (checklist above) and the Supabase pooler/latency graphs for 01:55–02:05Z.
+
+## Decision note for the owner: decoupling the container health check from DB/Supabase state (proposal, NOT implemented)
+
+Facts read from the repo at main a6b859ba:
+- `Dockerfile` L89–90: `HEALTHCHECK --interval=30s --timeout=8s --start-period=90s --retries=3`, command `node scripts/container-healthcheck.cjs`.
+- That script calls `http://127.0.0.1:$PORT/api/health/ready` with a 5 s abort and fails unless `ok===true` and `checks.process/database/supabase` are all `ok`.
+- `/api/health/ready` pings Postgres with `SELECT 1` and a 2.5 s timeout; a slower answer is reported as `database: unavailable` and the route returns 503.
+
+Consequence (hypothesis, unconfirmed without the container health log): a Supabase/Postgres latency spike longer than 2.5 s makes readiness 503; three consecutive failed checks (about 90 s) mark the container unhealthy, and Coolify/Traefik can then stop routing to it, turning a partial DB problem into a full public outage (mode 1).
+
+Options for the owner (each needs an explicit yes; none is applied):
+1. **Liveness-only container check:** make the HEALTHCHECK test the process only (for example a lightweight route or TCP/HTTP 200 on `/api/health`), and keep `/api/health/ready` for external monitors such as Guardian. A DB blip then degrades pages that need the DB but does not remove the container from routing.
+2. **Keep the check, relax it:** more retries or a longer interval, and a DB ping timeout above 2.5 s. Smaller change, slower detection of real failures.
+3. **Do nothing in code** until the Coolify health log shows which probe actually fails.
+
+Recommendation: read the container health log first (checklist above). If it shows the health check failing on `database`, option 1 is the safer fix. Not a replacement for finding why the DB or host is slow.
