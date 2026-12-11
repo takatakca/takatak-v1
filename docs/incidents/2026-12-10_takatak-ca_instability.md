@@ -227,3 +227,7 @@ Requested by the coordinator: draft PR [#572](https://github.com/takatakca/takat
 ### CI result for #572 and production proof (11:09–11:16Z, logged only, no email)
 
 Draft PR #572 head 6cd2f1f1: `build` (Coolify image build) = success and `linux-quality-and-artifact` = success; mergeable state was `unstable` only while checks ran. #567 head 0122e53c: success. Production header `X-TAKATAK-Release` = `d8df45db7059afe4b257b29bb9b797d7f353ed0c` = main (unchanged); probe 11:09:40–11:10:47Z, 6 cycles × 4 URLs: 24×200, 0.29–2.4 s. Pending owner/coordinator: merge #572 (and #567) and Coolify redeploy.
+
+### New fact 13:20Z: scheduler and deploy workflows on main (read-only, logged only, no email)
+
+From the last 30 GitHub Actions runs on `main` (all at `d8df45db`, 09:42Z–11:27Z): `TAKATAK production scheduler` (schedule) = **success** at 10:09:19Z and 11:05:09Z, whereas it had been failing since 2026-12-10T21:25:48Z (the instability window). The scheduler calls production, so this is consistent with the site being reachable again from ~08:30Z. The deploy-related workflows (`TAKATAK Coolify production deploy`, `Build and deploy TAKATAK staging`, `Reconcile TAKATAK staging migrations`, `Validate current TAKATAK production artifact`) are all `skipped` (workflow_run triggers), which is not deployment evidence either way; the release proof remains the `X-TAKATAK-Release` header = main's full SHA. No Guardian run appears in this main-branch slice, so its current result was not read. Owner/coordinator decision unchanged: merge #572/#567 and Coolify redeploy.
