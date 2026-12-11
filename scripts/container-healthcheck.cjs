@@ -4,10 +4,8 @@
 //
 // This answers one question only: is the web process alive and serving HTTP?
 // It deliberately does NOT depend on Postgres or Supabase. A database/Supabase
-// slowdown used to make /api/health/ready return 503, the container was marked
-// unhealthy after three failed checks, and Traefik then stopped routing every
-// URL (including static pages), turning a partial dependency problem into a
-// full public outage (see docs/incidents/2026-12-10_takatak-ca_instability.md).
+// slowdown can make /api/health/ready return 503 and may cause the old check
+// to remove a live container from routing; this is an incident hypothesis (see docs/incidents/2026-12-10_takatak-ca_instability.md).
 //
 // Dependency readiness is still enforced where it belongs: /api/health/ready
 // returns HTTP 503 unless database AND Supabase are "ok", and external monitors
@@ -18,7 +16,7 @@ const timeout = setTimeout(() => controller.abort(), 5000);
 
 (async () => {
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/api/health`, {
+    const response = await fetch(`http://127.0.0.1:${port}/api/health/live`, {
       signal: controller.signal,
       cache: "no-store",
     });
