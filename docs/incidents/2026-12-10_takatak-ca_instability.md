@@ -183,3 +183,11 @@ CI on #567 head 0edecfb4 was in progress at 06:19Z (previous head ee3fc2bb: succ
 - **Probe:** 10 cycles × 4 URLs (`/`, `/pricing`, ready, `/login`) = 40 requests: **40×200, 0×503, 0 timeouts**. Latency: ready 0.28–0.40 s, login 0.47–0.84 s, pricing 0.61–0.92 s, root 0.81–2.6 s (median ~1.3 s). Final header HTTP/2 200 with the new release. This is the first window with every request at 200 and normal latency, versus p95 5.7 s before the redeploy.
 - **Branch hygiene:** main merged into the #567 branch (WORKLOG conflict resolved by keeping every line, no history rewrite).
 - Verdict: a plausible improvement tied to the redeploy/restart (container health reset or less host pressure), but cause remains NOT established and one clean 3-minute window does not prove stability. Another soak (30 min) and the Coolify `healthy` history are still the proof; the host/container logs are still needed to explain the original flapping.
+
+### 30-minute soak after the redeploy, 08:36:08–09:06:00Z (logged only, no email)
+
+Release `d8df45db` = main. 99 cycles × 4 URLs (`/`, `/pricing`, ready, `/login`) = 396 requests: **396×200, 0×503, 0 timeouts**, no answer near the 10 s limit. Latency of all requests: median 0.64 s, p95 1.84 s, max 3.15 s (before the redeploy: p95 5.7 s, 2 timeouts, 3 answers at 10 s). Final header HTTP/2 200, release `d8df45db7059afe4b257b29bb9b797d7f353ed0c`.
+
+Verdict at 09:07Z: the 30-minute criterion (no 503/timeout, normal latency) is **met for this window**. It is one window; the 03:48Z recovery proved short-lived, so durable stability still needs a later re-soak after a quiet interval and Coolify's `healthy` history. Cause of the original flapping remains unproven (no host/container logs); the post-redeploy improvement is consistent with a container reset or less host pressure.
+
+CI note: #567 merge commit 9c16c955 first failed at the step "Start ephemeral local Supabase" with `failed to bind host port 0.0.0.0:54326/tcp: address already in use` (runner port clash, infrastructure, unrelated to this docs-only change; the lint output is the usual warnings). Failed jobs were re-run once (run 48746302238); result to be read.
