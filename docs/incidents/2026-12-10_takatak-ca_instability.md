@@ -210,3 +210,12 @@ main `d8df45db` unchanged. Branch diff vs main: only `WORKLOG.md` (+1) and this 
 ### Check 10:34–10:36Z (logged only, no email)
 
 main `d8df45db` unchanged (branch differs from main only by WORKLOG.md and this note). CI on #567 head bf5239b1: success. Production header = `d8df45db7059afe4b257b29bb9b797d7f353ed0c` = main. Probe 10:34:47–10:35:54Z, 6 cycles × 4 URLs: 24×200, 0.34–2.1 s. Third clean window since the ~08:30Z redeploy (08:36–09:06Z soak 396/396; 09:28Z; 10:08Z; 10:34Z), about 2 h after the redeploy with no failure observed. No continuous monitoring or Coolify history available to this session, so durable stability is still an inference; cause of the 03:58–04:37Z flapping still not established.
+
+### Constraints found for the health-check option 1 decision (10:40Z, read-only; no code changed)
+
+If the coordinator chooses option 1 (liveness-only container HEALTHCHECK), the change is not a one-liner:
+- `scripts/verify-runtime-readiness.ts` (lines 25–37) asserts that `scripts/container-healthcheck.cjs` contains `data?.checks?.database !== "ok"` and `data?.checks?.supabase !== "ok"`. That is a deliberate contract test ("PASS 9 strict database/Auth readiness combinations and Coolify container contract"), so it would have to be rewritten together with the script, not bypassed.
+- `docs/COOLIFY_DIRECT_PRODUCTION.md` (line 36) documents the current design: the web container must not report healthy with an unconfigured database or Supabase admin auth. The intent (do not serve traffic with a broken DB) must be weighed against flapping.
+- Editing the script triggers the `Coolify image build` workflow (path filter, builds the image without pushing or deploying), so a PR touching it also needs that workflow green.
+- A softer alternative that keeps the contract: keep checking `database`/`supabase`, but make a single failed ready check not mark the container unhealthy (raise `--retries`/`--interval` in the Dockerfile `HEALTHCHECK`), or raise the 2.5 s DB ping timeout in `/api/health/ready`.
+- Evidence status: the 03:58–04:37Z flapping coincides with this check's behaviour, but no container health log was available to confirm it, and the site has been clean since the ~08:30Z redeploy. Changing the contract without that log would be a guess, so no branch was prepared.
