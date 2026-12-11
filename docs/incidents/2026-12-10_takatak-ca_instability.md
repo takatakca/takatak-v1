@@ -132,3 +132,15 @@ Evidence so far favours option 3 as the primary fix and option 1 as hardening: T
 | 03:58:11–04:01:16 | **Full outage:** 10 cycles, `/`, `/api/health/ready` and `/login` = 0×200 out of 30; every request 503 (0.2–9.4 s) or timeout (4 root timeouts at 10 s). Last header HTTP/2 503, release a6b859ba. |
 
 Reading: the site alternates between near-normal and full 503 within ten minutes while the release never changes. A 503 on `/` and `/login` together (not only readiness) is a proxy-level "no healthy backend" answer, consistent with the container being marked unhealthy and re-admitted in cycles. This matches the HEALTHCHECK flapping hypothesis; the container health log (checklist above) is the one artefact that would confirm or refute it.
+
+## Windows 04:09–04:46Z (added; result logged here, no email sent per owner order 23:39 EST)
+
+| Window (UTC) | Result |
+|---|---|
+| 04:09:00–04:12:45 | Sustained outage: 0×200 of 30 (26×503, 4 timeouts). |
+| 04:37:31–04:40:06 | 6×200 / 24×503 of 30; all three URLs 200 from 04:39:46. |
+| 04:42:14–04:46:01 (12 cycles × 3 URLs = 36) | 29×200, 2×503 (ready 04:42:14 and 04:46:01), 5 root timeouts at 10 s. ready: 10×200/2×503; login 12×200; root 7×200/5 timeouts. Latency: ready/login mostly 0.4–3 s with spikes to 9.7 s; root 1.3–9.7 s. Final header read HTTP/2 200, release `a6b859ba`. |
+
+Context from the coordinator (23:33 EST): a deployment finished and the Coolify app shows `running:unhealthy`, which matches the HEALTHCHECK hypothesis (container unhealthy while the app still answers some requests). Release header unchanged (`a6b859ba` = main), so this deployment was a redeploy of the same commit.
+
+State: improving but NOT proven stable. Stability proof needs a sustained run (for example 30 minutes with no 503/timeout and normal latency), the container health log, and a `healthy` status in Coolify.
