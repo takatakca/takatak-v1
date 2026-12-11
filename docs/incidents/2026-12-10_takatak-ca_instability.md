@@ -202,3 +202,7 @@ CI note: #567 merge commit 9c16c955 first failed at the step "Start ephemeral lo
 ### Check 09:28–09:30Z (logged only, no email)
 
 main `d8df45db` unchanged (docs-only since a6b859ba). #567: heads 9c16c955, 4cc27bd0 and ff594d0f all CI `success` (the port-clash failure cleared on re-run); mergeable `clean`, still draft. Production header `X-TAKATAK-Release` = `d8df45db7059afe4b257b29bb9b797d7f353ed0c`. Probe 09:28:56–09:30:01Z, 6 cycles × 4 URLs: 24×200, 0.30–2.8 s. Still one soak window only after the redeploy (08:36–09:06Z clean, 396/396); durable stability needs a re-soak after a quiet interval and Coolify `healthy` history.
+
+### Check after a quiet interval, 10:08–10:10Z (logged only, no email)
+
+main `d8df45db` unchanged. Branch diff vs main: only `WORKLOG.md` (+1) and this note (+204), docs only. CI on #567 head cc5b047c: success. Production header `X-TAKATAK-Release` = `d8df45db7059afe4b257b29bb9b797d7f353ed0c` = main. Probe 10:08:54–10:09:58Z, 6 cycles × 4 URLs: 24×200, 0.27–1.6 s. This is about 1 h after the 08:36–09:06Z soak (396/396) with no failure seen at either point and about 1 h 36 min after the 08:32Z first clean window. Evidence of stability is now two clean windows separated by a quiet interval; continuous monitoring (Guardian/uptime) or Coolify `healthy` history is still needed to claim durability, and the cause of the 03:58–04:12Z / 04:37Z flapping is still not established.
