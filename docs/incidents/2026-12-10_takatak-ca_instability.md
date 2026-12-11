@@ -176,3 +176,10 @@ Verdict at 06:16Z: the long outage pattern (0/30 at 04:09Z, repeated 503 runs) d
 Result: 36×200 or expected 307, 4 failures: 2 `/login`/root timeouts at 06:19:09 and 06:20:09 (10 s), one `/pricing` answer at 10.0 s (06:20:09). `/dashboard` answers 307 -> `/login?next=%2Fdashboard` on 8/8 (expected for an unauthenticated visitor; the authenticated dashboard cannot be checked without a test account, which is an owner item). `/api/health/ready` 8/8 at 200 (0.44–5.4 s). The last 3 cycles (06:21:42–06:22:15) were fully clean (0.2–2.6 s). Final header HTTP/2 200, release `a6b859ba` = main.
 
 CI on #567 head 0edecfb4 was in progress at 06:19Z (previous head ee3fc2bb: success). Status unchanged: recovered, degraded, not proven stable.
+
+### Window 08:32:41–08:35:24Z, after a new release (logged only, no email)
+
+- **Release changed:** `X-TAKATAK-Release` is now `d8df45db7059afe4b257b29bb9b797d7f353ed0c`, equal to main `d8df45db` (docs-only commits since a6b859ba: #571 instructions, newbuy live-verification note). So the coordinator/owner redeployed between about 06:22Z and 08:32Z; this session did not deploy or restart anything.
+- **Probe:** 10 cycles × 4 URLs (`/`, `/pricing`, ready, `/login`) = 40 requests: **40×200, 0×503, 0 timeouts**. Latency: ready 0.28–0.40 s, login 0.47–0.84 s, pricing 0.61–0.92 s, root 0.81–2.6 s (median ~1.3 s). Final header HTTP/2 200 with the new release. This is the first window with every request at 200 and normal latency, versus p95 5.7 s before the redeploy.
+- **Branch hygiene:** main merged into the #567 branch (WORKLOG conflict resolved by keeping every line, no history rewrite).
+- Verdict: a plausible improvement tied to the redeploy/restart (container health reset or less host pressure), but cause remains NOT established and one clean 3-minute window does not prove stability. Another soak (30 min) and the Coolify `healthy` history are still the proof; the host/container logs are still needed to explain the original flapping.
