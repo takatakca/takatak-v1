@@ -34,7 +34,16 @@ const dockerCheck = readFileSync(
 assert.match(route, /isRuntimeReady\(\{ database, supabase \}\)/);
 assert.match(route, /\{ status: ok \? 200 : 503 \}/);
 assert.match(route, /"Cache-Control", "no-store"/);
-assert.match(dockerCheck, /data\?\.checks\?\.database !== "ok"/);
-assert.match(dockerCheck, /data\?\.checks\?\.supabase !== "ok"/);
+// Readiness (database + Supabase, fail closed) lives on /api/health/ready for
+// external monitors. The container HEALTHCHECK is liveness-only so a dependency
+// slowdown cannot get the container pulled from routing.
+const dockerCheckCode = dockerCheck
+  .split("\n")
+  .filter((line) => !line.trim().startsWith("//"))
+  .join("\n");
+assert.match(dockerCheckCode, /\/api\/health`/);
+assert.match(dockerCheckCode, /data\?\.alive !== true/);
+assert.doesNotMatch(dockerCheckCode, /health\/ready/);
+assert.doesNotMatch(dockerCheckCode, /checks\?\.(database|supabase)/);
 
-console.log("PASS 9 strict database/Auth readiness combinations and Coolify container contract");
+console.log("PASS 9 strict database/Auth readiness combinations and Coolify liveness-only container contract");
