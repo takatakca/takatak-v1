@@ -67,7 +67,7 @@ assert.equal(sourceForScope("foodhub", "bmbd").ok, false);
 assert.equal(isMasterApiScope("foodhub"), true);
 assert.equal(isMasterApiScope("bmbd"), true);
 assert.equal(isMasterApiScope("academy"), false);
-assert.deepEqual(Object.values(MASTER_API_SCOPE_ENV), ["TAKATAK_1LV_API_KEY", "TAKATAK_ON2GO_API_KEY", "TAKATAK_FOODHUB_API_KEY"]);
+assert.deepEqual(Object.values(MASTER_API_SCOPE_ENV), ["TAKATAK_1LV_API_KEY", "TAKATAK_ON2GO_API_KEY", "TAKATAK_FOODHUB_API_KEY", "TAKATAK_BMBD_API_KEY"]);
 
 // The 1LV surface did not move: every 1LV-only route still calls the default authorizer.
 for (const file of [
