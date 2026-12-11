@@ -35,7 +35,8 @@ DNS/traffic. The work here is safely reviewable without touching production.
 * **Process:** one web container only; no cron or Redis workers
 * **Health:** two separate checks.
   * **Container liveness (Docker HEALTHCHECK `scripts/container-healthcheck.cjs`):**
-    calls `/api/health` and requires HTTP 200 with `alive: true`. It does not
+    calls `/api/health/live` and requires HTTP 200 with `alive: true`, even when
+    `HEALTH_DETAILS_ENABLED=true`. It does not
     depend on the database or Supabase, so a dependency slowdown cannot get the
     container marked unhealthy and removed from Traefik routing (the cause
     suspected for the 2026-12-10 outage windows, see
