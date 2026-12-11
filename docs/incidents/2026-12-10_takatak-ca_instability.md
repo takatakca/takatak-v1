@@ -158,3 +158,9 @@ Result: 40×200 (of which 5 answered at 10.0 s, i.e. at the client limit: root 0
 Context from the coordinator: at 23:53 EST Coolify showed takatak-v1 `running:healthy`; 7 other apps exited and 16 `running:unknown` remain on the same host (vps1). That is consistent with host-level pressure from co-hosted apps (cause 1).
 
 Status: still NOT proven stable; recovery is intermittent (bad stretches of 2–3 minutes every ~10–15 minutes). CI on #567 heads ddd81b33 and 72ffe20a was `in_progress` at 04:59Z (queued, not failed).
+
+### Window 05:36:28–05:41:55Z (16 cycles × 3 URLs: `/`, `/pricing`, `/api/health/ready` = 48 requests; logged only, no email)
+
+Result: 47×200, 1 root timeout (05:37:45, 10 s). 0×503. `/pricing` 16/16 at 200 (0.7–7.0 s), ready 16/16 at 200 (0.36–4.1 s), root 15/16 at 200 (1.5–7.6 s). The last 12 cycles (05:38:21–05:41:55, about 3.5 min) were fully clean with latency mostly 0.4–3.9 s. Final header read HTTP/2 200, release `a6b859ba` = main. CI on #567 heads 97298fb8 and 72ffe20a: success.
+
+Verdict at 05:42Z: clearly better than 04:09–05:05Z (0/30 -> 6/30 -> 29/36 -> 37/42 -> 40/48 -> 47/48), but durability is NOT proven: the earlier recovery at 03:48Z (24/24) was followed by a 15 min outage, and this clean stretch is only about 3.5 minutes. Proof criterion unchanged: at least 30 minutes without 503/timeout at normal latency, repeated after a quiet interval, plus a stable `healthy` in Coolify. Root latency (1.5–7.6 s) is still slower than `/pricing` and `/api/health/ready`, worth a look once logs are available.
