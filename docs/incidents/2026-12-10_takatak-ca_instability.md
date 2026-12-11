@@ -150,3 +150,11 @@ State: improving but NOT proven stable. Stability proof needs a sustained run (f
 Result: 37×200, 3×503 (ready 04:48:02, 04:49:03, 04:51:11), 2 root timeouts/near-timeouts (04:48:02, 04:51:11; root at 04:48:35 and 04:49:57 answered 200 at 10.0 s, i.e. at the client limit). `/login` 14×200. The last 7 cycles (04:51:49–04:53:30) were all 200 with latency 0.4–5 s. Final header read HTTP/2 200, release `a6b859ba`.
 
 Trend: 0/30 (04:09Z) -> 6/30 (04:37Z) -> 29/36 (04:42Z) -> 37/42 (04:48Z). Improving, but errors and 10 s root responses still occur: not proven stable. The proof criterion stays: at least 30 minutes with no 503/timeout, normal latency, and Coolify showing `healthy`.
+
+### Window 04:59:02–05:05:32Z (16 cycles × 3 URLs = 48 requests; logged only, no email)
+
+Result: 40×200 (of which 5 answered at 10.0 s, i.e. at the client limit: root 04:59:59, 05:01:29, 05:03:11, 05:04:19; ready 05:00:44), 8 hard timeouts (04:59:59 ready+login, 05:00:44 root+login, 05:01:56 root, and none after), 0×503 in the cycles. Final header read **HTTP/2 503** (release `a6b859ba`). A clean stretch 05:02:27–05:05:32 (7 cycles) with latency 0.4–7.5 s followed a bad stretch 04:59:59–05:01:56.
+
+Context from the coordinator: at 23:53 EST Coolify showed takatak-v1 `running:healthy`; 7 other apps exited and 16 `running:unknown` remain on the same host (vps1). That is consistent with host-level pressure from co-hosted apps (cause 1).
+
+Status: still NOT proven stable; recovery is intermittent (bad stretches of 2–3 minutes every ~10–15 minutes). CI on #567 heads ddd81b33 and 72ffe20a was `in_progress` at 04:59Z (queued, not failed).
