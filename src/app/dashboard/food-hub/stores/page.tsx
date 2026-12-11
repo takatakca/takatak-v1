@@ -2,7 +2,7 @@
 
 import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useState } from 'react';
-import { api, LOCATIONS, ModeBanner, ResultsTable, Section, useCatalog, useMe } from '../ui';
+import { api, type ChannelResult, LOCATIONS, ModeBanner, ResultsTable, Section, useCatalog, useMe } from '../ui';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 type Store = {
@@ -31,7 +31,7 @@ export default function StoresPage() {
   const [mode, setMode] = useState<string>();
   const [form, setForm] = useState({ ...blank });
   const [pause, setPause] = useState(30);
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<ChannelResult[]>([]);
   const [discovered, setDiscovered] = useState<Array<{ id: string; name: string; address?: string }>>([]);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
@@ -89,7 +89,7 @@ export default function StoresPage() {
   });
 
   const setOnline = (ids: string[], online: boolean) => run('status', async () => {
-    const d = await api<{ results: any[] }>('/api/food-hub/stores/status', { method: 'POST', json: { storeIds: ids, online, minutes: online ? 0 : pause } });
+    const d = await api<{ results: ChannelResult[] }>('/api/food-hub/stores/status', { method: 'POST', json: { storeIds: ids, online, minutes: online ? 0 : pause } });
     setResults(d.results);
     await load();
   });

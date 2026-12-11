@@ -16,7 +16,12 @@ export const POST = withPerm('admin', async (req, _ctx, actor) => {
   }
 });
 
-async function save(b: Record<string, any>, actor: AuthUser) {
+type SaveBody = {
+  location?: { code?: string; name?: string; address?: string; city?: string; postalCode?: string; active?: boolean };
+  brand?: { name?: string; active?: boolean };
+};
+
+async function save(b: SaveBody, actor: AuthUser) {
   if (b.location) {
     const l = b.location;
     const catalog = await saveLocation({ code: String(l.code || '').toUpperCase().trim(), name: String(l.name || ''), address: String(l.address || ''), city: l.city, postalCode: l.postalCode, active: l.active !== false });
