@@ -8,13 +8,14 @@
 //
 // No code in this file reads a database: it is unit-tested without one.
 
-export const MASTER_API_SCOPES = ["1lv", "on2go", "foodhub"] as const;
+export const MASTER_API_SCOPES = ["1lv", "on2go", "foodhub", "bmbd"] as const;
 export type MasterApiScope = (typeof MASTER_API_SCOPES)[number];
 
 export const MASTER_API_SCOPE_ENV: Record<MasterApiScope, string> = {
   "1lv": "TAKATAK_1LV_API_KEY",
   on2go: "TAKATAK_ON2GO_API_KEY",
   foodhub: "TAKATAK_FOODHUB_API_KEY",
+  bmbd: "TAKATAK_BMBD_API_KEY",
 };
 
 /** Keys shorter than this are treated as not configured (never as a weak key). */
@@ -27,7 +28,7 @@ export const MASTER_API_ROUTE_SCOPES = {
   resolvePerson: ["1lv", "on2go", "foodhub"],
   resolveMerchant: ["1lv", "foodhub"],
   events: ["1lv", "on2go", "foodhub"],
-  merchantEntitlements: ["1lv", "foodhub"],
+  merchantEntitlements: ["1lv", "foodhub", "bmbd"],
 } as const satisfies Record<string, readonly MasterApiScope[]>;
 
 export function isMasterApiScope(value: unknown): value is MasterApiScope {
