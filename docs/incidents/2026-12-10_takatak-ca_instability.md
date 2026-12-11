@@ -96,3 +96,10 @@ Options for the owner (each needs an explicit yes; none is applied):
 3. **Do nothing in code** until the Coolify health log shows which probe actually fails.
 
 Recommendation: read the container health log first (checklist above). If it shows the health check failing on `database`, option 1 is the safer fix. Not a replacement for finding why the DB or host is slow.
+
+## Phase timings, 03:09:49–03:12:48Z (added; read-only, 10 cycles, ready + /robots.txt)
+
+- TCP connect is always instant (about 0.0001 s), but the TLS handshake took 0.2–9.6 s, and 2 of 10 ready probes never finished the handshake (6.8 s, 9.6 s, then timeout). The delay sits before any application code runs, so the slow component is whatever terminates TLS (Traefik/host), not Next.js or the database.
+- At 03:12:31 and 03:12:48 `/api/health/ready` AND the static `/robots.txt` both returned 503, with `/robots.txt` TTFB up to 3.4 s. A static file cannot depend on Postgres, so these 503s are proxy-level (no healthy backend, or backend overloaded).
+- Reading: the dominant fault is host/proxy saturation or flapping backend health (causes 1 and 2), with DB-driven readiness 503s (mode 2) as a secondary contributor. Still hypotheses: only the host/Traefik/container logs can confirm.
+- Release header still `a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1` = main.
