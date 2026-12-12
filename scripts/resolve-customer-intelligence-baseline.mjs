@@ -126,6 +126,7 @@ await production.connect();
 
 try {
   await reference.query("drop schema public cascade; create schema public; drop schema if exists private cascade; create schema private;");
+  await reference.query("do $ begin create role authenticated nologin; exception when duplicate_object then null; end $;");
   await reference.query('create table public.clients (id uuid primary key); create table public.business_brands (id uuid primary key);');
   await reference.query("create function private.has_client_access(uuid) returns boolean language sql stable as 'select true';");
   const migrationSql = readFileSync(
