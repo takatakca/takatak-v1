@@ -59,7 +59,7 @@ try {
     ["uppercase opt-in", "TRUE", expected, expected, 0, 0, 0, false],
     ["stale after artifact wait", "true", expected, "b".repeat(40), 0, 0, 0, false],
     ["malformed main", "true", expected, "bad", 0, 0, 1, false],
-    ["git unavailable", "true", expected, expected, 1, 0, 1, false],
+    ["git unavailable", "true", expected, expected, 1, 0, 2, false],
     ["invalid expected SHA", "true", "bad", expected, 0, 0, 1, false],
     ["current main", "true", expected, expected, 0, 0, 0, true],
     ["ambiguous POST failure", "true", expected, expected, 0, 28, 28, true],
