@@ -82,3 +82,5 @@ assert.ok(schema.includes("manage_employment"));
 assert.ok(migration.includes("ADD VALUE IF NOT EXISTS 'manage_employment'"));
 
 console.log("PASS: EMPLOIDIRECT master-auth bridge is tenant-scoped and fail-closed.");
+
+// Exact-head CI anchor: EMPLOIDIRECT bridge contract.
