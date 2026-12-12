@@ -250,3 +250,11 @@ Latest `TAKATAK GUARDIAN public smoke` runs on main (workflow 418681931), UTC 20
 - **#572 head is now `a9174633`** (was 6cd2f1f1): four commits from the same agent. Instead of reusing `/api/health`, the container check now calls a new **dependency-free `/api/health/live`** route (`{ alive: true }`, no DB/Supabase access), the Dockerfile comment was corrected, `docs/COOLIFY_DIRECT_PRODUCTION.md` documents it, and `scripts/verify-runtime-readiness.ts` gained a subprocess liveness test. This addresses the three review points in the follow-up note (stale Dockerfile comment, dependence on `HEALTH_DETAILS_ENABLED`, test coverage). CI `build` + `linux-quality-and-artifact` success, clean, not merged, not deployed. The new route only exists in production after a merge and Coolify redeploy.
 - #573 (BMBD read-only scope, 3da8aabb) unchanged: CI success, clean, ready, not merged.
 - Branch hygiene: my local #567 branch was fast-forwarded to `618bd4a5` before this commit, so no history was rewritten.
+
+### Local functional verification of #572 head a9174633 (2026-12-12 02:35Z, read-only, nothing deployed)
+
+Ran the #572 head in a throw-away git worktree with `next dev` on 127.0.0.1:3199 and **no database or Supabase configured**:
+- `GET /api/health/live` -> `{"alive":true}` HTTP **200**.
+- `GET /api/health/ready` -> `{"ok":false,"checks":{"process":"ok","database":"not_configured","supabase":"not_configured"}}` HTTP **503** (strict readiness unchanged).
+- `PORT=3199 node scripts/container-healthcheck.cjs` -> **exit 0** while readiness is 503.
+So with this change a dependency outage can no longer mark the container unhealthy, while `/api/health/ready` keeps failing closed for Guardian/monitors. This is the behaviour the 2026-12-11 03:58–04:37Z flapping hypothesis called for. It does not prove that hypothesis (no container health log), and takes effect in production only after merge + Coolify redeploy. The dev server and worktree were stopped/removed; no repository file other than this note changed.
