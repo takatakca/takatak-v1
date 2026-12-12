@@ -336,6 +336,8 @@ jobs:
         run: |
           node --check scripts/reconcile-production-migrations.mjs
           node scripts/verify-production-migration-normalization.mjs
+          node --check scripts/resolve-customer-intelligence-baseline.mjs
+          node scripts/verify-customer-intelligence-baseline-resolver.mjs
 
       - name: Manual production promotion safeguards
         run: npm run qa:production-release
