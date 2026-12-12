@@ -32,7 +32,7 @@ export function authorizeEmploiDirectExchange(request: Request): boolean {
   const secret = process.env.TAKATAK_EMPLOIDIRECT_SERVICE_TOKEN?.trim() || "";
   const auth = request.headers.get("authorization") || "";
   return (
-    secret.length >= 20 &&
+    secret.length >= 32 &&
     auth.startsWith("Bearer ") &&
     constantTimeMatch(auth.slice(7).trim(), secret)
   );
@@ -57,11 +57,13 @@ function emploiDirectCallback(): URL {
     url.username ||
     url.password ||
     url.hash ||
-    (url.protocol !== "https:" && !localAllowed)
+    url.search ||
+    (url.protocol !== "https:" && !localAllowed) ||
+    (process.env.NODE_ENV === "production" && url.origin !== "https://emploidirect.ca")
   ) {
     throw new ServiceError(
       "unavailable",
-      "EMPLOIDIRECT experience callback must use HTTPS.",
+      "EMPLOIDIRECT experience callback must be the exact approved HTTPS origin.",
     );
   }
   if (url.pathname !== "/auth/callback") {
