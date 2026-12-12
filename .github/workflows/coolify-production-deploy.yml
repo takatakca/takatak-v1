@@ -16,13 +16,14 @@ permissions:
 # only skip (not a successful push CI of main) gets a group of its own, so it
 # cannot cancel a pending production deploy of main. The main-only, green-CI guard remains explicit.
 concurrency:
-  group: takatak-coolify-production${{ (github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.event != 'push' || github.event.workflow_run.head_branch != 'main') && format('-skip-{0}', github.run_id) || '' }}
+  group: takatak-coolify-production${{ (vars.COOLIFY_TAKATAK_AUTODEPLOY_ENABLED != 'true' || github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.event != 'push' || github.event.workflow_run.head_branch != 'main') && format('-skip-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:
   deploy:
     if: >-
-      ${{ github.event.workflow_run.conclusion == 'success' &&
+      ${{ vars.COOLIFY_TAKATAK_AUTODEPLOY_ENABLED == 'true' &&
+          github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.event == 'push' &&
           github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-latest
@@ -104,30 +105,49 @@ jobs:
             core.setFailed(`Timed out waiting for exact production artifact validation for ${expectedSha}; deployment is blocked.`);
 
       - name: Request Coolify deploy from exact main source
+        id: request_deploy
         if: steps.current.outputs.stale != 'true'
         shell: bash
+        env:
+          AUTODEPLOY_ENABLED: ${{ vars.COOLIFY_TAKATAK_AUTODEPLOY_ENABLED }}
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
+          echo 'requested=false' >> "$GITHUB_OUTPUT"
+          if [ "$AUTODEPLOY_ENABLED" != true ]; then
+            echo '::notice::Automatic production deploy is not explicitly enabled.'
+            exit 0
+          fi
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           if [ -z "${COOLIFY_DEPLOY_URL:-}" ] || [ -z "${COOLIFY_DEPLOY_TOKEN:-}" ]; then
             echo "::error::Production deploy blocked: set COOLIFY_TAKATAK_DEPLOY_WEBHOOK and COOLIFY_TAKATAK_API_TOKEN in the GitHub production environment; no fallback or staging deploy will run."
             exit 1
           fi
           case "$COOLIFY_DEPLOY_URL" in
-            https://coolify.takatak.ca/api/v1/deploy*|https://coolify.takatak.ca/api/v1/deploy/*) ;;
+            https://coolify.takatak.ca/api/v1/deploy|https://coolify.takatak.ca/api/v1/deploy\?*|https://coolify.takatak.ca/api/v1/deploy/*) ;;
             *)
               echo "::error::Deploy URL must target the approved Coolify instance API"
               exit 1
               ;;
           esac
-          curl --fail-with-body --silent --show-error --retry 2 \
+          # Re-read main after artifact validation, immediately before the single POST.
+          CURRENT_MAIN=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          [[ "$CURRENT_MAIN" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          if [ "$CURRENT_MAIN" != "$EXPECTED_SHA" ]; then
+            echo '::notice::Main advanced during validation; no deploy requested.'
+            exit 0
+          fi
+          # No retry: a lost response can mean Coolify already accepted the request.
+          curl --fail-with-body --silent --show-error \
             --max-time 30 \
             -X POST \
             -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}" \
             "$COOLIFY_DEPLOY_URL" >/dev/null
+          echo 'requested=true' >> "$GITHUB_OUTPUT"
           echo "Coolify deploy queued for CI-verified current main."
 
       - name: Wait for exact live release and strict runtime readiness
-        if: steps.current.outputs.stale != 'true'
+        if: steps.request_deploy.outputs.requested == 'true'
         shell: bash
         env:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
