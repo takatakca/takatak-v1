@@ -16,13 +16,14 @@ permissions:
 # only skip (not a successful push CI of main) gets a group of its own, so it
 # cannot cancel a pending production deploy of main. The main-only, green-CI guard remains explicit.
 concurrency:
-  group: takatak-coolify-production${{ (github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.event != 'push' || github.event.workflow_run.head_branch != 'main') && format('-skip-{0}', github.run_id) || '' }}
+  group: takatak-coolify-production${{ (vars.COOLIFY_TAKATAK_AUTODEPLOY_ENABLED != 'true' || github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.event != 'push' || github.event.workflow_run.head_branch != 'main') && format('-skip-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:
   deploy:
     if: >-
-      ${{ github.event.workflow_run.conclusion == 'success' &&
+      ${{ vars.COOLIFY_TAKATAK_AUTODEPLOY_ENABLED == 'true' &&
+          github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.event == 'push' &&
           github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-latest
@@ -42,7 +43,12 @@ jobs:
         with:
           node-version: 22.23.x
 
+      # A CI run for a commit that is no longer main's head is superseded by
+      # the CI run of the newer head. It must never deploy, but it is not a
+      # failure either: it stops here (no deploy) and the run stays green, so a
+      # red run always means a real production problem.
       - name: Verify this successful CI checked current main
+        id: current
         uses: actions/github-script@v7
         env:
           VERIFIED_CI_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -52,10 +58,19 @@ jobs:
             const branch = await github.rest.repos.getBranch({owner, repo, branch: "main"});
             const ciSha = process.env.VERIFIED_CI_SHA;
             if (branch.data.commit.sha !== ciSha) {
-              core.setFailed("Main has moved since CI: refusing stale production deploy.");
+              core.notice(`Main has moved since CI (${ciSha} → ${branch.data.commit.sha}): superseded run, no production deploy from it.`);
+              core.setOutput("stale", "true");
+              return;
             }
+            core.setOutput("stale", "false");
 
+      # Several validation runs can exist for one SHA (duplicate workflow_run
+      # triggers, reruns, skipped or cancelled copies). Decide on all of them,
+      # not on the newest one only: any successful run validates the artifact;
+      # skipped and cancelled runs are ignored; a run still in progress is
+      # awaited; only completed real failures with no success block the deploy.
       - name: Wait for exact production artifact validation
+        if: steps.current.outputs.stale != 'true'
         uses: actions/github-script@v7
         env:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -63,22 +78,26 @@ jobs:
           script: |
             const {owner, repo} = context.repo;
             const expectedSha = process.env.EXPECTED_SHA;
+            const ignored = new Set(["skipped", "cancelled", "neutral", "stale"]);
             const deadline = Date.now() + 8 * 60 * 1000;
             while (Date.now() < deadline) {
-              const response = await github.rest.actions.listWorkflowRuns({
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner,
                 repo,
                 workflow_id: "validate-production-artifact.yml",
-                branch: "main",
+                head_sha: expectedSha,
                 per_page: 100,
               });
-              const run = response.data.workflow_runs.find(item => item.head_sha === expectedSha);
-              if (run?.status === "completed") {
-                if (run.conclusion !== "success") {
-                  core.setFailed(`Production artifact validation for ${expectedSha} concluded ${run.conclusion}.`);
-                  return;
-                }
-                core.info(`Exact production artifact validated by run ${run.id}.`);
+              const exact = runs.filter(item => item.head_sha === expectedSha);
+              const success = exact.find(item => item.status === "completed" && item.conclusion === "success");
+              if (success) {
+                core.info(`Exact production artifact validated by run ${success.id} (${exact.length} run(s) seen for this SHA).`);
+                return;
+              }
+              const pending = exact.filter(item => item.status !== "completed");
+              const failed = exact.filter(item => item.status === "completed" && !ignored.has(item.conclusion));
+              if (pending.length === 0 && failed.length > 0) {
+                core.setFailed(`Production artifact validation for ${expectedSha} concluded ${failed[0].conclusion} (run ${failed[0].id}) and no run succeeded.`);
                 return;
               }
               await new Promise(resolve => setTimeout(resolve, 10000));
@@ -86,28 +105,49 @@ jobs:
             core.setFailed(`Timed out waiting for exact production artifact validation for ${expectedSha}; deployment is blocked.`);
 
       - name: Request Coolify deploy from exact main source
+        id: request_deploy
+        if: steps.current.outputs.stale != 'true'
         shell: bash
+        env:
+          AUTODEPLOY_ENABLED: ${{ vars.COOLIFY_TAKATAK_AUTODEPLOY_ENABLED }}
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
+          echo 'requested=false' >> "$GITHUB_OUTPUT"
+          if [ "$AUTODEPLOY_ENABLED" != true ]; then
+            echo '::notice::Automatic production deploy is not explicitly enabled.'
+            exit 0
+          fi
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
           if [ -z "${COOLIFY_DEPLOY_URL:-}" ] || [ -z "${COOLIFY_DEPLOY_TOKEN:-}" ]; then
             echo "::error::Production deploy blocked: set COOLIFY_TAKATAK_DEPLOY_WEBHOOK and COOLIFY_TAKATAK_API_TOKEN in the GitHub production environment; no fallback or staging deploy will run."
             exit 1
           fi
           case "$COOLIFY_DEPLOY_URL" in
-            https://coolify.takatak.ca/api/v1/deploy*|https://coolify.takatak.ca/api/v1/deploy/*) ;;
+            https://coolify.takatak.ca/api/v1/deploy|https://coolify.takatak.ca/api/v1/deploy\?*|https://coolify.takatak.ca/api/v1/deploy/*) ;;
             *)
               echo "::error::Deploy URL must target the approved Coolify instance API"
               exit 1
               ;;
           esac
-          curl --fail-with-body --silent --show-error --retry 2 \
+          # Re-read main after artifact validation, immediately before the single POST.
+          CURRENT_MAIN=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          [[ "$CURRENT_MAIN" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          if [ "$CURRENT_MAIN" != "$EXPECTED_SHA" ]; then
+            echo '::notice::Main advanced during validation; no deploy requested.'
+            exit 0
+          fi
+          # No retry: a lost response can mean Coolify already accepted the request.
+          curl --fail-with-body --silent --show-error \
             --max-time 30 \
             -X POST \
             -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}" \
             "$COOLIFY_DEPLOY_URL" >/dev/null
+          echo 'requested=true' >> "$GITHUB_OUTPUT"
           echo "Coolify deploy queued for CI-verified current main."
 
       - name: Wait for exact live release and strict runtime readiness
+        if: steps.request_deploy.outputs.requested == 'true'
         shell: bash
         env:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
