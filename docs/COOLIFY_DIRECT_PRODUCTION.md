@@ -33,13 +33,21 @@ DNS/traffic. The work here is safely reviewable without touching production.
 * **Network:** internal container port `3000`; **public domain:**
   `https://takatak.ca`; HTTPS via existing Coolify Traefik
 * **Process:** one web container only; no cron or Redis workers
-* **Health:** Docker HEALTHCHECK `scripts/container-healthcheck.cjs`
-  checks `/api/health/ready` AND asserts database and Supabase are `ok`.
-  A superficial HTTP 200 is insufficient.
-  `/api/health/ready` now returns HTTP **503** whenever either required
-  service is `unavailable` **or** `not_configured`; only both `ok` return
-  HTTP 200. This is a configuration/database readiness gate, not evidence of
-  a delivered Twilio SMS, working Stripe payment, or full two-tenant E2E.
+* **Health:** two separate checks.
+  * **Container liveness (Docker HEALTHCHECK `scripts/container-healthcheck.cjs`):**
+    calls `/api/health/live` and requires HTTP 200 with `alive: true`, even when
+    `HEALTH_DETAILS_ENABLED=true`. It does not
+    depend on the database or Supabase, so a dependency slowdown cannot get the
+    container marked unhealthy and removed from Traefik routing (the cause
+    suspected for the 2026-12-10 outage windows, see
+    `docs/incidents/2026-12-10_takatak-ca_instability.md`).
+  * **Dependency readiness (`/api/health/ready`, for Guardian and external
+    monitors):** returns HTTP **503** whenever either required service is
+    `unavailable` **or** `not_configured`; only both `ok` return HTTP 200. A
+    superficial HTTP 200 on `/api/health` is NOT evidence that the database or
+    Supabase work. This is a configuration/database readiness gate, not evidence
+    of a delivered Twilio SMS, working Stripe payment, or full two-tenant E2E.
+    Monitor this endpoint; do not treat container "healthy" as "ready".
 
 ### Environment variables (values only in Coolify)
 
