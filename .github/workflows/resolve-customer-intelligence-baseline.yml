@@ -25,7 +25,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: baseline_ci_only
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: baseline_ref
         ports:
           - 5432:5432
@@ -36,7 +36,7 @@ jobs:
           --health-retries 12
     env:
       TAKATAK_PRODUCTION_DATABASE_URL: ${{ secrets.TAKATAK_PRODUCTION_DATABASE_URL }}
-      BASELINE_REFERENCE_DATABASE_URL: postgresql://postgres:baseline_ci_only@127.0.0.1:5432/baseline_ref?sslmode=disable
+      BASELINE_REFERENCE_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/baseline_ref?sslmode=disable
     steps:
       - uses: actions/checkout@v5
         with:
