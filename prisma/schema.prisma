@@ -64,6 +64,7 @@ enum PermissionKey {
   manage_services
   manage_integrations
   manage_jobs
+  manage_employment
   view_team
   invite_users
   manage_users
