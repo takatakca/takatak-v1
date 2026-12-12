@@ -9,6 +9,7 @@ import {
   assessLoginLanguage,
   assessPageStatus,
   assessReady,
+  probeCertificate,
   runLiveSmoke,
   summarize,
 } from "./guardian-public-smoke.mjs";
@@ -138,3 +139,177 @@ test("the live probe sends only an empty body to the intake", async () => {
   assert.equal(report.ok, false);
   assert.deepEqual(report.blocking, ["lead_intake"]);
 });
+
+test("certificate probe rejects a transport timeout instead of hanging", async () => {
+  const handlers = {};
+  let destroyed = false;
+  const connect = () => {
+    const socket = {
+      on(event, handler) {
+        handlers[event] = handler;
+        if (event === "timeout") queueMicrotask(handler);
+      },
+      destroy() {
+        destroyed = true;
+      },
+    };
+    return socket;
+  };
+
+  await assert.rejects(
+    probeCertificate("takatak.ca", connect),
+    (error) => error?.code === "ETIMEDOUT",
+  );
+  assert.equal(destroyed, true);
+});
+
+test("health transport failure is reported without aborting later checks", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url, init });
+    const json = (status, body, headers = {}) => ({
+      status,
+      url,
+      headers: new Headers(headers),
+      text: async () => JSON.stringify(body),
+    });
+    if (url.endsWith("/api/health")) {
+      const error = new TypeError("fetch failed");
+      error.cause = Object.assign(new Error("connect timeout"), { code: "ETIMEDOUT" });
+      throw error;
+    }
+    if (url.endsWith("/api/health/ready")) {
+      return json(200, { ok: true, checks: { database: "ok", supabase: "ok" } }, { "x-takatak-release": SHA });
+    }
+    if (url.endsWith("/api/public/website-requests")) return json(403, { ok: false, code: "invalid_request" });
+    if (url.endsWith("/dashboard")) {
+      return { status: 200, url: "https://takatak.ca/login?next=%2Fdashboard", headers: new Headers(), text: async () => "" };
+    }
+    return { status: 200, url, headers: new Headers(), text: async () => "<h1>Bon retour</h1>" };
+  };
+  const connect = (_options, onConnect) => {
+    const socket = {
+      authorized: true,
+      authorizationError: null,
+      getPeerCertificate: () => ({ subject: { CN: "takatak.ca" }, subjectaltname: "DNS:takatak.ca, DNS:www.takatak.ca" }),
+      end() {},
+      on() {},
+    };
+    queueMicrotask(onConnect);
+    return socket;
+  };
+
+  const report = await runLiveSmoke({ fetchImpl, connect });
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.blocking, ["apex_liveness"]);
+  assert.match(report.checks.find((check) => check.id === "apex_liveness").detail, /ETIMEDOUT/);
+  assert.equal(report.checks.find((check) => check.id === "apex_ready").ok, true);
+  assert.equal(calls.some((call) => call.url.endsWith("/dashboard")), true);
+});
+
+test("readiness transport failure is reported and later public checks still run", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url, init });
+    const json = (status, body, headers = {}) => ({
+      status,
+      url,
+      headers: new Headers(headers),
+      text: async () => JSON.stringify(body),
+    });
+    if (url.endsWith("/api/health")) return json(200, { status: "ok", app: "TAKATAK", alive: true });
+    if (url.endsWith("/api/health/ready")) {
+      const error = new TypeError("fetch failed");
+      error.cause = Object.assign(new Error("connect timeout"), { code: "ETIMEDOUT" });
+      throw error;
+    }
+    if (url.endsWith("/api/public/website-requests")) return json(403, { ok: false, code: "invalid_request" });
+    if (url.endsWith("/dashboard")) {
+      return { status: 200, url: "https://takatak.ca/login?next=%2Fdashboard", headers: new Headers(), text: async () => "" };
+    }
+    return { status: 200, url, headers: new Headers(), text: async () => "<h1>Bon retour</h1>" };
+  };
+  const connect = (_options, onConnect) => {
+    const socket = {
+      authorized: true,
+      authorizationError: null,
+      getPeerCertificate: () => ({ subject: { CN: "takatak.ca" }, subjectaltname: "DNS:takatak.ca, DNS:www.takatak.ca" }),
+      end() {},
+      on() {},
+    };
+    queueMicrotask(onConnect);
+    return socket;
+  };
+
+  const report = await runLiveSmoke({ fetchImpl, connect });
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.blocking, ["apex_ready", "apex_release"]);
+  assert.match(report.checks.find((check) => check.id === "apex_ready").detail, /ETIMEDOUT/);
+  assert.equal(report.checks.find((check) => check.id === "login_page").ok, true);
+  assert.equal(report.checks.find((check) => check.id === "dashboard_gate").ok, true);
+  assert.equal(calls.some((call) => call.url.endsWith("/api/public/website-requests")), true);
+});
+
+
+function healthyFixture(url) {
+  const headers = new Headers();
+  let body = {};
+  let status = 200;
+  let finalUrl = url;
+  if (url.endsWith("/api/health")) body = { status: "ok", app: "TAKATAK", alive: true };
+  if (url.endsWith("/api/health/ready")) {
+    body = { ok: true, checks: { database: "ok", supabase: "ok" } };
+    headers.set("x-takatak-release", SHA);
+  }
+  if (url.endsWith("/dashboard")) finalUrl = "https://takatak.ca/login?next=%2Fdashboard";
+  if (url.endsWith("/api/public/website-requests")) { status = 403; body = { code: "invalid_request" }; }
+  return { status, url: finalUrl, headers, text: async () => JSON.stringify(body) };
+}
+function trustedConnect(_options, onConnect) {
+  const socket = {
+    authorized: true,
+    getPeerCertificate: () => ({ subject: { CN: "takatak.ca" }, subjectaltname: "DNS:takatak.ca, DNS:www.takatak.ca" }),
+    end() {}, on() {},
+  };
+  queueMicrotask(onConnect);
+  return socket;
+}
+for (const [path, expected] of [
+  ["/api/health", ["apex_liveness"]],
+  ["/api/health/ready", ["apex_ready", "apex_release"]],
+  ["/login?lang=fr", ["login_page"]],
+  ["/api/public/website-requests", ["lead_intake"]],
+]) {
+  test("interrupted HTTP body remains blocking: " + path, async () => {
+    const calls = [];
+    const report = await runLiveSmoke({ connect: trustedConnect, fetchImpl: async (url) => {
+      calls.push(url);
+      const response = healthyFixture(url);
+      if (url.endsWith(path)) response.text = async () => { throw Object.assign(new Error("private detail"), { code: "ECONNRESET" }); };
+      return response;
+    } });
+    assert.equal(report.checks.length, 10);
+    assert.deepEqual(report.blocking, expected);
+    assert.match(JSON.stringify(report), /ECONNRESET/);
+    assert.doesNotMatch(JSON.stringify(report), /private detail/);
+    assert.equal(calls.length, 6);
+    if (path.includes("login")) assert.equal(report.checks.find(c => c.id === "login_language").ok, false);
+  });
+}
+for (const phase of ["headers", "body"]) {
+  test("HTTP deadline aborts stalled " + phase + " and continues", async () => {
+    let signal;
+    const report = await runLiveSmoke({ connect: trustedConnect, timeoutMs: 20, fetchImpl: async (url, init) => {
+      const response = healthyFixture(url);
+      if (!url.endsWith("/api/health")) return response;
+      signal = init.signal;
+      if (phase === "headers") return new Promise(() => {});
+      response.text = () => new Promise(() => {});
+      return response;
+    } });
+    assert.equal(signal.aborted, true);
+    assert.deepEqual(report.blocking, ["apex_liveness"]);
+    assert.match(report.checks.find(c => c.id === "apex_liveness").detail, /ETIMEDOUT/);
+    assert.equal(report.checks.length, 10);
+  });
+}
