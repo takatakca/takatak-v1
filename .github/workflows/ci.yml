@@ -629,6 +629,11 @@ jobs:
           npm run qa:social-step6-reauth
           npm run qa:brand-selector
 
+      - name: Facebook Page analytics sync, backfill and worker recovery against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-step6-sync
+
       - name: Threads linked to Facebook starts a stored Threads authorization (ephemeral DB)
         env:
           NODE_ENV: development
