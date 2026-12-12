@@ -1,10 +1,10 @@
-10 décembre 2026 · Site public. À 17 h 04 HNE, /api/health/ready a répondu HTTP 200 avec le SHA a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1 et les trois contrôles à ok. Le défaut de titre de la région Services est observé dans le HTML public. Correctif proposé, recette LIVE après déploiement à faire. Détails dans #522.
-
 # FINALISATION checkpoint — 2026-12-06
 
 **Refresh — 2026-12-08 00:30 UTC (Claude, cloud session, read-only verification):** main is `53fef8c6f4c10b7f7c61fa56e431287adc02d747` (#539 docs and #540 Coolify 30-minute wait window merged 2026-12-07 22:40 UTC). Production `X-TAKATAK-Release` = that SHA at 2026-12-08 00:27 UTC, `/api/health/ready` ok (process, database, supabase); it served `2ddfbb9e` (#539) from ~23:08 to at least 23:26 UTC, so the Coolify rollout of the last commit took longer than the 30-minute window (run `47938151991` red) — observed, cause not confirmed. Post-merge checks of #453 and #456 passed: `/domain` shows CA$26.39/yr and `/transfert` CA$100 one-time, `qa:checkout-self-serve` 16 checks and `qa:package-payment` 26 checks pass, unsigned POST to `/api/billing/website-orders/webhook` returns 400 ("Missing Stripe signature."), `WEBSITE_PACKAGE_PAYMENT_ENABLED` is empty in `.env.example` (off by default). The daily "TAKATAK site prices match billing" run `47956788642` on `53fef8c6` succeeded. Owner gates unchanged (IPv4/pooled production DB host and #533 migration, Threads authorization and approved live post, signed Stripe test event). Signed: Claude (cloud).
 
 **Refresh — 2026-12-07 (Taktak):** Current merged main code SHA is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PR #537; PRs #532 and #533 also merged since this checkpoint). Production served `75a033bd` after its build finished (PR #537 commit note), which supersedes the Dec 6 deploy state below (secrets empty / production not proven) for the deploy path. The staging migration-history drift and the other owner gates below remain as recorded.
+
+10 décembre 2026 · Site public. À 17 h 04 HNE, /api/health/ready a répondu HTTP 200 avec le SHA a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1 et les trois contrôles à ok. Le défaut de titre de la région Services est observé dans le HTML public. Correctif proposé, recette LIVE après déploiement à faire. Détails dans #522.
 
 
 - Current merged main code SHA: `7dbaae67b5df7caa08aee15a829e43c7fbf279f1` (PR #530). *(superseded — see the 2026-12-07 refresh above)*
