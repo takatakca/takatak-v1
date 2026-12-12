@@ -1,11 +1,4 @@
-// Plugins = the managed catalog of TAKATAK connectors, shown as installable
-// capabilities. Pure data logic (no server-only imports) so it is unit-testable.
-//
-// Storage rule: there is no per-workspace plugin registry table (a new table
-// needs an owner-approved migration, see docs/PLUGINS_MIGRATION_NEEDED.md).
-// So "enabled" is never invented per workspace: a plugin is Active only when
-// the platform really provides it (built in, or its server credentials are set).
-
+// Catalog availability is independent of each workspace’s saved selections.
 import type { ConnectorCategory, ConnectorState, ConnectorStatus } from "./types";
 
 export type PluginState = "active" | "needs_setup" | "planned";

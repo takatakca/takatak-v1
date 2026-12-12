@@ -459,6 +459,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:ephemeral-seed
 
+      - name: Workspace plugin registry and tenant isolation
+        run: |
+          node --import tsx --require ./scripts/register-server-only.cjs scripts/plugins-tests.ts
+          node --import tsx --require ./scripts/register-server-only.cjs scripts/workspace-plugin-tests.ts
+
       - name: Reload PostgREST schema cache
         run: npm run qa:postgrest-reload
 

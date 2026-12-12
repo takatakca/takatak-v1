@@ -1,3 +1,9 @@
+## Workspace plugins — 2026-12-10
+
+On 11 December, check CI for the log-only follow-up to 2412e990 (CI 48663462201 passed). The scheduler has resumed. Review the two workspace_files IDs and live migration history against a separate protected restore before apply. Matt controls merge and deployment.
+
+Continue on PR #551. The registry, permission-checked action, transactional audit and selected-workspace UI are wired. The ephemeral test uses two tenants and exercises audit rollback and concurrent retries. Check exact-head CI. Before a production migration, restore a protected backup separately and reconcile both workspace_files IDs with the database history. The account-based LIVE walkthrough remains outstanding.
+
 # 2026-12-06 — Taktak finalization handoff
 
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
