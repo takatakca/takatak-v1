@@ -53,6 +53,7 @@ export default async function HomePage({ searchParams }: {
             <HomeSectionNav />
             <LiveBand />
             <section id="home-services" aria-labelledby="home-services-title" style={{ scrollMarginTop: "calc(var(--tk-header-h, 64px) + 56px)" }}>
+              <h2 id="home-services-title" className="sr-only">Services</h2>
               <PhotoStories />
             </section>
             <KineticMarquee />

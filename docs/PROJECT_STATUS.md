@@ -4,6 +4,8 @@
 
 **Refresh — 2026-12-07 (Taktak):** Current merged main code SHA is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PR #537; PRs #532 and #533 also merged since this checkpoint). Production served `75a033bd` after its build finished (PR #537 commit note), which supersedes the Dec 6 deploy state below (secrets empty / production not proven) for the deploy path. The staging migration-history drift and the other owner gates below remain as recorded.
 
+10 décembre 2026 · Site public. À 17 h 04 HNE, /api/health/ready a répondu HTTP 200 avec le SHA a6b859bab9e5d8e997c9c4648c92fce44ff6f1f1 et les trois contrôles à ok. Le défaut de titre de la région Services est observé dans le HTML public. Correctif proposé, recette LIVE après déploiement à faire. Détails dans #522.
+
 
 - Current merged main code SHA: `7dbaae67b5df7caa08aee15a829e43c7fbf279f1` (PR #530). *(superseded — see the 2026-12-07 refresh above)*
 - Exact-main CI run `47668041388`: **PASS**. Exact production artifact validation run `47668920539`: **PASS**. PR #530 public Chromium FR/EN smoke: **PASS**.

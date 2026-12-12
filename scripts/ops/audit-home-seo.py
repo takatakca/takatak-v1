@@ -3,6 +3,7 @@ Usage: python3 scripts/ops/audit-home-seo.py https://takatak.ca
 """
 import json
 import sys
+from collections import Counter
 from html.parser import HTMLParser
 from urllib.request import Request, urlopen
 
@@ -15,6 +16,8 @@ class Page(HTMLParser):
         self.description = ""
         self.links = []
         self.images = []
+        self.ids = Counter()
+        self.label_ids = set()
         self.graphs = []
         self.h1 = 0
         self.in_title = False
@@ -22,6 +25,9 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if attrs.get("id"):
+            self.ids[attrs["id"]] += 1
+        self.label_ids.update((attrs.get("aria-labelledby") or "").split())
         if tag == "html":
             self.lang = attrs.get("lang")
         if tag == "title":
@@ -53,6 +59,7 @@ class Page(HTMLParser):
 
 def audit(origin):
     # French at "/" (default, owner 2026-11-30), English at "/?lang=en".
+    failed_urls = []
     for lang, path in [("fr", "/"), ("en", "/?lang=en")]:
         url = origin.rstrip("/") + path
         with urlopen(Request(url, headers={"User-Agent": "TAKATAK-SEO-Verification/1.0"}), timeout=45) as response:
@@ -62,19 +69,23 @@ def audit(origin):
         canonicals = [link.get("href") for link in page.links if link.get("rel") == "canonical"]
         nodes = [node for graph in page.graphs for node in graph.get("@graph", [graph])]
         types = {node.get("@type") for node in nodes}
+        invalid_labels = sorted(label for label in page.label_ids if page.ids[label] != 1)
         checks = {
             "server_language": page.lang == lang,
             "title_length": 50 <= len(page.title) <= 65,
             "description_length": 140 <= len(page.description) <= 165,
             "one_h1": page.h1 == 1,
+            "accessible_label_targets": not invalid_labels,
             "canonical": len(canonicals) == 1 and canonicals[0].rstrip("/") == url.rstrip("/"),
             "hreflang": set(alternates) == {"en-CA", "fr-CA", "x-default"},
             "structured_data": {"Organization", "WebSite", "WebPage"} <= types,
             "image_alt_attributes": all("alt" in img for img in page.images),
         }
-        print(json.dumps({"url": url, "title": page.title, "description_length": len(page.description), "checks": checks, "images": len(page.images), "decorative_images": sum(not img.get("alt") for img in page.images)}, ensure_ascii=False))
+        print(json.dumps({"url": url, "title": page.title, "description_length": len(page.description), "checks": checks, "invalid_label_ids": invalid_labels, "images": len(page.images), "decorative_images": sum(not img.get("alt") for img in page.images)}, ensure_ascii=False))
         if not all(checks.values()):
-            raise SystemExit("Homepage SEO checks failed; see actual HTML results above")
+            failed_urls.append(url)
+    if failed_urls:
+        raise SystemExit("Homepage checks failed: " + ", ".join(failed_urls))
 
 
 if __name__ == "__main__":

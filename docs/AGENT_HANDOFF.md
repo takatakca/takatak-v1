@@ -2,6 +2,8 @@
 
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
 
+Reprise du 10 décembre 2026 · Accueil public. La région Services référence un titre absent dans la réponse HTML de production sur a6b859b. Le correctif et son contrôle Chromium FR/EN sont sur fix/home-services-accessibility-20261210. Au prochain passage, vérifier la CI et le titre dans le DOM du SHA servi. Le planificateur est suivi séparément dans #522.
+
 
 Owner order: finish all non-owner-gated work LIVE; park owner-controlled actions without pretending they are complete.
 

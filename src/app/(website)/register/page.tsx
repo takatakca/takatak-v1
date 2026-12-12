@@ -57,7 +57,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           <LocalText fr="Vous avez déjà un compte ?" en="Already have an account?" />{" "}
-          <Link to={next === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`} className="text-primary">
+          <Link to={next === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`} className="text-primary underline underline-offset-2">
             <LocalText fr="Se connecter" en="Sign in" />
           </Link>
         </p>
