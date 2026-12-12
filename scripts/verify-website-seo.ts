@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { httpsRedirectTarget } from "../src/lib/security/https-redirect";
 import { websiteStructuredData } from "../src/lib/website/structured-data";
-import { HOME_SEO, LANGUAGE_COOKIE, homeLanguage, homeMetadata, requestedHomeLanguage, serverLanguage } from "../src/lib/website/home-seo";
+import { HOME_SEO, LANGUAGE_COOKIE, homeLanguage, homeMetadata, requestedHomeLanguage, serverLanguage, serverUiLanguage } from "../src/lib/website/home-seo";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LanguageProvider, useLanguage } from "../src/lib/website/use-language";
@@ -210,7 +210,7 @@ check("language URLs have reciprocal alternates, canonical and localized sharing
   assert.equal(homeLanguage("en"), "en");
 });
 
-check("the server writes every site page in French unless the address or the visitor's choice says English", () => {
+check("the address and saved language take precedence over browser preferences", () => {
   assert.equal(requestedHomeLanguage("fr"), "fr");
   assert.equal(requestedHomeLanguage("en"), "en");
   assert.equal(requestedHomeLanguage(null), null);
@@ -222,17 +222,32 @@ check("the server writes every site page in French unless the address or the vis
   assert.equal(serverLanguage("fr", "en"), "fr", "the address wins over the remembered choice");
   assert.equal(serverLanguage("<script>", "<script>"), "fr");
   const proxy = readFileSync("src/proxy.ts", "utf8");
-  assert.match(proxy, /serverLanguage\(request\.nextUrl\.searchParams\.get\("lang"\), request\.cookies\.get\(LANGUAGE_COOKIE\)\?\.value\)/);
+  assert.equal(serverUiLanguage(null, null, "es-MX, en-CA;q=0.8"), "es");
+  assert.equal(serverUiLanguage(null, null, "es;q=0, en;q=0.8, fr;q=0.4"), "en");
+  assert.equal(serverUiLanguage("unknown", "es", "fr"), "es");
+  assert.equal(serverUiLanguage("fr", "es", "en"), "fr");
+  assert.equal(serverUiLanguage("es", "fr", "en"), "es");
+  assert.equal(serverUiLanguage(null, null, "de, it;q=0.5"), "fr");
+  assert.match(proxy, /headers\.set\(HOME_LANGUAGE_HEADER, locale\)/);
   assert.match(proxy, /return !pathname\.startsWith\("\/api\/"\) && pathname !== "\/api" && !pathname\.startsWith\("\/dashboard"\);/, "every site page, not the API or the dashboard");
   assert.doesNotMatch(proxy, /LANGUAGE_FROM_ADDRESS/);
-  assert.match(readFileSync(`${WEBSITE}/layout.tsx`, "utf8"), /initialLanguage=\{homeLanguage\(homeLocale\)\}/);
+  assert.match(readFileSync(`${WEBSITE}/layout.tsx`, "utf8"), /initialLanguage=\{serverUiLanguage\(homeLocale\)\}/);
   // Without a server language the provider starts in French.
   function Probe() {
     const { lang } = useLanguage();
     return createElement("p", null, lang);
   }
   assert.equal(renderToStaticMarkup(createElement(LanguageProvider, { children: createElement(Probe) })), "<p>fr</p>");
-  // A language chosen in the browser is remembered for the server (cookie), and the browser's own language no longer switches the site to English.
+  function SpanishProbe() {
+    const { uiLang, lang, t } = useLanguage();
+    return createElement("p", { lang: uiLang }, t("nav.getStarted"), " / ", lang);
+  }
+  const spanish = renderToStaticMarkup(createElement(LanguageProvider, {
+    initialLanguage: serverUiLanguage(null, "es"),
+    children: createElement(SpanishProbe),
+  }));
+  assert.equal(spanish, '<p lang="es">Empezar / en</p>');
+  // The server reads the visitor's explicit language choice from the cookie.
   const i18n = readFileSync("src/lib/website/i18n.ts", "utf8");
   assert.match(i18n, /document\.cookie = `takatak_lang=\$\{lang\}; Path=\/; Max-Age=31536000; SameSite=Lax\$\{secure\}`/);
   assert.equal(LANGUAGE_COOKIE, "takatak_lang");

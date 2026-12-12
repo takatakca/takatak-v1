@@ -6,7 +6,7 @@ import { WebsiteAuthProvider } from "@/lib/website/auth-context";
 import { CatalogPricingProvider } from "@/lib/website/catalog-pricing-context";
 import type { CatalogPriceRow } from "@/lib/website/catalog-prices";
 import { LanguageProvider } from "@/lib/website/use-language";
-import type { Language } from "@/lib/website/i18n";
+import type { UiLanguage } from "@/lib/website/i18n";
 
 export function WebsiteProviders({
   isAuthenticated,
@@ -18,7 +18,7 @@ export function WebsiteProviders({
   isAuthenticated: boolean;
   email?: string | null;
   catalogRows?: readonly CatalogPriceRow[];
-  initialLanguage?: Language;
+  initialLanguage?: UiLanguage;
   children: ReactNode;
 }) {
   return (

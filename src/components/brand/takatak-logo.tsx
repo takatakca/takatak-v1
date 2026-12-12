@@ -3,11 +3,13 @@ import Image from "next/image";
 type TakatakLogoProps = {
   iconOnly?: boolean;
   className?: string;
+  wordmarkClassName?: string;
 };
 
 export function TakatakLogo({
   iconOnly = false,
   className = "",
+  wordmarkClassName = "",
 }: TakatakLogoProps) {
   return (
     <span
@@ -24,7 +26,7 @@ export function TakatakLogo({
       />
 
       {!iconOnly ? (
-        <span className="text-xl font-extrabold tracking-tight text-foreground">
+        <span className={`text-xl font-extrabold tracking-tight text-foreground ${wordmarkClassName}`}>
           TAKATAK
         </span>
       ) : null}

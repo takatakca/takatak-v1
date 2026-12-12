@@ -11,10 +11,7 @@ import {
 } from "react";
 import {
   contentLanguage,
-  detectLanguage,
   detectUiLanguage,
-  isLanguage,
-  STORAGE_KEY,
   storeLanguage,
   translate,
   pick,
@@ -36,48 +33,15 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: Language }) {
-  // The language the server wrote the page in (French unless the address or
-  // the visitor's earlier choice says English), so the first render matches.
-  const [lang, setLangState] = useState<Language>(initialLanguage ?? "fr");
-  // Spanish is a chrome layer over English content: the server writes English
-  // for it, and this restores the Spanish choice once the browser is known.
-  const [spanish, setSpanish] = useState(false);
-  useEffect(() => {
-    if (detectUiLanguage() === "es") {
-      setSpanish(true);
-      setLangState("en");
-      storeLanguage("es");
-    }
-  }, []);
-  const uiLang: UiLanguage = spanish ? "es" : lang;
+export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: UiLanguage }) {
+  const [uiLang, setUiLang] = useState<UiLanguage>(initialLanguage ?? "fr");
+  const lang = contentLanguage(uiLang);
 
   useEffect(() => {
-    if (initialLanguage) return;
-    const detected = detectLanguage();
-    if (detected !== "en") setLangState(detected);
-  }, [initialLanguage]);
-
-  useEffect(() => {
-    if (!initialLanguage) return;
-    setLangState(initialLanguage);
-    try {
-      const fromUrl = new URL(window.location.href).searchParams.get("lang");
-      // A language in the address (?lang=fr): remember it, so the next pages open in it too.
-      if (isLanguage(fromUrl)) {
-        storeLanguage(fromUrl);
-        return;
-      }
-      // A choice saved in this browser before the server could read it (no
-      // cookie yet): keep honouring it, and let the server know from now on.
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (isLanguage(stored)) {
-        storeLanguage(stored);
-        if (stored !== initialLanguage) setLangState(stored);
-      }
-    } catch {
-      /* malformed URL or storage unavailable: keep the server's language */
-    }
+    // Older visitors may have a stored choice from before the cookie existed.
+    const saved = detectUiLanguage();
+    setUiLang(saved ?? initialLanguage ?? "fr");
+    if (saved) storeLanguage(saved);
   }, [initialLanguage]);
 
   useEffect(() => {
@@ -85,12 +49,11 @@ export function LanguageProvider({ children, initialLanguage }: { children: Reac
   }, [uiLang]);
 
   const setLang = useCallback((next: UiLanguage) => {
-    setSpanish(next === "es");
-    setLangState(contentLanguage(next));
+    setUiLang(next);
     storeLanguage(next);
-    if (window.location.pathname === "/") {
+    const url = new URL(window.location.href);
+    if (url.pathname === "/" || url.searchParams.has("lang")) {
       // French lives at "/", English at "/?lang=en", Spanish at "/?lang=es".
-      const url = new URL(window.location.href);
       if (next === "fr") url.searchParams.delete("lang");
       else url.searchParams.set("lang", next);
       window.history.replaceState(null, "", url);

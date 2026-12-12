@@ -4,6 +4,7 @@ import { resolveEffectiveSocialEntitlements } from "@/lib/billing/social";
 import { createSupabaseServerClient } from "@/lib/auth/supabase-server";
 import { getPrisma } from "@/lib/db/prisma";
 import type { TenantAccess } from "@/lib/security/tenant-access";
+import { isDashboardLocale } from "@/lib/dashboard/ui-language";
 import type { AccountLanguage, WeekStartsOn } from "@/lib/account/account-settings-validation";
 
 export type AccountSettingsTab = "account" | "access" | "billing" | "integrations" | "api";
@@ -50,7 +51,7 @@ export type AccountSettingsPageData =
     };
 
 function asLanguage(value: string): AccountLanguage {
-  return value === "fr" ? "fr" : "en";
+  return isDashboardLocale(value) ? value : "en";
 }
 
 function asWeekStart(value: string): WeekStartsOn {

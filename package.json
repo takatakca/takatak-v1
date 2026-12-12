@@ -45,7 +45,7 @@
     "qa:secrets": "tsx scripts/check-secrets.ts",
     "qa:handoff": "node --test scripts/verify-agent-handoff.test.cjs && node scripts/verify-agent-handoff.cjs",
     "qa:guardian": "node --test scripts/guardian-public-smoke.test.mjs",
-    "qa:dashboard-labels": "tsx --require ./scripts/register-server-only.cjs scripts/dashboard-client-labels-tests.ts",
+    "qa:dashboard-labels": "tsx --require ./scripts/register-server-only.cjs scripts/dashboard-client-labels-tests.ts && node --import tsx --require ./scripts/register-server-only.cjs scripts/dashboard-shell-language-tests.cjs",
     "qa:ai-control-center": "tsx scripts/verify-ai-control-center.ts",
     "qa:go-live": "tsx scripts/verify-go-live-checklist.ts",
     "qa:report-builder": "tsx scripts/verify-report-builder.ts",

@@ -381,6 +381,7 @@ function AccountPanel({
             >
               <option value="en">{fr ? "Anglais" : "English"}</option>
               <option value="fr">Français</option>
+              <option value="es">Español</option>
             </select>
           </label>
           <label className="block text-sm font-medium text-slate-600">

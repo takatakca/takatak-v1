@@ -2,7 +2,7 @@
 // Phase 15A: access resolution is Profile + ClientMembership based via
 // getServerAccessContext. Denied states render safe screens — never demo
 // data, never another client's data, never owner defaults.
-import { getDashboardLanguage } from "@/lib/dashboard/language";
+import { getDashboardLocale } from "@/lib/dashboard/language";
 import { accountSay } from "@/lib/dashboard/account-language";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -265,7 +265,7 @@ export default async function DashboardLayout({
   if (access.mode === "foundation_demo") session.configured = false;
 
   // The account's dashboard language (Account settings › Preferences); English by default.
-  const language = await getDashboardLanguage(profileDetails?.id);
+  const language = await getDashboardLocale(profileDetails?.id);
 
   return (
     <DashboardShell

@@ -1,5 +1,9 @@
 # 2026-12-06 — Taktak finalization handoff
 
+11 December, 23:41 EST. Public readiness 200 on main d8df45db. Lab /health still returned 503. Check #565 for the compact public menu, the Spanish homepage and the language chosen at first render. The scheduler has resumed per #522. Confirm the missing historical slots with the host logs. Matt controls release.
+
+11 December 2026, 00:51 EST. PR #565 extends the saved language switch to Social and Web & Domain. PR #551 holds the workspace plugin registry. Follow #522 for sustained production readiness and independent scheduler reservations. The apex answered 200 on main a6b859b, while Lab /health returned Coolify 503. Coordinator authorization, a protected restore and migration-history reconciliation remain prerequisites for their respective releases. The authenticated two-tenant and Lab SSO checks are outstanding.
+
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
 
 
