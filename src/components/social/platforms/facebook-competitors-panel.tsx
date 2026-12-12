@@ -62,7 +62,7 @@ const METRIC_TOOLTIPS: Record<string, string> = {
   followers:
     "Public follower/fan count returned by Meta for this Page. Not private reach or impressions.",
   followerDelta:
-    "Change between the two most recent confirmed public snapshots stored by Takatak.",
+    "Change between the two most recent confirmed public snapshots stored by TAKATAK.",
   posts:
     "Count of publicly listed feed posts when Page Public Content Access permits it. Otherwise unavailable.",
   reactions:
@@ -232,7 +232,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
         <h2 className="text-[22px] font-semibold text-[#20242A]">{fr ? "Concurrents" : "Competitors"}</h2>
         <section className="rounded-[14px] border border-[#e8eaed] bg-white px-5 py-6">
           <p className="text-sm text-[#6b7280]">
-            {fr ? "Branchez une page Facebook pour suivre des concurrents par l’API Graph de Meta seulement. TAKATAK n’extrait jamais les pages Facebook." : "Connect a Facebook Page to track competitors through Meta’s Graph API only. Takatak never scrapes Facebook pages."}
+            {fr ? "Branchez une page Facebook pour suivre des concurrents par l’API Graph de Meta seulement. TAKATAK n’extrait jamais les pages Facebook." : "Connect a Facebook Page to track competitors through Meta’s Graph API only. TAKATAK never scrapes Facebook pages."}
           </p>
         </section>
       </div>
@@ -295,7 +295,7 @@ export function FacebookCompetitorsPanel({ liveMode }: { liveMode: boolean }) {
             {fr ? "Comment fonctionne le suivi des concurrents" : "How competitor tracking works"}
           </h3>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[#6b7280]">
-            {fr ? "Ajoutez l’adresse ou le nom d’utilisateur d’une page Facebook publique. TAKATAK la lit seulement par l’API Graph de Meta, garde des instantanés publics datés et compare des mesures confirmées équivalentes. Les statistiques privées d’une page concurrente ne sont jamais prétendues." : "Add a public Facebook Page URL or username. Takatak resolves it through Meta Graph API endpoints only, stores dated public snapshots, and compares equivalent confirmed metrics. Private Page insights are never claimed for competitors."}
+            {fr ? "Ajoutez l’adresse ou le nom d’utilisateur d’une page Facebook publique. TAKATAK la lit seulement par l’API Graph de Meta, garde des instantanés publics datés et compare des mesures confirmées équivalentes. Les statistiques privées d’une page concurrente ne sont jamais prétendues." : "Add a public Facebook Page URL or username. TAKATAK resolves it through Meta Graph API endpoints only, stores dated public snapshots, and compares equivalent confirmed metrics. Private Page insights are never claimed for competitors."}
           </p>
 
           <form onSubmit={onAdd} className="mt-5 grid gap-3 lg:grid-cols-[1fr_220px_auto]">

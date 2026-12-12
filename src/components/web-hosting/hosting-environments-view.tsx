@@ -324,7 +324,7 @@ export function HostingEnvironmentsView({
           {selected ? (
             <>
               <dl className="mt-4 space-y-2 text-sm">
-                <Row label={w("Provider")} value="TakaTak Managed" />
+                <Row label={w("Provider")} value="TAKATAK Managed" />
                 <Row
                   label={w("Region")}
                   value={usageString(selected.usageSummary, ["dataCenter", "region", "location"]) ?? "—"}
@@ -404,7 +404,7 @@ export function HostingEnvironmentsView({
         </article>
         {assistantOpen ? (
         <article className="rounded-2xl bg-violet-50 p-5">
-          <h3 className="text-sm font-semibold text-violet-950">{fr ? "Assistant IA d’hébergement TakaTak" : "TakaTak AI Hosting Assistant"}</h3>
+          <h3 className="text-sm font-semibold text-violet-950">{fr ? "Assistant IA d’hébergement TAKATAK" : "TAKATAK AI Hosting Assistant"}</h3>
           <p className="mt-2 text-sm text-violet-800">
             {fr ? "L’analyse en direct apparaît une fois la télémétrie de l’hébergement branchée. Rien n’est déduit de fiches fictives." : "Live analysis appears after hosting telemetry is connected. Nothing is inferred from placeholder records."}
           </p>

@@ -72,7 +72,7 @@ import type {
 
 export const APP_NAME = "TAKATAK";
 export const APP_NAME_BADGE = "Official";
-export const APP_FULL_NAME = "TakaTak Official Dashboard";
+export const APP_FULL_NAME = "TAKATAK Official Dashboard";
 
 export interface NavSection {
   title?: string;

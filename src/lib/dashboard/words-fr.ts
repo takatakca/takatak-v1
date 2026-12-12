@@ -1806,7 +1806,7 @@ export const DASHBOARD_WORDS_FR: Record<string, string> = {
   "Wraparound label studio": "Studio d’étiquettes enveloppantes",
   "Your product, your packaging. Design once, print at the exact jar size.": "Votre produit, votre emballage. Concevez une fois, imprimez à la taille exacte du pot.",
   "From jar to checkout": "Du pot à la caisse",
-  "Your own TakaTak inventory and label system, with standard retail product identifiers.": "Votre propre système d’inventaire et d’étiquettes TakaTak, avec les identifiants de produits standards du commerce.",
+  "Your own TAKATAK inventory and label system, with standard retail product identifiers.": "Votre propre système d’inventaire et d’étiquettes TAKATAK, avec les identifiants de produits standards du commerce.",
   "TAKATAK Inventory": "Inventaire TAKATAK",
   "Products, barcodes and stock movements for your businesses.": "Produits, codes-barres et mouvements de stock de vos entreprises.",
   Invoice: "Facture",
