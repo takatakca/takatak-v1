@@ -12,7 +12,7 @@ import {
 import { DashboardTopbar } from "./dashboard-topbar";
 import { isWebDomainWorkspace, WebDomainShell } from "@/components/web-hosting/web-domain-shell";
 import { DashboardLanguageProvider } from "@/components/layout/dashboard-language";
-import type { DashboardLanguage } from "@/lib/dashboard/nav-fr";
+import type { DashboardLocale } from "@/lib/dashboard/ui-language";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 /** Dashboard frame in the account's language (Account settings › Preferences). */
@@ -23,7 +23,7 @@ export function DashboardShell({
   children: ReactNode;
   session: SessionSnapshot;
   unreadNotificationCount?: number;
-  language?: DashboardLanguage;
+  language?: DashboardLocale;
 }) {
   return (
     <DashboardLanguageProvider language={language}>

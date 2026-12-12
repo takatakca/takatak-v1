@@ -1,7 +1,8 @@
 import { Card, CardBody } from "@/components/ui/card";
 import { resolveLabOrigin } from "@/lib/lab/config";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { getDashboardLocale } from "@/lib/dashboard/language";
+import { labText } from "@/lib/lab/copy";
 
 export const dynamic = "force-dynamic";
 
@@ -12,16 +13,17 @@ export const dynamic = "force-dynamic";
  * when a browser or the Lab server refuses to show it inside a frame.
  */
 export default async function LabPage() {
-  const say = await accountSay();
-  await requireWorkspacePermission("create_content", "/dashboard/lab");
+  const access = await requireWorkspacePermission("create_content", "/dashboard/lab");
+  const language = await getDashboardLocale(access.profileId);
+  const copy = labText[language];
   const origin = resolveLabOrigin();
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" lang={language}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-950">Lab</h1>
           <p className="mt-1 max-w-3xl text-sm text-slate-600">
-            {say("Votre espace de travail IA : discutez avec les moteurs, préparez vos textes et vos analyses, sans quitter TAKATAK. · Your AI workspace: chat with the engines and prepare your copy and analyses without leaving TAKATAK.")}
+            {copy.description}
           </p>
         </div>
         <a
@@ -30,7 +32,7 @@ export default async function LabPage() {
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:border-indigo-300"
         >
-          {say("Ouvrir dans un onglet · Open in a tab")} ↗
+          {copy.open} ↗
         </a>
       </div>
       <Card>
@@ -45,7 +47,7 @@ export default async function LabPage() {
         </CardBody>
       </Card>
       <p className="text-xs text-slate-500">
-        {say("Si la fenêtre reste vide, votre navigateur ou le serveur du Lab bloque l’affichage intégré : utilisez « Ouvrir dans un onglet ». · If the window stays blank, your browser or the Lab server blocks embedding: use “Open in a tab”.")}
+        {copy.fallback}
       </p>
     </div>
   );
