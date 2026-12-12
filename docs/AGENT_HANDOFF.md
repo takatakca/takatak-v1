@@ -3,6 +3,8 @@
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
 
 
+**Historical migration review, 11 December 2026.** The exact workspace_files SQL from c2209a2, blob 39ef3f0, matches the completed 20261201010000 entry. It is distinct from the newer brand-scoped files in #519. Verify the protected backup in a separate environment and review the unfinished 20261007190000 entry with the operator. Its five tables matched the catalog audit, but its ledger entry remains unresolved. Keep the #551 registry and other pending deployments separate.
+
 Owner order: finish all non-owner-gated work LIVE; park owner-controlled actions without pretending they are complete.
 
 Verified current state:

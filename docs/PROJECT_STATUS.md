@@ -5,6 +5,8 @@
 **Refresh — 2026-12-07 (Taktak):** Current merged main code SHA is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PR #537; PRs #532 and #533 also merged since this checkpoint). Production served `75a033bd` after its build finished (PR #537 commit note), which supersedes the Dec 6 deploy state below (secrets empty / production not proven) for the deploy path. The staging migration-history drift and the other owner gates below remain as recorded.
 
 
+**11 December 2026, historical migration review.** On main d8df45db the read-only preflight reported four blockers. This branch restores the missing workspace_files source and checks all 14 recovered SQL files by raw SHA-256 against completed history. All 14 matched the read-only snapshot. The unfinished and pending findings for 20261007190000 remain. Matt controls release.
+
 - Current merged main code SHA: `7dbaae67b5df7caa08aee15a829e43c7fbf279f1` (PR #530). *(superseded — see the 2026-12-07 refresh above)*
 - Exact-main CI run `47668041388`: **PASS**. Exact production artifact validation run `47668920539`: **PASS**. PR #530 public Chromium FR/EN smoke: **PASS**.
 - Non-owner-gated work merged in #530: terminal social-publication failure alerts; Hosted Email → authorized live Upmind portal; OAuth access-log QA in CI; `/transfert` in public FR/EN browser smoke; secure Phone2 webhook receiver source; exact-SHA Coolify production delivery workflow.

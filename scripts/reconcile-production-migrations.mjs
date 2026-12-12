@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
+import { restoredMigrations, verifyRestoredHistory } from "./restored-production-migrations.mjs";
 import {
   canonicalSql,
   normalizeHistoricalVehicleAuthority,
@@ -48,22 +49,6 @@ const RECONCILE_MIGRATIONS = [
   "20261001021500_rentauto_driver_verification_reviewer_index",
   "20261001114000_takatak_phone_first_identity_authority",
   "20261001114500_takatak_phone_identity_update_trigger",
-];
-
-const KNOWN_PRODUCTION_ONLY_MIGRATIONS = [
-  "20260924010000_bluesky_oauth_encrypted_store",
-  "20260924030000_google_business_independent_provider",
-  "20261001010000_web_site_provider",
-  "20261001020000_web_site_uniqueness",
-  "20261001030000_blog_provider",
-  "20261001040000_blog_uniqueness",
-  "20261001050000_twitch_account_uniqueness",
-  "20261001060000_meta_ads_provider",
-  "20261001070000_meta_ads_uniqueness",
-  "20261001080000_google_ads_provider",
-  "20261001090000_google_ads_uniqueness",
-  "20261001100000_looker_studio_provider",
-  "20261001110000_looker_studio_uniqueness",
 ];
 
 const SERVICE_ROLE_HOTFIX_MIGRATIONS = new Set([
@@ -198,7 +183,7 @@ try {
   }
 
   const prismaRows = await client.query(
-    `select migration_name
+    `select migration_name, checksum
        from public._prisma_migrations
        where finished_at is not null and rolled_back_at is null`,
   );
@@ -206,33 +191,10 @@ try {
     prismaRows.rows.map((row) => String(row.migration_name)),
   );
 
-  const productionOnly = new Set(KNOWN_PRODUCTION_ONLY_MIGRATIONS);
+  verifyRestoredHistory(migrationsRoot, prismaRows.rows);
 
-  const unexpectedlyRestored = KNOWN_PRODUCTION_ONLY_MIGRATIONS.filter(
-    (name) => repoMigrations.includes(name),
-  );
-  if (unexpectedlyRestored.length > 0) {
-    fail(
-      "A production-only migration file reappeared locally. Verify its original checksum before removing the exception: " +
-        unexpectedlyRestored.join(", "),
-    );
-  }
-
-  const missingProductionOnly = KNOWN_PRODUCTION_ONLY_MIGRATIONS.filter(
-    (name) => !prismaApplied.has(name),
-  );
-  if (missingProductionOnly.length > 0) {
-    fail(
-      "Expected production-only Prisma history entries are missing: " +
-        missingProductionOnly.join(", "),
-    );
-  }
-
-  const appliedMissingFromRepo = [...prismaApplied].filter(
+  const unexpectedAppliedMissing = [...prismaApplied].filter(
     (name) => !repoMigrations.includes(name),
-  );
-  const unexpectedAppliedMissing = appliedMissingFromRepo.filter(
-    (name) => !productionOnly.has(name),
   );
   if (unexpectedAppliedMissing.length > 0) {
     fail(
@@ -399,8 +361,8 @@ try {
     missingHistory.length,
   );
   console.log(
-    "[production-migrations] Known historical Prisma entries without local files:",
-    KNOWN_PRODUCTION_ONLY_MIGRATIONS.length,
+    "[production-migrations] Restored migration files verified against the Prisma ledger:",
+    restoredMigrations.length,
   );
   console.log(
     "[production-migrations] 1LV target already applied in Prisma:",
