@@ -13,10 +13,15 @@ import { sendOtpToMemory } from "./memory-store";
 import { sendMailViaSmtp } from "./smtp";
 
 function otpMessage(otp: string): string {
-  return `Your OTP is: ${otp}. It will expire in 5 minutes.
+  return `Votre code TAKATAK : ${otp}. Il expire dans 5 minutes.
+
+Ne communiquez ce code à personne.
+Notre équipe ne vous le demandera jamais.
+
+Your TAKATAK code: ${otp}. It expires in 5 minutes.
 
 Don’t share this code with anyone.
-Our employees will never ask for this code.`;
+Our team will never ask you for it.`;
 }
 
 async function sendViaSendgrid(email: string, otp: string): Promise<void> {
@@ -33,9 +38,9 @@ async function sendViaSendgrid(email: string, otp: string): Promise<void> {
       personalizations: [{ to: [{ email }] }],
       from: {
         email: sender,
-        name: "Takatak Team",
+        name: "TAKATAK",
       },
-      subject: "OTP from Takatak Platform",
+      subject: "Votre code TAKATAK / Your TAKATAK code",
       content: [
         {
           type: "text/plain",
@@ -64,7 +69,7 @@ async function sendViaGmailSmtp(email: string, otp: string): Promise<void> {
       password,
       from: sender,
       to: email,
-      subject: "OTP from Takatak Platform",
+      subject: "Votre code TAKATAK / Your TAKATAK code",
       text: otpMessage(otp),
     });
   } catch (error) {

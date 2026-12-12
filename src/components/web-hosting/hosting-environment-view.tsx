@@ -257,7 +257,7 @@ export function HostingEnvironmentView({
         </article>
 
         <article className="rounded-2xl bg-violet-50 p-5">
-          <h3 className="text-sm font-semibold text-violet-900">{w("Assistant IA d’environnement TakaTak · TakaTak AI Environment Assistant")}</h3>
+          <h3 className="text-sm font-semibold text-violet-900">{w("Assistant IA d’environnement TAKATAK · TAKATAK AI Environment Assistant")}</h3>
           <p className="mt-2 text-sm text-violet-800">
             {w("L’analyse en direct apparaît une fois la télémétrie de l’hébergement branchée. Rien n’est déduit de fiches fictives. · Live analysis appears after hosting telemetry is connected. Nothing is inferred from placeholder records.")}
           </p>
