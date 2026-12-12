@@ -1,0 +1,63 @@
+name: Resolve TAKATAK customer intelligence baseline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/resolve-customer-intelligence-baseline.mjs'
+      - 'scripts/verify-customer-intelligence-baseline-resolver.mjs'
+      - '.github/workflows/resolve-customer-intelligence-baseline.yml'
+      - '.github/workflows/ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: takatak-customer-intelligence-baseline
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: baseline_ci_only
+          POSTGRES_DB: baseline_ref
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d baseline_ref"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      TAKATAK_PRODUCTION_DATABASE_URL: ${{ secrets.TAKATAK_PRODUCTION_DATABASE_URL }}
+      BASELINE_REFERENCE_DATABASE_URL: postgresql://postgres:baseline_ci_only@127.0.0.1:5432/baseline_ref?sslmode=disable
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Static fail-closed safeguards
+        run: |
+          node --check scripts/resolve-customer-intelligence-baseline.mjs
+          node scripts/verify-customer-intelligence-baseline-resolver.mjs
+      - name: Require existing production connection without exposing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${TAKATAK_PRODUCTION_DATABASE_URL:-}" || {
+            echo "::error::Existing TAKATAK production database connection is unavailable."
+            exit 1
+          }
+      - name: Reconcile only the verified customer intelligence baseline
+        run: node scripts/resolve-customer-intelligence-baseline.mjs
