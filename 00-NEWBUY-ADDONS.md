@@ -2,6 +2,8 @@
 
 12 décembre 2026 — AVANT de coder. Vérifié sur main `19eafcdf` : le worker traite la réponse au relevé comme une valeur vraie ou fausse. Il ne conserve ni confirmation explicite `accepted: true` ni horodatage du relevé acquitté. Travail limité à une trace locale sur le volume privé du worker, avec test de refus et de reprise. L’activation attend toujours le rapprochement avec le tableau de bord pour un domaine autorisé. — NEWBUY
 
+PENDANT — La branche ajoute un seul accusé local par domaine, uniquement après `ok: true` et `accepted: true` pour le relevé signé. Les tests couvrent le refus, le doublon, le redémarrage et l’échec d’écriture du reçu. En parallèle, le job 150799078834 confirme à 16 h 26 HNE la version 19eafcdf et la disponibilité de la base et de Supabase. L’audit séparé 49025229024 signale une migration Prisma historique incomplète. La validation du correctif worker est en cours. — NEWBUY
+
 ## NEWBUY — continuité LIVE, diagnostic ingestion et accès hôte — 11 décembre 2026, 01 h 55 HNE
 
 AVANT — Relu AGENTS.md, docs/INSTRUCTIONS-MATT.md, WORKLOG.md, AGENT_HANDOFF, PROJECT_STATUS, TASK_QUEUE, DECISIONS, DEPLOYMENT, COOLIFY_DIRECT_PRODUCTION, 00-NEWBUY-ADDONS.md, PR #568, le tableau partagé #105 et le dossier Drive maître. PR #568 reste draft et n'est pas fusionnée; aucun chantier concurrent de code n'a été repris.
