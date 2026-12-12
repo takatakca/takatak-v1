@@ -4,7 +4,7 @@ import { ClickPendingProvider } from "@/components/ui/click-pending-provider";
 import { PWA_THEME_COLOR } from "@/lib/pwa/manifest";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { HOME_LANGUAGE_HEADER, homeLanguage } from "@/lib/website/home-seo";
+import { HOME_LANGUAGE_HEADER, serverUiLanguage } from "@/lib/website/home-seo";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -45,7 +45,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const lang = homeLanguage((await headers()).get(HOME_LANGUAGE_HEADER));
+  const lang = serverUiLanguage((await headers()).get(HOME_LANGUAGE_HEADER));
   return (
     <html
       lang={lang}

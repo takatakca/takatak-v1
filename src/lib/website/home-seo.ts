@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { browserDashboardLocale, isDashboardLocale } from "../dashboard/ui-language";
+import type { UiLanguage } from "./i18n";
 
 export type HomeLanguage = "en" | "fr";
 export const HOME_LANGUAGE_HEADER = "x-takatak-home-language";
@@ -31,13 +33,19 @@ export const HOME_SEO = {
   },
 } as const;
 
-/**
- * The language the server writes a page in (owner's decision, 2026-11-30:
- * French first, before any JavaScript): the address's ?lang= first, then the
- * language the visitor chose before (cookie), otherwise French.
- */
+/** Keep the UI preference distinct from the fallback language of bilingual content. */
+export function serverUiLanguage(
+  query: string | null,
+  cookie?: string | null,
+  acceptLanguage: string | null = null,
+): UiLanguage {
+  if (isDashboardLocale(query)) return query;
+  if (isDashboardLocale(cookie)) return cookie;
+  return browserDashboardLocale(acceptLanguage, "fr");
+}
+
 export function serverLanguage(query: string | null, cookie: string | null | undefined): HomeLanguage {
-  return requestedHomeLanguage(query) ?? requestedHomeLanguage(cookie ?? null) ?? "fr";
+  return homeLanguage(serverUiLanguage(query, cookie));
 }
 
 /** French at "/" (the default), English at "/?lang=en". */

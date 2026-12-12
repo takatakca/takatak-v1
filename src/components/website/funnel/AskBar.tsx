@@ -13,6 +13,8 @@ import { SERVICE_MEDIA } from "@/lib/website/home-media";
 import { useHomePlan } from "@/lib/website/home-plan";
 import { fill } from "@/lib/website/home-funnel";
 import { Link } from "@/lib/website/nav";
+import { useLanguage } from "@/lib/website/use-language";
+import type { UiLanguage } from "@/lib/website/i18n";
 import { PROMO_CODE, PROMO_PERCENT } from "@/lib/website/promotions";
 import { FICHE_CONFIRM, FICHE_LABELS, FICHE_ORDER, answer, emptyFiche, fichePayload, question, type Fiche, type FicheStep } from "@/lib/website/sales-fiche";
 import { submitWebsiteRequest } from "@/lib/website/website-requests";
@@ -24,61 +26,86 @@ import { prefillTakbot } from "./TakbotTryPanel";
 
 type Lang = "en" | "fr";
 
+// The assistant understands the existing French and English service names.
+// Only localize the visible labels, not the text used to route the question.
+export const servicesEs: Record<CategoryKey, string> = {
+  website: "Sitio web",
+  domains: "Dominios",
+  hosting: "Alojamiento",
+  marketing: "Marketing y publicidad",
+  social: "Redes sociales",
+  local: "Directorios locales",
+  reviews: "Reseñas y reputación",
+  ai: "Estudio de IA",
+  billing: "Facturación",
+  voip: "Telefonía empresarial",
+};
+
+export const fieldsEs = {
+  name: "Nombre",
+  company: "Empresa",
+  address: "Dirección",
+  email: "Correo electrónico",
+  phone: "Teléfono",
+};
+
 export const C = {
   title: { en: "What can we do for your business?", fr: "Qu’est-ce qu’on fait pour votre entreprise ?" },
   examples: {
     en: ["I need a website for my restaurant", "Get more Google reviews", "Find a .ca domain", "Post on Instagram and Facebook", "Send invoices with GST and QST"],
     fr: ["Il me faut un site pour mon restaurant", "Avoir plus d’avis Google", "Trouver un domaine .ca", "Publier sur Instagram et Facebook", "Facturer avec TPS et TVQ"],
   },
-  ask: { en: "Ask", fr: "Demander" },
-  mic: { en: "Speak your request", fr: "Dites votre demande" },
-  listening: { en: "Listening…", fr: "Je vous écoute…" },
-  denied: { en: "Microphone blocked. You can type your request.", fr: "Micro refusé. Vous pouvez écrire votre demande." },
-  unsupported: { en: "Voice isn’t available in this browser. Type your request.", fr: "La dictée n’est pas offerte par ce navigateur. Écrivez votre demande." },
+  ask: { en: "Ask", fr: "Demander", es: "Preguntar" },
+  mic: { en: "Speak your request", fr: "Dites votre demande", es: "Dicte su pregunta en inglés" },
+  listening: { en: "Listening…", fr: "Je vous écoute…", es: "Escuchando…" },
+  denied: { en: "Microphone blocked. You can type your request.", fr: "Micro refusé. Vous pouvez écrire votre demande.", es: "El micrófono está bloqueado. Puede escribir su pregunta." },
+  unsupported: { en: "Voice isn’t available in this browser. Type your request.", fr: "La dictée n’est pas offerte par ce navigateur. Écrivez votre demande.", es: "Este navegador no admite el dictado. Escriba su pregunta." },
   askAgent: { en: "Ask the assistant: “{q}”", fr: "Demander à l’assistant : « {q} »" },
-  add: { en: "Add", fr: "Ajouter" },
-  added: { en: "Added", fr: "Ajouté" },
+  add: { en: "Add", fr: "Ajouter", es: "Añadir" },
+  added: { en: "Added", fr: "Ajouté", es: "Añadido" },
   agent: { en: "TAK-TAK", fr: "TAK-TAK" },
-  agentRole: { en: "TAKATAK sales assistant", fr: "Assistant ventes TAKATAK" },
-  askTakbot: { en: "Ask TAK-TAK (AI)", fr: "Demander à TAK-TAK (IA)" },
+  agentRole: { en: "TAKATAK sales assistant", fr: "Assistant ventes TAKATAK", es: "Asistente de ventas de TAKATAK" },
+  askTakbot: { en: "Ask TAK-TAK (AI)", fr: "Demander à TAK-TAK (IA)", es: "Preguntar a TAK-TAK (IA)" },
   agentNote: { en: "Guided answers from our catalog · a person can take over", fr: "Réponses guidées par notre catalogue · une personne peut prendre le relais" },
   hello: {
     en: "Hi! Tell me about your business or what you want to do, and I’ll put together the right services with real prices.",
     fr: "Bonjour ! Parlez-moi de votre entreprise ou de ce que vous voulez faire, et je vous propose les bons services, avec les vrais prix.",
   },
   welcome: {
+    es: "Como cliente nuevo, obtiene un {p} % de descuento en su primer servicio con el código {code}. Se aplica al pagar.",
     en: "Good news: as a new client you get {p}% off your first service with code {code}. It is applied at checkout.",
     fr: "Bonne nouvelle : comme nouveau client, vous avez {p} % sur votre premier service avec le code {code}. Il s’applique au paiement.",
   },
-  finalize: { en: "Finalize my order", fr: "Finaliser ma commande" },
-  prepare: { en: "Prepare my request", fr: "Préparer ma demande" },
-  support: { en: "Contact support", fr: "Contacter le soutien" },
-  fiche: { en: "Your request", fr: "Votre demande" },
-  yes: { en: "Yes, send it", fr: "Oui, envoyer" },
-  fix: { en: "Correct", fr: "Corriger" },
+  finalize: { en: "Finalize my order", fr: "Finaliser ma commande", es: "Finalizar mi pedido" },
+  prepare: { en: "Prepare my request", fr: "Préparer ma demande", es: "Preparar mi solicitud" },
+  support: { en: "Contact support", fr: "Contacter le soutien", es: "Contactar con soporte" },
+  fiche: { en: "Your request", fr: "Votre demande", es: "Su solicitud" },
+  yes: { en: "Yes, send it", fr: "Oui, envoyer", es: "Sí, enviar" },
+  fix: { en: "Correct", fr: "Corriger", es: "Corregir" },
   sent: { en: "Sent. Your reference: {ref}. We reply within one business day. You can also order right now:", fr: "Envoyé. Votre référence : {ref}. On vous répond en un jour ouvrable. Vous pouvez aussi commander tout de suite :" },
   failed: {
     en: "Online sending is paused. Your request is ready in an email: send it and the team answers within one business day.",
     fr: "L’envoi en ligne est en pause. Votre demande est prête dans un courriel : envoyez-le et l’équipe répond en un jour ouvrable.",
   },
-  mailIt: { en: "Send by email", fr: "Envoyer par courriel" },
-  voiceOn: { en: "Voice replies on", fr: "Réponses à voix haute" },
-  voiceOff: { en: "Voice replies off", fr: "Réponses en texte" },
-  human: { en: "Talk to a person", fr: "Parler à une personne" },
-  placeholder: { en: "Write or speak…", fr: "Écrivez ou parlez…" },
+  mailIt: { en: "Send by email", fr: "Envoyer par courriel", es: "Enviar por correo electrónico" },
+  voiceOn: { en: "Voice replies on", fr: "Réponses à voix haute", es: "Respuestas de voz activadas" },
+  voiceOff: { en: "Voice replies off", fr: "Réponses en texte", es: "Respuestas de voz desactivadas" },
+  human: { en: "Talk to a person", fr: "Parler à une personne", es: "Hablar con una persona" },
+  placeholder: { en: "Write or speak…", fr: "Écrivez ou parlez…", es: "Escriba en francés o inglés…" },
   quick: {
+    es: ["Un sitio web", "Aparecer en Google", "Más clientes", "Tengo un restaurante", "¿Hay ofertas?"],
     en: ["A website", "Get found on Google", "More customers", "I run a restaurant", "Any deals?"],
     fr: ["Un site web", "Être trouvé sur Google", "Plus de clients", "J’ai un restaurant", "Des rabais ?"],
   },
-  close: { en: "Close", fr: "Fermer" },
-  role: { en: "TAKATAK’s assistant", fr: "l’assistant de TAKATAK" },
+  close: { en: "Close", fr: "Fermer", es: "Cerrar" },
+  role: { en: "TAKATAK’s assistant", fr: "l’assistant de TAKATAK", es: "Asistente de TAKATAK" },
   greet: {
     // Non-breaking hyphen: the name never splits over two lines.
     en: "Hi! I’m TAK\u2011TAK. Tell me what you want to do and I’ll show you the right services, with real prices.",
     fr: "Bonjour ! Moi, c’est TAK\u2011TAK. Dites-moi ce que vous voulez faire et je vous montre les bons services, avec les vrais prix.",
   },
-  typing: { en: "TAK-TAK is typing", fr: "TAK-TAK écrit" },
-  starts: { en: "Where to start", fr: "Par où commencer" },
+  typing: { en: "TAK-TAK is typing", fr: "TAK-TAK écrit", es: "TAK-TAK está escribiendo" },
+  starts: { en: "Where to start", fr: "Par où commencer", es: "Por dónde empezar" },
 } as const;
 
 
@@ -132,7 +159,7 @@ export function useDictation(lang: Lang, onText: (text: string) => void) {
   return { state, start };
 }
 
-export function MicButton({ state, onClick, lang, size = 48 }: { state: string; onClick: () => void; lang: Lang; size?: number }) {
+export function MicButton({ state, onClick, lang, size = 48 }: { state: string; onClick: () => void; lang: UiLanguage; size?: number }) {
   const on = state === "listening";
   return (
     <button
@@ -152,6 +179,7 @@ export function MicButton({ state, onClick, lang, size = 48 }: { state: string; 
 }
 
 export function ServiceRow({ k, lang, tk }: { k: CategoryKey; lang: Lang; tk: (key: string) => string }) {
+  const { uiLang } = useLanguage();
   const plan = useHomePlan();
   const c = CORE_CATEGORIES.find((x) => x.key === k)!;
   const m = SERVICE_MEDIA[k];
@@ -163,7 +191,7 @@ export function ServiceRow({ k, lang, tk }: { k: CategoryKey; lang: Lang; tk: (k
         <Image src={m.photo} alt="" fill sizes="48px" className="object-cover" style={{ objectPosition: m.focus, transform: `scale(${m.zoom})` }} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="hp-ink block text-[14.5px] font-semibold">{tk(`cat.${k}.name`)}</span>
+        <span className="hp-ink block text-[14.5px] font-semibold">{uiLang === "es" ? servicesEs[k] : tk(`cat.${k}.name`)}</span>
         <span className="hp-ink-2 block text-[13.5px]">{price}</span>
       </span>
       <button
@@ -172,7 +200,7 @@ export function ServiceRow({ k, lang, tk }: { k: CategoryKey; lang: Lang; tk: (k
         aria-pressed={on}
         className={`hp-focus inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold ${on ? "hp-ghost" : "hp-btn"}`}
       >
-        {on ? <Check size={14} aria-hidden /> : <Plus size={14} aria-hidden />} {on ? C.added[lang] : C.add[lang]}
+        {on ? <Check size={14} aria-hidden /> : <Plus size={14} aria-hidden />} {on ? C.added[uiLang] : C.add[uiLang]}
       </button>
     </div>
   );
@@ -290,6 +318,7 @@ export function useConversation(lang: Lang, tk: (key: string) => string, { greet
 /** The conversation panel: guided, catalog-grounded, ends on "Finalize my order". */
 export function Concierge({ first, onClose, voice = false }: { first: string; onClose: () => void; voice?: boolean }) {
   const { tk, lang } = useCopy();
+  const { uiLang } = useLanguage();
   const campaign = useActiveCampaign();
   const convo = useConversation(lang, tk);
   const { msgs, step, fiche, startFiche, submitFiche } = convo;
@@ -357,7 +386,7 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
   }, [onClose]);
 
   return createPortal(
-    <div className="hp hp-portal fixed inset-0 z-[120] flex justify-end" data-theme={document.querySelector(".hp:not([data-hero])")?.getAttribute("data-theme") ?? "light"} role="dialog" aria-modal="true" aria-label={`${C.agent[lang]} · ${C.agentRole[lang]}`}>
+    <div className="hp hp-portal fixed inset-0 z-[120] flex justify-end" data-theme={document.querySelector(".hp:not([data-hero])")?.getAttribute("data-theme") ?? "light"} role="dialog" aria-modal="true" aria-label={`${C.agent[lang]} · ${C.agentRole[uiLang]}`}>
       <div className="tk-fade-in absolute inset-0 bg-[#05070C]/50 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <aside className="hp-bg hp-sheet3d relative flex h-full w-full max-w-[460px] flex-col shadow-[-30px_0_80px_-30px_rgb(0_0_0/0.5)]">
         <header className="hp-line flex items-center gap-3 border-b px-5 py-4">
@@ -366,31 +395,31 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
           </span>
           <span className="min-w-0 flex-1">
             <span className="hp-ink block text-[15.5px] font-semibold">{C.agent[lang]}</span>
-            <span className="hp-ink-3 block truncate text-[13px]">{C.agentRole[lang]}</span>
+            <span className="hp-ink-3 block truncate text-[13px]">{C.agentRole[uiLang]}</span>
           </span>
           <button
             type="button"
             onClick={() => setSpeak((v) => !v)}
             aria-pressed={speak}
-            aria-label={speak ? C.voiceOn[lang] : C.voiceOff[lang]}
-            title={speak ? C.voiceOn[lang] : C.voiceOff[lang]}
+            aria-label={speak ? C.voiceOn[uiLang] : C.voiceOff[uiLang]}
+            title={speak ? C.voiceOn[uiLang] : C.voiceOff[uiLang]}
             className={`hp-focus grid h-9 w-9 place-items-center rounded-full ${speak ? "hp-cta" : "hp-ghost"}`}
           >
             {speak ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />}
           </button>
-          <button type="button" onClick={onClose} aria-label={C.close[lang]} className="hp-ghost hp-focus grid h-9 w-9 place-items-center rounded-full">
+          <button type="button" onClick={onClose} aria-label={C.close[uiLang]} className="hp-ghost hp-focus grid h-9 w-9 place-items-center rounded-full">
             <X size={16} aria-hidden />
           </button>
         </header>
         {step && (
           <div className="hp-line hp-card tk-fade-in mx-4 mt-3 rounded-2xl border p-3.5" aria-live="polite">
             <p className="hp-ink-3 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.14em]">
-              <ClipboardList size={13} aria-hidden /> {C.fiche[lang]}
+              <ClipboardList size={13} aria-hidden /> {C.fiche[uiLang]}
             </p>
             <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13.5px]">
               {FICHE_ORDER.map((f) => (
                 <Fragment key={f}>
-                  <dt className="hp-ink-3">{FICHE_LABELS[f][lang]}</dt>
+                  <dt className="hp-ink-3">{uiLang === "es" ? fieldsEs[f] : FICHE_LABELS[f][lang]}</dt>
                   <dd className={`hp-ink truncate font-semibold ${step === f ? "rounded bg-[var(--hp-alt)] px-1.5" : ""}`}>
                     {fiche[f] ? (
                       <span key={fiche[f]} className="tk-fade-in">
@@ -408,14 +437,14 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
             {step === "confirm" && (
               <div className="mt-3 flex gap-2">
                 <button type="button" onClick={() => void submitFiche()} className="hp-cta hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-semibold">
-                  <Check size={14} aria-hidden /> {C.yes[lang]}
+                  <Check size={14} aria-hidden /> {C.yes[uiLang]}
                 </button>
                 <button
                   type="button"
                   onClick={convo.correctFiche}
                   className="hp-ghost hp-focus rounded-full px-4 py-2 text-[13.5px] font-semibold"
                 >
-                  {C.fix[lang]}
+                  {C.fix[uiLang]}
                 </button>
               </div>
             )}
@@ -446,7 +475,7 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
                 ))}
                 {m.reply?.actions.includes("offer_welcome") && (
                   <div className="w-full rounded-2xl border border-dashed border-[var(--hp-cta)] p-3.5">
-                    <p className="hp-ink text-[14px]">{fill(C.welcome[lang], { p: PROMO_PERCENT, code: PROMO_CODE })}</p>
+                    <p className="hp-ink text-[14px]">{fill(C.welcome[uiLang], { p: PROMO_PERCENT, code: PROMO_CODE })}</p>
                     {campaign && <CampaignCountdown campaign={campaign} lang={lang} className="mt-2.5" />}
                   </div>
                 )}
@@ -456,7 +485,7 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
                     onClick={() => toTakbot(msgs[i - 1].text)}
                     className="hp-ghost hp-focus inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold"
                   >
-                    <Sparkles size={14} aria-hidden /> {C.askTakbot[lang]}
+                    <Sparkles size={14} aria-hidden /> {C.askTakbot[uiLang]}
                   </button>
                 )}
                 {m.reply?.actions.includes("support") && (
@@ -465,24 +494,24 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
                     onClick={() => openLiveChat({ page: "/", intent: "support", lang })}
                     className="hp-cta hp-focus inline-flex w-fit items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold"
                   >
-                    <Headset size={15} aria-hidden /> {C.support[lang]}
+                    <Headset size={15} aria-hidden /> {C.support[uiLang]}
                   </button>
                 )}
                 {m.mail && (
                   <a href={m.mail} className="hp-cta hp-focus inline-flex w-fit items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold">
-                    <Mail size={15} aria-hidden /> {C.mailIt[lang]}
+                    <Mail size={15} aria-hidden /> {C.mailIt[uiLang]}
                   </a>
                 )}
                 {m.reply && (m.reply.actions.includes("finalize") || m.reply.actions.includes("human")) && (
                   <div className="flex flex-wrap gap-2">
                     {m.reply.actions.includes("finalize") && !step && (
                       <button type="button" onClick={startFiche} className="hp-ghost hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold">
-                        <ClipboardList size={15} aria-hidden /> {C.prepare[lang]}
+                        <ClipboardList size={15} aria-hidden /> {C.prepare[uiLang]}
                       </button>
                     )}
                     {m.reply.actions.includes("finalize") && (
                       <Link to="/commander" className="hp-cta hp-halo hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold">
-                        {C.finalize[lang]} <ArrowRight size={15} aria-hidden />
+                        {C.finalize[uiLang]} <ArrowRight size={15} aria-hidden />
                       </Link>
                     )}
                     <button
@@ -490,7 +519,7 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
                       onClick={() => openLiveChat({ page: "/", intent: "concierge_handoff", lang })}
                       className="hp-ghost hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold"
                     >
-                      <Headset size={15} aria-hidden /> {C.human[lang]}
+                      <Headset size={15} aria-hidden /> {C.human[uiLang]}
                     </button>
                   </div>
                 )}
@@ -498,16 +527,16 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
             ))}
           </ol>
           {convo.typing && (
-            <span className="hp-card mt-3 inline-flex h-9 items-center gap-1.5 rounded-2xl rounded-tl-md px-4" aria-label={C.typing[lang]}>
+            <span className="hp-card mt-3 inline-flex h-9 items-center gap-1.5 rounded-2xl rounded-tl-md px-4" aria-label={C.typing[uiLang]}>
               <span className="tk-typing-dot" />
               <span className="tk-typing-dot [animation-delay:0.15s]" />
               <span className="tk-typing-dot [animation-delay:0.3s]" />
             </span>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
-            {C.quick[lang].map((q) => (
+            {C.quick[lang].map((q, index) => (
               <button key={q} type="button" onClick={() => send(q)} className="hp-ghost hp-focus rounded-full px-3.5 py-1.5 text-[13px]">
-                {q}
+                {C.quick[uiLang][index]}
               </button>
             ))}
           </div>
@@ -520,20 +549,20 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
             send(draft);
           }}
         >
-          <MicButton state={dict.state} onClick={dict.start} lang={lang} size={42} />
+          <MicButton state={dict.state} onClick={dict.start} lang={uiLang} size={42} />
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={dict.state === "listening" ? C.listening[lang] : C.placeholder[lang]}
-            aria-label={C.placeholder[lang]}
+            placeholder={dict.state === "listening" ? C.listening[uiLang] : C.placeholder[uiLang]}
+            aria-label={C.placeholder[uiLang]}
             className="hp-card hp-ink min-w-0 flex-1 rounded-full px-4 py-3 text-[14.5px] placeholder:text-[var(--hp-ink-3)] focus:outline-none focus:ring-2 focus:ring-[var(--hp-cta)]"
           />
-          <button type="submit" aria-label={C.ask[lang]} className="hp-cta hp-focus grid h-11 w-11 shrink-0 place-items-center rounded-full">
+          <button type="submit" aria-label={C.ask[uiLang]} className="hp-cta hp-focus grid h-11 w-11 shrink-0 place-items-center rounded-full">
             <ArrowUp size={18} aria-hidden />
           </button>
         </form>
         {(dict.state === "denied" || dict.state === "unsupported") && (
-          <p className="hp-warn px-5 pb-3 text-[13.5px]">{dict.state === "denied" ? C.denied[lang] : C.unsupported[lang]}</p>
+          <p className="hp-warn px-5 pb-3 text-[13.5px]">{dict.state === "denied" ? C.denied[uiLang] : C.unsupported[uiLang]}</p>
         )}
       </aside>
     </div>,

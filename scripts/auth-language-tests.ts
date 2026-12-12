@@ -77,8 +77,9 @@ check("sign-in error messages are shown in French, with the support reference ke
   assert.equal((read("src/components/auth/otp-form.tsx").match(/\{fr \? authMessageFr\(error\) : error\}/g) ?? []).length, 2);
 });
 
-check("the sign-in pages are written in the site language on the server (French first)", () => {
-  assert.match(read("src/proxy.ts"), /serverLanguage\(request\.nextUrl\.searchParams\.get\("lang"\), request\.cookies\.get\(LANGUAGE_COOKIE\)\?\.value\)/);
+check("the sign-in pages use the same language preference as the site", () => {
+  assert.match(read("src/proxy.ts"), /serverUiLanguage\(\s*request\.nextUrl\.searchParams\.get\("lang"\),\s*request\.cookies\.get\(LANGUAGE_COOKIE\)\?\.value,\s*request\.headers\.get\("accept-language"\)/);
+  assert.match(read("src/components/auth/local-text.tsx"), /homeLanguage\(locale\)/);
 });
 
 check("on phones the sign-up form comes before the 10 % panel (owner, 2026-11-30)", () => {

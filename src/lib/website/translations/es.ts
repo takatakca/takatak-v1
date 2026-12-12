@@ -8,6 +8,11 @@ import type { TranslationKey } from "./en";
  */
 export const es: Partial<Record<TranslationKey, string>> = {
   "lang.switch": "Idioma",
+  "cadence.monthly": "/mes",
+  "cadence.yearly": "/año",
+  "cadence.perLead": "/cliente potencial",
+  "cat.onQuote": "Precio a consultar",
+  "cat.planned": "MIMT · desde 0 $",
   "lang.en": "English",
   "lang.fr": "Français",
   "nav.marketplace": "Mercado de servicios",
