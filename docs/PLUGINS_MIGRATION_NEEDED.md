@@ -18,4 +18,4 @@ The branch migration and the application service passed on a disposable PostgreS
 
 ## Production handoff
 
-Issue 522 records an intermittent readiness failure and failed scheduler reservation. Verify a subsequent natural reservation. Reconcile staging and production migration histories, including the distinct workspace_files migration IDs, and verify a protected backup by restoring it separately before production apply. Then verify the exact release, database privileges, authenticated workspace flows and provider-specific entitlements in the deployed application.
+Issue #522 records a successful host reservation at 23:07 EST on 11 December, followed by two independent GitHub schedule events that detected an existing reservation. Confirm the historical gaps with operator logs. Reconcile staging and production migration histories, including the distinct workspace_files migration IDs, and verify a protected backup by restoring it separately before production apply. Then verify the exact release, database privileges, authenticated workspace flows and provider-specific entitlements in the deployed application.
