@@ -1,10 +1,23 @@
 import { createHash } from "node:crypto";
+import { resolve4, resolve6 } from "node:dns/promises";
+import tls from "node:tls";
 
 const origin = "https://lab.takatak.ca";
 const timeoutMs = 15_000;
 
 function digest(text) {
   return createHash("sha256").update(text).digest("hex");
+}
+
+function publicBodyHint(body, contentType = "") {
+  const normalized = body.replace(/\s+/g, " ").trim();
+  if (!normalized) return null;
+  if (/application\/json|text\/plain/i.test(contentType)) {
+    return normalized.slice(0, 240);
+  }
+  const title = normalized.match(/<title[^>]*>([^<]{1,200})<\/title>/i)?.[1];
+  const h1 = normalized.match(/<h1[^>]*>([^<]{1,200})<\/h1>/i)?.[1];
+  return (h1 || title || null)?.trim() ?? null;
 }
 
 function pickedHeaders(headers) {
@@ -44,6 +57,7 @@ async function probe(path) {
     bytes: Buffer.byteLength(body),
     sha256: digest(body),
     headers: pickedHeaders(response.headers),
+    bodyHint: publicBodyHint(body, response.headers.get("content-type") ?? ""),
   };
 
   if (path === "/health" && response.status === 200) {
@@ -72,6 +86,54 @@ async function probe(path) {
   return result;
 }
 
+async function resolvePublicHost(host) {
+  const [v4, v6] = await Promise.allSettled([resolve4(host), resolve6(host)]);
+  const result = {
+    host,
+    a: v4.status === "fulfilled" ? v4.value : [],
+    aaaa: v6.status === "fulfilled" ? v6.value : [],
+    errors: [
+      v4.status === "rejected" ? `A: ${v4.reason?.code || v4.reason?.message || String(v4.reason)}` : null,
+      v6.status === "rejected" ? `AAAA: ${v6.reason?.code || v6.reason?.message || String(v6.reason)}` : null,
+    ].filter(Boolean),
+  };
+  console.log(JSON.stringify({ dns: result }));
+  return result;
+}
+
+function probeTls(host) {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const socket = tls.connect({
+      host,
+      port: 443,
+      servername: host,
+      rejectUnauthorized: true,
+    });
+    const finish = (payload) => {
+      socket.destroy();
+      const result = { host, elapsedMs: Date.now() - started, ...payload };
+      console.log(JSON.stringify({ tls: result }));
+      resolve(result);
+    };
+    socket.setTimeout(10_000, () => finish({ ok: false, error: "timeout" }));
+    socket.once("secureConnect", () => {
+      const cert = socket.getPeerCertificate();
+      finish({
+        ok: true,
+        authorized: socket.authorized,
+        authorizationError: socket.authorizationError ?? null,
+        protocol: socket.getProtocol(),
+        subjectCN: cert?.subject?.CN ?? null,
+        issuerCN: cert?.issuer?.CN ?? null,
+        validFrom: cert?.valid_from ?? null,
+        validTo: cert?.valid_to ?? null,
+      });
+    });
+    socket.once("error", (error) => finish({ ok: false, error: `${error.name}: ${error.message}` }));
+  });
+}
+
 async function probeAbsolute(label, url) {
   const started = Date.now();
   try {
@@ -94,6 +156,7 @@ async function probeAbsolute(label, url) {
       bytes: Buffer.byteLength(body),
       sha256: digest(body),
       headers: pickedHeaders(response.headers),
+      bodyHint: publicBodyHint(body, response.headers.get("content-type") ?? ""),
       error: null,
     };
     console.log(JSON.stringify(result));
@@ -114,10 +177,15 @@ async function probeAbsolute(label, url) {
   }
 }
 
+const hosts = ["takatak.ca", "lab.takatak.ca", "coolify.takatak.ca"];
+const dns = await Promise.all(hosts.map(resolvePublicHost));
+const tlsState = await Promise.all(hosts.map(probeTls));
+
 const root = await probe("/");
 const health = await probe("/health");
 const models = await probe("/api/models");
 const takatakReady = await probeAbsolute("takatak-readiness", "https://takatak.ca/api/health/ready");
+const coolifyRoot = await probeAbsolute("coolify-root", "https://coolify.takatak.ca/");
 const coolifyHealth = await probeAbsolute("coolify-health", "https://coolify.takatak.ca/api/v1/health");
 const coolifyLogin = await probeAbsolute("coolify-login", "https://coolify.takatak.ca/login");
 
@@ -137,8 +205,11 @@ console.log(
       },
       publicRuntime: {
         takatakReadiness: takatakReady.status,
+        coolifyRoot: coolifyRoot.status,
         coolifyHealth: coolifyHealth.status,
         coolifyLogin: coolifyLogin.status,
+        dns,
+        tls: tlsState,
       },
     },
   }),
