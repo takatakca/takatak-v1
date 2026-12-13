@@ -16,6 +16,15 @@ for (const phrase of [
   '"resolve", "--applied", TARGET',
 ]) assert.ok(resolver.includes(phrase), phrase);
 
+// A duplicate completed attempt is ambiguous, both before and after resolution.
+const duplicates = resolver.indexOf("if (applied.length > 1) fail(");
+const alreadyApplied = resolver.indexOf("if (applied.length === 1)");
+assert.ok(duplicates >= 0 && duplicates < alreadyApplied, "reject duplicates before reporting success");
+assert.ok(
+  resolver.includes("Number(post.rows[0]?.applied_count) !== 1 || Number(post.rows[0]?.unresolved_count) !== 0"),
+  "post-resolution history must have exactly one completed entry and no unresolved entries",
+);
+
 // Keep the DO block delimited and terminated. A single dollar sign is not a SQL quote.
 const roleSetup = resolver.match(/await reference\.query\("(do [^"\n]*create role authenticated nologin[^"\n]*)"\);/i);
 assert.ok(roleSetup, "reference role SQL must exist");
