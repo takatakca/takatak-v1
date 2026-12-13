@@ -74,28 +74,44 @@ async function probe(path) {
 
 async function probeAbsolute(label, url) {
   const started = Date.now();
-  const response = await fetch(url, {
-    method: "GET",
-    redirect: "manual",
-    cache: "no-store",
-    headers: {
-      Accept: "application/json, text/html;q=0.9, text/plain;q=0.8, */*;q=0.1",
-      "User-Agent": "TAKATAK-Public-Runtime-Probe/1.0",
-    },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  const body = await response.text();
-  const result = {
-    label,
-    url,
-    status: response.status,
-    elapsedMs: Date.now() - started,
-    bytes: Buffer.byteLength(body),
-    sha256: digest(body),
-    headers: pickedHeaders(response.headers),
-  };
-  console.log(JSON.stringify(result));
-  return result;
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      redirect: "manual",
+      cache: "no-store",
+      headers: {
+        Accept: "application/json, text/html;q=0.9, text/plain;q=0.8, */*;q=0.1",
+        "User-Agent": "TAKATAK-Public-Runtime-Probe/1.0",
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const body = await response.text();
+    const result = {
+      label,
+      url,
+      status: response.status,
+      elapsedMs: Date.now() - started,
+      bytes: Buffer.byteLength(body),
+      sha256: digest(body),
+      headers: pickedHeaders(response.headers),
+      error: null,
+    };
+    console.log(JSON.stringify(result));
+    return result;
+  } catch (error) {
+    const result = {
+      label,
+      url,
+      status: 0,
+      elapsedMs: Date.now() - started,
+      bytes: 0,
+      sha256: null,
+      headers: {},
+      error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+    };
+    console.log(JSON.stringify(result));
+    return result;
+  }
 }
 
 const root = await probe("/");
