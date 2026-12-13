@@ -129,6 +129,8 @@ assert.equal(SEO_FREE_TOOLS.filter((t) => t.mode !== "provider").length, 15, "up
 // The six hero chips under TAK-TAK's bar: each one gets a real answer in both languages, never "tell me what you want".
 assert.equal(HERO_CHIPS.length, 6);
 for (const chip of HERO_CHIPS) {
+  assert.ok(chip.label.es.trim() && chip.ask.es.trim(), "each action has Spanish copy");
+  assert.notEqual(chip.label.es, chip.label.en, chip.key);
   for (const l of ["fr", "en"] as const) {
     const r = respond(chip.ask[l], false);
     assert.ok(!r.actions.includes("ask_goal"), `chip ${chip.key} (${l}) has no answer`);

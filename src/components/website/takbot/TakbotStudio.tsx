@@ -51,8 +51,12 @@ export function TakbotStudio() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const m = new URLSearchParams(window.location.search).get("mode");
-    if (m && TAKBOT_MODES.some((x) => x.key === m)) setMode(m as TakbotMode);
+    const params = new URLSearchParams(window.location.search);
+    const m = TAKBOT_MODES.find((x) => x.key === params.get("mode"))?.key ?? "chat";
+    setMode(m);
+    // Lab links only preselect a known relay. A visit never submits a prompt.
+    const preset = TAKBOT_ENGINES.find((e) => e.key === params.get("engine") && e.relay !== "studio" && e.modes.includes(m));
+    if (preset) setEngine(preset.key);
     fetch("/api/takbot/catalog", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: CatalogResponse | null) => data && setCatalog(data))
@@ -93,7 +97,7 @@ export function TakbotStudio() {
 
   const run = async () => {
     const text = prompt.trim();
-    if (!text || busy || !modeDef.inline) return;
+    if (!text || busy || !modeDef.inline || !session?.workspace) return;
     const id = newId();
     setTurns((t) => [...t, { id, prompt: text, mode, state: "pending" }]);
     setPrompt("");

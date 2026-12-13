@@ -39,9 +39,10 @@ import { fill } from "@/lib/website/home-funnel";
 import { useHomePlan } from "@/lib/website/home-plan";
 import { nextSuggestions } from "@/lib/website/home-upsell";
 import { Link } from "@/lib/website/nav";
+import { useLanguage } from "@/lib/website/use-language";
 import { PROMO_CODE, PROMO_PERCENT } from "@/lib/website/promotions";
 import { FICHE_LABELS, FICHE_ORDER } from "@/lib/website/sales-fiche";
-import { C, Concierge, MicButton, ServiceRow, useConversation, useDictation, type Msg } from "./AskBar";
+import { C, Concierge, fieldsEs, MicButton, ServiceRow, servicesEs, useConversation, useDictation, type Msg } from "./AskBar";
 import { CampaignCountdown, useActiveCampaign } from "./Campaign";
 import { sectionId } from "./HomeSectionNav";
 import { CONCIERGE_OPEN_EVENT } from "./OfferRail";
@@ -51,27 +52,27 @@ import { prefillTakbot } from "./TakbotTryPanel";
 type Lang = "en" | "fr";
 
 const H = {
-  title: { fr: "Qu’est-ce qu’on fait pour votre entreprise ?", en: "What can we do for your business?" },
+  title: { fr: "Qu’est-ce qu’on fait pour votre entreprise ?", en: "What can we do for your business?", es: "¿Qué podemos hacer por su empresa?" },
   sub: {
     fr: "Site web, domaine, hébergement, Google, réseaux sociaux, facturation : demandez, TAK-TAK vous montre les bons services avec les vrais prix.",
     en: "Website, domain, hosting, Google, social media, invoicing: ask, and TAK-TAK shows you the right services with real prices.",
+    es: "Pregunte por sitios web, dominios, alojamiento, Google, redes sociales o facturación. TAK-TAK le mostrará los servicios y sus precios.",
   },
-  online: { fr: "En ligne · français et anglais", en: "Online · French and English" },
-  newChat: { fr: "Nouvelle conversation", en: "New conversation" },
-  services: { fr: "Services", en: "Services" },
-  plan: { fr: "Votre sélection", en: "Your selection" },
-  planEmpty: { fr: "Ajoutez des services pendant la conversation.", en: "Add services during the conversation." },
-  finalize: { fr: "Finaliser ma commande", en: "Finalize my order" },
-  offer: { fr: "{p} % sur votre premier service", en: "{p}% off your first service" },
-  offerCode: { fr: "Code {code} · appliqué au paiement", en: "Code {code} · applied at checkout" },
-  placeholder: { fr: "Écrivez à TAK-TAK…", en: "Message TAK-TAK…" },
+  online: { fr: "En ligne · français et anglais", en: "Online · French and English", es: "En línea · francés e inglés" },
+  newChat: { fr: "Nouvelle conversation", en: "New conversation", es: "Nueva conversación" },
+  services: { fr: "Services", en: "Services", es: "Servicios" },
+  plan: { fr: "Votre sélection", en: "Your selection", es: "Su selección" },
+  planEmpty: { fr: "Ajoutez des services pendant la conversation.", en: "Add services during the conversation.", es: "Añada servicios durante la conversación." },
+  offer: { fr: "{p} % sur votre premier service", en: "{p}% off your first service", es: "{p} % de descuento en su primer servicio" },
+  offerCode: { fr: "Code {code} · appliqué au paiement", en: "Code {code} · applied at checkout", es: "Código {code} · Se aplica al pagar" },
+  placeholder: { fr: "Écrivez à TAK-TAK…", en: "Message TAK-TAK…", es: "Escriba en francés o inglés…" },
   note: {
     fr: "Réponses tirées de notre catalogue, avec les vrais prix. Rien n’est facturé sans votre accord.",
     en: "Answers from our catalog, with real prices. Nothing is charged without your approval.",
+    es: "TAK-TAK responde en francés e inglés con los precios del catálogo. Solo se le cobrará con su autorización.",
   },
-  ask: { fr: "Demander à TAK-TAK : {q}", en: "Ask TAK-TAK: {q}" },
-  order: { fr: "Commander", en: "Checkout" },
-  pairs: { fr: "{a} est dans votre sélection. Ça va bien avec :", en: "{a} is in your selection. It pairs well with:" },
+  order: { fr: "Commander", en: "Checkout", es: "Hacer un pedido" },
+  pairs: { fr: "{a} est dans votre sélection. Ça va bien avec :", en: "{a} is in your selection. It pairs well with:", es: "Ha añadido {a}. También le recomendamos este servicio." },
 } as const;
 
 const CHIP_ICON: Record<string, LucideIcon> = {
@@ -116,16 +117,17 @@ function BotAvatar() {
 
 /** Left rail: new chat, the services you can ask about, your selection, the real welcome offer. */
 function Rail({ lang, tk, onAsk, onNew }: { lang: Lang; tk: (key: string) => string; onAsk: (q: string) => void; onNew: () => void }) {
+  const { uiLang } = useLanguage();
   const plan = useHomePlan();
   return (
-    <aside className="hidden min-h-0 flex-col border-r border-white/10 bg-white/[0.025] lg:flex" aria-label={H.services[lang]}>
+    <aside className="hidden min-h-0 flex-col border-r border-white/10 bg-white/[0.025] lg:flex" aria-label={H.services[uiLang]}>
       <div className="flex items-center gap-3 px-4 pb-3 pt-4">
         <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#060D1F] ring-1 ring-white/15">
           <RobotMascot headOnly size={30} wave={false} title="TAK-TAK" />
         </span>
         <span className="min-w-0">
           <span className="block text-[15px] font-semibold text-white">TAK-TAK</span>
-          <span className="block truncate text-[12.5px] text-white/55">{C.role[lang]}</span>
+          <span className="block truncate text-[12.5px] text-white/55">{C.role[uiLang]}</span>
         </span>
       </div>
       <div className="px-3">
@@ -134,12 +136,12 @@ function Rail({ lang, tk, onAsk, onNew }: { lang: Lang; tk: (key: string) => str
           onClick={onNew}
           className="hp-focus flex w-full items-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] px-3 py-2.5 text-[13.5px] font-semibold text-white/90 transition-colors hover:border-[var(--tk-cyan)]/50 hover:bg-white/[0.09]"
         >
-          <MessageSquarePlus size={16} className="text-[var(--tk-cyan)]" aria-hidden /> {H.newChat[lang]}
+          <MessageSquarePlus size={16} className="text-[var(--tk-cyan)]" aria-hidden /> {H.newChat[uiLang]}
         </button>
       </div>
 
-      <nav className="mt-4 min-h-0 flex-1 overflow-y-auto px-3" aria-label={H.services[lang]}>
-        <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{H.services[lang]}</p>
+      <nav className="mt-4 min-h-0 flex-1 overflow-y-auto px-3" aria-label={H.services[uiLang]}>
+        <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{H.services[uiLang]}</p>
         <ul className="grid gap-0.5">
           {CORE_CATEGORIES.map((c) => {
             const Icon = CATEGORY_ICON[c.key];
@@ -157,7 +159,7 @@ function Rail({ lang, tk, onAsk, onNew }: { lang: Lang; tk: (key: string) => str
                 >
                   <Icon size={15} className="shrink-0 text-white/55 group-hover:text-[var(--tk-cyan)]" aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] leading-5 text-white/85">{name}</span>
+                    <span className="block truncate text-[13.5px] leading-5 text-white/85">{uiLang === "es" ? servicesEs[c.key] : name}</span>
                     <span className="block truncate text-[11.5px] leading-4 text-white/45">{price}</span>
                   </span>
                 </button>
@@ -166,14 +168,14 @@ function Rail({ lang, tk, onAsk, onNew }: { lang: Lang; tk: (key: string) => str
           })}
         </ul>
 
-        <p className="mt-5 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{H.plan[lang]}</p>
+        <p className="mt-5 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{H.plan[uiLang]}</p>
         {plan.keys.length === 0 ? (
-          <p className="px-2 text-[12.5px] leading-5 text-white/45">{H.planEmpty[lang]}</p>
+          <p className="px-2 text-[12.5px] leading-5 text-white/45">{H.planEmpty[uiLang]}</p>
         ) : (
           <ul className="grid gap-1 px-2">
             {plan.keys.map((k) => (
               <li key={k} className="flex items-center gap-2 text-[13px] text-white/85">
-                <Check size={13} className="shrink-0 text-[var(--tk-cyan)]" aria-hidden /> <span className="truncate">{tk(`cat.${k}.name`)}</span>
+                <Check size={13} className="shrink-0 text-[var(--tk-cyan)]" aria-hidden /> <span className="truncate">{uiLang === "es" ? servicesEs[k] : tk(`cat.${k}.name`)}</span>
               </li>
             ))}
           </ul>
@@ -183,12 +185,12 @@ function Rail({ lang, tk, onAsk, onNew }: { lang: Lang; tk: (key: string) => str
       <div className="grid gap-2 border-t border-white/10 p-3">
         {plan.keys.length > 0 && (
           <Link to="/commander" className="hp-cta hp-focus inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13.5px] font-semibold">
-            {H.finalize[lang]} <ArrowRight size={15} aria-hidden />
+            {C.finalize[uiLang]} <ArrowRight size={15} aria-hidden />
           </Link>
         )}
         <div className="rounded-xl border border-dashed border-[var(--tk-cyan)]/40 px-3 py-2.5">
-          <p className="text-[13px] font-semibold text-white">{fill(H.offer[lang], { p: PROMO_PERCENT })}</p>
-          <p className="text-[11.5px] text-white/55">{fill(H.offerCode[lang], { code: PROMO_CODE })}</p>
+          <p className="text-[13px] font-semibold text-white">{fill(H.offer[uiLang], { p: PROMO_PERCENT })}</p>
+          <p className="text-[11.5px] text-white/55">{fill(H.offerCode[uiLang], { code: PROMO_CODE })}</p>
         </div>
       </div>
     </aside>
@@ -212,6 +214,7 @@ function Message({
   onStudio?: () => void;
   step: unknown;
 }) {
+  const { uiLang } = useLanguage();
   const campaign = useActiveCampaign();
   if (m.from === "me") {
     return (
@@ -239,13 +242,13 @@ function Message({
         ))}
         {m.reply?.actions.includes("offer_welcome") && (
           <div className="max-w-xl rounded-2xl border border-dashed border-[var(--hp-cta)] p-3.5">
-            <p className="text-[14px] text-white/90">{fill(C.welcome[lang], { p: PROMO_PERCENT, code: PROMO_CODE })}</p>
+            <p className="text-[14px] text-white/90">{fill(C.welcome[uiLang], { p: PROMO_PERCENT, code: PROMO_CODE })}</p>
             {campaign && <CampaignCountdown campaign={campaign} lang={lang} className="mt-2.5" />}
           </div>
         )}
         {m.mail && (
           <a href={m.mail} className="hp-cta hp-focus inline-flex w-fit items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold">
-            <Mail size={15} aria-hidden /> {C.mailIt[lang]}
+            <Mail size={15} aria-hidden /> {C.mailIt[uiLang]}
           </a>
         )}
         {m.reply?.actions.includes("support") && (
@@ -254,7 +257,7 @@ function Message({
             onClick={() => openLiveChat({ page: "/", intent: "support", lang })}
             className="hp-ghost hp-focus inline-flex w-fit items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold"
           >
-            <Headset size={15} aria-hidden /> {C.support[lang]}
+            <Headset size={15} aria-hidden /> {C.support[uiLang]}
           </button>
         )}
         {m.reply && onStudio && !m.reply.actions.includes("support") && (
@@ -263,19 +266,19 @@ function Message({
             onClick={onStudio}
             className="hp-ghost hp-focus inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold"
           >
-            <Sparkles size={14} aria-hidden /> {C.askTakbot[lang]}
+            <Sparkles size={14} aria-hidden /> {C.askTakbot[uiLang]}
           </button>
         )}
         {m.reply && (m.reply.actions.includes("finalize") || m.reply.actions.includes("human")) && (
           <div className="flex flex-wrap gap-2">
             {m.reply.actions.includes("finalize") && !step && (
               <button type="button" onClick={onPrepare} className="hp-ghost hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold">
-                <ClipboardList size={15} aria-hidden /> {C.prepare[lang]}
+                <ClipboardList size={15} aria-hidden /> {C.prepare[uiLang]}
               </button>
             )}
             {m.reply.actions.includes("finalize") && (
               <Link to="/commander" className="hp-cta hp-halo hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold">
-                {C.finalize[lang]} <ArrowRight size={15} aria-hidden />
+                {C.finalize[uiLang]} <ArrowRight size={15} aria-hidden />
               </Link>
             )}
             <button
@@ -283,7 +286,7 @@ function Message({
               onClick={() => openLiveChat({ page: "/", intent: "concierge_handoff", lang })}
               className="hp-ghost hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-semibold"
             >
-              <Headset size={15} aria-hidden /> {C.human[lang]}
+              <Headset size={15} aria-hidden /> {C.human[uiLang]}
             </button>
           </div>
         )}
@@ -300,6 +303,7 @@ function Message({
  */
 export function HeroChat() {
   const { tk, lang } = useCopy();
+  const { uiLang } = useLanguage();
   const convo = useConversation(lang, tk, { greet: false });
   const { msgs, typing, step, fiche } = convo;
   const plan = useHomePlan();
@@ -445,25 +449,25 @@ export function HeroChat() {
                 <span className="block whitespace-nowrap text-[15px] font-semibold text-white lg:hidden">TAK-TAK</span>
                 <span className="flex min-w-0 items-center gap-2 text-[12.5px] text-white/60">
                   <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_10px_rgb(52_211_153/0.8)]" />
-                  <span className="truncate">{H.online[lang]}</span>
+                  <span className="truncate">{H.online[uiLang]}</span>
                 </span>
               </span>
               {plan.keys.length > 0 && (
                 <Link
                   to="/commander"
-                  aria-label={H.finalize[lang]}
+                  aria-label={C.finalize[uiLang]}
                   className="hp-cta hp-focus inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold lg:hidden"
                 >
                   <ShoppingBag size={15} aria-hidden /> {plan.keys.length}
-                  <span className="hidden sm:inline">· {H.order[lang]}</span> <ArrowRight size={14} aria-hidden />
+                  <span className="hidden sm:inline">· {H.order[uiLang]}</span> <ArrowRight size={14} aria-hidden />
                 </Link>
               )}
               <button
                 type="button"
                 onClick={() => setSpeak((v) => !v)}
                 aria-pressed={speak}
-                aria-label={speak ? C.voiceOn[lang] : C.voiceOff[lang]}
-                title={speak ? C.voiceOn[lang] : C.voiceOff[lang]}
+                aria-label={speak ? C.voiceOn[uiLang] : C.voiceOff[uiLang]}
+                title={speak ? C.voiceOn[uiLang] : C.voiceOff[uiLang]}
                 className={`hp-focus grid h-9 w-9 place-items-center rounded-full ${speak ? "hp-cta" : "hp-ghost"}`}
               >
                 {speak ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />}
@@ -471,8 +475,8 @@ export function HeroChat() {
               <button
                 type="button"
                 onClick={newChat}
-                aria-label={H.newChat[lang]}
-                title={H.newChat[lang]}
+                aria-label={H.newChat[uiLang]}
+                title={H.newChat[uiLang]}
                 className="hp-ghost hp-focus grid h-9 w-9 place-items-center rounded-full lg:hidden"
               >
                 <MessageSquarePlus size={16} aria-hidden />
@@ -490,13 +494,13 @@ export function HeroChat() {
                       </div>
                     )}
                     <h1 id="home-hero-title" className="tk-gradient-text text-balance text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">
-                      {H.title[lang]}
+                      {H.title[uiLang]}
                     </h1>
-                    <p className="mx-auto mt-3 hidden max-w-2xl text-[16px] leading-6 text-white/65 sm:block">{H.sub[lang]}</p>
+                    <p className="mx-auto mt-3 hidden max-w-2xl text-[16px] leading-6 text-white/65 sm:block">{H.sub[uiLang]}</p>
                   </div>
 
                   {!started && (
-                    <ul className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-3" aria-label={C.starts[lang]}>
+                    <ul className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-3" aria-label={C.starts[uiLang]}>
                       {HERO_CHIPS.map((c) => {
                         const Icon = CHIP_ICON[c.key] ?? Sparkles;
                         return (
@@ -510,8 +514,8 @@ export function HeroChat() {
                                 <Icon size={17} aria-hidden />
                               </span>
                               <span className="min-w-0">
-                                <span className="block text-[13.5px] font-semibold leading-5 text-white sm:text-[14.5px]">{c.label[lang]}</span>
-                                <span className="mt-0.5 hidden text-[13px] leading-5 text-white/55 sm:block">{c.ask[lang]}</span>
+                                <span className="block text-[13.5px] font-semibold leading-5 text-white sm:text-[14.5px]">{c.label[uiLang]}</span>
+                                <span className="mt-0.5 hidden text-[13px] leading-5 text-white/55 sm:block">{c.ask[uiLang]}</span>
                               </span>
                             </button>
                           </li>
@@ -541,7 +545,7 @@ export function HeroChat() {
                       <li className="tk-fade-in flex gap-3">
                         <BotAvatar />
                         <div className="grid min-w-0 max-w-xl flex-1 gap-2">
-                          <p className="text-[14.5px] leading-6 text-white/80">{fill(H.pairs[lang], { a: tk(`cat.${pair.added}.name`) })}</p>
+                          <p className="text-[14.5px] leading-6 text-white/80">{fill(H.pairs[uiLang], { a: uiLang === "es" ? servicesEs[pair.added] : tk(`cat.${pair.added}.name`) })}</p>
                           <ServiceRow k={pair.next} lang={lang} tk={tk} />
                         </div>
                       </li>
@@ -549,7 +553,7 @@ export function HeroChat() {
                     {typing && (
                       <li className="flex gap-3">
                         <BotAvatar />
-                        <TypingDots label={C.typing[lang]} />
+                        <TypingDots label={C.typing[uiLang]} />
                       </li>
                     )}
                   </ol>
@@ -558,12 +562,12 @@ export function HeroChat() {
                 {step && step !== "done" && (
                   <div className="tk-fade-in mt-6 rounded-2xl border border-white/12 bg-white/[0.05] p-4" aria-live="polite">
                     <p className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/55">
-                      <ClipboardList size={13} aria-hidden /> {C.fiche[lang]}
+                      <ClipboardList size={13} aria-hidden /> {C.fiche[uiLang]}
                     </p>
                     <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14px]">
                       {FICHE_ORDER.map((f) => (
                         <div key={f} className="contents">
-                          <dt className="text-white/55">{FICHE_LABELS[f][lang]}</dt>
+                          <dt className="text-white/55">{uiLang === "es" ? fieldsEs[f] : FICHE_LABELS[f][lang]}</dt>
                           <dd className="truncate font-semibold text-white">{fiche[f] || (step === f ? <span className="hp-caret" aria-hidden /> : "—")}</dd>
                         </div>
                       ))}
@@ -571,10 +575,10 @@ export function HeroChat() {
                     {step === "confirm" && (
                       <div className="mt-3 flex gap-2">
                         <button type="button" onClick={() => void convo.submitFiche()} className="hp-cta hp-focus inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-semibold">
-                          <Check size={14} aria-hidden /> {C.yes[lang]}
+                          <Check size={14} aria-hidden /> {C.yes[uiLang]}
                         </button>
                         <button type="button" onClick={convo.correctFiche} className="hp-ghost hp-focus rounded-full px-4 py-2 text-[13.5px] font-semibold">
-                          {C.fix[lang]}
+                          {C.fix[uiLang]}
                         </button>
                       </div>
                     )}
@@ -588,14 +592,14 @@ export function HeroChat() {
               <div className="mx-auto w-full max-w-3xl">
                 {started && (
                   <div className="-mx-1 mb-2 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-                    {C.quick[lang].map((q) => (
+                    {C.quick[lang].map((q, index) => (
                       <button
                         key={q}
                         type="button"
                         onClick={() => ask(q)}
                         className="hp-focus shrink-0 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 text-[13px] text-white/80 hover:border-[var(--tk-cyan)]/50 hover:text-white"
                       >
-                        {q}
+                        {C.quick[uiLang][index]}
                       </button>
                     ))}
                   </div>
@@ -607,7 +611,7 @@ export function HeroChat() {
                   }}
                   className="flex items-end gap-2 rounded-[22px] border border-white/12 bg-white/[0.06] p-2 transition-colors focus-within:border-[var(--tk-cyan)]/60"
                 >
-                  <MicButton state={dict.state} onClick={dict.start} lang={lang} size={42} />
+                  <MicButton state={dict.state} onClick={dict.start} lang={uiLang} size={42} />
                   <textarea
                     ref={input}
                     rows={1}
@@ -619,23 +623,23 @@ export function HeroChat() {
                         ask(draft);
                       }
                     }}
-                    placeholder={dict.state === "listening" ? C.listening[lang] : H.placeholder[lang]}
-                    aria-label={H.placeholder[lang]}
+                    placeholder={dict.state === "listening" ? C.listening[uiLang] : H.placeholder[uiLang]}
+                    aria-label={H.placeholder[uiLang]}
                     className="min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2.5 text-[16px] leading-6 text-white placeholder:text-white/40 focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={!draft.trim()}
-                    aria-label={C.ask[lang]}
+                    aria-label={C.ask[uiLang]}
                     className="hp-cta hp-focus grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full transition-opacity disabled:opacity-40"
                   >
                     <ArrowUp size={18} aria-hidden />
                   </button>
                 </form>
                 {(dict.state === "denied" || dict.state === "unsupported") && (
-                  <p className="hp-warn mt-2 text-[13px]">{dict.state === "denied" ? C.denied[lang] : C.unsupported[lang]}</p>
+                  <p className="hp-warn mt-2 text-[13px]">{dict.state === "denied" ? C.denied[uiLang] : C.unsupported[uiLang]}</p>
                 )}
-                <p className="mt-2 text-center text-[12px] text-white/45">{H.note[lang]}</p>
+                <p className="mt-2 text-center text-[12px] text-white/45">{H.note[uiLang]}</p>
               </div>
             </div>
           </div>
