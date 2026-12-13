@@ -76,7 +76,7 @@ test("rejects ambiguous, malformed and incomplete responses even after a first-p
 
 type Profile = {
   id: string;
-  email: string;
+  email: string | null;
   status: string;
   upmindClientId: string | null;
   masterIdentity: { primaryEmail: string | null; primaryEmailVerified: boolean } | null;
@@ -99,6 +99,7 @@ function profileDb(t: TestContext, change: Partial<Profile> = {}) {
     clientSubscription: { createMany: async () => ({ count: 0 }) },
     profile: {
       findUnique: async ({ where }: { where: Partial<Profile> }) => matches(where) ? { ...profile } : null,
+      findFirst: async ({ where }: { where: Partial<Profile> }) => matches(where) ? { ...profile } : null,
       updateMany: async ({ where, data }: { where: Profile; data: Partial<Profile> }) => {
         Object.assign(profile, change); // Another request finishes before this one.
         if (!matches(where)) return { count: 0 };
@@ -133,6 +134,17 @@ test("does not search or link when the profile email is unverified", async t => 
 
   assert.equal(await linkUpmindCustomerForProfile(profile.id), null);
   assert.equal(profile.upmindClientId, null);
+  assert.equal(requests.length, 0);
+});
+
+test("does not reuse a billing link when the profile email is null", async t => {
+  const requests = provider(t, page);
+  const profile = profileDb(t);
+  profile.email = null;
+  profile.upmindClientId = exact.id;
+  profile.masterIdentity = { primaryEmail: null, primaryEmailVerified: false };
+
+  assert.equal(await linkUpmindCustomerForProfile(profile.id), null);
   assert.equal(requests.length, 0);
 });
 
