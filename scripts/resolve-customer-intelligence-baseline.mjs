@@ -126,7 +126,7 @@ await production.connect();
 
 try {
   await reference.query("drop schema public cascade; create schema public; drop schema if exists private cascade; create schema private;");
-  await reference.query("do $ begin create role authenticated nologin; exception when duplicate_object then null; end $;");
+  await reference.query("create role authenticated nologin");
   await reference.query('create table public.clients (id uuid primary key); create table public.business_brands (id uuid primary key);');
   await reference.query("create function private.has_client_access(uuid) returns boolean language sql stable as 'select true';");
   const migrationSql = readFileSync(
@@ -146,6 +146,16 @@ try {
   const actual = await fingerprint(production);
   if (canonical(actual) !== canonical(expected)) {
     fail("Production customer_intelligence schema fingerprint differs from the repository migration; refusing history mutation.");
+  }
+
+  const enumHistory = await production.query(
+    `select count(*)::int as count
+       from public._prisma_migrations
+      where migration_name = $1`,
+    [EMPLOIDIRECT],
+  );
+  if (Number(enumHistory.rows[0]?.count) !== 0) {
+    fail("EMPLOIDIRECT enum migration already has a history row; refusing to baseline out of order.");
   }
 
   const history = await production.query(

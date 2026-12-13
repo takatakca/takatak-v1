@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { getApplicationOrigin } from "@/lib/config/app-origin";
 
 export const metadata = {
+  metadataBase: new URL(getApplicationOrigin()),
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy — TAKATAK Dashboard",
   description:
     "Privacy practices for the TAKATAK User Official Dashboard.",
