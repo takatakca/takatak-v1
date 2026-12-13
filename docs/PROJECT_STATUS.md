@@ -1,5 +1,7 @@
 # FINALISATION checkpoint — 2026-12-06
 
+2026-12-13 UTC — Removed the 5,000-product inventory pilot limit. The dashboard separates unavailable data from confirmed counts, preserves links to each source and displays the selected date range in FR, EN and ES. Newly linked Upmind accounts require a unique exact profile email and configured brand across a complete search. Signed Codex.
+
 12 December 2026, 19:54 EST. #557. The Lab menu separates the user’s visible Open WebUI models from TAK-TAK relays. Local interaction checks cover 17 providers in FR, EN and ES, plus the outage fallback. Dashboard indicators and performance rows now link to their tools. Verify deployment separately. Live TAK-TAK reported seven configured text relays, not proof of inference. The separate Lab still needs recovery and signed-in verification. Signed Taktak / Codex Work.
 
 11 December, 23:41 EST. The apex serves d8df45db. #565 passed CI 48724786678 before the mobile follow-up. The follow-up passed local header checks in three languages from 320 to 1440 px. The assistant accepts French and English prompts. The authenticated Lab flow remains blocked by HTTP 503.

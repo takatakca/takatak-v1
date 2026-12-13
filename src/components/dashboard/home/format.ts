@@ -13,7 +13,7 @@ export function formatChangePct(current: number | null, previous: number | null)
 } | null {
   if (current == null || previous == null) return null;
   if (previous === 0 && current === 0) return { label: "0%", tone: "flat" };
-  if (previous === 0) return { label: "100%", tone: "up" };
+  if (previous === 0) return null;
   const pct = ((current - previous) / previous) * 100;
   const rounded = Math.abs(pct) >= 10 ? pct.toFixed(0) : pct.toFixed(1);
   if (pct > 0.05) return { label: `${rounded}%`, tone: "up" };
@@ -34,19 +34,17 @@ export function formatChangePoints(current: number | null, previous: number | nu
   };
 }
 
-export function formatRelativeTime(iso: string | null): string {
+export function formatRelativeTime(iso: string | null, language = "en"): string {
   if (!iso) return "";
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "";
-  const delta = Date.now() - then;
-  const minutes = Math.round(delta / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 14) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const elapsed = Math.max(0, Date.now() - then);
+  const time = new Intl.RelativeTimeFormat(language, { numeric: "auto", style: "short" });
+  if (elapsed < 60_000) return time.format(0, "second");
+  if (elapsed < 3_600_000) return time.format(-Math.floor(elapsed / 60_000), "minute");
+  if (elapsed < 86_400_000) return time.format(-Math.floor(elapsed / 3_600_000), "hour");
+  if (elapsed < 14 * 86_400_000) return time.format(-Math.floor(elapsed / 86_400_000), "day");
+  return new Date(iso).toLocaleDateString(language, { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 export function platformLabel(platform: string): string {

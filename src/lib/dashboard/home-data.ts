@@ -1,3 +1,5 @@
+import { resolveDashboardRange, type DashboardHomeRange } from "./home-range";
+export { resolveDashboardRange, type DashboardHomeRange } from "./home-range";
 import { Prisma } from "@prisma/client";
 import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import { getPrisma } from "@/lib/db/prisma";
@@ -9,11 +11,6 @@ import { getServerAccessContext } from "@/lib/security/access-context";
 export type DashboardHomeSource = "database" | "mock" | "unavailable";
 
 export type HonestConnectionStatus = "connected" | "not_connected" | "error" | "expired";
-
-export interface DashboardHomeRange {
-  from: string;
-  to: string;
-}
 
 export interface DashboardKpiMetric {
   label: string;
@@ -34,6 +31,7 @@ export interface DashboardIntegrationRow {
 }
 
 export interface PerformanceSlice {
+  available?: boolean;
   key: string;
   label: string;
   value: number;
@@ -84,23 +82,6 @@ export interface DashboardHomeData {
 
 function isoDate(value: Date): string {
   return value.toISOString().slice(0, 10);
-}
-
-function parseDay(value: string | undefined, fallback: Date): Date {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
-}
-
-export function resolveDashboardRange(fromParam?: string, toParam?: string): DashboardHomeRange {
-  const to = parseDay(toParam, new Date());
-  const defaultFrom = new Date(to);
-  defaultFrom.setUTCDate(defaultFrom.getUTCDate() - 30);
-  const from = parseDay(fromParam, defaultFrom);
-  return {
-    from: isoDate(from <= to ? from : defaultFrom),
-    to: isoDate(to),
-  };
 }
 
 function previousRange(range: DashboardHomeRange): DashboardHomeRange {
@@ -184,9 +165,9 @@ const EMPTY: Omit<DashboardHomeData, "source" | "sourceLabel" | "range" | "welco
   ],
   performance: [
     { key: "website", label: "Website", value: 0, color: "#3b82f6" },
-    { key: "social", label: "Social Media", value: 0, color: "#22c55e" },
+    { key: "social", label: "Social Media", value: 0, color: "#29C3FF" },
     { key: "advertising", label: "Advertising", value: 0, color: "#8b5cf6" },
-    { key: "reviews", label: "Reviews", value: 0, color: "#f97316" },
+    { key: "reviews", label: "Reviews", value: 0, color: "#0B1B3D" },
   ],
   topPages: [],
   topPosts: [],
@@ -307,6 +288,10 @@ export async function getDashboardHomeData(options: {
       ...where,
       ...(scope.allowMockFallback ? {} : { provider: { not: "internal_demo" as const } }),
     };
+    const reviewsWhere = {
+      ...listingWhere,
+      OR: [{ reviewedAt: dateWhere(range) }, { reviewedAt: null, createdAt: dateWhere(range) }],
+    };
     const [
       currentSocial,
       previousSocial,
@@ -354,11 +339,11 @@ export async function getDashboardHomeData(options: {
         select: { platform: true, status: true, displayName: true },
       }),
       prisma.socialAdAnalyticsDaily.aggregate({
-        where: { ...where, date: dateWhere(range) },
+        where: { ...socialWhere, date: dateWhere(range) },
         _sum: { clicks: true, impressions: true },
       }),
       prisma.socialAdAnalyticsDaily.aggregate({
-        where: { ...where, date: dateWhere(prev) },
+        where: { ...socialWhere, date: dateWhere(prev) },
         _sum: { clicks: true },
       }),
       prisma.lead.count({
@@ -368,12 +353,12 @@ export async function getDashboardHomeData(options: {
         where: { ...where, status: "won_internal", createdAt: dateWhere(prev) },
       }),
       prisma.listingReview.aggregate({
-        where: { ...listingWhere, rating: { not: null } },
+        where: { ...reviewsWhere, rating: { not: null } },
         _avg: { rating: true },
         _count: { _all: true },
       }),
       prisma.listingReview.findMany({
-        where: listingWhere,
+        where: reviewsWhere,
         orderBy: [{ reviewedAt: "desc" }, { createdAt: "desc" }],
         take: 4,
         select: {
@@ -406,22 +391,33 @@ export async function getDashboardHomeData(options: {
         },
       }),
       prisma.socialPost.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
+        where: { ...where, status: "published", publishedAt: dateWhere(range) },
+        orderBy: { publishedAt: "desc" },
         take: 5,
         select: { id: true, platform: true, caption: true, status: true },
       }),
     ]);
 
-    const reachSeries = dailySocial.map((row) => row.reach);
-    const engagementSeries = dailySocial.map((row) => row.engagement);
+    // One point per day, even if the workspace has several social accounts.
+    const dailyTotals = new Map<number, { reach: number; engagement: number }>();
+    for (const row of dailySocial) {
+      const day = row.date.getTime();
+      const totals = dailyTotals.get(day) ?? { reach: 0, engagement: 0 };
+      totals.reach += row.reach;
+      totals.engagement += row.engagement;
+      dailyTotals.set(day, totals);
+    }
+    const totals = Array.from(dailyTotals.values());
+    const reachSeries = totals.map((row) => row.reach);
+    const engagementSeries = totals.map((row) => row.engagement);
     const hasSocialAnalytics = dailySocial.length > 0;
     const reachValue = currentSocial._sum.reach ?? 0;
     const engagementValue = currentSocial._sum.engagement ?? 0;
     const adClicks = adCurrent._sum.clicks ?? 0;
-    const conversionsAvailable = adClicks > 0 || wonLeadsCurrent > 0;
-    const conversionValue = adClicks > 0 ? adClicks : wonLeadsCurrent;
-    const conversionPrevious = adClicks > 0 ? (adClicksPrevious._sum.clicks ?? 0) : wonLeadsPrevious;
+    // Keep the existing click / won-lead priority, but name and compare like units.
+    const showClicks = adClicks > 0 || (wonLeadsCurrent === 0 && adCurrent._sum.clicks != null);
+    const conversionValue = showClicks ? adClicks : wonLeadsCurrent;
+    const conversionPrevious = showClicks ? adClicksPrevious._sum.clicks : wonLeadsPrevious;
     const reviewCount = reviewsAgg._count._all;
     const avgRating = reviewsAgg._avg.rating;
 
@@ -501,7 +497,7 @@ export async function getDashboardHomeData(options: {
         reach: {
           label: "Total Reach",
           value: hasSocialAnalytics ? reachValue : null,
-          previous: hasSocialAnalytics ? (previousSocial._sum.reach ?? 0) : null,
+          previous: hasSocialAnalytics ? previousSocial._sum.reach : null,
           series: reachSeries,
           hint: hasSocialAnalytics
             ? "Social reach from synced analytics."
@@ -511,7 +507,7 @@ export async function getDashboardHomeData(options: {
         engagement: {
           label: "Engagement",
           value: hasSocialAnalytics ? engagementValue : null,
-          previous: hasSocialAnalytics ? (previousSocial._sum.engagement ?? 0) : null,
+          previous: hasSocialAnalytics ? previousSocial._sum.engagement : null,
           series: engagementSeries,
           hint: hasSocialAnalytics
             ? "Reactions, comments, and shares from synced posts."
@@ -520,17 +516,13 @@ export async function getDashboardHomeData(options: {
         },
         websiteTraffic,
         conversions: {
-          label: "Conversions",
-          href: adClicks > 0 ? "/dashboard/advertising" : "/dashboard/leads/inbox",
-          value: conversionsAvailable ? conversionValue : null,
-          previous: conversionsAvailable ? conversionPrevious : null,
+          label: showClicks ? "Ad clicks" : "Won leads",
+          href: showClicks ? "/dashboard/advertising" : "/dashboard/leads/inbox",
+          value: conversionValue,
+          previous: conversionPrevious,
           series: [],
-          hint: adClicks > 0
-            ? "Ad clicks in this range."
-            : wonLeadsCurrent > 0
-              ? "Won leads in this range."
-              : "No conversion records in this range.",
-          available: conversionsAvailable,
+          hint: showClicks ? "Ad clicks in this range." : "Won leads in this range.",
+          available: true,
         },
         avgRating: {
           label: "Avg. Rating",
@@ -544,24 +536,27 @@ export async function getDashboardHomeData(options: {
       },
       integrations,
       performance: [
-        { key: "website", label: "Website", value: websiteTraffic.value ?? 0, color: "#3b82f6" },
+        { key: "website", label: "Website", available: websiteTraffic.available, value: websiteTraffic.value ?? 0, color: "#3b82f6" },
         {
           key: "social",
           label: "Social Media",
+          available: hasSocialAnalytics,
           value: hasSocialAnalytics ? reachValue : 0,
-          color: "#22c55e",
+          color: "#29C3FF",
         },
         {
           key: "advertising",
           label: "Advertising",
+          available: adCurrent._sum.impressions != null,
           value: adCurrent._sum.impressions ?? 0,
           color: "#8b5cf6",
         },
         {
           key: "reviews",
           label: "Reviews",
+          available: liveReviewSources.length > 0 || reviewCount > 0,
           value: reviewCount,
-          color: "#f97316",
+          color: "#0B1B3D",
         },
       ],
       topPages,
@@ -570,16 +565,13 @@ export async function getDashboardHomeData(options: {
         id: review.id,
         reviewerName: review.reviewerName?.trim() || "Reviewer",
         rating: review.rating,
-        body: preview(review.body || review.title, 110),
+        body: review.body || review.title ? preview(review.body || review.title, 110) : "",
         provider: review.provider,
         reviewedAt: review.reviewedAt?.toISOString() ?? null,
       })),
     };
-  } catch (error) {
-    console.error(
-      "[dashboard-home] Query failed:",
-      error instanceof Error ? error.message : "unknown error",
-    );
+  } catch {
+    console.error("[dashboard-home] Query failed");
     if (!scope.allowMockFallback) {
       return {
         source: "unavailable",
