@@ -72,10 +72,29 @@ export async function linkUpmindCustomerForProfile(
             email: true,
             displayName: true,
             upmindClientId: true,
+            masterIdentity: {
+              select: {
+                primaryEmail: true,
+                primaryEmailVerified: true,
+              },
+            },
           },
         });
 
         if (!profile || signal.aborted) {
+          return null;
+        }
+
+        // Profile.email may exist before confirmation; only a verified
+        // MasterIdentity email is safe for billing-account matching.
+        const profileEmail = profile.email?.trim().toLowerCase() ?? "";
+        const verifiedEmail =
+          profile.masterIdentity?.primaryEmail?.trim().toLowerCase() ?? "";
+        if (
+          !profileEmail ||
+          profile.masterIdentity?.primaryEmailVerified !== true ||
+          verifiedEmail !== profileEmail
+        ) {
           return null;
         }
 
@@ -84,10 +103,6 @@ export async function linkUpmindCustomerForProfile(
           profile.email,
           profile.displayName || profile.email || "TAKATAK user",
         );
-
-        if (!profile.email) {
-          return profile.upmindClientId;
-        }
 
         if (profile.upmindClientId) {
           return profile.upmindClientId;
