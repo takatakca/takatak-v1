@@ -306,6 +306,9 @@ jobs:
       - name: Connector probes and Lab origin
         run: npm run qa:connector-probes
 
+      - name: TAK-TAK relay contracts, including Perplexity Agent API
+        run: npm run qa:takbot
+
       - name: AI provider keys safeguards
         run: npm run qa:ai-provider-keys
 
