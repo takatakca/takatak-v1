@@ -74,12 +74,24 @@ test("rejects ambiguous, malformed and incomplete responses even after a first-p
   assert.equal(requests.length, 16);
 });
 
-type Profile = { id: string; email: string; status: string; upmindClientId: string | null };
+type Profile = {
+  id: string;
+  email: string;
+  status: string;
+  upmindClientId: string | null;
+  masterIdentity: { primaryEmail: string | null; primaryEmailVerified: boolean } | null;
+};
 
 function profileDb(t: TestContext, change: Partial<Profile> = {}) {
   process.env.DATABASE_URL = "postgresql://127.0.0.1:1/mock";
   process.env.PGSSL_REJECT_UNAUTHORIZED = "true";
-  const profile: Profile = { id: "owner", email, status: "active", upmindClientId: null };
+  const profile: Profile = {
+    id: "owner",
+    email,
+    status: "active",
+    upmindClientId: null,
+    masterIdentity: { primaryEmail: email, primaryEmailVerified: true },
+  };
   const matches = (where: Partial<Profile>) =>
     Object.entries(where).every(([key, value]) => profile[key as keyof Profile] === value);
   const db = {
@@ -112,6 +124,29 @@ test("stores a verified link once and reuses the existing link", async t => {
   assert.equal(profile.upmindClientId, exact.id);
   assert.equal(await linkUpmindCustomerForProfile(profile.id), exact.id);
   assert.equal(requests.length, 1);
+});
+
+test("does not search or link when the profile email is unverified", async t => {
+  const requests = provider(t, page);
+  const profile = profileDb(t);
+  profile.masterIdentity = { primaryEmail: null, primaryEmailVerified: false };
+
+  assert.equal(await linkUpmindCustomerForProfile(profile.id), null);
+  assert.equal(profile.upmindClientId, null);
+  assert.equal(requests.length, 0);
+});
+
+test("does not reuse a billing link when the verified identity email differs", async t => {
+  const requests = provider(t, page);
+  const profile = profileDb(t);
+  profile.upmindClientId = exact.id;
+  profile.masterIdentity = {
+    primaryEmail: "other@example.test",
+    primaryEmailVerified: true,
+  };
+
+  assert.equal(await linkUpmindCustomerForProfile(profile.id), null);
+  assert.equal(requests.length, 0);
 });
 
 for (const [name, change] of Object.entries({
