@@ -87,28 +87,28 @@ export async function linkUpmindCustomerForProfile(
 
         // Profile.email may exist before confirmation; only a verified
         // MasterIdentity email is safe for billing-account matching.
-        const profileEmail = profile.email?.trim().toLowerCase() ?? "";
-        const verifiedEmail =
-          profile.masterIdentity?.primaryEmail?.trim().toLowerCase() ?? "";
+        const profileEmail = profile.email?.trim() ?? "";
+        const verifiedEmail = profile.masterIdentity?.primaryEmail?.trim() ?? "";
         if (
           !profileEmail ||
           profile.masterIdentity?.primaryEmailVerified !== true ||
-          verifiedEmail !== profileEmail
+          verifiedEmail.toLowerCase() !== profileEmail.toLowerCase()
         ) {
           return null;
         }
 
+        const normalizedEmail = profileEmail.toLowerCase();
         await ensurePersonalClientWorkspace(
           profile.id,
-          profile.email,
-          profile.displayName || profile.email || "TAKATAK user",
+          profileEmail,
+          profile.displayName || profileEmail || "TAKATAK user",
         );
 
         if (profile.upmindClientId) {
           return profile.upmindClientId;
         }
 
-        const clientId = await findUpmindCustomerId(profile.email, signal);
+        const clientId = await findUpmindCustomerId(normalizedEmail, signal);
 
         if (!clientId || signal.aborted) {
           return null;
@@ -127,7 +127,7 @@ export async function linkUpmindCustomerForProfile(
           if (!isUniqueConstraintError(error)) throw error;
         }
 
-        const existing = await prisma.profile.findUnique({
+        const existing = await prisma.profile.findFirst({
           where: { ...identity, upmindClientId: clientId },
           select: { upmindClientId: true },
         });
