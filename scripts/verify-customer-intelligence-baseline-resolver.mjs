@@ -13,6 +13,7 @@ for (const phrase of [
   "42P07",
   'await reference.query("create role authenticated nologin");',
   "manage_employment already exists before baseline reconciliation",
+  "EMPLOIDIRECT enum migration already has a history row",
   '"resolve", "--applied", TARGET',
 ]) assert.ok(resolver.includes(phrase), phrase);
 
