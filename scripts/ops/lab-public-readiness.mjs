@@ -188,6 +188,8 @@ const takatakReady = await probeAbsolute("takatak-readiness", "https://takatak.c
 const coolifyRoot = await probeAbsolute("coolify-root", "https://coolify.takatak.ca/");
 const coolifyHealth = await probeAbsolute("coolify-health", "https://coolify.takatak.ca/api/v1/health");
 const coolifyLogin = await probeAbsolute("coolify-login", "https://coolify.takatak.ca/login");
+const coolifyDirectHistorical = await probeAbsolute("coolify-direct-209-port8000", "http://209.145.49.63:8000/");
+const coolifyDirectProduction = await probeAbsolute("coolify-direct-31-port8000", "http://31.220.96.134:8000/");
 
 const rootAlive = root.status >= 200 && root.status < 500;
 const healthHealthy = health.status === 200 && health.healthStatus === true;
@@ -208,6 +210,8 @@ console.log(
         coolifyRoot: coolifyRoot.status,
         coolifyHealth: coolifyHealth.status,
         coolifyLogin: coolifyLogin.status,
+        coolifyDirect209Port8000: coolifyDirectHistorical.status,
+        coolifyDirect31Port8000: coolifyDirectProduction.status,
         dns,
         tls: tlsState,
       },
