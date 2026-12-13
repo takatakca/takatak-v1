@@ -72,9 +72,38 @@ async function probe(path) {
   return result;
 }
 
+async function probeAbsolute(label, url) {
+  const started = Date.now();
+  const response = await fetch(url, {
+    method: "GET",
+    redirect: "manual",
+    cache: "no-store",
+    headers: {
+      Accept: "application/json, text/html;q=0.9, text/plain;q=0.8, */*;q=0.1",
+      "User-Agent": "TAKATAK-Public-Runtime-Probe/1.0",
+    },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const body = await response.text();
+  const result = {
+    label,
+    url,
+    status: response.status,
+    elapsedMs: Date.now() - started,
+    bytes: Buffer.byteLength(body),
+    sha256: digest(body),
+    headers: pickedHeaders(response.headers),
+  };
+  console.log(JSON.stringify(result));
+  return result;
+}
+
 const root = await probe("/");
 const health = await probe("/health");
 const models = await probe("/api/models");
+const takatakReady = await probeAbsolute("takatak-readiness", "https://takatak.ca/api/health/ready");
+const coolifyHealth = await probeAbsolute("coolify-health", "https://coolify.takatak.ca/api/v1/health");
+const coolifyLogin = await probeAbsolute("coolify-login", "https://coolify.takatak.ca/login");
 
 const rootAlive = root.status >= 200 && root.status < 500;
 const healthHealthy = health.status === 200 && health.healthStatus === true;
@@ -89,6 +118,11 @@ console.log(
       framing: {
         xFrameOptions: root.headers["x-frame-options"] ?? null,
         contentSecurityPolicy: root.headers["content-security-policy"] ?? null,
+      },
+      publicRuntime: {
+        takatakReadiness: takatakReady.status,
+        coolifyHealth: coolifyHealth.status,
+        coolifyLogin: coolifyLogin.status,
       },
     },
   }),
