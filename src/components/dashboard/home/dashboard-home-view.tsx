@@ -60,6 +60,7 @@ function StatusText({ status, language }: { status: string; language: DashboardL
 }
 
 function KpiCard({
+  href,
   title,
   value,
   previous,
@@ -67,6 +68,7 @@ function KpiCard({
   color,
   hint,
 }: {
+  href: string;
   title: string;
   value: number | null;
   previous: number | null;
@@ -76,7 +78,7 @@ function KpiCard({
 }) {
   const change = formatChangePct(value, previous);
   return (
-    <article className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+    <Link href={href} prefetch={false} className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
       <p className="text-sm text-slate-500">{title}</p>
       <div className="mt-1 flex items-center gap-2">
         <p className="text-2xl font-semibold tracking-tight text-slate-900">
@@ -88,7 +90,7 @@ function KpiCard({
         <Sparkline values={series} color={color} />
       </div>
       {hint ? <p className="mt-1 text-[11px] text-slate-400">{hint}</p> : null}
-    </article>
+    </Link>
   );
 }
 
@@ -123,6 +125,7 @@ export function DashboardHomeView({
 
       <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         <KpiCard
+          href="/dashboard/social/analytics"
           title={t(data.kpis.reach.label)}
           value={data.kpis.reach.value}
           previous={data.kpis.reach.previous}
@@ -131,6 +134,7 @@ export function DashboardHomeView({
           hint={!data.kpis.reach.available ? t(data.kpis.reach.hint) : undefined}
         />
         <KpiCard
+          href="/dashboard/social/posts"
           title={t(data.kpis.engagement.label)}
           value={data.kpis.engagement.value}
           previous={data.kpis.engagement.previous}
@@ -139,6 +143,7 @@ export function DashboardHomeView({
           hint={!data.kpis.engagement.available ? t(data.kpis.engagement.hint) : undefined}
         />
         <KpiCard
+          href="/dashboard/growth/analytics"
           title={t(data.kpis.websiteTraffic.label)}
           value={data.kpis.websiteTraffic.value}
           previous={data.kpis.websiteTraffic.previous}
@@ -147,6 +152,7 @@ export function DashboardHomeView({
           hint={!data.kpis.websiteTraffic.available ? t(data.kpis.websiteTraffic.hint) : undefined}
         />
         <KpiCard
+          href={data.kpis.conversions.href ?? "/dashboard/leads/inbox"}
           title={t(data.kpis.conversions.label)}
           value={data.kpis.conversions.value}
           previous={data.kpis.conversions.previous}
@@ -154,7 +160,7 @@ export function DashboardHomeView({
           color="#f97316"
           hint={!data.kpis.conversions.available ? t(data.kpis.conversions.hint) : undefined}
         />
-        <article className="relative col-span-2 rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] xl:col-span-1">
+        <Link href="/dashboard/growth/reviews" prefetch={false} className="relative col-span-2 rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] xl:col-span-1">
           <Star className="absolute right-4 top-4 h-5 w-5 fill-amber-400 text-amber-400" />
           <p className="text-sm text-slate-500">{t(data.kpis.avgRating.label)}</p>
           <div className="mt-1 flex items-center gap-2">
@@ -172,7 +178,7 @@ export function DashboardHomeView({
               ? `(${formatCompactNumber(data.kpis.avgRating.reviewCount)} ${language === "fr" ? "avis" : "reviews"})`
               : t(data.kpis.avgRating.hint)}
           </p>
-        </article>
+        </Link>
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2" aria-label={t("Overview")}>
@@ -223,16 +229,19 @@ export function DashboardHomeView({
             <ul className="w-full space-y-3">
               {data.performance.map((slice) => {
                 const pct = performanceTotal ? Math.round((slice.value / performanceTotal) * 100) : 0;
+                const target = data.integrations.find((row) => row.key === slice.key);
                 return (
-                  <li key={slice.key} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: slice.color }} />
-                      {t(slice.label)}
-                    </span>
-                    <span className="text-slate-900">
-                      {formatCompactNumber(slice.value)}
-                      <span className="ml-2 text-xs text-slate-400">{pct}%</span>
-                    </span>
+                  <li key={slice.key}>
+                    <Link href={target?.href ?? "/dashboard/integrations"} prefetch={false} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="flex items-center gap-2 text-slate-600">
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: slice.color }} />
+                        {t(slice.label)}
+                      </span>
+                      <span className="text-slate-900">
+                        {formatCompactNumber(slice.value)}
+                        <span className="ml-2 text-xs text-slate-400">{pct}%</span>
+                      </span>
+                    </Link>
                   </li>
                 );
               })}

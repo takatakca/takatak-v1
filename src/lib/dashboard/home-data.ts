@@ -72,7 +72,7 @@ export interface DashboardHomeData {
     reach: DashboardKpiMetric;
     engagement: DashboardKpiMetric;
     websiteTraffic: DashboardKpiMetric;
-    conversions: DashboardKpiMetric;
+    conversions: DashboardKpiMetric & { href?: string };
     avgRating: DashboardKpiMetric & { reviewCount: number };
   };
   integrations: DashboardIntegrationRow[];
@@ -521,6 +521,7 @@ export async function getDashboardHomeData(options: {
         websiteTraffic,
         conversions: {
           label: "Conversions",
+          href: adClicks > 0 ? "/dashboard/advertising" : "/dashboard/leads/inbox",
           value: conversionsAvailable ? conversionValue : null,
           previous: conversionsAvailable ? conversionPrevious : null,
           series: [],
