@@ -111,10 +111,13 @@ function StoryMedia({ story, lang }: { story: (typeof homeV3.stories)[number]; l
 
 /** Three photo stories: real people running real businesses, each tied to services you can add. */
 export function PhotoStories() {
-  const { lang } = useLanguage();
+  const { lang, uiLang } = useLanguage();
   const plan = useHomePlan();
   return (
     <div className="hp-bg hp-live py-8 sm:py-12">
+      <h2 id="home-services-title" className="sr-only">
+        {uiLang === "es" ? "Servicios" : "Services"}
+      </h2>
       <div className="mx-auto grid max-w-7xl gap-16 px-4 sm:gap-24">
         {homeV3.stories.map((s, i) => {
           const keys = s.keys as readonly CategoryKey[];
