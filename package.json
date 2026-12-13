@@ -133,7 +133,7 @@
     "qa:social-publishing-db": "tsx --require ./scripts/register-server-only.cjs scripts/social-publishing-db-tests.ts",
     "qa:lead-actions": "tsx --require ./scripts/register-server-only.cjs scripts/verify-lead-actions.ts",
     "qa:website-theme": "tsx scripts/verify-website-theme.ts",
-    "qa:upmind-config": "tsx scripts/upmind-config-tests.ts",
+    "qa:upmind-config": "tsx scripts/upmind-config-tests.ts && node --import tsx --require ./scripts/register-server-only.cjs --test scripts/upmind-customer-tests.ts",
     "qa:website-seo": "tsx --require ./scripts/register-server-only.cjs scripts/verify-website-seo.ts",
     "qa:seo-free-tools": "tsx scripts/verify-seo-free-tools.ts",
     "qa:seo-history": "tsx --require ./scripts/register-server-only.cjs scripts/verify-seo-history.ts",

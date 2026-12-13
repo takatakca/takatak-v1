@@ -25,15 +25,19 @@ function isUniqueConstraintError(error: unknown): boolean {
 }
 
 async function withTimeout<T>(
-  work: Promise<T>,
+  work: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number,
 ): Promise<T | null> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      work,
+      work(controller.signal),
       new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), timeoutMs);
+        timer = setTimeout(() => {
+          controller.abort();
+          resolve(null);
+        }, timeoutMs);
       }),
     ]);
   } finally {
@@ -60,9 +64,9 @@ export async function linkUpmindCustomerForProfile(
 
   try {
     const result = await withTimeout(
-      (async () => {
+      async (signal) => {
         const profile = await prisma.profile.findUnique({
-          where: { id: profileId },
+          where: { id: profileId, status: "active" },
           select: {
             id: true,
             email: true,
@@ -71,7 +75,7 @@ export async function linkUpmindCustomerForProfile(
           },
         });
 
-        if (!profile) {
+        if (!profile || signal.aborted) {
           return null;
         }
 
@@ -89,30 +93,31 @@ export async function linkUpmindCustomerForProfile(
           return profile.upmindClientId;
         }
 
-        const clientId = await findUpmindCustomerId(profile.email);
+        const clientId = await findUpmindCustomerId(profile.email, signal);
 
-        if (!clientId) {
+        if (!clientId || signal.aborted) {
           return null;
         }
 
+        // The profile can change while the paginated billing lookup is in flight.
+        // Let two simultaneous requests converge only on the very same link.
+        const identity = { id: profile.id, email: profile.email, status: "active" } as const;
         try {
-          await prisma.profile.update({
-            where: { id: profile.id },
+          const linked = await prisma.profile.updateMany({
+            where: { ...identity, upmindClientId: null },
             data: { upmindClientId: clientId },
           });
+          if (linked.count === 1) return clientId;
         } catch (error) {
-          if (isUniqueConstraintError(error)) {
-            const existing = await prisma.profile.findUnique({
-              where: { id: profile.id },
-              select: { upmindClientId: true },
-            });
-            return existing?.upmindClientId ?? null;
-          }
-          throw error;
+          if (!isUniqueConstraintError(error)) throw error;
         }
 
-        return clientId;
-      })(),
+        const existing = await prisma.profile.findUnique({
+          where: { ...identity, upmindClientId: clientId },
+          select: { upmindClientId: true },
+        });
+        return existing?.upmindClientId ?? null;
+      },
       UPMIND_AUTH_TIMEOUT_MS,
     );
 
