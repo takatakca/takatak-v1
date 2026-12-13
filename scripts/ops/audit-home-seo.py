@@ -1,5 +1,5 @@
 """Read-only checks of actual homepage HTML, without executing JavaScript.
-Usage: python3 scripts/ops/audit-home-seo.py https://takatak.ca
+Usage: python3 scripts/ops/audit-home-seo.py https://www.takatak.ca [canonical-origin]
 """
 import json
 import sys
@@ -13,6 +13,7 @@ class Page(HTMLParser):
         self.lang = None
         self.title = ""
         self.description = ""
+        self.meta = {}
         self.links = []
         self.images = []
         self.graphs = []
@@ -28,8 +29,12 @@ class Page(HTMLParser):
             self.in_title = True
         if tag == "h1":
             self.h1 += 1
-        if tag == "meta" and attrs.get("name") == "description":
-            self.description = attrs.get("content", "")
+        if tag == "meta":
+            key = attrs.get("property") or attrs.get("name")
+            content = attrs.get("content", "")
+            self.meta.setdefault(key, []).append(content)
+            if key == "description":
+                self.description = content
         if tag == "link":
             self.links.append(attrs)
         if tag == "img":
@@ -51,31 +56,65 @@ class Page(HTMLParser):
             self.ld = None
 
 
-def audit(origin):
-    # French at "/" (default, owner 2026-11-30), English at "/?lang=en".
-    for lang, path in [("fr", "/"), ("en", "/?lang=en")]:
-        url = origin.rstrip("/") + path
+def audit(origin, canonical_origin=None):
+    origin = origin.rstrip("/")
+    base = (canonical_origin or ("https://takatak.ca" if origin == "https://www.takatak.ca" else origin)).rstrip("/")
+    paths = {"fr": "/", "en": "/?lang=en", "es": "/?lang=es"}
+    expected = {f"{lang}-CA": (base + path).rstrip("/") for lang, path in paths.items()}
+    expected["x-default"] = base
+    failed = []
+    titles, descriptions = set(), set()
+    for lang, path in paths.items():
+        url = origin + path
+        canonical = expected[f"{lang}-CA"]
         with urlopen(Request(url, headers={"User-Agent": "TAKATAK-SEO-Verification/1.0"}), timeout=45) as response:
             page = Page()
             page.feed(response.read().decode("utf-8"))
-        alternates = {link.get("hreflang"): link.get("href") for link in page.links if link.get("hreflang")}
-        canonicals = [link.get("href") for link in page.links if link.get("rel") == "canonical"]
+            page.close()
+        alternates = [(link["hreflang"], link.get("href", "").rstrip("/")) for link in page.links
+                      if link.get("rel") == "alternate" and link.get("hreflang")]
+        canonicals = [link.get("href", "").rstrip("/") for link in page.links if link.get("rel") == "canonical"]
         nodes = [node for graph in page.graphs for node in graph.get("@graph", [graph])]
-        types = {node.get("@type") for node in nodes}
+        webpage = next((n for n in nodes if n.get("@type") == "WebPage"), {})
+        website = next((n for n in nodes if n.get("@type") == "WebSite"), {})
+        company = next((n for n in nodes if n.get("@type") == "Organization"), {})
         checks = {
             "server_language": page.lang == lang,
             "title_length": 50 <= len(page.title) <= 65,
             "description_length": 140 <= len(page.description) <= 165,
+            "localized_copy": page.title not in titles and page.description not in descriptions,
             "one_h1": page.h1 == 1,
-            "canonical": len(canonicals) == 1 and canonicals[0].rstrip("/") == url.rstrip("/"),
-            "hreflang": set(alternates) == {"en-CA", "fr-CA", "x-default"},
-            "structured_data": {"Organization", "WebSite", "WebPage"} <= types,
+            "canonical": canonicals == [canonical],
+            "hreflang": len(alternates) == len(expected) and dict(alternates) == expected,
+            "og_url": [u.rstrip("/") for u in page.meta.get("og:url", [])] == [canonical],
+            "og_locale": page.meta.get("og:locale") == [f"{lang}_CA"],
+            "og_alternates": sorted(page.meta.get("og:locale:alternate", [])) == sorted(
+                f"{other}_CA" for other in paths if other != lang
+            ),
+            "sharing_copy": all(page.meta.get(f"{network}:title") == [page.title]
+                                and page.meta.get(f"{network}:description") == [page.description]
+                                for network in ("og", "twitter")),
+            "structured_data": (
+                company.get("description") == page.description
+                and set(website.get("inLanguage", [])) == {"fr-CA", "en-CA", "es-CA"}
+                and webpage.get("name") == page.title
+                and webpage.get("description") == page.description
+                and webpage.get("inLanguage") == f"{lang}-CA"
+                and webpage.get("url") == base + path
+                and webpage.get("@id") == base + path + "#webpage"
+            ),
             "image_alt_attributes": all("alt" in img for img in page.images),
         }
-        print(json.dumps({"url": url, "title": page.title, "description_length": len(page.description), "checks": checks, "images": len(page.images), "decorative_images": sum(not img.get("alt") for img in page.images)}, ensure_ascii=False))
+        titles.add(page.title)
+        descriptions.add(page.description)
+        print(json.dumps({"url": url, "title": page.title, "canonical": canonicals, "hreflang": alternates,
+                          "description_length": len(page.description), "checks": checks, "images": len(page.images),
+                          "decorative_images": sum(not img.get("alt") for img in page.images)}, ensure_ascii=False))
         if not all(checks.values()):
-            raise SystemExit("Homepage SEO checks failed; see actual HTML results above")
+            failed.append(url)
+    if failed:
+        raise SystemExit("Homepage SEO checks failed for " + ", ".join(failed))
 
 
 if __name__ == "__main__":
-    audit(sys.argv[1] if len(sys.argv) > 1 else "https://takatak.ca")
+    audit(sys.argv[1] if len(sys.argv) > 1 else "https://takatak.ca", sys.argv[2] if len(sys.argv) > 2 else None)

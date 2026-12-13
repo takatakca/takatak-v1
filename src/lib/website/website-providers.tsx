@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, type ReactNode } from "react";
 
 import { WebsiteAuthProvider } from "@/lib/website/auth-context";
 import { CatalogPricingProvider } from "@/lib/website/catalog-pricing-context";
@@ -21,8 +22,15 @@ export function WebsiteProviders({
   initialLanguage?: UiLanguage;
   children: ReactNode;
 }) {
+  const router = useRouter();
+  const replaceHome = useCallback((href: string) => {
+    // A language inferred from the browser can change while the URL stays "/".
+    if (href === window.location.href) router.refresh();
+    else router.replace(href, { scroll: false });
+  }, [router]);
+
   return (
-    <LanguageProvider initialLanguage={initialLanguage}>
+    <LanguageProvider initialLanguage={initialLanguage} replaceHomeAction={replaceHome}>
       <CatalogPricingProvider rows={catalogRows}>
         <WebsiteAuthProvider isAuthenticated={isAuthenticated} email={email}>
           {children}
