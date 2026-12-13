@@ -126,7 +126,7 @@ await production.connect();
 
 try {
   await reference.query("drop schema public cascade; create schema public; drop schema if exists private cascade; create schema private;");
-  await reference.query("do $ begin create role authenticated nologin; exception when duplicate_object then null; end $;");
+  await reference.query("do $reference_role$ begin create role authenticated nologin; exception when duplicate_object then null; end; $reference_role$;");
   await reference.query('create table public.clients (id uuid primary key); create table public.business_brands (id uuid primary key);');
   await reference.query("create function private.has_client_access(uuid) returns boolean language sql stable as 'select true';");
   const migrationSql = readFileSync(
@@ -160,7 +160,8 @@ try {
   const applied = history.rows.filter(row => row.finished_at && !row.rolled_back_at);
   const unresolved = history.rows.filter(row => !row.finished_at && !row.rolled_back_at);
 
-  if (applied.length > 0) {
+  if (applied.length > 1) fail("Baseline has multiple completed history rows; review the ledger.");
+  if (applied.length === 1) {
     if (unresolved.length > 0) fail("Baseline has both applied and unresolved history rows.");
     console.log("[customer-intelligence-baseline] Already reconciled; fingerprint still matches.");
     process.exit(0);
@@ -200,7 +201,7 @@ try {
       where migration_name = $1`,
     [TARGET],
   );
-  if (Number(post.rows[0]?.applied_count) < 1 || Number(post.rows[0]?.unresolved_count) !== 0) {
+  if (Number(post.rows[0]?.applied_count) !== 1 || Number(post.rows[0]?.unresolved_count) !== 0) {
     fail("Baseline history did not converge after targeted resolve.");
   }
 
