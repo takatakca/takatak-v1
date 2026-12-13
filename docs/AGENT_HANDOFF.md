@@ -1,5 +1,7 @@
 # 2026-12-06 — Taktak finalization handoff
 
+12 December 2026, 19:54 EST. Follow #557 for the Lab. On 34218e6c both public readiness endpoints returned 200, while the Lab root, health and model list returned the Coolify 503. Check the existing Open WebUI resource and its domain, upstream health and logs before any restart. Preserve its data. Verify the chosen model in the frame and in a new tab with two authorized workspaces. The dashboard fallback uses the existing credit and permission checks. No shared Lab credential, release workflow or schema change. Signed Taktak / Codex Work.
+
 11 December, 23:41 EST. Public readiness 200 on main d8df45db. Lab /health still returned 503. Check #565 for the compact public menu, the Spanish homepage and the language chosen at first render. The scheduler has resumed per #522. Confirm the missing historical slots with the host logs. Matt controls release.
 
 11 December 2026, 00:51 EST. PR #565 extends the saved language switch to Social and Web & Domain. PR #551 holds the workspace plugin registry. Follow #522 for sustained production readiness and independent scheduler reservations. The apex answered 200 on main a6b859b, while Lab /health returned Coolify 503. Coordinator authorization, a protected restore and migration-history reconciliation remain prerequisites for their respective releases. The authenticated two-tenant and Lab SSO checks are outstanding.

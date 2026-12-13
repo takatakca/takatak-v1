@@ -1,6 +1,7 @@
 import { browserDashboardLocale, isDashboardLocale } from "../src/lib/dashboard/ui-language";
 import { NAV_ES } from "../src/lib/dashboard/nav-es";
 import { labText } from "../src/lib/lab/copy";
+import { modelUrl, webUiModels } from "../src/lib/lab/providers";
 // Owner's order (Nov 2026): no prototype in front of a client. These checks
 // keep build-phase labels, dead "Coming soon" buttons and developer notes out
 // of the client dashboard.
@@ -129,6 +130,23 @@ assert.equal(asDashboardLanguage("de"), "en");
 for (const label of Object.keys(NAV_FR)) assert.ok(NAV_ES[label], `Spanish name missing for "${label}"`);
 assert.equal(navLabel("Monthly Reports", "es"), "Informes mensuales");
 assert.equal(labText.es.open, "Abrir en otra pestaña");
+// The Lab lists only the current user's visible models, with one target per
+// model. "openai" may just be the transport for an unrelated provider.
+const labProviders = ["openai", "anthropic", "groq", "zai"].map((key) => ({
+  key, name: key, state: "unavailable" as const,
+}));
+const labModels = webUiModels({ data: [
+  { id: "gpt-5-mini", name: "Mini", owned_by: "openai" },
+  { id: "gpt-5-mini" }, { id: "openai/second" },
+  { id: "claude-example", owned_by: "openai" },
+  { id: "groq/llama", owned_by: "openai" },
+  { id: "z.ai/example" }, { id: "gpt-oss-120b", owned_by: "openai" },
+  { id: "gpt-hidden", info: { meta: { hidden: true } } },
+  { id: "disabled", is_active: false }, { id: "x&q=send" }, { id: "a,b" }, null,
+] }, labProviders);
+assert.deepEqual(labModels?.map((m) => m.provider), ["openai", "openai", "anthropic", "groq", "zai", "other"]);
+assert.equal(webUiModels({ error: "denied" }, labProviders), null);
+assert.equal(modelUrl("https://lab.takatak.ca", "groq/llama"), "https://lab.takatak.ca/?model=groq%2Fllama");
 assert.equal(isDashboardLocale("es"), true);
 assert.equal(isDashboardLocale("de"), false);
 assert.equal(browserDashboardLocale("de, es-MX;q=0.9, fr;q=0.7"), "es");

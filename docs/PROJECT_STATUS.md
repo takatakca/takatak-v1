@@ -1,5 +1,7 @@
 # FINALISATION checkpoint — 2026-12-06
 
+12 December 2026, 19:54 EST. #557. The Lab menu separates the user’s visible Open WebUI models from TAK-TAK relays. Local interaction checks cover 17 providers in FR, EN and ES, plus the outage fallback. Dashboard indicators and performance rows now link to their tools. Verify deployment separately. Live TAK-TAK reported seven configured text relays, not proof of inference. The separate Lab still needs recovery and signed-in verification. Signed Taktak / Codex Work.
+
 11 December, 23:41 EST. The apex serves d8df45db. #565 passed CI 48724786678 before the mobile follow-up. The follow-up passed local header checks in three languages from 320 to 1440 px. The assistant accepts French and English prompts. The authenticated Lab flow remains blocked by HTTP 503.
 
 11 December 2026, 00:51 EST. Production still serves main a6b859b. The apex readiness probe returned 200 and Lab /health returned Coolify 503. #551 and #565 are open PRs. For current deployment and scheduler evidence see issue #522, and for the Lab and dashboard language release see #557 and #565.
