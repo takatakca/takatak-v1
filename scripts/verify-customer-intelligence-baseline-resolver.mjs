@@ -11,11 +11,12 @@ for (const phrase of [
   "Expected exactly one unresolved failed baseline attempt",
   "applied_steps_count",
   "42P07",
-  "create role authenticated nologin",
+  'await reference.query("create role authenticated nologin");',
   "manage_employment already exists before baseline reconciliation",
   '"resolve", "--applied", TARGET',
 ]) assert.ok(resolver.includes(phrase), phrase);
 
+assert.ok(!resolver.includes("do $ begin"), "reference role bootstrap must use a valid standalone SQL statement");
 assert.ok(!resolver.includes('"deploy"'), "resolver must never invoke prisma migrate deploy");
 assert.ok(!resolver.includes("alter type"), "resolver must not apply the EMPLOIDIRECT enum");
 assert.ok(workflow.includes("BASELINE_REFERENCE_DATABASE_URL"));
