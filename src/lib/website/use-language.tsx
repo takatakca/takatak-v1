@@ -33,7 +33,11 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: UiLanguage }) {
+export function LanguageProvider({ children, initialLanguage, replaceHomeAction }: {
+  children: ReactNode;
+  initialLanguage?: UiLanguage;
+  replaceHomeAction?: (href: string) => void;
+}) {
   const [uiLang, setUiLang] = useState<UiLanguage>(initialLanguage ?? "fr");
   const lang = contentLanguage(uiLang);
 
@@ -41,8 +45,13 @@ export function LanguageProvider({ children, initialLanguage }: { children: Reac
     // Older visitors may have a stored choice from before the cookie existed.
     const saved = detectUiLanguage();
     setUiLang(saved ?? initialLanguage ?? "fr");
-    if (saved) storeLanguage(saved);
-  }, [initialLanguage]);
+    if (saved) {
+      storeLanguage(saved);
+      if (saved !== initialLanguage && window.location.pathname === "/") {
+        replaceHomeAction?.(window.location.href);
+      }
+    }
+  }, [initialLanguage, replaceHomeAction]);
 
   useEffect(() => {
     if (typeof document !== "undefined") document.documentElement.lang = uiLang;
@@ -56,9 +65,11 @@ export function LanguageProvider({ children, initialLanguage }: { children: Reac
       // French lives at "/", English at "/?lang=en", Spanish at "/?lang=es".
       if (next === "fr") url.searchParams.delete("lang");
       else url.searchParams.set("lang", next);
-      window.history.replaceState(null, "", url);
+      // Refresh the server-rendered metadata and JSON-LD along with the home UI.
+      if (url.pathname === "/" && replaceHomeAction) replaceHomeAction(url.href);
+      else window.history.replaceState(null, "", url);
     }
-  }, []);
+  }, [replaceHomeAction]);
 
   const value = useMemo<LanguageContextValue>(
     () => ({
