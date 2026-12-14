@@ -63,7 +63,7 @@ export function change(value: number | null, previous: number | null) {
 export const amount = (minor: number, currency = "CAD", language: Language = "fr") =>
   (minor / 100).toLocaleString(localeFor(language), { style: "currency", currency: currency.toUpperCase(), minimumFractionDigits: 2 });
 
-const INVOICE_STATUS: Record<string, { fr: string; en: string; tone: "green" | "gold" | "red" | "muted" }> = {
+const INVOICE_STATUS_I18N: Record<string, { fr: string; en: string; tone: "green" | "gold" | "red" | "muted" }> = {
   paid: { fr: "Payée", en: "Paid", tone: "green" },
   open: { fr: "À payer", en: "Due", tone: "gold" },
   overdue: { fr: "En retard", en: "Overdue", tone: "red" },
@@ -71,13 +71,14 @@ const INVOICE_STATUS: Record<string, { fr: string; en: string; tone: "green" | "
   uncollectible: { fr: "Non recouvrable", en: "Uncollectible", tone: "muted" },
   refunded: { fr: "Remboursée", en: "Refunded", tone: "muted" },
 };
+export const INVOICE_STATUS = Object.fromEntries(Object.entries(INVOICE_STATUS_I18N).map(([key, item]) => [key, { label: item.fr, tone: item.tone }]));
 export function invoiceStatus(value: string, language: Language = "fr") {
-  const item = INVOICE_STATUS[value];
+  const item = INVOICE_STATUS_I18N[value];
   return item ? { label: language === "fr" ? item.fr : item.en, tone: item.tone } : { label: value, tone: "muted" as const };
 }
 
 type Tone = "green" | "gold" | "red" | "muted" | "wine";
-const LEAD_STATUS: Record<string, { fr: string; en: string; tone: Tone }> = {
+const LEAD_STATUS_I18N: Record<string, { fr: string; en: string; tone: Tone }> = {
   new_internal: { fr: "Nouveau", en: "New", tone: "wine" },
   follow_up_planned: { fr: "Suivi prévu", en: "Follow-up planned", tone: "gold" },
   contacted_internal: { fr: "Contacté", en: "Contacted", tone: "muted" },
@@ -87,8 +88,9 @@ const LEAD_STATUS: Record<string, { fr: string; en: string; tone: Tone }> = {
   lost_internal: { fr: "Perdu", en: "Lost", tone: "muted" },
   archived: { fr: "Archivé", en: "Archived", tone: "muted" },
 };
+export const LEAD_STATUS = Object.fromEntries(Object.entries(LEAD_STATUS_I18N).map(([key, item]) => [key, { label: item.fr, tone: item.tone }]));
 export function leadStatus(value: string, language: Language = "fr") {
-  const item = LEAD_STATUS[value];
+  const item = LEAD_STATUS_I18N[value];
   return item ? { label: language === "fr" ? item.fr : item.en, tone: item.tone } : { label: value, tone: "muted" as const };
 }
 
@@ -96,6 +98,7 @@ const PRIORITIES: Record<string, { fr: string; en: string }> = {
   low: { fr: "Basse", en: "Low" }, normal: { fr: "Normale", en: "Normal" },
   high: { fr: "Haute", en: "High" }, urgent: { fr: "Urgente", en: "Urgent" },
 };
+export const PRIORITY = Object.fromEntries(Object.entries(PRIORITIES).map(([key, item]) => [key, item.fr]));
 export const priorityLabel = (value: string, language: Language = "fr") =>
   PRIORITIES[value] ? PRIORITIES[value]![language] : value;
 
@@ -130,4 +133,5 @@ const ROLES: Record<string, { fr: string; en: string }> = {
   staff: { fr: "Employé", en: "Staff" }, viewer: { fr: "Lecture seule", en: "View only" },
   member: { fr: "Membre", en: "Member" }, client: { fr: "Client", en: "Client" },
 };
+export const ROLE = Object.fromEntries(Object.entries(ROLES).map(([key, item]) => [key, item.fr]));
 export const roleLabel = (value: string, language: Language = "fr") => ROLES[value]?.[language] ?? value;
