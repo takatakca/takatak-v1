@@ -46,7 +46,7 @@ export default function SignIn() {
     <Screen>
       <Text style={type.display}>{t('Connexion', 'Sign in')}</Text>
       <Text style={[type.body, { marginTop: 8, marginBottom: 26, color: colors.muted }]}>{t('Entrez votre courriel. Nous vous envoyons un code à usage unique. Pas de mot de passe à retenir.', 'Enter your email. We will send you a one-time code. No password to remember.')}</Text>
-      <Field label={t('Courriel', 'Email')} value={email} onChangeText={setEmail} placeholder="vous@entreprise.ca" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={() => valid && send()} autoFocus />
+      <Field label={t('Courriel', 'Email')} value={email} onChangeText={setEmail} placeholder={t('vous@entreprise.ca', 'you@business.ca')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={() => valid && send()} autoFocus />
       {error ? <ErrorNote message={error} /> : null}
       <Button title={t('Recevoir mon code', 'Send me a code')} icon="send" onPress={send} disabled={!valid} loading={busy} style={{ marginTop: 6 }} />
       <Text style={[type.small, { marginTop: 22, textAlign: 'center', fontSize: 12 }]}>
