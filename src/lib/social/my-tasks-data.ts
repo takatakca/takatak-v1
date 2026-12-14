@@ -34,6 +34,7 @@ export type MyTaskItem = {
   postStatus: string;
   scheduledAt: string | null;
   publication: {
+    platform: "facebook" | "instagram" | "bluesky" | "threads" | null;
     state: "sending" | "confirmed" | "failed" | "uncertain" | "needs_reconnect" | null;
     remotePostId: string | null;
     permalinkUrl: string | null;
@@ -146,6 +147,7 @@ export async function getMyTasksPageData(
           scheduledAt: approval.socialPost.scheduledAt?.toISOString() ?? null,
           publication: receipt
             ? {
+                platform: receipt.platform,
                 state: receipt.state,
                 remotePostId: receipt.remotePostId,
                 permalinkUrl: receipt.permalinkUrl,

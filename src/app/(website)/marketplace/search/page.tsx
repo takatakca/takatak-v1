@@ -8,6 +8,7 @@ import { resolveMarketplaceSearch } from "@/lib/website/marketplace-search";
 export const metadata: Metadata = {
   title: "Recherche · Search marketplace",
   alternates: { canonical: "/marketplace/search" },
+  robots: { index: false, follow: true },
 };
 
 export default async function MarketplaceSearchPage({

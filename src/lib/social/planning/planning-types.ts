@@ -1,4 +1,5 @@
 export type PlanningPublication = {
+  platform: "facebook" | "instagram" | "bluesky" | "threads" | null;
   state: "sending" | "confirmed" | "failed" | "uncertain" | "needs_reconnect" | null;
   remotePostId: string | null;
   permalinkUrl: string | null;

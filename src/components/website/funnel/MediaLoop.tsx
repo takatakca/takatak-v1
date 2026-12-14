@@ -79,25 +79,63 @@ export function ClipModal({ clip, lang, onClose, origin = null }: { clip: string
   const [zoomRef, zoomClose, zoomAnimated] = useZoomFrom<HTMLDivElement>(origin);
   const close = () => zoomClose(onClose);
   const closeRef = useRef(close);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current = close;
   });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const dialog = dialogRef.current;
+      const focusable = dialog
+        ? Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+            (element) => !element.hasAttribute("disabled") && element.getAttribute("aria-hidden") !== "true",
+          )
+        : [];
+      if (focusable.length === 0) {
+        e.preventDefault();
+        closeButtonRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialog?.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
+      previous?.focus();
     };
-  }, [onClose]);
+  }, []);
   return createPortal(
-    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={clip}>
+    <div ref={dialogRef} className="fixed inset-0 z-[130] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={clip}>
       <div className="tk-fade-in absolute inset-0 bg-[#02040A]/85 backdrop-blur-md" onClick={close} aria-hidden />
       <div ref={zoomRef} className={`${zoomAnimated ? "" : "hp-pop3d "}relative overflow-hidden rounded-[28px] shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)]`}>
         <video className="block aspect-[9/16] max-h-[86vh] w-auto bg-black" src={`/media/social/${clip}-${lang}.mp4`} autoPlay muted loop playsInline controls />
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={close}
           aria-label={lang === "fr" ? "Fermer" : "Close"}

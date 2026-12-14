@@ -7,6 +7,7 @@ import { foldSearchText, searchMarketplacePackages } from "@/lib/website/marketp
 export const metadata: Metadata = {
   title: "Rechercher · Search",
   alternates: { canonical: "/search" },
+  robots: { index: false, follow: true },
 };
 
 function readValue(
