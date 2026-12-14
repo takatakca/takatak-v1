@@ -61,7 +61,11 @@ export function LabWorkspace({ language, origin, online, providers }: Props) {
       setModels(list ?? []);
       setStatus(list ? "ready" : response.status >= 500 ? "offline" : "session");
     }).catch(() => {
-      if (active) setStatus("session");
+      if (active) {
+        // Do not retain a previous session catalogue after a network/CORS/JSON failure.
+        setModels([]);
+        setStatus("session");
+      }
     }).finally(() => clearTimeout(timeout));
     return () => { active = false; clearTimeout(timeout); abort.abort(); };
   }, [online, origin, providers, revision]);
