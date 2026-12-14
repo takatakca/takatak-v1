@@ -55,4 +55,18 @@ jobs:
 
           probe "/api/health"
           probe "/api/health/ready"
+
+          echo "IPv6-only HTTPS probe:"
+          ipv6_headers="$(mktemp)"
+          ipv6_body="$(mktemp)"
+          set +e
+          ipv6_result="$(curl -6 --silent --show-error --connect-timeout 5 --max-time 15 --output "$ipv6_body" --dump-header "$ipv6_headers" --write-out 'http_code=%{http_code} remote_ip=%{remote_ip}' "${origin}/api/health")"
+          ipv6_exit=$?
+          set -e
+          echo "GET /api/health over IPv6: ${ipv6_result:-no-response} curl_exit=${ipv6_exit}"
+          if [[ -s "$ipv6_body" ]]; then
+            grep -Eo '<title>[^<]*</title>|<p class="status">[^<]*</p>|<h1>[^<]*</h1>' "$ipv6_body" | head -n 5 || true
+          fi
+          rm -f "$ipv6_headers" "$ipv6_body"
+
           echo "Observation complete; this workflow is GET-only and never changes DNS or deployment state."
