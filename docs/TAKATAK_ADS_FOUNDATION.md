@@ -319,3 +319,16 @@ No Coolify, Contabo or SSH operator connector is available in this session; no r
 - Guardian run 49205910050, attempt 2, completed FAILURE at 12:51:34Z. The production job again reports readiness HTTP 503 and a missing/non-full X-TAKATAK-Release header; the blocking probe remains failed.
 - Browser smoke run 49207938982, attempt 2, completed FAILURE at 12:51:56Z. All 34 French/English page views again returned HTTP 503 and the generic Coolify page. The outage remained present at the latest independent recheck.
 - This removes the earlier “reruns queued” uncertainty. It does not identify the container/Traefik/database/Supabase cause because no app JSON or Coolify resource logs are exposed by the public response.
+
+
+## Guardian detail — 2026-12-14 12:51:31 UTC (fresh rerun)
+
+The production job from Guardian run 49205910050 attempt 2 reports these blocking checks:
+- apex_liveness: health endpoint did not return JSON 200
+- apex_ready: readiness HTTP 503
+- apex_release: X-TAKATAK-Release missing or not a full SHA
+- login_page: HTTP 503
+- dashboard_gate: anonymous dashboard stayed on /dashboard because the origin returned the fallback response; this is not evidence of a successful application response or an auth bypass
+- www_http: HTTP 503
+- lead_intake: HTTP 503
+Both TLS certificate checks passed: trusted for takatak.ca and www.takatak.ca. The French-language heuristic passed only because the fallback page did not contradict its marker; it is not evidence of a rendered French login page.
