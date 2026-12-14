@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, padding: 18, ...shadow },
   cardAccent: { borderTopWidth: 2, borderTopColor: colors.accent },
   button: { minHeight: 52, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
-  buttonSmall: { minHeight: 40, paddingHorizontal: 14 },
+  buttonSmall: { minHeight: 44, paddingHorizontal: 14 },
   buttonText: { fontFamily: fonts.semibold, fontSize: 15.5, letterSpacing: 0.1 },
   fieldLabel: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink2, marginBottom: 7 },
   input: { minHeight: 52, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, paddingHorizontal: 14, fontSize: 16, fontFamily: fonts.regular, color: colors.ink, backgroundColor: colors.sunken },
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink, lineHeight: 20 },
   error: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.redBg, borderRadius: radius.md, padding: 12, marginVertical: 8 },
   notice: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.accentLine },
-  seg: { paddingHorizontal: 15, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, justifyContent: 'center', backgroundColor: colors.surface },
+  seg: { paddingHorizontal: 15, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, justifyContent: 'center', backgroundColor: colors.surface },
   segActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   segText: { fontFamily: fonts.semibold, fontSize: 13.5, color: colors.ink2 },
 });
