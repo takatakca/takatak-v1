@@ -21,7 +21,7 @@ export default function Welcome() {
     <LinearGradient colors={['#0B1B3D', colors.canvas, colors.canvas]} locations={[0, 0.55, 1]} style={{ flex: 1, paddingTop: insets.top + 28, paddingBottom: insets.bottom + 20, paddingHorizontal: 24 }}>
       <Logo size={1.05} />
       <View style={{ flex: 1, justifyContent: 'center' }}>
-        <Text style={[type.label, { marginBottom: 14 }]}>Digital Solutions · Real Results</Text>
+        <Text style={[type.label, { marginBottom: 14 }]}>{t('Solutions numériques · Résultats concrets', 'Digital Solutions · Real Results')}</Text>
         <Text style={[type.display, { fontSize: 34, lineHeight: 40 }]}>{t('Votre entreprise,', 'Your business,')}{'\n'}{t('plus forte en ligne.', 'stronger online.')}</Text>
         <Text style={[type.body, { marginTop: 14, color: colors.muted }]}>{t('Suivez vos résultats et gérez vos services TAKATAK, où que vous soyez.', 'Track results and manage your TAKATAK services wherever you are.')}</Text>
         <View style={{ marginTop: 34, gap: 18 }}>
