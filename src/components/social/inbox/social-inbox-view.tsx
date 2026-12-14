@@ -272,7 +272,6 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
               aria-label={fr ? "Actions de la boîte" : "Inbox actions"}
               aria-expanded={bulkOpen}
               onClick={() => {
-                setFilterOpen(false);
                 setBulkOpen((open) => !open);
               }}
               className={`flex h-8 w-8 items-center justify-center rounded-md transition ${bulkOpen ? "bg-slate-100" : "hover:bg-slate-50"}`}
