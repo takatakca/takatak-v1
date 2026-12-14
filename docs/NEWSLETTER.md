@@ -20,9 +20,11 @@ Each subscriber is a **Lead** of the source **"takatak.ca newsletter"** in the T
 - `newsletter.status`: `pending` → `confirmed` → `unsubscribed` (the lead is archived on unsubscribe);
 - `newsletter.consents[]`: **proof of consent**, one entry per sign-up: wording version, the exact sentence shown,
   language, date and time, page, hashed caller address (never the raw IP), method `web_form_checkbox`;
-- `confirmedAt`, `unsubscribedAt`, `topics`.
+- `confirmedAt`, `unsubscribedAt`, `topics` (confirmed topics) and `pendingTopics` (newly requested topics awaiting mailbox confirmation).
 
-The audit log records `newsletter_consent_recorded`, `newsletter_confirmed`, `newsletter_unsubscribed`.
+A public re-submit cannot silently broaden a confirmed subscriber's topic scope: only already-confirmed topics remain sendable until the newest signed confirmation link is accepted. Existing metadata remains readable without a database migration.
+
+The audit log records `newsletter_consent_recorded`, `newsletter_confirmed`, `newsletter_topics_confirmed` and `newsletter_unsubscribed`.
 
 ## Links
 
@@ -33,8 +35,10 @@ The audit log records `newsletter_consent_recorded`, `newsletter_confirmed`, `ne
   headers on every newsletter:
   - `List-Unsubscribe: <https://takatak.ca/api/public/newsletter/unsubscribe?t=TOKEN>`
   - `List-Unsubscribe-Post: List-Unsubscribe=One-Click`
-- Tokens are HMAC-signed per purpose and per subscriber (`NEWSLETTER_TOKEN_SECRET`): a confirm link cannot
-  unsubscribe, and no one can build a link for another address.
+- New tokens are HMAC-signed in a versioned key-id format. `NEWSLETTER_TOKEN_SECRET` is the current key and
+  `NEWSLETTER_TOKEN_PREVIOUS_SECRETS` may retain up to four previous keys during rotation. Legacy 3-part links
+  remain verifiable while their signing key stays in the keyring. A confirm link cannot unsubscribe, and no one can
+  build a link for another address.
 
 ## For the agent who sends the newsletter (TWILO)
 
@@ -42,7 +46,7 @@ The audit log records `newsletter_consent_recorded`, `newsletter_confirmed`, `ne
    the topics they picked.
 2. Every message ends with the footer from `messageFooter()` in `src/lib/newsletter/consent.ts` (sender name,
    mailing address, contact, unsubscribe link) and carries the two `List-Unsubscribe` headers above.
-3. The unsubscribe link for a subscriber: `newsletterLinks(id, secret).unsubscribe` in
+3. The unsubscribe link for a subscriber: `newsletterLinks(id, keyring).unsubscribe` in
    `src/lib/newsletter/server.ts`.
 4. An unsubscribe is applied at once by the site. Re-check the status right before each send.
 5. Offers in a newsletter follow the site rules: real regular prices, real end dates, no invented guarantee.
@@ -54,12 +58,15 @@ Set in Coolify, takatak.ca app (names only here, values never in the repository)
 | Key | What |
 | --- | --- |
 | `WEBSITE_LEADS_ENABLED`, `WEBSITE_LEADS_CLIENT_ID` | already used by the website forms |
-| `NEWSLETTER_TOKEN_SECRET` | 32+ random characters; changing it breaks links already sent |
+| `NEWSLETTER_TOKEN_SECRET` | current 32+ character signing key |
+| `NEWSLETTER_TOKEN_PREVIOUS_SECRETS` | optional JSON array of up to 4 old 32+ character keys retained during rotation |
 | `NEWSLETTER_SENDER_ADDRESS` | the public mailing address of Groupe TAKATAK, one line (**owner decision**) |
 | `SENDGRID_API_KEY` + `SENDER_EMAIL`, or Gmail SMTP | to send the confirmation email |
 
-Until all of it is set, the form shows "Sign-ups open very soon" and the API answers `not_enabled`.
+Until all sign-up settings are set, the form shows "Sign-ups open very soon" and the sign-up API answers
+`not_enabled`. **Disabling `WEBSITE_LEADS_ENABLED` does not disable confirm/unsubscribe links** as long as
+`WEBSITE_LEADS_CLIENT_ID` and the token keyring remain configured.
 
-Tests: `npm run qa:newsletter`.
+Tests: `npm run qa:newsletter` (pure/in-memory only; no network and no email).
 
 — signé : Claude (cloud session upbeat-einstein) @ Claude Code cloud · 2026-10-31 14:13 UTC
