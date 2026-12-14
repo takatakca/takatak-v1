@@ -119,6 +119,13 @@ async function main() {
   const duplicateConfig = { ...config, kid: "auth-es256-1" };
   await assert.rejects(getMergedMimtJwks(duplicateConfig, mergeFetch, now + 4)); checks += 1;
 
+  const redirectConfig = { ...config, kid: "mimt-handoff-redirect" };
+  const redirectFetch = (async (input: string | URL | Request) =>
+    String(input) === discoveryUrl
+      ? Response.json({ issuer, jwks_uri: authJwksUrl })
+      : Response.redirect("https://attacker.example/jwks.json", 302)) as typeof fetch;
+  await assert.rejects(getMergedMimtJwks(redirectConfig, redirectFetch, now + 5)); checks += 1;
+
   const cacheConfig = { ...config, kid: "mimt-handoff-cache" };
   let cacheCalls = 0;
   const cacheFetch = (async (input: string | URL | Request) => {
