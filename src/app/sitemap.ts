@@ -46,7 +46,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     ...paths.map((path) => ({
       url: baseUrl + path,
-      lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
@@ -54,7 +53,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Services whose page lives elsewhere (/domain, /hosting) are listed once, above.
     ...servicePages.filter((service) => service.route === `/services/${service.slug}`).map((service) => ({
       url: `${baseUrl}${service.route}`,
-      lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
@@ -62,7 +60,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...MARKETPLACE_CATEGORIES.map(
       (category) => ({
         url: `${baseUrl}/marketplace/category/${category.slug}`,
-        lastModified: new Date(),
         changeFrequency:
           "weekly" as const,
         priority: 0.7,
@@ -72,7 +69,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...MARKETPLACE_PACKAGES.map(
       (item) => ({
         url: `${baseUrl}/marketplace/gigs/${item.id}`,
-        lastModified: new Date(),
         changeFrequency:
           "weekly" as const,
         priority: 0.6,

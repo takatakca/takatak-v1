@@ -15,6 +15,7 @@ import { PhotoStories } from "@/components/website/funnel/Stories";
 import { TakbotSection } from "@/components/website/funnel/TakbotSection";
 import { UpsellToast } from "@/components/website/funnel/UpsellToast";
 import { PremiumHero } from "@/components/website/premium/PremiumHero";
+import { SpanishHomePage } from "@/components/website/SpanishHomePage";
 import { GlowPointer } from "@/components/website/funnel/primitives";
 import { HOME_LANGUAGE_HEADER, homeMetadata, homeSeoLanguage } from "@/lib/website/home-seo";
 import { getApplicationOrigin } from "@/lib/config/app-origin";
@@ -42,6 +43,19 @@ export async function generateMetadata(props: HomeProps): Promise<Metadata> {
 // newsletter block no longer render on the front page; their components, data and back-end logic stay in the repo (display only).
 export default async function HomePage(props: HomeProps) {
   const lang = await pageLanguage(props);
+  if (lang === "es") {
+    return (
+      <div className="tk-page tk-premium brand-dark" data-page-language="es">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: websiteStructuredData(getApplicationOrigin(), lang),
+          }}
+        />
+        <SpanishHomePage />
+      </div>
+    );
+  }
   return (
     <div className="tk-page tk-premium brand-dark">
       <script

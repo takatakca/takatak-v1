@@ -15,6 +15,7 @@ import { getApplicationOrigin } from "../src/lib/config/app-origin";
 import { metadata as privacy } from "../src/app/privacy/page";
 import { metadata as terms } from "../src/app/terms/page";
 import sitemap from "../src/app/sitemap";
+import { SpanishHomePage, SPANISH_HOME_INTERNAL_LINKS } from "../src/components/website/SpanishHomePage";
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -158,6 +159,9 @@ check("the sitemap includes every canonical page exactly once, with reciprocal h
   ].map((path) => new URL(path, origin).href);
   const entries = sitemap();
   assert.deepEqual(entries.map((entry) => new URL(entry.url).href).sort(), expected.sort());
+  const sitemapSource = readFileSync("src/app/sitemap.ts", "utf8");
+  assert.doesNotMatch(sitemapSource, /new Date\(/, "sitemap must not claim the build time as content modification time");
+  assert.ok(entries.every((entry) => entry.lastModified === undefined), "omit lastModified until a real content timestamp exists");
   const homes = entries.filter((entry) => new URL(entry.url).pathname === "/");
   assert.equal(homes.length, 3);
   for (const entry of homes) {
@@ -247,6 +251,30 @@ check("language URLs have reciprocal alternates, canonical and localized sharing
     assert.equal(page["@id"], page.url + "#webpage");
     assert.equal(page.about["@id"], "https://takatak.ca/#organization");
   }
+});
+
+check("Spanish homepage renders real visible Spanish copy with same-origin internal navigation", () => {
+  const homeSource = readFileSync(`${WEBSITE}/page.tsx`, "utf8");
+  assert.match(homeSource, /lang === "es"/);
+  assert.match(homeSource, /<SpanishHomePage \/>/);
+
+  const markup = renderToStaticMarkup(createElement(SpanishHomePage));
+  assert.match(markup, /data-home-language="es"/);
+  assert.match(markup, /Todo lo que su negocio necesita para crecer en línea\./);
+  assert.match(markup, /Arme su plan a su ritmo\./);
+  assert.match(markup, /Herramientas de IA dentro de su cuenta\./);
+  assert.match(markup, /Preguntas frecuentes\./);
+  assert.equal(markup.includes("TAK-TAK"), false, "legacy TAK-TAK branding leaked into the Spanish homepage");
+  assert.match(markup, /TAKATAK/);
+  for (const englishFallback of ["Build your plan", "Start today", "Frequently asked questions", "Your whole business"]) {
+    assert.equal(markup.includes(englishFallback), false, `English fallback leaked into Spanish homepage: ${englishFallback}`);
+  }
+  for (const href of SPANISH_HOME_INTERNAL_LINKS) {
+    assert.ok(href.startsWith("/") && !href.startsWith("//"), `same-origin relative link: ${href}`);
+    assert.ok(markup.includes(`href="${href}"`), `Spanish homepage renders ${href}`);
+  }
+  assert.match(markup, /href="\/\?lang=en"/);
+  assert.match(markup, /<a(?=[^>]*href="\/\?lang=es")(?=[^>]*aria-current="page")[^>]*>Español<\/a>/);
 });
 
 check("SEO follows the proxy's language while bilingual components keep their English fallback", () => {
