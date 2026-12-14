@@ -47,7 +47,7 @@ export default function Alerts() {
   if (loading) return <Loading />;
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>
-      <Stack.Screen options={{ title: 'Alertes' }} />
+      <Stack.Screen options={{ title: t('Alertes', 'Alerts') }} />
       {error ? <ErrorNote message={error} onRetry={refresh} /> : null}
       {data?.unread ? <Button title={t(`Tout marquer comme lu (${data.unread})`, `Mark all as read (${data.unread})`)} variant="ghost" icon="check" small onPress={readAll} style={{ alignSelf: 'flex-end', marginBottom: 6 }} /> : null}
       {data && !data.notifications.length ? <Empty icon="bell" title={t('Aucune alerte', 'No alerts')} text={t('Les nouvelles demandes, commandes et approbations de votre entreprise apparaîtront ici.', 'New enquiries, orders and business approvals will appear here.')} /> : null}
