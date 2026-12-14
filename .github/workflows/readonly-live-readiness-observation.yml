@@ -1,0 +1,57 @@
+name: TAKATAK read-only live readiness observation
+
+on:
+  push:
+    branches:
+      - probe/live-readiness-20261214
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    name: GET-only production health observation
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Observe health endpoints without credentials or mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin="https://takatak.ca"
+
+          probe() {
+            path="$1"
+            headers="$(mktemp)"
+            body="$(mktemp)"
+            set +e
+            status="$(curl --silent --show-error --connect-timeout 5 --max-time 15 --path-as-is --output "$body" --dump-header "$headers" --write-out '%{http_code}' "${origin}${path}")"
+            curl_exit=$?
+            set -e
+
+            echo "GET ${path} -> HTTP ${status:-000} (curl_exit=${curl_exit})"
+            content_type="$(awk 'tolower($1) == "content-type:" { $1 = ""; sub(/^[[:space:]]+/, ""); value = $0 } END { print value }' "$headers" | tr -d '\r')"
+            release_sha="$(awk 'tolower($1) == "x-takatak-release:" { $1 = ""; sub(/^[[:space:]]+/, ""); value = $0 } END { print value }' "$headers" | tr -d '\r')"
+            echo "Content-Type: ${content_type:-missing}"
+            if [[ "$release_sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "X-TAKATAK-Release: ${release_sha}"
+            else
+              echo "X-TAKATAK-Release: missing-or-unattested"
+            fi
+            if [[ -s "$body" ]]; then
+              echo "Response body (first 1500 bytes):"
+              head -c 1500 "$body"
+              echo
+            else
+              echo "Response body: empty"
+            fi
+            rm -f "$headers" "$body"
+            if [[ "$curl_exit" -ne 0 ]]; then
+              echo "TRANSPORT_FAILURE path=${path} curl_exit=${curl_exit}"
+            fi
+          }
+
+          probe "/api/health"
+          probe "/api/health/ready"
+
+          echo "Observation complete. Job success means only that the GET-only probe ran; it is not a health-pass assertion."
