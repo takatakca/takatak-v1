@@ -184,6 +184,7 @@ export async function getCustomerDatabasePage(
             {
               reservations: {
                 some: {
+                  ...clientWhere(scope),
                   reservationNumber: {
                     contains: query,
                     mode: "insensitive",
@@ -205,12 +206,11 @@ export async function getCustomerDatabasePage(
       where,
       include: {
         client: { select: { name: true } },
-        businessBrand: { select: { name: true } },
         _count: {
           select: {
-            reservations: true,
-            interactions: true,
-            sourceEvidence: true,
+            reservations: { where: clientWhere(scope) },
+            interactions: { where: clientWhere(scope) },
+            sourceEvidence: { where: clientWhere(scope) },
           },
         },
       },
@@ -218,6 +218,15 @@ export async function getCustomerDatabasePage(
       skip: (safePage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     });
+
+    const brandIds = [...new Set(rows.flatMap((row) => row.businessBrandId ? [row.businessBrandId] : []))];
+    const brands = brandIds.length
+      ? await prisma.businessBrand.findMany({
+          where: { id: { in: brandIds }, ...clientWhere(scope) },
+          select: { id: true, name: true },
+        })
+      : [];
+    const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
 
     return {
       source: "database",
@@ -234,7 +243,7 @@ export async function getCustomerDatabasePage(
       customers: rows.map((row) => ({
         id: row.id,
         workspaceName: row.client.name,
-        brandName: row.businessBrand?.name ?? null,
+        brandName: row.businessBrandId ? brandNames.get(row.businessBrandId) ?? null : null,
         displayName: row.displayName,
         email: row.email,
         phone: row.phone,
@@ -299,24 +308,26 @@ export async function getCustomerDetailData(
       },
       include: {
         client: { select: { name: true } },
-        businessBrand: { select: { name: true } },
         reservations: {
+          where: clientWhere(scope),
           orderBy: [{ arrivalDate: "desc" }, { reservationNumber: "desc" }],
           take: 250,
         },
         interactions: {
+          where: clientWhere(scope),
           orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
           take: 250,
         },
         sourceEvidence: {
+          where: clientWhere(scope),
           orderBy: [{ sourceDate: "desc" }, { createdAt: "desc" }],
           take: 250,
         },
         _count: {
           select: {
-            reservations: true,
-            interactions: true,
-            sourceEvidence: true,
+            reservations: { where: clientWhere(scope) },
+            interactions: { where: clientWhere(scope) },
+            sourceEvidence: { where: clientWhere(scope) },
           },
         },
       },
@@ -330,6 +341,13 @@ export async function getCustomerDetailData(
       };
     }
 
+    const brand = row.businessBrandId
+      ? await prisma.businessBrand.findFirst({
+          where: { id: row.businessBrandId, ...clientWhere(scope) },
+          select: { name: true },
+        })
+      : null;
+
     return {
       source: "database",
       sourceLabel:
@@ -340,7 +358,7 @@ export async function getCustomerDetailData(
       customer: {
         id: row.id,
         workspaceName: row.client.name,
-        brandName: row.businessBrand?.name ?? null,
+        brandName: brand?.name ?? null,
         displayName: row.displayName,
         firstName: row.firstName,
         lastName: row.lastName,
