@@ -1,6 +1,6 @@
 # Customer Data Single Source of Truth
 
-Status: architecture decision proposed for review on 2026-10-08.
+Status: historical architecture baseline; current production and tenant-integrity evidence is maintained in [CRM-LIVE-AUDIT-2026-12-14.md](CRM-LIVE-AUDIT-2026-12-14.md).
 
 ## Decision
 
@@ -32,7 +32,7 @@ Promo Havana may read/write only rows belonging to its own `clientId`, subject t
 
 The `takatakca/promohavanaca` repository must not contain the 21k+ imported customer dataset. It should contain only the connector code, configuration contract, and documentation.
 
-## Current state
+## Historical state (as verified 2026-10-08; superseded by the 2026-12-14 audit)
 
 As verified 2026-10-08:
 - TAKATAK production already contains core identity/tenant tables.
@@ -73,3 +73,8 @@ Before changing customer-data architecture:
 8. If this architecture changes, update this document in the same PR.
 
 The database is the source of truth for customer data; GitHub notes are the source of truth for implementation intent and history.
+
+
+## Current audit pointer — 2026-12-14
+
+See [CRM-LIVE-AUDIT-2026-12-14.md](CRM-LIVE-AUDIT-2026-12-14.md) for the current verified main SHA, customer-intelligence Prisma baseline receipt, RLS/schema findings, the tenant-relation hardening branch, production HTTP 503 evidence, and the exact remaining live/data-integrity gates. The 2026-10-08 staging counts above are historical and must not be represented as current production data.
