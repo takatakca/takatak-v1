@@ -19,7 +19,8 @@ Each subscriber is a **Lead** of the source **"takatak.ca newsletter"** in the T
 
 - `newsletter.status`: `pending` → `confirmed` → `unsubscribed` (the lead is archived on unsubscribe);
 - `newsletter.consents[]`: **proof of consent**, one entry per sign-up: wording version, the exact sentence shown,
-  language, date and time, page, hashed caller address (never the raw IP), method `web_form_checkbox`;
+  language, date and time, page, hashed caller address (never the raw IP), method `web_form_checkbox`, and the
+  exact requested topic scope for new records (legacy proofs remain readable without that additive field);
 - `confirmedAt`, `unsubscribedAt`, `topics` (confirmed topics) and `pendingTopics` (newly requested topics awaiting mailbox confirmation).
 
 A public re-submit cannot silently broaden a confirmed subscriber's topic scope: only already-confirmed topics remain sendable until the newest signed confirmation link is accepted. Existing metadata remains readable without a database migration.
