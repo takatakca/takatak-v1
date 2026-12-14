@@ -22,7 +22,7 @@ export default function Welcome() {
       <Logo size={1.05} />
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <Text style={[type.label, { marginBottom: 14 }]}>Digital Solutions · Real Results</Text>
-        <Text style={[type.display, { fontSize: 34, lineHeight: 40 }]}>Votre entreprise,{'\n'}plus forte en ligne.</Text>
+        <Text style={[type.display, { fontSize: 34, lineHeight: 40 }]}>{t('Votre entreprise,', 'Your business,')}{'\n'}{t('plus forte en ligne.', 'stronger online.')}</Text>
         <Text style={[type.body, { marginTop: 14, color: colors.muted }]}>{t('Suivez vos résultats et gérez vos services TAKATAK, où que vous soyez.', 'Track results and manage your TAKATAK services wherever you are.')}</Text>
         <View style={{ marginTop: 34, gap: 18 }}>
           {pillars.map(p => (
