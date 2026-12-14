@@ -20,6 +20,13 @@ jobs:
           set -euo pipefail
           origin="https://takatak.ca"
 
+          echo "DNS A records:"
+          dig +short A takatak.ca || true
+          echo "DNS AAAA records:"
+          dig +short AAAA takatak.ca || true
+          echo "Resolved IPv4 addresses:"
+          getent ahostsv4 takatak.ca | awk '!seen[$1]++ { print $1 }' || true
+
           probe() {
             path="$1"
             headers="$(mktemp)"
