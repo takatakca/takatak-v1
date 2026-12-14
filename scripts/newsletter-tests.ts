@@ -140,6 +140,7 @@ assert.ok(!confirmLinkValid(pend, "2026-10-31T14:00:00.000Z", new Date("2026-11-
 assert.ok(!confirmLinkValid(withConsent(pend, proof("2026-11-02T10:00:00.000Z"), ["offers"]), "2026-10-31T14:00:00.000Z", new Date("2026-11-02T11:00:00Z")));
 
 const legacyState = readState({ newsletter: { status: "pending", topics: ["news"], consents: [proof(now.toISOString())], confirmedAt: null, unsubscribedAt: null } });
+assert.deepEqual(legacyState?.topics, [], "legacy pending topics are not exposed as confirmed");
 assert.deepEqual(legacyState?.pendingTopics, ["news"]);
 assert.deepEqual(confirmed(legacyState!, now).topics, ["news"]);
 
