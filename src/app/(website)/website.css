@@ -1172,8 +1172,8 @@ html[data-promo-open] .tk-plan-dock { opacity: 0 !important; pointer-events: non
   body:has(.tk-bottom-bar) .tk-chat-launcher { bottom: 5rem; }
 }
 
-/* Homepage TAK-TAK chat (HeroChat.tsx): while it fills the screen, the floating support bubble steps aside.
-   TAK-TAK hands over to a person itself; the bubble comes back as soon as the visitor scrolls on. */
+/* Homepage TAKATAK chat (HeroChat.tsx): while it fills the screen, the floating support bubble steps aside.
+   TAKATAK hands over to a person itself; the bubble comes back as soon as the visitor scrolls on. */
 html[data-hero-chat] .tk-chat-launcher { opacity: 0; transform: translateY(12px); pointer-events: none; }
 /* The pairing suggestion shows inside the conversation instead (HeroChat.tsx), so the pop-up never covers the chat. */
 html[data-hero-chat] .tk-upsell-toast { display: none; }
@@ -1217,7 +1217,7 @@ html[data-hero-chat] .tk-upsell-toast { display: none; }
 }
 .tk-page-browse { animation: tk-page-browse 3.2s cubic-bezier(0.45, 0, 0.25, 1) 0.6s both; }
 
-/* Hero: TAK-TAK's card. A slow light runs around its border, and the robot
+/* Hero: TAKATAK's card. A slow light runs around its border, and the robot
    "types" before it says hello. Off with reduced motion. */
 @keyframes tk-ring-spin { to { transform: rotate(360deg); } }
 .tk-hero-ring { box-shadow: 0 40px 120px -48px rgb(31 139 255 / 0.65); }

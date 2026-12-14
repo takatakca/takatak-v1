@@ -130,9 +130,9 @@ function TakbotStage() {
       <PointHere label={lang === "fr" ? "Essayez-le ici" : "Try it here"} flip color="#29C3FF" className="left-[96px] -top-[62px] hidden sm:flex" />
       {/* TAK, the TAKATAK robot, says hello next to the live bot */}
       <div aria-hidden className="pointer-events-none absolute -top-24 right-0 hidden sm:block">
-        <RobotMascot size={120} title="TAK-TAK" />
+        <RobotMascot size={120} title="TAKATAK" />
       </div>
-      <div role="tablist" aria-label="TAK-TAK" className="mb-4 inline-flex gap-1 rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10">
+      <div role="tablist" aria-label="TAKATAK" className="mb-4 inline-flex gap-1 rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10">
         {(["try", "app"] as const).map((k) => (
           <button
             key={k}
@@ -160,7 +160,7 @@ function TakbotStage() {
   );
 }
 
-/** Homepage chapter for TAK-TAK: the real product, real credit costs and real pack prices. */
+/** Homepage chapter for TAKATAK: the real product, real credit costs and real pack prices. */
 export function TakbotSection() {
   const { lang } = useLanguage();
   const spot = useSpotlight<HTMLDivElement>();

@@ -1174,7 +1174,7 @@ export const en = {
   "cat.ai.name": "AI Studio",
   "cat.ai.eyebrow": "Work smarter",
   "cat.ai.headline": "Your brand's voice, multiplied by AI.",
-  "cat.ai.promise": "AI Studio is the TAKATAK workspace for AI content: brand voice profiles, a saved library, and captions, campaign plans and video scripts written in your style on the TAK-TAK engines, billed in AI credits. Our team also builds custom assistants and automations.",
+  "cat.ai.promise": "AI Studio is the TAKATAK workspace for AI content: brand voice profiles, a saved library, and captions, campaign plans and video scripts written in your style on the TAKATAK engines, billed in AI credits. Our team also builds custom assistants and automations.",
   "cat.ai.h1": "Brand voice profiles that guide every output",
   "cat.ai.h2": "A saved library of outputs and templates",
   "cat.ai.h3": "Custom assistants and automations built by our team",

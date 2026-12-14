@@ -53,7 +53,7 @@ const cols: { title: Bi; links: FooterLink[] }[] = [
       { to: "/clover", label: { en: "Clover suite", fr: "Suite Clover", es: "Suite Clover" } },
       { to: "/services/reviews", label: { en: "Reviews & reputation", fr: "Avis et réputation", es: "Reseñas y reputación" } },
       { to: "/services/ai-studio", label: { en: "AI Studio", fr: "AI Studio", es: "AI Studio" } },
-      { to: "/takbot", label: { en: "TAK-TAK AI", fr: "TAK-TAK IA", es: "TAK-TAK IA" } },
+      { to: "/takbot", label: { en: "TAKATAK AI", fr: "TAKATAK IA", es: "TAKATAK IA" } },
       { to: "/services/billing", label: { en: "Billing & invoicing", fr: "Facturation", es: "Facturación" } },
       { to: "/services/voip", label: { en: "Business phone · MIMT", fr: "Téléphonie d'affaires · MIMT", es: "Telefonía empresarial · MIMT" } },
     ],

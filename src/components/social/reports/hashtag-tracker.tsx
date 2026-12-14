@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 /**
- * Hashtag research on the TAK-TAK research engine (web search with sources).
+ * Hashtag research on the TAKATAK research engine (web search with sources).
  * It runs through /api/takbot/run for the active workspace and is billed in AI
  * credits at the research price; nothing is estimated from Meta data TAKATAK
  * does not have.

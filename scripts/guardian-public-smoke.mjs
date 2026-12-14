@@ -87,7 +87,7 @@ export function assessLoginLanguage(html) {
 }
 
 /**
- * Every sales path (contact, project, order, transfer, hosting, TAK-TAK request)
+ * Every sales path (contact, project, order, transfer, hosting, TAKATAK request)
  * goes through /api/public/website-requests. When production intake is switched
  * off, each one is refused while every page still answers 200: in November 2026
  * that went unseen for twelve days. Any refusal other than not_enabled means

@@ -1176,7 +1176,7 @@ export const fr: Record<TranslationKey, string> = {
   "cat.ai.name": "AI Studio",
   "cat.ai.eyebrow": "Travaillez plus intelligemment",
   "cat.ai.headline": "La voix de votre marque, démultipliée par l'IA.",
-  "cat.ai.promise": "AI Studio est l'espace TAKATAK pour le contenu IA : profils de voix de marque, bibliothèque de résultats, et légendes, plans de campagne et scripts vidéo écrits dans votre style par les moteurs TAK-TAK, facturés en crédits IA. Notre équipe conçoit aussi des assistants et des automatisations sur mesure.",
+  "cat.ai.promise": "AI Studio est l'espace TAKATAK pour le contenu IA : profils de voix de marque, bibliothèque de résultats, et légendes, plans de campagne et scripts vidéo écrits dans votre style par les moteurs TAKATAK, facturés en crédits IA. Notre équipe conçoit aussi des assistants et des automatisations sur mesure.",
   "cat.ai.h1": "Des profils de voix de marque qui guident chaque résultat",
   "cat.ai.h2": "Une bibliothèque de résultats et de gabarits",
   "cat.ai.h3": "Assistants et automatisations conçus par notre équipe",

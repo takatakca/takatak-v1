@@ -42,7 +42,7 @@ async function main() {
     assert.deepEqual(readAiStudioConfig({}), { enabled: false, reason: "disabled" });
     assert.deepEqual(readAiStudioConfig({ AI_STUDIO_GENERATION_ENABLED: "true" }), { enabled: false, reason: "missing_key" });
     assert.deepEqual(readAiStudioConfig({ AI_STUDIO_GENERATION_ENABLED: "true", AI_STUDIO_PROVIDER: "gemini", OPENAI_API_KEY: KEY }), { enabled: false, reason: "invalid_provider" });
-    // Without an explicit model, OpenAI uses the model TAK-TAK already runs in production.
+    // Without an explicit model, OpenAI uses the model TAKATAK already runs in production.
     const defaulted = readAiStudioConfig({ AI_STUDIO_GENERATION_ENABLED: "true", OPENAI_API_KEY: KEY });
     assert.ok(defaulted.enabled && defaulted.model === takbotEngine("openai")?.defaultModel && defaulted.model.length > 0);
     assert.deepEqual(readAiStudioConfig({ AI_STUDIO_GENERATION_ENABLED: "true", OPENAI_API_KEY: KEY, AI_STUDIO_OPENAI_MODEL: "bad model!" }), { enabled: false, reason: "missing_model" });
@@ -210,11 +210,11 @@ async function main() {
     assert.ok(gateAt > 0 && route.indexOf("resolveStudioEngine()") > gateAt, "keys and engines are resolved only after the permission check");
     assert.match(route, /readJsonBody\(request/);
     assert.match(route, /const clientId = gate\.access\.activeClientId/);
-    assert.match(route, /takbotStudioCall\(clientId, prompt, context\.jobId\)/, "the TAK-TAK path bills the active workspace, once per job");
+    assert.match(route, /takbotStudioCall\(clientId, prompt, context\.jobId\)/, "the TAKATAK path bills the active workspace, once per job");
     const engine = readFileSync("src/lib/ai/generation/studio-engine.ts", "utf8");
     assert.match(engine, /requestId: `ai-studio:\$\{jobId\}`/);
-    assert.match(engine, /persist: false/, "AI Studio keeps one draft (its own), not a second TAK-TAK copy");
-    assert.ok(engine.indexOf("config.enabled") < engine.indexOf("connectedEngines()"), "a provider key set for AI Studio wins over TAK-TAK");
+    assert.match(engine, /persist: false/, "AI Studio keeps one draft (its own), not a second TAKATAK copy");
+    assert.ok(engine.indexOf("config.enabled") < engine.indexOf("connectedEngines()"), "a provider key set for AI Studio wins over TAKATAK");
     const screen = readFileSync("src/components/ai-studio/studio-generator-screen.tsx", "utf8");
     assert.match(screen, /access\.mode === "client_scoped" && hasEffectivePermission\(access, "create_content"\)/);
     assert.match(screen, /access\.mode !== "platform_admin"[\s\S]*ModulePlaceholder/, "clients never see a disabled form");
@@ -230,7 +230,7 @@ async function main() {
     }
   });
 
-  await check("TAK-TAK drafts: details kept with the draft, refusals mapped, nothing stored about the key", async () => {
+  await check("TAKATAK drafts: details kept with the draft, refusals mapped, nothing stored about the key", async () => {
     const fake = fakeDb();
     const seen: string[] = [];
     const outcome = await generateForWorkspace(
