@@ -421,6 +421,15 @@ check("search results show French descriptions, like the pages (French first)", 
   assert.match(readFileSync("src/lib/takbot/copy.ts", "utf8"), /description: "TAKATAK, le bot IA maître de TAKATAK/);
 });
 
+check("video clip modal moves, traps and restores keyboard focus", () => {
+  const source = readFileSync("src/components/website/funnel/MediaLoop.tsx", "utf8");
+  assert.match(source, /const previous = document\.activeElement instanceof HTMLElement/);
+  assert.match(source, /closeButtonRef\.current\?\.focus\(\)/, "initial focus goes to the close control");
+  assert.match(source, /e\.key !== "Tab"/, "Tab is trapped inside the modal");
+  assert.match(source, /dialog\.querySelectorAll<HTMLElement>\(focusableSelector\)/);
+  assert.match(source, /previous\?\.focus\(\)/, "focus returns to the opener on close");
+});
+
 check("French and English content render correctly before JavaScript runs", () => {
   function Probe() {
     const { lang, tx } = useLanguage();
