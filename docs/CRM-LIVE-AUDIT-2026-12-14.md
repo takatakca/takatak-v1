@@ -46,3 +46,22 @@ Do not auto-null, relink, delete, or rewrite any such row. Decide on a repair pl
 **Live completion:** **0% certified live / NOT-GO** until exact served SHA, healthy production routes, read-only integrity results and authenticated tenant A/B acceptance are recorded. The source/schema groundwork and the targeted Prisma baseline are verified independently; they are not counted as live completion.
 
 Signed: GPT-6 / TAKATAK CRM successor audit — 2026-12-14.
+
+
+## Additional verified deployment and integrity evidence — 2026-12-14 07:48 EST
+
+### Correct production host mapping
+
+The current canonical runbook `docs/COOLIFY_DIRECT_PRODUCTION.md` identifies the production Coolify/Contabo host as **31.220.96.134**, Traefik, application source `takatakca/takatak-v1`, `main`, internal port 3000, public origin `https://takatak.ca`. The older `209.145.49.63` address in `docs/DEPLOYMENT.md` is an obsolete November 7 snapshot and must not be used as the current DNS target. The 2026-12-14 independent public readiness probe run [49279064887](https://github.com/takatakca/takatak-v1/actions/runs/49279064887) resolved the apex to 31.220.96.134 and recorded the Coolify-style HTTP 503 at root and health/readiness paths; TLS for `takatak.ca` was trusted at that check. The same probe found the Coolify dashboard hostname at 209.145.49.63 but could not retrieve the dashboard health/login routes. **No DNS change is justified from this evidence.**
+
+### Read-only integrity automation added to this branch
+
+- Added `scripts/audit-customer-intelligence-readonly.mjs` and `npm run qa:customer-integrity`.
+- The script requires `BEGIN TRANSACTION READ ONLY`, confirms PostgreSQL `transaction_read_only=on`, applies a 20-second statement timeout, and executes only aggregate `SELECT` checks. It never prints customer identifiers, names, email, phone, source material, or connection strings. It closes with `ROLLBACK`.
+- It reports aggregate table counts for the five CRM tables; cross-client mismatches in profile/reservation/interaction/evidence/brand associations; orphan references; duplicate natural keys; RLS enablement/policy count and SELECT-only command shape; and unresolved Prisma migration history. It verifies that the CRM baseline migration is applied exactly once.
+- Exact-head CI runs it against the disposable ephemeral database. The existing customer baseline workflow is extended to run it against the production connection (after the already-existing guarded baseline step) when the change reaches main. This production step is designed to remain read-only and fails closed on schema/history/integrity findings.
+- **Execution status:** the PR update has queued fresh exact-head CI; no completed result is claimed yet. The production-only read-only step cannot run until the branch reaches the canonical main workflow. No customer data or production schema was changed.
+
+### Live root-cause boundary
+
+The latest page body matches Coolify's no-available-server / maintenance fallback family. Coolify's current documentation says this can reflect maintenance mode, no healthy routed container, failed health checks, domain/port mismatch, or proxy trouble. Public probes cannot distinguish those cases without the authenticated resource's maintenance/status/health and container/proxy logs. The current tool set has no authenticated Coolify/SSH/Contabo access and no read-only container log endpoint. Thus the exact container-side cause remains UNKNOWN; no blind restart, deploy, DNS edit, secret action, or rollback was attempted.
