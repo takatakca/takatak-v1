@@ -76,6 +76,23 @@ assert.match(portfolio,/view_reports/,"Data export requires active report access
 assert.match(evidencePage,/snapshot\.json/,"Client report offers honest, capped SEO JSON export");
 assert.match(seoJsonExport,/Cache-Control.*private, no-store/,"Client SEO export is never cached publicly");
 assert.match(seoJsonExport,/downloadSeoSiteSnapshot/,"JSON export route verifies tenant-scoped backend access");
+
+const auditHistoryListRoute=source("src/app/api/seo/sites/[siteId]/audit/history/route.ts");
+const auditHistoryCsvRoute=source("src/app/api/seo/sites/[siteId]/audit/history/[snapshotId]/export/route.ts");
+assert.match(portfolio,/auditHistoryPath=/,"Snapshot history uses an exact route allowlist");
+assert.match(portfolio,/getSeoAuditHistorySnapshots/,"Snapshot history listing uses the signed tenant bridge");
+assert.match(portfolio,/downloadSeoAuditHistoryCsv/,"Snapshot CSV uses a dedicated raw-response bridge");
+assert.match(portfolio,/maxBytes=2_000_000/,"Snapshot CSV is bounded to two megabytes");
+assert.match(portfolio,/getReader\(\)/,"Snapshot CSV is size-limited while streaming");
+assert.match(portfolio,/redirect:"error"/,"Snapshot CSV refuses redirects");
+assert.match(portfolio,/contentType!=="text\/csv"/,"Snapshot CSV validates its response media type");
+assert.match(evidencePage,/audit\/history/,"Client SEO report exposes stored audit snapshot downloads");
+assert.match(auditHistoryListRoute,/view_reports/,"Snapshot listing requires the report permission via its bridge");
+assert.match(auditHistoryListRoute,/private, no-store/,"Snapshot listing is private and never cached");
+assert.match(auditHistoryCsvRoute,/downloadSeoAuditHistoryCsv/,"CSV route calls the dedicated raw-response bridge");
+assert.match(auditHistoryCsvRoute,/text\/csv/,"CSV route serves only CSV output");
+assert.match(auditHistoryCsvRoute,/private, no-store/,"Audit CSV downloads are private and never cached");
+
 const exportsPage=source("src/app/dashboard/seo/exports/page.tsx");
 const exportsRoute=source("src/app/api/seo/workspace/export/[collection]/route.ts");
 assert.match(portfolio,/getSeoWorkspaceExportPage/,"Workspace export stays server-side and signed");
