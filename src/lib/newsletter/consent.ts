@@ -278,12 +278,17 @@ export function readState(metadata: unknown): NewsletterState | null {
       ? n.status
       : null;
   if (!status) return null;
-  const topics = safeTopics(n.topics);
+  const storedTopics = safeTopics(n.topics);
+  const hasExplicitPendingTopics = Array.isArray(n.pendingTopics);
+  const topics =
+    status === "pending" && !hasExplicitPendingTopics
+      ? []
+      : storedTopics;
   const pendingTopics =
-    Array.isArray(n.pendingTopics)
+    hasExplicitPendingTopics
       ? safeTopics(n.pendingTopics)
       : status === "pending"
-        ? topics
+        ? storedTopics
         : [];
   return {
     status,
