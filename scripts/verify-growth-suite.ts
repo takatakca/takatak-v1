@@ -144,6 +144,7 @@ function verifyHonestMessagingCoverage(): void {
   const conversationsModule = GROWTH_MODULES.find((module) => module.href === "/dashboard/growth/conversations");
 
   assert.ok(conversationsModule);
+  assert.match(conversationsModule.summary, /Clavardage du site/);
   assert.match(conversationsModule.summary, /website chat.*WhatsApp click-to-chat/i);
   assert.doesNotMatch(conversationsModule.summary, /Messenger and SMS in one inbox/i);
   assert.match(conversations, /website chat widget/i);
