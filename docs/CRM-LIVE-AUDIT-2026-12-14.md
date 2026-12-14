@@ -74,3 +74,16 @@ The latest page body matches Coolify's no-available-server / maintenance fallbac
 - Latest main push CI and CRM schema baseline remain exact-main SUCCESS: [49069017437](https://github.com/takatakca/takatak-v1/actions/runs/49069017437) and [49069017410](https://github.com/takatakca/takatak-v1/actions/runs/49069017410). There is no newer successful push-to-main CI receipt in the inspected runs.
 - The independent browser run [49279064887](https://github.com/takatakca/takatak-v1/actions/runs/49279064887) and readiness job [151619262654](https://github.com/takatakca/takatak-v1/actions/runs/49279064887) remain the latest measured public failure record in the inspected fleet notes: all 34/34 page views failed HTTP 503; `/api/health/ready` returned 503 with the Coolify outage page and no full release SHA; Coolify root/API health/login timed out. A fresh web-reader open of apex health, readiness, CRM dashboard and Coolify root was inaccessible at this continuation, so no newer HTTP/SHA claim is made.
 - The general agent board `foodhubca#105` cannot accept new comments (GitHub 403: comments disabled after 2,500). Drive connector lookup returns `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`. This project update is therefore maintained in this GitHub branch/PR only; Drive and the agent-board comment were not written.
+
+
+### Per-brand authorization coverage — additional source finding
+
+The canonical role contract has no separate `view_customers` permission. The CRM page's documented rule permits authenticated workspace members with `view_dashboard`; owners/admins retain the explicitly labelled global view. However, the same repository has a distinct `ClientMembershipBrandAccess` restriction for non-owner/admin members. Canonical helpers are `loadBrandRestriction` and `businessBrandIdFilter`; reporting already applies this restriction. The CRM had not applied it.
+
+The current PR branch now applies the canonical per-brand restriction to customer-profile roots, reservation search/list/count/detail, plus source-evidence rows linked to reservations of other brands. Interactions stay attached to the visible customer profile and client scope. The synthetic PostgreSQL test now checks:
+- a member assigned to brand A can see customer A, but cannot find a same-workspace customer assigned to brand B;
+- direct-ID detail for the other brand returns not-found;
+- reservation search, nested reservations, counts and source evidence linked to brand B are excluded;
+- owners/admins retain global access.
+
+Exact-head CI for this latest test addition is queued, so this is code/test coverage added but **not yet CI-certified** or deployed.
