@@ -17,8 +17,6 @@ import {
 
 /** Public business name (owner's entity rule: Groupe TAKATAK everywhere public). */
 export const NEWSLETTER_SENDER_NAME = "Groupe TAKATAK";
-const MAX_PREVIOUS_TOKEN_KEYS = 4;
-
 export type NewsletterConfig =
   | { enabled: false; missing: string[] }
   | { enabled: true; clientId: string; keyring: NewsletterTokenKeyring; sender: NewsletterSender };
@@ -28,9 +26,9 @@ function previousTokenSecrets(env: Record<string, string | undefined>): string[]
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length > MAX_PREVIOUS_TOKEN_KEYS) return null;
+    if (!Array.isArray(parsed)) return null;
     const secrets = parsed.map((value) => (typeof value === "string" ? value.trim() : ""));
-    if (secrets.some((secret) => secret.length < 32)) return null;
+    if (secrets.some((secret) => secret.length < 32 || secret.length > 256)) return null;
     return Array.from(new Set(secrets));
   } catch {
     return null;
