@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { localeFor, resolveLanguage, translate } from "../src/lib/i18n.ts";
+import { formatDate, amount, invoiceStatus, leadStatus, statusOf } from "../src/lib/format.ts";
 
 test("saved language takes precedence over device locale", () => {
   assert.equal(resolveLanguage("fr", "en-CA"), "fr");
@@ -22,7 +23,6 @@ test("translation and formatting locales stay consistent", () => {
   assert.equal(localeFor("en"), "en-CA");
 });
 
-import { formatDate, amount, invoiceStatus, leadStatus, statusOf } from "../src/lib/format.ts";
 
 test("date, currency and business status helpers honor the selected language", () => {
   assert.match(formatDate("2026-12-13", "fr"), /2026/u);
