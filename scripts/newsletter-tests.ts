@@ -206,6 +206,7 @@ async function storeTests() {
   assert.equal(first.sendConfirmation, true);
   assert.equal(first.stamp, t0.toISOString());
   assert.equal(locks, 1);
+  assert.deepEqual(readState(rows[0].metadata)?.consents[0]?.topics, ["offers"], "stored proof carries exact topic scope");
 
   const t1 = new Date(t0.getTime() + 60_000);
   const repeat = await recordSignup(db, { clientId, signup, proof: proof(t1.toISOString()), now: t1 });
@@ -226,6 +227,7 @@ async function storeTests() {
   assert.equal(more.sendConfirmation, true);
   assert.deepEqual(readState(rows[0].metadata)?.topics, ["offers"]);
   assert.deepEqual(readState(rows[0].metadata)?.pendingTopics, ["tips"]);
+  assert.deepEqual(readState(rows[0].metadata)?.consents.at(-1)?.topics, ["offers", "tips"], "topic escalation proof records requested scope");
 
   const duplicateMore = await recordSignup(db, {
     clientId,
