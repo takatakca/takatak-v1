@@ -1,3 +1,12 @@
+## 2026-12-14 — SEOTAKATAK snapshot history CSV bridge
+
+- [x] Implemented, on isolated draft branch only: server-side, tenant/site-scoped history list and immutable snapshot CSV download; strict route and report-permission checks; redirect refusal; `text/csv` validation; 2 MB streaming limit; private/no-store routes; dashboard links and pagination; static QA assertions.
+- [ ] Obtain exact-head V1 CI result for `feat/seotakatak-snapshot-csv-bridge-20261214`; fix any failures and open/maintain draft PR for coordinator review.
+- [ ] Synchronize/review backend SEO PR #15 and obtain an approved production release; its current HEAD is still a draft and the production workflow is skipped.
+- [ ] Owner-controlled: reconcile authoritative DNS; confirm actual vps1 public IPv4; configure host route and valid TLS certificate; prove `/health=200`, `/ready=200`, anonymous `/v1/sites=401` over trusted HTTPS and exact served SHA.
+- [ ] DB owner to approve the existing PostgreSQL/PostgREST target, backup/restore, migrations 0001–0005 and runtime grants; approve optional migration 0006 and history retention/feature flag separately.
+- [ ] After coordinated release only, run signed tenant A/B checks and verify history list + CSV downloads; do not enable scheduled crawling or retention automatically.
+
 # FINALISATION executable queue — 2026-12-06
 
 **Refresh — 2026-12-07 (Taktak):** main is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this queue was written). Gate 1 below is superseded for the deploy path: production served `75a033bd` through the exact-SHA workflow after its build finished (PR #537 commit note), so the two Coolify production secrets are no longer the recorded deploy blocker. Gates 2–6 remain as recorded.
