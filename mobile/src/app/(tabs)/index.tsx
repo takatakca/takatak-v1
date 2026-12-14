@@ -49,7 +49,15 @@ export default function Home() {
         <Text style={[type.small, { marginTop: 18, color: colors.muted }]}>{greeting(language)}{name ? ',' : ''}</Text>
         <Text style={[type.display, { marginTop: 2 }]} numberOfLines={1}>{name || 'TAKATAK'}</Text>
         {me?.workspace ? (
-          <Pressable onPress={() => { tap(); router.push('/workspaces'); }} disabled={me.workspaces.length < 2} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 12, height: 32, borderRadius: radius.pill, backgroundColor: 'rgba(31,139,255,0.14)', borderWidth: 1, borderColor: 'rgba(31,139,255,0.35)' }}>
+          <Pressable
+            onPress={() => { tap(); router.push('/workspaces'); }}
+            disabled={me.workspaces.length < 2}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('Entreprise active', 'Active business')}: ${me.workspace.name}`}
+            accessibilityHint={me.workspaces.length > 1 ? t('Touchez pour changer d’entreprise.', 'Tap to switch business.') : undefined}
+            accessibilityState={{ disabled: me.workspaces.length < 2 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, borderRadius: radius.pill, backgroundColor: 'rgba(31,139,255,0.14)', borderWidth: 1, borderColor: 'rgba(31,139,255,0.35)' }}
+          >
             <Icon name="briefcase" size={15} color={colors.accent} />
             <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.ink, maxWidth: 230 }} numberOfLines={1}>{me.workspace.name}</Text>
             {me.workspaces.length > 1 ? <Icon name="swap" size={14} color={colors.accent} /> : null}
