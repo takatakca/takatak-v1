@@ -49,14 +49,14 @@ export function Card({ children, style, onPress, accent }: { children: ReactNode
   );
 }
 
-type ButtonProps = { title: string; onPress: () => unknown; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold'; icon?: IconName; disabled?: boolean; loading?: boolean; style?: ViewStyle; small?: boolean };
-export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, style, small }: ButtonProps) {
+type ButtonProps = { title: string; onPress: () => unknown; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold'; icon?: IconName; disabled?: boolean; loading?: boolean; style?: ViewStyle; small?: boolean; selected?: boolean };
+export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, style, small, selected }: ButtonProps) {
   const v = buttonVariants[variant];
   const inactive = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, selected }}
       disabled={inactive}
       onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => [styles.button, small && styles.buttonSmall, { backgroundColor: v.bg, borderColor: v.border }, pressed && { opacity: 0.85 }, inactive && { opacity: 0.5 }, style]}
