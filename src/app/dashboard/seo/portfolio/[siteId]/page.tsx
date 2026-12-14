@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** Editorial prospect statuses, French first (same words as the status menu). */
 const PROSPECT_STATUS_FR: Record<string, string> = { identified: "identifié", researching: "en recherche", contacted: "contacté à la main", declined: "refusé" };
 
-export default async function SeoEvidencePage({params,searchParams}:{params:Promise<{siteId:string}>;searchParams:Promise<{prospect?:string;verification?:string;brief?:string}>}){
+export default async function SeoEvidencePage({params,searchParams}:{params:Promise<{siteId:string}>;searchParams:Promise<{prospect?:string;verification?:string;brief?:string;historyOffset?:string}>}){
   const say = await accountSay();
  const {access}=await requireGrowthAccess("/dashboard/seo/portfolio");
  if(access.mode!=="client_scoped")redirect("/dashboard/select-client?next=%2Fdashboard%2Fseo%2Fportfolio");
@@ -25,11 +25,13 @@ export default async function SeoEvidencePage({params,searchParams}:{params:Prom
  const site=portfolio.kind==="ready"?portfolio.sites.find(s=>s.id===siteId):null;
  if(!site)notFound();
  const canManage=hasEffectivePermission(access,"manage_integrations");
+ const messages=await searchParams;
+ const historyOffsetText=messages.historyOffset??"0";
+ const historyOffset=/^(0|[1-9][0-9]{0,2})$/.test(historyOffsetText)&&Number(historyOffsetText)<=100?Number(historyOffsetText):0;
  const [report,opportunities,prospects,verification,briefs,auditHistory]=await Promise.all([
   getSeoEvidenceSummary(siteId),getSeoOpportunities(siteId),getSeoProspects(siteId),
-  canManage?getSeoDomainVerification(siteId):Promise.resolve(null),getSeoContentBriefs(siteId),getSeoAuditHistorySnapshots(siteId,0)
+  canManage?getSeoDomainVerification(siteId):Promise.resolve(null),getSeoContentBriefs(siteId),getSeoAuditHistorySnapshots(siteId,historyOffset)
  ]);
- const messages=await searchParams;
  const prospectResult=messages.prospect;
  const verificationResult=messages.verification;
  const briefResult=messages.brief;
@@ -123,7 +125,10 @@ export default async function SeoEvidencePage({params,searchParams}:{params:Prom
        </div>
        <Link href={"/api/seo/sites/"+site.id+"/audit/history/"+snapshot.id+"/export"} className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">{say("Télécharger CSV · Download CSV")}</Link>
       </div>)}
-      {auditHistory.page.hasMore?<p className="text-xs text-slate-500">{say("D’autres instantanés sont disponibles; utilisez l’API paginée pour accéder aux pages suivantes. · More snapshots are available; use the paginated API for later pages.")}</p>:null}
+      <div className="flex flex-wrap gap-3 pt-2">
+       {auditHistory.page.offset>0?<Link href={"/dashboard/seo/portfolio/"+siteId} className="text-sm font-semibold text-blue-700 hover:underline">{say("Instantanés plus récents · Newer snapshots")}</Link>:null}
+       {auditHistory.page.hasMore&&auditHistory.page.nextOffset!==null?<Link href={"/dashboard/seo/portfolio/"+siteId+"?historyOffset="+auditHistory.page.nextOffset} className="text-sm font-semibold text-blue-700 hover:underline">{say("Instantanés précédents · Older snapshots")}</Link>:null}
+      </div>
      </div>:
      <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{say("Historique non disponible : le service, la propriété DNS vérifiée, la migration et la politique de rétention doivent être configurés et approuvés. Aucun export n’a été simulé. · History unavailable: the service, verified DNS ownership, migration and retention policy must be configured and approved. No export was simulated.")}</p>}
    </section>
