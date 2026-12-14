@@ -544,6 +544,144 @@ async function main() {
     JSON.stringify(adminCrm),
   );
 
+  console.log("[tenant-isolation] CRM per-brand member restrictions:");
+  const crmOtherBrand = await prisma.businessBrand.create({
+    data: {
+      clientId: A.client.id,
+      name: `CRM restricted brand ${stamp}`,
+      status: "active",
+    },
+  });
+  const crmBrandAllowed = await prisma.customerProfile.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+      externalKey: `crm-brand-allowed-${stamp}`,
+      displayName: `SECRET-CRM-BRAND-ALLOWED-${stamp}`,
+    },
+  });
+  const crmBrandDenied = await prisma.customerProfile.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: crmOtherBrand.id,
+      externalKey: `crm-brand-denied-${stamp}`,
+      displayName: `SECRET-CRM-BRAND-DENIED-${stamp}`,
+    },
+  });
+  const crmAllowedReservation = await prisma.customerReservation.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+      customerProfileId: crmBrandAllowed.id,
+      reservationNumber: `CRM-BRAND-ALLOWED-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  const crmOtherBrandReservation = await prisma.customerReservation.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: crmOtherBrand.id,
+      customerProfileId: crmBrandAllowed.id,
+      reservationNumber: `CRM-BRAND-DENIED-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  await prisma.customerSourceEvidence.createMany({
+    data: [
+      {
+        clientId: A.client.id,
+        customerProfileId: crmBrandAllowed.id,
+        customerReservationId: crmAllowedReservation.id,
+        externalKey: `crm-brand-allowed-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `CRM-BRAND-ALLOWED-EVIDENCE-${stamp}`,
+      },
+      {
+        clientId: A.client.id,
+        customerProfileId: crmBrandAllowed.id,
+        customerReservationId: crmOtherBrandReservation.id,
+        externalKey: `crm-brand-denied-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `CRM-BRAND-DENIED-EVIDENCE-${stamp}`,
+      },
+    ],
+  });
+  const crmLimitedProfile = await makeProfile({
+    email: `crm-brand-limited-${stamp}@example.test`,
+    status: "active",
+    role: "user",
+    clientId: A.client.id,
+  });
+  const crmLimitedMembership = await prisma.clientMembership.findFirstOrThrow({
+    where: { clientId: A.client.id, profileId: crmLimitedProfile.id },
+  });
+  await prisma.clientMembership.update({
+    where: { id: crmLimitedMembership.id },
+    data: { role: "manager" },
+  });
+  await prisma.clientMembershipBrandAccess.create({
+    data: {
+      membershipId: crmLimitedMembership.id,
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+    },
+  });
+  const crmBrandLimitedAccess = scopedAccess(A.client.id, crmLimitedProfile.id);
+  const crmBrandList = await getCustomerDatabasePage(crmBrandLimitedAccess);
+  assert(
+    "CRM list applies assigned-brand visibility inside the workspace",
+    crmBrandList.source === "database" &&
+      crmBrandList.total === 1 &&
+      crmBrandList.customers[0]?.id === crmBrandAllowed.id &&
+      crmBrandList.customers[0]?.brandName === A.brand.name,
+    JSON.stringify(crmBrandList),
+  );
+  const crmDeniedBrandSearch = await getCustomerDatabasePage(
+    crmBrandLimitedAccess,
+    `SECRET-CRM-BRAND-DENIED-${stamp}`,
+  );
+  assert(
+    "CRM search cannot discover a customer belonging to an unassigned brand",
+    crmDeniedBrandSearch.source === "database" && crmDeniedBrandSearch.total === 0,
+    JSON.stringify(crmDeniedBrandSearch),
+  );
+  const crmDeniedBrandDetail = await getCustomerDetailData(
+    crmBrandLimitedAccess,
+    crmBrandDenied.id,
+  );
+  assert(
+    "CRM direct-ID detail lookup cannot open a customer in an unassigned brand",
+    crmDeniedBrandDetail.source === "not_found",
+    JSON.stringify(crmDeniedBrandDetail),
+  );
+  const crmAllowedBrandDetail = await getCustomerDetailData(
+    crmBrandLimitedAccess,
+    crmBrandAllowed.id,
+  );
+  assert(
+    "CRM detail, counts and evidence also respect assigned-brand visibility",
+    crmAllowedBrandDetail.source === "database" &&
+      crmAllowedBrandDetail.customer.brandName === A.brand.name &&
+      crmAllowedBrandDetail.customer.reservations.length === 1 &&
+      crmAllowedBrandDetail.customer.reservationCount === 1 &&
+      crmAllowedBrandDetail.customer.evidence.length === 1 &&
+      crmAllowedBrandDetail.customer.sourceCount === 1 &&
+      !JSON.stringify(crmAllowedBrandDetail).includes("CRM-BRAND-DENIED"),
+    JSON.stringify(crmAllowedBrandDetail),
+  );
+  const crmDeniedBrandReservationSearch = await getCustomerDatabasePage(
+    crmBrandLimitedAccess,
+    `CRM-BRAND-DENIED-RES-${stamp}`,
+  );
+  assert(
+    "CRM reservation search excludes reservations on unassigned brands",
+    crmDeniedBrandReservationSearch.source === "database" &&
+      crmDeniedBrandReservationSearch.total === 0,
+    JSON.stringify(crmDeniedBrandReservationSearch),
+  );
+
   console.log("[tenant-isolation] Tenant A view:");
   const socialA = await getSocialPostsData(asA);
   assert("A sees own social post only", JSON.stringify(socialA).includes("SECRET-AAA") && !JSON.stringify(socialA).includes("SECRET-BBB"));
