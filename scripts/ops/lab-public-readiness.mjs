@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { resolve4, resolve6 } from "node:dns/promises";
 import tls from "node:tls";
@@ -18,6 +19,41 @@ function publicBodyHint(body, contentType = "") {
   const title = normalized.match(/<title[^>]*>([^<]{1,200})<\/title>/i)?.[1];
   const h1 = normalized.match(/<h1[^>]*>([^<]{1,200})<\/h1>/i)?.[1];
   return (h1 || title || null)?.trim() ?? null;
+}
+
+function rootReady(root, expectedOrigin) {
+  if (root.status === 200) {
+    return /^text\/html(?:;|$)/i.test(root.headers["content-type"] ?? "") &&
+      !/this site is not available at the moment/i.test(root.bodyHint ?? "");
+  }
+  if (![301,302,303,307,308].includes(root.status) || !root.headers.location) return false;
+  try {
+    const destination = new URL(root.headers.location, expectedOrigin);
+    return destination.origin === expectedOrigin && /^\/(?:auth|login|signin)\/?$/.test(destination.pathname);
+  } catch {
+    return false;
+  }
+}
+function modelsProtected(status) { return status === 401 || status === 403; }
+function probeBodyHint(path, body, contentType) { return path === "/api/models" ? null : publicBodyHint(body, contentType); }
+
+// Local, deterministic assertions before public GETs. No network or provider calls.
+function selfTest() {
+  const base = "https://lab.takatak.ca";
+  assert.equal(rootReady({status:200,headers:{"content-type":"text/html; charset=utf-8"},bodyHint:"Open WebUI"},base),true);
+  assert.equal(rootReady({status:200,headers:{"content-type":"text/html"},bodyHint:"This site is not available at the moment"},base),false);
+  assert.equal(rootReady({status:200,headers:{"content-type":"application/json"}},base),false);
+  assert.equal(rootReady({status:404,headers:{}},base),false);
+  assert.equal(rootReady({status:503,headers:{}},base),false);
+  assert.equal(rootReady({status:302,headers:{location:"/auth?next=%2F"}},base),true);
+  assert.equal(rootReady({status:302,headers:{location:"https://example.com/auth"}},base),false);
+  assert.equal(rootReady({status:302,headers:{location:"/missing"}},base),false);
+  assert.equal(modelsProtected(401),true);
+  assert.equal(modelsProtected(403),true);
+  assert.equal(modelsProtected(200),false);
+  assert.equal(modelsProtected(503),false);
+  assert.equal(probeBodyHint("/api/models","test-private-model","application/json"),null);
+  console.log("Lab readiness predicates: 13/13 passed");
 }
 
 function pickedHeaders(headers) {
@@ -57,7 +93,7 @@ async function probe(path) {
     bytes: Buffer.byteLength(body),
     sha256: digest(body),
     headers: pickedHeaders(response.headers),
-    bodyHint: publicBodyHint(body, response.headers.get("content-type") ?? ""),
+    bodyHint: probeBodyHint(path, body, response.headers.get("content-type") ?? ""),
   };
 
   if (path === "/health" && response.status === 200) {
@@ -66,19 +102,6 @@ async function probe(path) {
       result.healthStatus = json?.status ?? null;
     } catch {
       result.healthStatus = "invalid_json";
-    }
-  }
-
-  if (path === "/api/models" && response.status === 200) {
-    try {
-      const json = JSON.parse(body);
-      result.modelsCount = Array.isArray(json?.data)
-        ? json.data.length
-        : Array.isArray(json)
-          ? json.length
-          : null;
-    } catch {
-      result.modelsCount = "invalid_json";
     }
   }
 
@@ -177,6 +200,9 @@ async function probeAbsolute(label, url) {
   }
 }
 
+selfTest();
+if (process.argv.includes("--self-test")) process.exit(0);
+
 const hosts = ["takatak.ca", "lab.takatak.ca", "coolify.takatak.ca"];
 const dns = await Promise.all(hosts.map(resolvePublicHost));
 const tlsState = await Promise.all(hosts.map(probeTls));
@@ -191,9 +217,10 @@ const coolifyLogin = await probeAbsolute("coolify-login", "https://coolify.takat
 const coolifyDirectHistorical = await probeAbsolute("coolify-direct-209-port8000", "http://209.145.49.63:8000/");
 const coolifyDirectProduction = await probeAbsolute("coolify-direct-31-port8000", "http://31.220.96.134:8000/");
 
-const rootAlive = root.status >= 200 && root.status < 500;
+const rootAlive = rootReady(root, origin);
 const healthHealthy = health.status === 200 && health.healthStatus === true;
 const modelsAlive = [200, 401, 403].includes(models.status);
+const modelsAuthRequired = modelsProtected(models.status);
 
 console.log(
   JSON.stringify({
@@ -201,6 +228,7 @@ console.log(
       rootAlive,
       healthHealthy,
       modelsAlive,
+      modelsAuthRequired,
       framing: {
         xFrameOptions: root.headers["x-frame-options"] ?? null,
         contentSecurityPolicy: root.headers["content-security-policy"] ?? null,
@@ -227,6 +255,6 @@ if (!healthHealthy) {
     `Lab health is not healthy: HTTP ${health.status}, status=${String(health.healthStatus)}`,
   );
 }
-if (!modelsAlive) {
-  throw new Error(`Lab models endpoint is not alive/protected: HTTP ${models.status}`);
+if (!modelsAlive || !modelsAuthRequired) {
+  throw new Error(`Lab models endpoint did not require anonymous authentication: HTTP ${models.status}`);
 }
