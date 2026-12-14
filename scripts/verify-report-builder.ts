@@ -8,6 +8,8 @@ import { nextContainerSchedulerTick } from "./ops/production-scheduler-time.mjs"
 
 import { buildableMonths, isBuildableMonth, monthlyReportPlan, REPORT_BUILDER_SOURCE, type BuilderNumbers } from "../src/lib/reports/monthly-builder";
 import { isDue, monthCoveredBy, nextMonthlyRun } from "../src/lib/reports/monthly-schedule";
+import { assembleReportsOverview } from "../src/lib/reports/overview-state";
+import type { ReportDraftSummary, ReportMetricSummary, ReportScheduleSummary, ReportTemplateSummary, ReportingDataSource } from "../src/lib/reports/types";
 
 const zero: BuilderNumbers = {
   pageviews: 0, visits: 0, conversions: 0, ratings: 0, averageRating: null, publicReviewClicks: 0,
@@ -154,6 +156,68 @@ assert.match(reportsSchedulesPage, /\.catch\(\(\) => \(\{ available: false as co
 assert.ok(reportsSchedulesPage.indexOf("if (!read.available)") < reportsSchedulesPage.indexOf("const on ="), "failed reads are displayed before deriving Off");
 assert.ok(reportsSchedulesPage.indexOf("if (!read.available)") < reportsSchedulesPage.indexOf("<form action={setMonthlySchedule}>"), "failed reads cannot show a schedule mutation form");
 assert.match(reportsSchedulesPage, /data\.source === "database" \? <p[^>]*>\{say\("Aucun rapport planifié/, "only a successful empty read may say no reports are scheduled");
+
+
+// Exercise the actual pure overview assembler across every section-source
+// combination. Empty successful queries are 0; unavailable queries are null.
+const reportSources = ["database", "mock", "unavailable"] as const;
+const sampleDraft: ReportDraftSummary = {
+  id: "fixture-draft", title: "Draft", type: "monthly", status: "draft",
+  clientName: null, brandName: null, periodStart: null, periodEnd: null,
+  summaryPreview: null, sectionCount: 0, metricCount: 0,
+};
+const sampleReady = { ...sampleDraft, id: "fixture-ready", status: "ready" };
+const sampleTemplate: ReportTemplateSummary = {
+  id: "fixture-template", name: "Template", description: null, type: "monthly",
+  status: "active", defaultPeriod: null, sectionsPlan: [],
+};
+const sampleMetric: ReportMetricSummary = {
+  id: "fixture-metric", key: "visits", label: "Visits", value: "0", unit: null,
+  source: "internal", createdAt: "2026-12-01",
+};
+const sampleSchedule: ReportScheduleSummary = {
+  id: "fixture-schedule", name: "Schedule", frequency: "monthly", status: "active_internal",
+  clientName: null, brandName: null, templateName: null, nextRunAt: null, lastRunAt: null, note: null,
+};
+const reportMeta = (source: ReportingDataSource) => ({ source, sourceLabel: "fixture" });
+let overviewCombinations = 0;
+for (const t of reportSources) for (const d of reportSources) for (const m of reportSources) for (const s of reportSources) {
+  const overview = assembleReportsOverview(
+    { ...reportMeta(t), templates: [sampleTemplate] },
+    { ...reportMeta(d), drafts: [sampleDraft, sampleReady] },
+    { ...reportMeta(m), metrics: [sampleMetric] },
+    { ...reportMeta(s), schedules: [sampleSchedule] },
+  );
+  const expectedSource = t === d && d === m && m === s ? t : "unavailable";
+  assert.equal(overview.source, expectedSource);
+  assert.deepEqual(overview.sectionSources, { templates: t, drafts: d, metrics: m, schedules: s });
+  assert.deepEqual(overview.kpis, {
+    reports: d === "unavailable" ? null : 2,
+    templates: t === "unavailable" ? null : 1,
+    draftReports: d === "unavailable" ? null : 1,
+    readyReports: d === "unavailable" ? null : 1,
+    scheduledReports: s === "unavailable" ? null : 1,
+  });
+  assert.equal(overview.templates.length, t === "unavailable" ? 0 : 1);
+  assert.equal(overview.drafts.length, d === "unavailable" ? 0 : 2);
+  assert.equal(overview.metrics.length, m === "unavailable" ? 0 : 1);
+  assert.equal(overview.schedules.length, s === "unavailable" ? 0 : 1);
+  overviewCombinations += 1;
+}
+assert.equal(overviewCombinations, 81);
+const databaseMeta = reportMeta("database");
+const emptyOverview = assembleReportsOverview(
+  { ...databaseMeta, templates: [] }, { ...databaseMeta, drafts: [] },
+  { ...databaseMeta, metrics: [] }, { ...databaseMeta, schedules: [] },
+);
+assert.deepEqual(emptyOverview.kpis, { reports: 0, templates: 0, draftReports: 0, readyReports: 0, scheduledReports: 0 });
+assert.match(reportsOverviewPage, /data\.sectionSources\.drafts === "database"/);
+assert.match(reportsOverviewPage, /canDeliver=\{canWriteReports && canExport\}/);
+assert.match(reportsOverviewPage, /data\.sectionSources\.metrics !== "unavailable"/);
+assert.match(readFileSync("src/lib/reports/reporting-data.ts", "utf8"), /return assembleReportsOverview\(templates, drafts, metrics, schedules\)/);
+assert.match(readFileSync("src/components/reports/report-kpi-card.tsx", "utf8"), /value \?\? "—"/);
+assert.doesNotMatch(reportsOverviewPage, /Report delivered in the dashboard\. No email was sent|This report is already delivered in the dashboard/);
+console.log("report overview: 81 source combinations + successful empty DB + UI source guards passed");
 
 const scheduleAction = readFileSync("src/app/dashboard/reports/schedules/actions.ts", "utf8");
 assert.match(scheduleAction, /const clientId = access\.activeClientId/);

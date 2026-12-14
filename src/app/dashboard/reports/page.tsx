@@ -30,13 +30,16 @@ export default async function ReportsOverviewPage({
   const canWriteReports = canReadReports && hasEffectivePermission(access, "create_content");
   const canReadWorkspaceReports = canReadReports && (await loadBrandRestriction(access)) === null;
   const data = await getReportsOverviewData(access);
-  const canExport = canReadReports && data.source === "database";
+  const canExport = canReadReports && data.sectionSources.drafts === "database";
+  const sectionHint = (source: "database" | "mock" | "unavailable") => source === "unavailable"
+    ? say("Données indisponibles. Réessayez plus tard. · Data unavailable. Try again later.")
+    : source === "mock" ? say("Données de démonstration. · Demo data.") : undefined;
   const kpis = [
-    { label: say("Rapports · Reports"), value: data.kpis.reports, icon: FileText },
-    { label: say("Modèles · Templates"), value: data.kpis.templates, icon: LayoutTemplate },
-    { label: say("Brouillons · Drafts"), value: data.kpis.draftReports, icon: FileBarChart2 },
-    { label: say("Prêts · Ready"), value: data.kpis.readyReports, icon: FileCheck2 },
-    { label: say("Planifiés · Scheduled"), value: data.kpis.scheduledReports, icon: CalendarClock },
+    { label: say("Rapports · Reports"), value: data.kpis.reports, hint: sectionHint(data.sectionSources.drafts), icon: FileText },
+    { label: say("Modèles · Templates"), value: data.kpis.templates, hint: sectionHint(data.sectionSources.templates), icon: LayoutTemplate },
+    { label: say("Brouillons · Drafts"), value: data.kpis.draftReports, hint: sectionHint(data.sectionSources.drafts), icon: FileBarChart2 },
+    { label: say("Prêts · Ready"), value: data.kpis.readyReports, hint: sectionHint(data.sectionSources.drafts), icon: FileCheck2 },
+    { label: say("Planifiés · Scheduled"), value: data.kpis.scheduledReports, hint: sectionHint(data.sectionSources.schedules), icon: CalendarClock },
   ];
   return (
     <div className="space-y-6">
@@ -51,14 +54,9 @@ export default async function ReportsOverviewPage({
         ) : undefined}
       />
 
-      {raw === "sent" ? (
-        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          {say("Rapport remis dans le tableau de bord. Aucun courriel n’a été envoyé. · Report delivered in the dashboard. No email was sent.")}
-        </p>
-      ) : null}
-      {raw === "already" ? (
-        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          {say("Ce rapport est déjà remis dans le tableau de bord. · This report is already delivered in the dashboard.")}
+      {raw === "sent" || raw === "already" ? (
+        <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800">
+          {say("Consultez le statut du rapport pour confirmer sa remise dans le tableau de bord. · Check the report status to confirm in-dashboard delivery.")}
         </p>
       ) : null}
       {raw === "refused" || raw === "denied" || raw === "unavailable" ? (
@@ -69,13 +67,14 @@ export default async function ReportsOverviewPage({
 
       <section aria-label={say("Indicateurs des rapports · Report KPIs")}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          {kpis.map((k) => <ReportKpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} />)}
+          {kpis.map((k) => <ReportKpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} hint={k.hint} />)}
         </div>
-        <div className="mt-2"><ReportSourceBanner source={data.source} label={data.sourceLabel} /></div>
+        <div className="mt-2"><ReportSourceBanner source={data.source} label={say(data.sourceLabel)} /></div>
       </section>
 
       <section className="space-y-3" aria-label={say("Templates")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Modèles · Templates")}</h2>
+        {sectionHint(data.sectionSources.templates) ? <p className="text-sm text-slate-600">{sectionHint(data.sectionSources.templates)}</p> : null}
         <div className="grid gap-3 lg:grid-cols-3 sm:grid-cols-2">
           {data.templates.map((t) => <ReportTemplateCard key={t.id} template={t} />)}
         </div>
@@ -83,18 +82,21 @@ export default async function ReportsOverviewPage({
 
       <section className="space-y-3" aria-label={say("Brouillons récents · Recent drafts")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Rapports récents · Recent reports")}</h2>
+        {sectionHint(data.sectionSources.drafts) ? <p className="text-sm text-slate-600">{sectionHint(data.sectionSources.drafts)}</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
-          {data.drafts.map((d) => <ReportDraftCard key={d.id} draft={d} canExport={canExport} canDeliver={canWriteReports} />)}
+          {data.drafts.map((d) => <ReportDraftCard key={d.id} draft={d} canExport={canExport} canDeliver={canWriteReports && canExport} />)}
         </div>
       </section>
 
       <section className="space-y-3" aria-label={say("Metrics snapshot")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Indicateurs · Metrics")}</h2>
-        <ReportMetricList metrics={data.metrics} />
+        {sectionHint(data.sectionSources.metrics) ? <p className="text-sm text-slate-600">{sectionHint(data.sectionSources.metrics)}</p> : null}
+        {data.sectionSources.metrics !== "unavailable" ? <ReportMetricList metrics={data.metrics} /> : null}
       </section>
 
       <section className="space-y-3" aria-label={say("Schedules")}>
         <h2 className="text-sm font-semibold text-slate-900">{say("Rapports planifiés · Scheduled reports")}</h2>
+        {sectionHint(data.sectionSources.schedules) ? <p className="text-sm text-slate-600">{sectionHint(data.sectionSources.schedules)}</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           {data.schedules.map((s) => <ReportScheduleCard key={s.id} schedule={s} />)}
         </div>
