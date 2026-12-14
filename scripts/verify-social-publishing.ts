@@ -52,6 +52,9 @@ import {
   countGraphemes,
   isPublishablePlatform,
   isVideoMediaUrl,
+  publishedPostLabel,
+  publicationPlatformLabel,
+  BLOCK_REASON_LABELS,
 
   parseScheduleRequest,
   publicationBackoffMs,
@@ -119,6 +122,21 @@ const PAGE_TOKEN = "EAAB-page-token-never-logged";
   assert.equal(a, b);
   assert.notEqual(a, publicationContentHash({ caption: "Bonjour\nMontréal", link: "https://takatak.ca", mediaUrls: [] }));
   assert.notEqual(a, publicationContentHash({ caption: "Bonjour\nMontréal", mediaUrls: ["https://x/y.jpg"] }));
+});
+
+  await check("publication copy follows Facebook, Instagram, Bluesky and Threads receipts", () => {
+  for (const [platform, label] of [
+    ["facebook", "Facebook"],
+    ["instagram", "Instagram"],
+    ["bluesky", "Bluesky"],
+    ["threads", "Threads"],
+  ] as const) {
+    assert.equal(publicationPlatformLabel(platform), label);
+    assert.equal(publishedPostLabel(platform, "en"), `Published on ${label}`);
+    assert.equal(publishedPostLabel(platform, "fr"), `Publié sur ${label}`);
+  }
+  assert.match(BLOCK_REASON_LABELS.no_account.en, /Threads/);
+  assert.match(BLOCK_REASON_LABELS.unsupported_platform.en, /Threads/);
 });
 
   await check("a malformed receipt is ignored and a valid one round-trips", () => {

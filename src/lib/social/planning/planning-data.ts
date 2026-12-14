@@ -100,6 +100,7 @@ export async function getSocialPlanningData(
           approvalStatus: post.approvals[0]?.status ?? null,
           publication: receipt
             ? {
+                platform: receipt.platform,
                 state: receipt.state,
                 remotePostId: receipt.remotePostId,
                 permalinkUrl: receipt.permalinkUrl,
