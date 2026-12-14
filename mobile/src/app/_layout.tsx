@@ -17,7 +17,7 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function Navigator() {
   const { ready, signedIn } = useSession();
-  const { ready: languageReady } = useLanguage();
+  const { ready: languageReady, t } = useLanguage();
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => undefined); }, [ready]);
   if (!ready || !languageReady) return null;
   return (
@@ -38,11 +38,11 @@ function Navigator() {
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="invoices" options={{ title: 'Factures' }} />
-          <Stack.Screen name="leads" options={{ title: 'Demandes reçues' }} />
-          <Stack.Screen name="web" options={{ title: 'Sites et domaines' }} />
-          <Stack.Screen name="team" options={{ title: 'Équipe' }} />
-          <Stack.Screen name="workspaces" options={{ title: 'Entreprises', presentation: 'modal' }} />
+          <Stack.Screen name="invoices" options={{ title: t('Factures', 'Invoices') }} />
+          <Stack.Screen name="leads" options={{ title: t('Demandes reçues', 'Enquiries') }} />
+          <Stack.Screen name="web" options={{ title: t('Sites et domaines', 'Websites and domains') }} />
+          <Stack.Screen name="team" options={{ title: t('Équipe', 'Team') }} />
+          <Stack.Screen name="workspaces" options={{ title: t('Entreprises', 'Businesses'), presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
     </LockGate>
