@@ -48,7 +48,7 @@ export default function Web() {
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                   <Badge label={`DNS: ${statusOf(d.dns, language).label}`} tone={statusOf(d.dns, language).tone} />
-                  <Badge label={`HTTPS security: ${statusOf(d.ssl, language).label}`} tone={statusOf(d.ssl, language).tone} />
+                  <Badge label={`${t('Sécurité HTTPS', 'HTTPS security')}: ${statusOf(d.ssl, language).label}`} tone={statusOf(d.ssl, language).tone} />
                 </View>
                 {d.expiresAt ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
