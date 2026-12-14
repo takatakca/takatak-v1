@@ -4,6 +4,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshCo
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts, radius, shadow, type } from '../lib/theme';
+import { useLanguage } from '../lib/language';
 import { Icon, IconName } from './Icon';
 
 export const tap = () => { Haptics.selectionAsync().catch(() => undefined); };
@@ -136,11 +137,12 @@ export function Loading() {
 }
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.error}>
       <Icon name="info" size={18} color={colors.red} />
       <Text style={[type.small, { color: colors.red, flex: 1 }]}>{message}</Text>
-      {onRetry ? <Pressable onPress={onRetry} hitSlop={10}><Text style={{ color: colors.red, fontFamily: fonts.semibold, fontSize: 13 }}>Réessayer</Text></Pressable> : null}
+      {onRetry ? <Pressable onPress={onRetry} hitSlop={10}><Text style={{ color: colors.red, fontFamily: fonts.semibold, fontSize: 13 }}>{t('Réessayer', 'Try again')}</Text></Pressable> : null}
     </View>
   );
 }
