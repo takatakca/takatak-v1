@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Montserrat_700Bold, Montserrat_800ExtraBold } from '@expo-google-fonts/montserrat';
 import { SessionProvider, useSession } from '../lib/session';
+import { LanguageProvider, useLanguage } from '../lib/language';
 import { LockGate } from '../components/LockGate';
 import { colors, fonts } from '../lib/theme';
 
@@ -16,8 +17,9 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function Navigator() {
   const { ready, signedIn } = useSession();
+  const { ready: languageReady } = useLanguage();
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => undefined); }, [ready]);
-  if (!ready) return null;
+  if (!ready || !languageReady) return null;
   return (
     <LockGate active={signedIn}>
       <Stack
@@ -53,10 +55,12 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.canvas }}>
       <SafeAreaProvider>
-        <SessionProvider>
-          <StatusBar style="light" />
-          <Navigator />
-        </SessionProvider>
+        <LanguageProvider>
+          <SessionProvider>
+            <StatusBar style="light" />
+            <Navigator />
+          </SessionProvider>
+        </LanguageProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
