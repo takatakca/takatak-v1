@@ -1,7 +1,8 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getLocales } from "expo-localization";
 import * as SecureStore from "expo-secure-store";
-import { Language, resolveLanguage, translate } from "./i18n";
+import { resolveLanguage, translate } from "./i18n";
+import type { Language } from "./i18n";
 
 const LANGUAGE_KEY = "tk.language.v1";
 const DEVICE_LOCALE = getLocales()[0]?.languageTag ?? getLocales()[0]?.languageCode ?? "fr";
