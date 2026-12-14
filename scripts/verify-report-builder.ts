@@ -139,6 +139,22 @@ assert.deepEqual(nextContainerSchedulerTick(Date.parse("2026-12-02T23:52:05Z")),
 assert.deepEqual(nextContainerSchedulerTick(Date.parse("2026-12-03T00:07:05Z")), {
   at: Date.parse("2026-12-03T00:22:05Z"), scope: "regular",
 });
+
+// Dashboard GETs must never run the monthly report worker. The authorized
+// cron owns catch-up; explicit actions remain separately permission-gated.
+const reportsOverviewPage = readFileSync("src/app/dashboard/reports/page.tsx", "utf8");
+const reportsSchedulesPage = readFileSync("src/app/dashboard/reports/schedules/page.tsx", "utf8");
+for (const readPage of [reportsOverviewPage, reportsSchedulesPage]) {
+  assert.doesNotMatch(readPage, /runDueMonthlySchedules|@\/lib\/reports\/build-monthly/, "report page rendering cannot trigger the monthly worker");
+}
+assert.match(reportsOverviewPage, /getReportsOverviewData\(access\)/);
+assert.match(reportsSchedulesPage, /requireWorkspacePermission\("view_reports"/);
+assert.match(reportsSchedulesPage, /where: \{ clientId, businessBrandId: null/);
+assert.match(reportsSchedulesPage, /\.catch\(\(\) => \(\{ available: false as const, schedule: null \}\)\)/);
+assert.ok(reportsSchedulesPage.indexOf("if (!read.available)") < reportsSchedulesPage.indexOf("const on ="), "failed reads are displayed before deriving Off");
+assert.ok(reportsSchedulesPage.indexOf("if (!read.available)") < reportsSchedulesPage.indexOf("<form action={setMonthlySchedule}>"), "failed reads cannot show a schedule mutation form");
+assert.match(reportsSchedulesPage, /data\.source === "database" \? <p[^>]*>\{say\("Aucun rapport planifié/, "only a successful empty read may say no reports are scheduled");
+
 const scheduleAction = readFileSync("src/app/dashboard/reports/schedules/actions.ts", "utf8");
 assert.match(scheduleAction, /const clientId = access\.activeClientId/);
 assert.match(scheduleAction, /hasEffectivePermission\(access, "create_content"\)/);
