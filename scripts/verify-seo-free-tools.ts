@@ -87,7 +87,7 @@ assert.match(portfolio,/getReader\(\)/,"Snapshot CSV is size-limited while strea
 assert.match(portfolio,/redirect:"error"/,"Snapshot CSV refuses redirects");
 assert.match(portfolio,/contentType!=="text\/csv"/,"Snapshot CSV validates its response media type");
 assert.match(evidencePage,/audit\/history/,"Client SEO report exposes stored audit snapshot downloads");
-assert.match(auditHistoryListRoute,/view_reports/,"Snapshot listing requires the report permission via its bridge");
+assert.match(portfolio,/getSeoAuditHistorySnapshots[\\s\\S]{0,700}view_reports/,"Snapshot listing requires the active workspace report permission");
 assert.match(auditHistoryListRoute,/private, no-store/,"Snapshot listing is private and never cached");
 assert.match(auditHistoryCsvRoute,/downloadSeoAuditHistoryCsv/,"CSV route calls the dedicated raw-response bridge");
 assert.match(auditHistoryCsvRoute,/text\/csv/,"CSV route serves only CSV output");
