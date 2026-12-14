@@ -1,8 +1,13 @@
 import type { Prisma } from "@prisma/client";
 
 import { getPrisma } from "@/lib/db/prisma";
-import { clientWhere, resolveDataScope } from "@/lib/security/data-scope";
+import { clientWhere, resolveDataScope, type DataScope } from "@/lib/security/data-scope";
+import {
+  businessBrandIdFilter,
+  loadBrandRestriction,
+} from "@/lib/security/member-brand-access";
 import type { TenantAccess } from "@/lib/security/tenant-access";
+import type { ClientScopedAccess } from "@/lib/security/workspace-guard";
 
 export type CustomerDatabaseSource = "database" | "unavailable";
 
@@ -121,6 +126,37 @@ export type CustomerDetailData =
 
 const PAGE_SIZE = 50;
 
+type CustomerQueryScope = DataScope & {
+  brandWhere: ReturnType<typeof businessBrandIdFilter>;
+  reservationWhere: { clientId?: { in: string[] }; businessBrandId?: { in: string[] } };
+  evidenceWhere: Prisma.CustomerSourceEvidenceWhereInput;
+};
+
+async function resolveCustomerQueryScope(access: TenantAccess): Promise<CustomerQueryScope> {
+  const scope = await resolveDataScope(access);
+  const restriction =
+    scope.kind === "db" && access.mode === "client_scoped"
+      ? await loadBrandRestriction(access as ClientScopedAccess)
+      : null;
+  const brandWhere = businessBrandIdFilter(restriction);
+  const reservationWhere = {
+    ...clientWhere(scope.kind === "db" ? scope : { clientIds: [] }),
+    ...businessBrandIdFilter(restriction),
+  };
+  const evidenceWhere: Prisma.CustomerSourceEvidenceWhereInput = {
+    ...clientWhere(scope.kind === "db" ? scope : { clientIds: [] }),
+    ...(restriction === null
+      ? {}
+      : {
+          OR: [
+            { customerReservationId: null },
+            { customerReservation: { is: reservationWhere } },
+          ],
+        }),
+  };
+  return { ...scope, brandWhere, reservationWhere, evidenceWhere };
+}
+
 function day(value: Date | null | undefined): string | null {
   return value?.toISOString().slice(0, 10) ?? null;
 }
@@ -138,7 +174,7 @@ export async function getCustomerDatabasePage(
   rawQuery?: string,
   rawPage = 1,
 ): Promise<CustomerDatabasePageData> {
-  const scope = await resolveDataScope(access);
+  const scope = await resolveCustomerQueryScope(access);
   const query = cleanQuery(rawQuery);
   const page = Math.max(1, Math.floor(rawPage || 1));
 
@@ -173,6 +209,7 @@ export async function getCustomerDatabasePage(
 
   const where: Prisma.CustomerProfileWhereInput = {
     ...clientWhere(scope),
+    ...scope.brandWhere,
     ...(query
       ? {
           OR: [
@@ -184,7 +221,7 @@ export async function getCustomerDatabasePage(
             {
               reservations: {
                 some: {
-                  ...clientWhere(scope),
+                  ...scope.reservationWhere,
                   reservationNumber: {
                     contains: query,
                     mode: "insensitive",
@@ -208,9 +245,9 @@ export async function getCustomerDatabasePage(
         client: { select: { name: true } },
         _count: {
           select: {
-            reservations: { where: clientWhere(scope) },
+            reservations: { where: scope.reservationWhere },
             interactions: { where: clientWhere(scope) },
-            sourceEvidence: { where: clientWhere(scope) },
+            sourceEvidence: { where: scope.evidenceWhere },
           },
         },
       },
@@ -233,7 +270,9 @@ export async function getCustomerDatabasePage(
       sourceLabel:
         scope.clientIds === null
           ? "TAKATAK global customer intelligence — all workspaces."
-          : "Private customer intelligence — restricted to the active workspace.",
+          : Object.keys(scope.brandWhere).length > 0
+            ? "Private customer intelligence — restricted to the active workspace and assigned brands."
+            : "Private customer intelligence — restricted to the active workspace.",
       globalView: scope.clientIds === null,
       query,
       page: safePage,
@@ -281,7 +320,7 @@ export async function getCustomerDetailData(
   access: TenantAccess,
   customerId: string,
 ): Promise<CustomerDetailData> {
-  const scope = await resolveDataScope(access);
+  const scope = await resolveCustomerQueryScope(access);
 
   if (scope.kind !== "db") {
     return {
@@ -305,11 +344,12 @@ export async function getCustomerDetailData(
       where: {
         id: customerId,
         ...clientWhere(scope),
+        ...scope.brandWhere,
       },
       include: {
         client: { select: { name: true } },
         reservations: {
-          where: clientWhere(scope),
+          where: scope.reservationWhere,
           orderBy: [{ arrivalDate: "desc" }, { reservationNumber: "desc" }],
           take: 250,
         },
@@ -319,15 +359,15 @@ export async function getCustomerDetailData(
           take: 250,
         },
         sourceEvidence: {
-          where: clientWhere(scope),
+          where: scope.evidenceWhere,
           orderBy: [{ sourceDate: "desc" }, { createdAt: "desc" }],
           take: 250,
         },
         _count: {
           select: {
-            reservations: { where: clientWhere(scope) },
+            reservations: { where: scope.reservationWhere },
             interactions: { where: clientWhere(scope) },
-            sourceEvidence: { where: clientWhere(scope) },
+            sourceEvidence: { where: scope.evidenceWhere },
           },
         },
       },
@@ -353,7 +393,9 @@ export async function getCustomerDetailData(
       sourceLabel:
         scope.clientIds === null
           ? "TAKATAK global customer intelligence — all workspaces."
-          : "Private customer intelligence — restricted to the active workspace.",
+          : Object.keys(scope.brandWhere).length > 0
+            ? "Private customer intelligence — restricted to the active workspace and assigned brands."
+            : "Private customer intelligence — restricted to the active workspace.",
       globalView: scope.clientIds === null,
       customer: {
         id: row.id,
