@@ -39,8 +39,8 @@ jobs:
               echo "X-TAKATAK-Release: missing-or-unattested"
             fi
             if [[ -s "$body" ]]; then
-              echo "Response body (first 1500 bytes):"
-              head -c 1500 "$body"
+              echo "Response body (first 6000 bytes):"
+              head -c 6000 "$body"
               echo
             else
               echo "Response body: empty"
