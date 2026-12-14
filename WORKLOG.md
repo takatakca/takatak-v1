@@ -794,3 +794,5 @@ Registre demandé par Irqc le 2026-10-31 ~03:12, gelé à aujourd'hui et livré.
 2026-11-30 | Codex | codex/dashboard-live-data → PR #432 | CI relancée sur main actuel | Mode démo verrouillé, accueil filtré et accès aux photos Google Business | Vérifier la révision servie et les parcours authentifiés. Trafic web en PR #433.
 
 2026-11-30 | Codex | codex/workspace-job-monitor → PR #437 | CI en cours | Affiche les tâches réelles aux membres autorisés, avec filtre par marque | Vérifier avec un espace connecté en production.
+
+2026-12-13 | GPT-6.2 Chat | fix/healthcheck-liveness-current-main-20261213 → recovery PR | implementation candidate / production blocked | Reapplies liveness-only container HEALTHCHECK on current main d807861a; adds /api/health/live and subprocess regression cases; strict /api/health/ready retained; production 503 and Coolify host/DNS discrepancy remain unresolved | require exact-head CI, review, owner-authorized Coolify diagnosis and single verified release; no merge/deploy/DNS/DB/secret/email/purchase
