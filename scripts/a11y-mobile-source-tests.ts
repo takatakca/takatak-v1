@@ -104,7 +104,7 @@ check("header scroll work is coalesced to one animation frame", () => {
 
 check("will-change is not permanently allocated to reveal or tilt surfaces", () => {
   assert.doesNotMatch(websiteCss, /will-change:\s*opacity,\s*transform/);
-  assert.doesNotMatch(websiteCss, /\.tk-tilt\s*\{[^}]*will-change:/s);
+  assert.doesNotMatch(websiteCss, /\.tk-tilt\s*\{[^}]*will-change:/);
   assert.match(websiteCss, /\.tk-tilt:is\(:hover, :focus-within\) \{ will-change: transform; \}/);
 });
 
