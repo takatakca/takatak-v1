@@ -15,7 +15,7 @@ import type { Domain } from '../lib/types';
 
 const attention = (d: Domain) => {
   const left = daysUntil(d.expiresAt);
-  return (left !== null && left <= 30 && !d.autoRenew) || statusOf(d.dns, language).tone === 'red' || statusOf(d.ssl, language).tone === 'red';
+  return (left !== null && left <= 30 && !d.autoRenew) || statusOf(d.dns).tone === 'red' || statusOf(d.ssl).tone === 'red';
 };
 
 export default function Web() {
@@ -31,7 +31,7 @@ export default function Web() {
       {data && !data.available ? <Notice icon="info">{t('Vos sites ne sont pas disponibles pour le moment. Réessayez plus tard.', 'Your websites are not available right now. Please try again later.')}</Notice> : null}
       {data?.available ? (
         <>
-          <Eyebrow>Domaines</Eyebrow>
+          <Eyebrow>{t('Domaines', 'Domains')}</Eyebrow>
           {!domains.length ? <Empty icon="globe" title={t('Aucun domaine', 'No domains')} text={t('Vos noms de domaine TAKATAK apparaîtront ici.', 'Your TAKATAK domain names will appear here.')} /> : null}
           {domains.map(d => {
             const s = statusOf(d.status, language);
@@ -47,8 +47,8 @@ export default function Web() {
                   <Badge label={s.label} tone={s.tone} />
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                  <Badge label={`DNS: ${statusOf(d.dns, language).label}`} tone={statusOf(d.dns).tone} />
-                  <Badge label={`HTTPS security: ${statusOf(d.ssl, language).label}`} tone={statusOf(d.ssl).tone} />
+                  <Badge label={`DNS: ${statusOf(d.dns, language).label}`} tone={statusOf(d.dns, language).tone} />
+                  <Badge label={`HTTPS security: ${statusOf(d.ssl, language).label}`} tone={statusOf(d.ssl, language).tone} />
                 </View>
                 {d.expiresAt ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
