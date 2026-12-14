@@ -312,3 +312,10 @@ This foundation document still labels TAKATAK ADS Foundation / pilot implementat
 No Coolify, Contabo or SSH operator connector is available in this session; no readable authenticated Coolify tab/resource or deployment/container logs are available. The Google Drive connector is DISABLED_BY_ADMIN / NOT_AVAILABLE; the visible Library listing contains no TAKATAK Ads dossier. Thus the incident can be reproduced and narrowed from an external runner, but the internal origin/container cause cannot be distinguished or repaired from this session. The public coordination issue foodhubca#105 also refuses new comments because it has more than 2,500 comments (HTTP 403); no coordination comment was posted.
 
 **Completion:** 0/2 public health endpoints passing at the last completed live probe; 0 exact live Ads serving receipts. Code/CI safeguards pass, but no truthful overall completion percentage is assigned while production runtime and required product dependencies remain unverified. No email, purchase, payment, reset, disconnect, DNS change, deployment, restart or production data mutation was performed.
+
+
+## Fresh public probe reruns — 2026-12-14 12:51 UTC
+
+- Guardian run 49205910050, attempt 2, completed FAILURE at 12:51:34Z. The production job again reports readiness HTTP 503 and a missing/non-full X-TAKATAK-Release header; the blocking probe remains failed.
+- Browser smoke run 49207938982, attempt 2, completed FAILURE at 12:51:56Z. All 34 French/English page views again returned HTTP 503 and the generic Coolify page. The outage remained present at the latest independent recheck.
+- This removes the earlier “reruns queued” uncertainty. It does not identify the container/Traefik/database/Supabase cause because no app JSON or Coolify resource logs are exposed by the public response.
