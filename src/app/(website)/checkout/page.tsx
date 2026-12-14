@@ -7,6 +7,7 @@ import { getUpmindSessionCustomer } from "@/lib/web-hosting/upmind-session-custo
 
 export const metadata: Metadata = {
   title: "Checkout — TAKATAK",
+  robots: { index: false, follow: true },
 };
 
 export const dynamic = "force-dynamic";
