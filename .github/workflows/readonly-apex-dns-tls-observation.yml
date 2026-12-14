@@ -56,6 +56,11 @@ jobs:
           probe "/api/health"
           probe "/api/health/ready"
 
+          echo "Runner IPv6 interface and routes:"
+          ip -6 addr show scope global || true
+          ip -6 route show || true
+          ip -6 route get 2605:a144:2362:1936::1 || true
+
           echo "IPv6-only HTTPS probe:"
           ipv6_headers="$(mktemp)"
           ipv6_body="$(mktemp)"
