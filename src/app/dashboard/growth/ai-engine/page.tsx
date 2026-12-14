@@ -86,7 +86,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
       <GrowthHeader
         fr={fr}
         title={say("Moteur IA et crédits · AI Engine & Credits")}
-        description={say("Chaque tâche IA (publications, réponses, annonces, audits, rapports) passe par TAK-TAK, qui choisit le meilleur moteur, et se paie en crédits · Every AI task runs through TAK-TAK, which picks the best engine, and is billed in credits.")}
+        description={say("Chaque tâche IA (publications, réponses, annonces, audits, rapports) passe par TAKATAK, qui choisit le meilleur moteur, et se paie en crédits · Every AI task runs through TAKATAK, which picks the best engine, and is billed in credits.")}
         actions={
           <Link href="/dashboard/ai-studio" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
             {bi("Studio IA · AI Studio", fr)} →
@@ -100,11 +100,11 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
         ) : (
           <GrowthKpi fr={fr}
             label={say("Moteur · Engine")}
-            value={status.gateway.configured ? say("Passerelle · Gateway") : "TAK-TAK"}
+            value={status.gateway.configured ? say("Passerelle · Gateway") : "TAKATAK"}
             hint={status.gateway.configured ? say("Passerelle externe · External gateway") : say("Intégré · Built in")}
           />
         )}
-        <GrowthKpi fr={fr} label={say("Moteurs IA disponibles · Available AI engines")} value={`${enginesConnected} / ${TAKBOT_ENGINES.length}`} hint={say("TAK-TAK choisit pour vous · TAK-TAK picks for you")} />
+        <GrowthKpi fr={fr} label={say("Moteurs IA disponibles · Available AI engines")} value={`${enginesConnected} / ${TAKBOT_ENGINES.length}`} hint={say("TAKATAK choisit pour vous · TAKATAK picks for you")} />
         <GrowthKpi fr={fr} label={say("Agents autopilote · Autopilot agents")} value={String(AI_AGENTS.length)} hint={say("Avec votre approbation · Approval-gated")} />
         <GrowthKpi fr={fr} label={say("Actions tarifées · Priced actions")} value={String(AI_CREDIT_ACTIONS.length)} hint={say("Prix fixe par tâche · Fixed price per task")} />
       </section>
@@ -175,14 +175,14 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
       <Card>
         <CardHeader
           title={growthFr("Comment ça marche · How it works", fr)}
-          subtitle={growthFr("Le tableau de bord envoie la tâche à TAK-TAK, qui garde les clés des moteurs, choisit le modèle, compte l’usage et débite les crédits · The dashboard sends the task to TAK-TAK, which holds the engine keys, picks the model, meters usage and debits credits.", fr)}
+          subtitle={growthFr("Le tableau de bord envoie la tâche à TAKATAK, qui garde les clés des moteurs, choisit le modèle, compte l’usage et débite les crédits · The dashboard sends the task to TAKATAK, which holds the engine keys, picks the model, meters usage and debits credits.", fr)}
           action={<Badge tone={running ? "success" : "warning"}>{bi(running ? "En marche · Running" : "Aucun moteur branché · No engine connected", fr)}</Badge>}
         />
         <CardBody className="space-y-3 text-xs leading-5 text-slate-600">
           <ol className="grid gap-2 md:grid-cols-4">
             {[
               [say("Tâche · Task"), say("Un module demande un travail (ex. : « écrire les publications de la semaine ») · A module asks for work.")],
-              [say("Choix · Route"), say("TAK-TAK choisit le moteur selon la tâche, la langue, le coût et la qualité · TAK-TAK picks the engine by task, language, cost and quality.")],
+              [say("Choix · Route"), say("TAKATAK choisit le moteur selon la tâche, la langue, le coût et la qualité · TAKATAK picks the engine by task, language, cost and quality.")],
               [say("Approbation · Approve"), say("Tout ce qui publie ou dépense attend votre approbation · Anything that publishes or spends waits for your approval.")],
               [say("Facturation · Bill"), say("Les crédits sont débités par action et visibles dans votre solde · Credits are debited per action and shown on your balance.")],
             ].map(([title, detail], i) => (
@@ -196,7 +196,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
           </ol>
           {showSetupDetails ? (
             <p className="font-mono text-[10px] text-slate-400">
-              {say("Passerelle externe : · External gateway :")}{" "}{status.gateway.configured ? say("configurée · configured") : say(`non utilisée (TAK-TAK intégré) ; réglages facultatifs ${AI_GATEWAY_ENV.join(", ")} · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`)}{" — "}{say(`moteurs TAK-TAK branchés : ${enginesConnected}/${TAKBOT_ENGINES.length} · TAK-TAK engines connected: ${enginesConnected}/${TAKBOT_ENGINES.length}`)}
+              {say("Passerelle externe : · External gateway :")}{" "}{status.gateway.configured ? say("configurée · configured") : say(`non utilisée (TAKATAK intégré) ; réglages facultatifs ${AI_GATEWAY_ENV.join(", ")} · not used; optional settings ${AI_GATEWAY_ENV.join(", ")}`)}{" — "}{say(`moteurs TAKATAK branchés : ${enginesConnected}/${TAKBOT_ENGINES.length} · TAKATAK engines connected: ${enginesConnected}/${TAKBOT_ENGINES.length}`)}
             </p>
           ) : null}
         </CardBody>
@@ -205,7 +205,7 @@ export default async function AiEnginePage({ searchParams }: { searchParams: Pro
       <Card>
         <CardHeader
           title={growthFr("Moteurs IA · AI engines", fr)}
-          subtitle={growthFr(`${AI_PROVIDERS.length} moteurs ; TAK-TAK prend le meilleur moteur branché pour chaque tâche · ${AI_PROVIDERS.length} engines; TAK-TAK uses the best connected engine for each task.`, fr)}
+          subtitle={growthFr(`${AI_PROVIDERS.length} moteurs ; TAKATAK prend le meilleur moteur branché pour chaque tâche · ${AI_PROVIDERS.length} engines; TAKATAK uses the best connected engine for each task.`, fr)}
         />
         <CardBody className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {AI_PROVIDERS.map((p) => {

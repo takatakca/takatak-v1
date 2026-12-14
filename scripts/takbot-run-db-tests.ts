@@ -1,4 +1,4 @@
-// TAK-TAK answering on the homepage, against a real database (ephemeral CI
+// TAKATAK answering on the homepage, against a real database (ephemeral CI
 // Postgres or local): a run debits the workspace's credits once, the answer
 // is saved in the client's file (AI Studio → saved outputs), a failed
 // provider call is refunded, a resend is never charged twice, and an empty
@@ -89,7 +89,7 @@ async function main() {
   await prisma.client.deleteMany({ where: { id: { in: [visitor.id, other.id] } } }).catch(() => undefined);
   await prisma.$disconnect();
   globalThis.fetch = realFetch;
-  console.log("TAK-TAK run DB tests: OK");
+  console.log("TAKATAK run DB tests: OK");
 }
 
 main().catch(async (error) => {

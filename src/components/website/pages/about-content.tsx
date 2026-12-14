@@ -211,7 +211,7 @@ export function AboutContent() {
               <Bot size={19} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[16px] font-bold text-white">TAK-TAK {lang === "fr" ? "IA" : "AI"}</span>
+              <span className="block text-[16px] font-bold text-white">TAKATAK {lang === "fr" ? "IA" : "AI"}</span>
               <span className="mt-0.5 block text-[14px] leading-6 text-white/65">
                 {lang === "fr" ? "L’assistant IA de TAKATAK : écrire, chercher, créer des images et plus, avec des crédits." : "TAKATAK’s AI assistant: write, research, create images and more, with credits."}
               </span>

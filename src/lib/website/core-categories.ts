@@ -506,7 +506,7 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
     included: [
       { icon: Mic2 },
       { icon: BookMarked },
-      // Live: the dashboard writes these drafts on the TAK-TAK engines (AI credits).
+      // Live: the dashboard writes these drafts on the TAKATAK engines (AI credits).
       { icon: Wand2 },
       { icon: Megaphone },
       { icon: Clapperboard },

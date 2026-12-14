@@ -1,6 +1,6 @@
 "use client";
 
-// Owner (Nov 20 2026): the top of the homepage is TAK-TAK itself, a full chat
+// Owner (Nov 20 2026): the top of the homepage is TAKATAK itself, a full chat
 // workspace in the spirit of ChatGPT or Claude, in the TAKATAK navy and
 // electric blue. No left-hand marketing text. The answers come from the real
 // catalog (real prices), services go into the visitor's plan, and the chat
@@ -54,9 +54,9 @@ type Lang = "en" | "fr";
 const H = {
   title: { fr: "Qu’est-ce qu’on fait pour votre entreprise ?", en: "What can we do for your business?", es: "¿Qué podemos hacer por su empresa?" },
   sub: {
-    fr: "Site web, domaine, hébergement, Google, réseaux sociaux, facturation : demandez, TAK-TAK vous montre les bons services avec les vrais prix.",
-    en: "Website, domain, hosting, Google, social media, invoicing: ask, and TAK-TAK shows you the right services with real prices.",
-    es: "Pregunte por sitios web, dominios, alojamiento, Google, redes sociales o facturación. TAK-TAK le mostrará los servicios y sus precios.",
+    fr: "Site web, domaine, hébergement, Google, réseaux sociaux, facturation : demandez, TAKATAK vous montre les bons services avec les vrais prix.",
+    en: "Website, domain, hosting, Google, social media, invoicing: ask, and TAKATAK shows you the right services with real prices.",
+    es: "Pregunte por sitios web, dominios, alojamiento, Google, redes sociales o facturación. TAKATAK le mostrará los servicios y sus precios.",
   },
   online: { fr: "En ligne · français et anglais", en: "Online · French and English", es: "En línea · francés e inglés" },
   newChat: { fr: "Nouvelle conversation", en: "New conversation", es: "Nueva conversación" },
@@ -65,11 +65,11 @@ const H = {
   planEmpty: { fr: "Ajoutez des services pendant la conversation.", en: "Add services during the conversation.", es: "Añada servicios durante la conversación." },
   offer: { fr: "{p} % sur votre premier service", en: "{p}% off your first service", es: "{p} % de descuento en su primer servicio" },
   offerCode: { fr: "Code {code} · appliqué au paiement", en: "Code {code} · applied at checkout", es: "Código {code} · Se aplica al pagar" },
-  placeholder: { fr: "Écrivez à TAK-TAK…", en: "Message TAK-TAK…", es: "Escriba en francés o inglés…" },
+  placeholder: { fr: "Écrivez à TAKATAK…", en: "Message TAKATAK…", es: "Escriba en francés o inglés…" },
   note: {
     fr: "Réponses tirées de notre catalogue, avec les vrais prix. Rien n’est facturé sans votre accord.",
     en: "Answers from our catalog, with real prices. Nothing is charged without your approval.",
-    es: "TAK-TAK responde en francés e inglés con los precios del catálogo. Solo se le cobrará con su autorización.",
+    es: "TAKATAK responde en francés e inglés con los precios del catálogo. Solo se le cobrará con su autorización.",
   },
   order: { fr: "Commander", en: "Checkout", es: "Hacer un pedido" },
   pairs: { fr: "{a} est dans votre sélection. Ça va bien avec :", en: "{a} is in your selection. It pairs well with:", es: "Ha añadido {a}. También le recomendamos este servicio." },
@@ -110,7 +110,7 @@ function TypingDots({ label }: { label: string }) {
 function BotAvatar() {
   return (
     <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[#060D1F] ring-1 ring-white/15">
-      <RobotMascot headOnly size={24} wave={false} title="TAK-TAK" />
+      <RobotMascot headOnly size={24} wave={false} title="TAKATAK" />
     </span>
   );
 }
@@ -123,10 +123,10 @@ function Rail({ lang, tk, onAsk, onNew }: { lang: Lang; tk: (key: string) => str
     <aside className="hidden min-h-0 flex-col border-r border-white/10 bg-white/[0.025] lg:flex" aria-label={H.services[uiLang]}>
       <div className="flex items-center gap-3 px-4 pb-3 pt-4">
         <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#060D1F] ring-1 ring-white/15">
-          <RobotMascot headOnly size={30} wave={false} title="TAK-TAK" />
+          <RobotMascot headOnly size={30} wave={false} title="TAKATAK" />
         </span>
         <span className="min-w-0">
-          <span className="block text-[15px] font-semibold text-white">TAK-TAK</span>
+          <span className="block text-[15px] font-semibold text-white">TAKATAK</span>
           <span className="block truncate text-[12.5px] text-white/55">{C.role[uiLang]}</span>
         </span>
       </div>
@@ -210,7 +210,7 @@ function Message({
   lang: Lang;
   tk: (key: string) => string;
   onPrepare: () => void;
-  /** Hands the visitor's question to the live TAK-TAK studio further down the page. */
+  /** Hands the visitor's question to the live TAKATAK studio further down the page. */
   onStudio?: () => void;
   step: unknown;
 }) {
@@ -296,9 +296,9 @@ function Message({
 }
 
 /**
- * The homepage hero: a full TAK-TAK chat workspace. Left rail on large
+ * The homepage hero: a full TAKATAK chat workspace. Left rail on large
  * screens, the conversation in the middle, the composer at the bottom.
- * Other homepage sections still open TAK-TAK in a side sheet
+ * Other homepage sections still open TAKATAK in a side sheet
  * (CONCIERGE_OPEN_EVENT), so the visitor never loses their place.
  */
 export function HeroChat() {
@@ -314,7 +314,7 @@ export function HeroChat() {
   const input = useRef<HTMLTextAreaElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const started = msgs.length > 0 || typing;
-  // The live TAK-TAK studio is a section further down the homepage.
+  // The live TAKATAK studio is a section further down the homepage.
   const [hasStudio, setHasStudio] = useState(false);
   useEffect(() => setHasStudio(Boolean(document.getElementById(sectionId("takbot")))), []);
 
@@ -344,7 +344,7 @@ export function HeroChat() {
   }, []);
 
   // While the chat is on screen, the floating "talk to a person" bubble steps aside:
-  // TAK-TAK hands over to a person itself when asked.
+  // TAKATAK hands over to a person itself when asked.
   useEffect(() => {
     const el = frame.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -382,7 +382,7 @@ export function HeroChat() {
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [draft]);
 
-  // Voice replies: TAK-TAK reads its answers aloud when the visitor turns it on.
+  // Voice replies: TAKATAK reads its answers aloud when the visitor turns it on.
   useEffect(() => {
     if (!speak || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const last = msgs[msgs.length - 1];
@@ -393,7 +393,7 @@ export function HeroChat() {
     window.speechSynthesis.speak(u);
   }, [msgs, speak, lang]);
 
-  // After a service is added, TAK-TAK suggests the one that pairs with it, inside the conversation.
+  // After a service is added, TAKATAK suggests the one that pairs with it, inside the conversation.
   const prevKeys = useRef<readonly CategoryKey[] | null>(null);
   const [pair, setPair] = useState<{ added: CategoryKey; next: CategoryKey } | null>(null);
   useEffect(() => {
@@ -413,7 +413,7 @@ export function HeroChat() {
     if (el && started) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [msgs, typing, step, pair, started]);
 
-  // Other homepage sections open TAK-TAK in the side sheet.
+  // Other homepage sections open TAKATAK in the side sheet.
   const [sheet, setSheet] = useState<{ first: string; voice: boolean } | null>(null);
   useEffect(() => {
     const onOpen = (e: Event) => {
@@ -446,7 +446,7 @@ export function HeroChat() {
                 <BotAvatar />
               </span>
               <span className="min-w-0 flex-1 overflow-hidden">
-                <span className="block whitespace-nowrap text-[15px] font-semibold text-white lg:hidden">TAK-TAK</span>
+                <span className="block whitespace-nowrap text-[15px] font-semibold text-white lg:hidden">TAKATAK</span>
                 <span className="flex min-w-0 items-center gap-2 text-[12.5px] text-white/60">
                   <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_10px_rgb(52_211_153/0.8)]" />
                   <span className="truncate">{H.online[uiLang]}</span>
@@ -490,7 +490,7 @@ export function HeroChat() {
                   <div className={started ? "sr-only" : "text-center"}>
                     {!started && (
                       <div className="mx-auto mb-3 hidden w-fit sm:block">
-                        <RobotMascot size={76} title="TAK-TAK" />
+                        <RobotMascot size={76} title="TAKATAK" />
                       </div>
                     )}
                     <h1 id="home-hero-title" className="tk-gradient-text text-balance text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">
