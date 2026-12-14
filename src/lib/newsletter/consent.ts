@@ -10,7 +10,7 @@
 // - every message carries the same identification and a working unsubscribe;
 // - proof of consent (the exact text shown, when, where) is kept.
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 import { NEWSLETTER_TOPICS, type Lang, type NewsletterTopic } from "./topics";
 
@@ -114,6 +114,17 @@ export function validateSignup(raw: unknown): SignupValidation {
 
 export type TokenPurpose = "confirm" | "unsubscribe";
 
+export interface NewsletterTokenKey {
+  /** Non-secret fingerprint used to select a verification key after rotation. */
+  id: string;
+  secret: string;
+}
+
+export interface NewsletterTokenKeyring {
+  current: NewsletterTokenKey;
+  previous: NewsletterTokenKey[];
+}
+
 /** A confirm link works for 14 days, and only for the sign-up it was sent for. */
 export const CONFIRM_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -121,22 +132,94 @@ function b64url(input: Buffer | string): string {
   return Buffer.from(input).toString("base64url");
 }
 
+function tokenKeyId(secret: string): string {
+  return createHash("sha256")
+    .update(`takatak-newsletter-key:${secret}`)
+    .digest("hex")
+    .slice(0, 16);
+}
+
+export function buildNewsletterTokenKeyring(
+  currentSecret: string,
+  previousSecrets: string[] = [],
+): NewsletterTokenKeyring {
+  const seen = new Set([currentSecret]);
+  const previous: NewsletterTokenKey[] = [];
+  for (const secret of previousSecrets) {
+    if (seen.has(secret)) continue;
+    seen.add(secret);
+    previous.push({ id: tokenKeyId(secret), secret });
+  }
+  return {
+    current: { id: tokenKeyId(currentSecret), secret: currentSecret },
+    previous,
+  };
+}
+
+function normalizeKeyring(input: NewsletterTokenKeyring | string): NewsletterTokenKeyring {
+  return typeof input === "string" ? buildNewsletterTokenKeyring(input) : input;
+}
+
 function mac(purpose: TokenPurpose, id: string, stamp: string, secret: string): string {
-  return createHmac("sha256", secret).update(`takatak-newsletter:${purpose}:${id}:${stamp}`).digest("base64url").slice(0, 32);
+  return createHmac("sha256", secret)
+    .update(`takatak-newsletter:${purpose}:${id}:${stamp}`)
+    .digest("base64url")
+    .slice(0, 32);
+}
+
+function validIdentity(id: string, stamp: string): boolean {
+  return /^[0-9a-f-]{36}$/i.test(id) && stamp.length <= 40;
+}
+
+function safeMacEqual(expected: string, given: string): boolean {
+  const a = Buffer.from(expected);
+  const b = Buffer.from(given);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 /**
- * `stamp` ties a confirm link to one consent (its givenAt). Unsubscribe links
- * carry no stamp: every unsubscribe link ever sent keeps working.
+ * New links carry a version + key id. The key id is not a secret; it lets a
+ * rotated keyring verify old links without trying every key. Legacy 3-part
+ * tokens remain verifiable while their secret stays in the keyring.
  */
-export function signToken(purpose: TokenPurpose, id: string, secret: string, stamp = ""): string {
-  return `${b64url(id)}.${b64url(stamp)}.${mac(purpose, id, stamp, secret)}`;
+export function signToken(
+  purpose: TokenPurpose,
+  id: string,
+  keyringOrSecret: NewsletterTokenKeyring | string,
+  stamp = "",
+): string {
+  const key = normalizeKeyring(keyringOrSecret).current;
+  return `v2.${key.id}.${b64url(id)}.${b64url(stamp)}.${mac(purpose, id, stamp, key.secret)}`;
 }
 
 /** The subscription id and stamp, or null when the link was altered. */
-export function verifyToken(token: unknown, purpose: TokenPurpose, secret: string): { id: string; stamp: string } | null {
-  if (typeof token !== "string" || token.length > 300) return null;
+export function verifyToken(
+  token: unknown,
+  purpose: TokenPurpose,
+  keyringOrSecret: NewsletterTokenKeyring | string,
+): { id: string; stamp: string } | null {
+  if (typeof token !== "string" || token.length > 500) return null;
+  const keyring = normalizeKeyring(keyringOrSecret);
+  const keys = [keyring.current, ...keyring.previous];
   const parts = token.split(".");
+
+  if (parts[0] === "v2") {
+    if (parts.length !== 5 || !parts[1] || !parts[2] || !parts[4]) return null;
+    const key = keys.find((candidate) => candidate.id === parts[1]);
+    if (!key) return null;
+    let id: string;
+    let stamp: string;
+    try {
+      id = Buffer.from(parts[2], "base64url").toString("utf8");
+      stamp = Buffer.from(parts[3], "base64url").toString("utf8");
+    } catch {
+      return null;
+    }
+    if (!validIdentity(id, stamp)) return null;
+    return safeMacEqual(mac(purpose, id, stamp, key.secret), parts[4]) ? { id, stamp } : null;
+  }
+
+  // Backward compatibility for links emitted before the key-id format existed.
   if (parts.length !== 3 || !parts[0] || !parts[2]) return null;
   let id: string;
   let stamp: string;
@@ -146,11 +229,11 @@ export function verifyToken(token: unknown, purpose: TokenPurpose, secret: strin
   } catch {
     return null;
   }
-  if (!/^[0-9a-f-]{36}$/i.test(id) || stamp.length > 40) return null;
-  const expected = Buffer.from(mac(purpose, id, stamp, secret));
-  const given = Buffer.from(parts[2]);
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
-  return { id, stamp };
+  if (!validIdentity(id, stamp)) return null;
+  for (const key of keys) {
+    if (safeMacEqual(mac(purpose, id, stamp, key.secret), parts[2])) return { id, stamp };
+  }
+  return null;
 }
 
 // ── Subscription state, stored with the record ──────────────────────────────
@@ -171,38 +254,81 @@ export interface ConsentProof {
 
 export interface NewsletterState {
   status: SubscriptionStatus;
+  /** Topics already confirmed by the mailbox owner. */
   topics: NewsletterTopic[];
+  /** Requested topics that still require confirmation. */
+  pendingTopics: NewsletterTopic[];
   /** Every consent given, oldest first (a re-subscription adds one). */
   consents: ConsentProof[];
   confirmedAt: string | null;
   unsubscribedAt: string | null;
 }
 
+function safeTopics(value: unknown): NewsletterTopic[] {
+  if (!Array.isArray(value)) return [];
+  return NEWSLETTER_TOPICS.filter((topic) => value.includes(topic));
+}
+
 export function readState(metadata: unknown): NewsletterState | null {
   const meta = (metadata && typeof metadata === "object" ? metadata : {}) as Record<string, unknown>;
   const n = meta.newsletter as Partial<NewsletterState> | undefined;
-  if (!n || typeof n !== "object" || !n.status) return null;
+  if (!n || typeof n !== "object") return null;
+  const status =
+    n.status === "pending" || n.status === "confirmed" || n.status === "unsubscribed"
+      ? n.status
+      : null;
+  if (!status) return null;
+  const topics = safeTopics(n.topics);
+  const pendingTopics =
+    Array.isArray(n.pendingTopics)
+      ? safeTopics(n.pendingTopics)
+      : status === "pending"
+        ? topics
+        : [];
   return {
-    status: n.status,
-    topics: Array.isArray(n.topics) ? n.topics : [],
+    status,
+    topics,
+    pendingTopics,
     consents: Array.isArray(n.consents) ? n.consents : [],
     confirmedAt: n.confirmedAt ?? null,
     unsubscribedAt: n.unsubscribedAt ?? null,
   };
 }
 
-/** New consent on a new or existing record. A confirmed subscriber stays confirmed. */
-export function withConsent(prev: NewsletterState | null, proof: ConsentProof, topics: NewsletterTopic[]): NewsletterState {
-  const keepConfirmed = prev?.status === "confirmed";
+/**
+ * A public form may name any address, so it can never broaden an already
+ * confirmed subscriber's topic scope by itself. New topics stay pending until
+ * the mailbox owner confirms the latest signed link.
+ */
+export function withConsent(
+  prev: NewsletterState | null,
+  proof: ConsentProof,
+  topics: NewsletterTopic[],
+): NewsletterState {
+  const requested = safeTopics(topics);
+  const consents = [...(prev?.consents ?? []), proof].slice(-20);
+  if (prev?.status === "confirmed") {
+    return {
+      status: "confirmed",
+      topics: prev.topics,
+      pendingTopics: requested.filter((topic) => !prev.topics.includes(topic)),
+      consents,
+      confirmedAt: prev.confirmedAt,
+      unsubscribedAt: null,
+    };
+  }
   return {
-    status: keepConfirmed ? "confirmed" : "pending",
-    // A confirmed subscriber only ever gains topics here: anyone can submit an
-    // address, so a new sign-up never removes what the person confirmed.
-    topics: keepConfirmed ? Array.from(new Set([...(prev?.topics ?? []), ...topics])) : topics,
-    consents: [...(prev?.consents ?? []), proof].slice(-20),
-    confirmedAt: keepConfirmed ? prev?.confirmedAt ?? null : null,
+    status: "pending",
+    topics: [],
+    pendingTopics: requested,
+    consents,
+    confirmedAt: null,
     unsubscribedAt: null,
   };
+}
+
+export function needsConfirmation(state: NewsletterState): boolean {
+  return state.status === "pending" || state.pendingTopics.length > 0;
 }
 
 /** Whether a confirm link stamped `stamp` may confirm this state now. */
@@ -213,19 +339,32 @@ export function confirmLinkValid(state: NewsletterState, stamp: string, now: Dat
 }
 
 export function confirmed(prev: NewsletterState, now: Date): NewsletterState {
-  if (prev.status !== "pending") return prev;
-  return { ...prev, status: "confirmed", confirmedAt: now.toISOString() };
+  if (prev.status === "unsubscribed" || !needsConfirmation(prev)) return prev;
+  return {
+    ...prev,
+    status: "confirmed",
+    topics: Array.from(new Set([...prev.topics, ...prev.pendingTopics])),
+    pendingTopics: [],
+    confirmedAt: prev.confirmedAt ?? now.toISOString(),
+    unsubscribedAt: null,
+  };
 }
 
 /** Withdrawal takes effect at once; the consent history stays as proof. */
 export function unsubscribed(prev: NewsletterState, now: Date): NewsletterState {
   if (prev.status === "unsubscribed") return prev;
-  return { ...prev, status: "unsubscribed", unsubscribedAt: now.toISOString() };
+  return {
+    ...prev,
+    status: "unsubscribed",
+    pendingTopics: [],
+    unsubscribedAt: now.toISOString(),
+  };
 }
 
-/** Only confirmed subscribers may be sent the newsletter. */
-export function maySend(state: NewsletterState | null): boolean {
-  return state?.status === "confirmed";
+/** Only confirmed topics may be sent. */
+export function maySend(state: NewsletterState | null, topic?: NewsletterTopic): boolean {
+  if (state?.status !== "confirmed") return false;
+  return topic ? state.topics.includes(topic) : true;
 }
 
 export function confirmationEmail(
