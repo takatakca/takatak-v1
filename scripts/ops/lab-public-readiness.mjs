@@ -10,103 +10,173 @@ function digest(text) {
   return createHash("sha256").update(text).digest("hex");
 }
 
+const unavailableHint = "This site is not available at the moment";
+const labIdentityHints = new Set(["Open WebUI", "TAKATAK Lab", "Lab TAKATAK"]);
+
+// Public CI logs are allowlisted evidence, not a dump of arbitrary HTML/JSON.
 function publicBodyHint(body, contentType = "") {
   const normalized = body.replace(/\s+/g, " ").trim();
-  if (!normalized) return null;
-  if (/application\/json|text\/plain/i.test(contentType)) {
-    return normalized.slice(0, 240);
+  if (normalized.toLowerCase().includes(unavailableHint.toLowerCase())) return unavailableHint;
+  if (/^application\/json\b/i.test(contentType)) {
+    try {
+      if (JSON.parse(body)?.message === "Server Error") return "Server Error";
+    } catch { /* unknown response: do not log it */ }
+    return null;
   }
-  const title = normalized.match(/<title[^>]*>([^<]{1,200})<\/title>/i)?.[1];
-  const h1 = normalized.match(/<h1[^>]*>([^<]{1,200})<\/h1>/i)?.[1];
-  return (h1 || title || null)?.trim() ?? null;
+  if (!/^text\/html(?:;|$)/i.test(contentType)) return null;
+  const title = normalized.match(/<title[^>]*>([^<]{1,200})<\/title>/i)?.[1]?.trim();
+  const h1 = normalized.match(/<h1[^>]*>([^<]{1,200})<\/h1>/i)?.[1]?.trim();
+  return [title, h1].find((value) => labIdentityHints.has(value)) ?? null;
 }
 
-function rootReady(root, expectedOrigin) {
-  if (root.status === 200) {
-    return /^text\/html(?:;|$)/i.test(root.headers["content-type"] ?? "") &&
-      !/this site is not available at the moment/i.test(root.bodyHint ?? "");
-  }
-  if (![301,302,303,307,308].includes(root.status) || !root.headers.location) return false;
+function isLoginRedirect(location, expectedOrigin) {
+  if (!location) return false;
   try {
-    const destination = new URL(root.headers.location, expectedOrigin);
-    return destination.origin === expectedOrigin && /^\/(?:auth|login|signin)\/?$/.test(destination.pathname);
+    const destination = new URL(location, expectedOrigin);
+    return !destination.username && !destination.password &&
+      destination.origin === expectedOrigin &&
+      /^\/(?:auth|login|signin)\/?$/.test(destination.pathname);
   } catch {
     return false;
   }
 }
-function modelsProtected(status) { return status === 401 || status === 403; }
-function probeBodyHint(path, body, contentType) { return path === "/api/models" ? null : publicBodyHint(body, contentType); }
 
-// Local, deterministic assertions before public GETs. No network or provider calls.
-function selfTest() {
-  const base = "https://lab.takatak.ca";
-  assert.equal(rootReady({status:200,headers:{"content-type":"text/html; charset=utf-8"},bodyHint:"Open WebUI"},base),true);
-  assert.equal(rootReady({status:200,headers:{"content-type":"text/html"},bodyHint:"This site is not available at the moment"},base),false);
-  assert.equal(rootReady({status:200,headers:{"content-type":"application/json"}},base),false);
-  assert.equal(rootReady({status:404,headers:{}},base),false);
-  assert.equal(rootReady({status:503,headers:{}},base),false);
-  assert.equal(rootReady({status:302,headers:{location:"/auth?next=%2F"}},base),true);
-  assert.equal(rootReady({status:302,headers:{location:"https://example.com/auth"}},base),false);
-  assert.equal(rootReady({status:302,headers:{location:"/missing"}},base),false);
-  assert.equal(modelsProtected(401),true);
-  assert.equal(modelsProtected(403),true);
-  assert.equal(modelsProtected(200),false);
-  assert.equal(modelsProtected(503),false);
-  assert.equal(probeBodyHint("/api/models","test-private-model","application/json"),null);
-  console.log("Lab readiness predicates: 13/13 passed");
+function rootReady(root) {
+  if (root.error) return false;
+  if (root.status === 200) {
+    return /^text\/html(?:;|$)/i.test(root.headers["content-type"] ?? "") &&
+      labIdentityHints.has(root.bodyHint);
+  }
+  return [301, 302, 303, 307, 308].includes(root.status) && root.loginRedirect === true;
 }
+
+function modelsProtected(status) { return status === 401 || status === 403; }
 
 function pickedHeaders(headers) {
-  const names = [
-    "content-type",
-    "location",
-    "server",
-    "x-frame-options",
-    "content-security-policy",
-    "cache-control",
-  ];
-  return Object.fromEntries(
-    names
-      .map((name) => [name, headers.get(name)])
-      .filter(([, value]) => value !== null),
+  const names = ["content-type", "server", "x-frame-options", "cache-control"];
+  const selected = Object.fromEntries(
+    names.map((name) => [name, headers.get(name)]).filter(([, value]) => value !== null),
   );
+  // No Location query/fragment or CSP nonce/script-src in public logs.
+  const csp = headers.get("content-security-policy");
+  const frameAncestors = csp?.split(";").map((directive) => directive.trim())
+    .find((directive) => /^frame-ancestors(?:\s|$)/i.test(directive));
+  if (frameAncestors) selected["frame-ancestors"] = frameAncestors;
+  return selected;
 }
 
-async function probe(path) {
+function safeError(error) {
+  return error?.name === "TimeoutError" || error?.name === "AbortError"
+    ? "request timed out or aborted" : "network or response read failed";
+}
+
+async function probe(path, fetchImpl = fetch, log = console.log) {
   const url = new URL(path, origin);
   const started = Date.now();
-  const response = await fetch(url, {
-    method: "GET",
-    redirect: "manual",
-    cache: "no-store",
-    headers: {
-      Accept: path === "/health" || path === "/api/models" ? "application/json, text/plain;q=0.9, */*;q=0.1" : "text/html, */*;q=0.1",
-      "User-Agent": "TAKATAK-Lab-Public-Probe/1.0",
-    },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  const body = await response.text();
   const result = {
-    path,
-    status: response.status,
-    elapsedMs: Date.now() - started,
-    bytes: Buffer.byteLength(body),
-    sha256: digest(body),
-    headers: pickedHeaders(response.headers),
-    bodyHint: probeBodyHint(path, body, response.headers.get("content-type") ?? ""),
+    path, status: 0, elapsedMs: 0, bytes: null, sha256: null,
+    headers: {}, bodyHint: null, loginRedirect: false, error: null,
   };
-
-  if (path === "/health" && response.status === 200) {
-    try {
-      const json = JSON.parse(body);
-      result.healthStatus = json?.status ?? null;
-    } catch {
-      result.healthStatus = "invalid_json";
+  try {
+    const response = await fetchImpl(url, {
+      method: "GET",
+      redirect: "manual",
+      cache: "no-store",
+      headers: {
+        Accept: path === "/health" || path === "/api/models" ? "application/json, text/plain;q=0.9, */*;q=0.1" : "text/html, */*;q=0.1",
+        "User-Agent": "TAKATAK-Lab-Public-Probe/1.0",
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    result.status = response.status;
+    result.headers = pickedHeaders(response.headers);
+    result.loginRedirect = path === "/" && isLoginRedirect(response.headers.get("location"), origin);
+    // A status code is sufficient for the anonymous authorization check.
+    // Never read, hash, count, or print an unexpectedly public model catalogue.
+    if (path === "/api/models") {
+      await response.body?.cancel().catch(() => {});
+    } else {
+      const body = await response.text();
+      result.bytes = Buffer.byteLength(body);
+      result.sha256 = digest(body);
+      result.bodyHint = publicBodyHint(body, response.headers.get("content-type") ?? "");
+      if (path === "/health" && response.status === 200) {
+        try {
+          const status = JSON.parse(body)?.status;
+          result.healthStatus = typeof status === "boolean" ? status : null;
+        } catch { result.healthStatus = null; }
+      }
     }
+  } catch (error) {
+    // A failed root/health request must not prevent the remaining probes.
+    result.error = safeError(error);
   }
-
-  console.log(JSON.stringify(result));
+  result.elapsedMs = Date.now() - started;
+  log(JSON.stringify(result));
   return result;
+}
+
+// Deterministic fixtures only: no network, secrets, real catalogue or providers.
+async function selfTest() {
+  let count = 0;
+  const check = (actual, expected) => { assert.equal(actual, expected); count++; };
+  const html = {"content-type": "text/html; charset=utf-8"};
+  check(rootReady({status:200,headers:html,bodyHint:"Open WebUI"}),true);
+  check(rootReady({status:200,headers:html,bodyHint:"TAKATAK Lab"}),true);
+  check(rootReady({status:200,headers:html,bodyHint:"Lab TAKATAK"}),true);
+  check(rootReady({status:200,headers:html,bodyHint:null}),false);
+  check(rootReady({status:200,headers:html,bodyHint:"Unrelated site"}),false);
+  check(rootReady({status:200,headers:html,bodyHint:unavailableHint}),false);
+  check(rootReady({status:200,headers:{"content-type":"application/json"},bodyHint:"Open WebUI"}),false);
+  check(rootReady({status:404,headers:{},loginRedirect:true}),false);
+  check(rootReady({status:503,headers:{},loginRedirect:true}),false);
+  check(rootReady({status:302,headers:{},loginRedirect:true}),true);
+  check(rootReady({status:302,headers:{},loginRedirect:false}),false);
+  check(rootReady({status:302,headers:{},loginRedirect:true,error:"network failure"}),false);
+  check(isLoginRedirect("/auth?next=%2F",origin),true);
+  check(isLoginRedirect("https://lab.takatak.ca/login#fixture",origin),true);
+  check(isLoginRedirect("https://example.com/auth",origin),false);
+  check(isLoginRedirect("/missing",origin),false);
+  check(isLoginRedirect("https://fixture@lab.takatak.ca/login",origin),false);
+  check(publicBodyHint("<title>Open WebUI</title><h1>Welcome</h1>","text/html"),"Open WebUI");
+  check(publicBodyHint("<title>Open WebUI</title><h1>"+unavailableHint+"</h1>","text/html"),unavailableHint);
+  check(publicBodyHint("<title>private-fixture</title>","text/html"),null);
+  check(publicBodyHint('{"status":"private-fixture"}',"application/json"),null);
+  check(publicBodyHint('{"message":"Server Error","detail":"private-fixture"}',"application/json"),"Server Error");
+  check(modelsProtected(401),true);
+  check(modelsProtected(403),true);
+  check(modelsProtected(200),false);
+  check(modelsProtected(503),false);
+  const headers = pickedHeaders(new Headers({
+    location: "/auth?code=private-fixture#private-fragment",
+    "content-security-policy": "script-src 'nonce-private-fixture'; frame-ancestors 'self'",
+  }));
+  check("location" in headers,false);
+  check(headers["frame-ancestors"],"frame-ancestors 'self'");
+  check(JSON.stringify(headers).includes("private-fixture"),false);
+  const logs = [];
+  const log = (line) => logs.push(line);
+  const failed = await probe("/", async () => { throw new Error("private-fixture"); }, log);
+  check(failed.status,0);
+  check(failed.error,"network or response read failed");
+  const healthy = await probe("/health", async () => new Response('{"status":true}',{headers:{"content-type":"application/json"}}),log);
+  check(healthy.healthStatus,true);
+  const malformed = await probe("/health", async () => new Response('{"status":"private-fixture"}',{headers:{"content-type":"application/json"}}),log);
+  check(malformed.healthStatus,null);
+  let read = false;
+  const model = await probe("/api/models", async () => ({
+    status:200, headers:new Headers({"content-type":"application/json"}),
+    body:{cancel:async()=>{}}, text:async()=>{read=true;return "private-fixture";},
+  }),log);
+  check(read,false);
+  check(model.status,200);
+  check(model.bytes,null);
+  check(model.sha256,null);
+  check(model.bodyHint,null);
+  const redirect = await probe("/",async()=>new Response(null,{status:302,headers:{location:"/login?code=private-fixture#private-fragment"}}),log);
+  check(rootReady(redirect),true);
+  check(logs.join("\n").includes("private-fixture"),false);
+  console.log("Lab readiness predicates: "+count+"/"+count+" passed");
 }
 
 async function resolvePublicHost(host) {
@@ -193,14 +263,14 @@ async function probeAbsolute(label, url) {
       bytes: 0,
       sha256: null,
       headers: {},
-      error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+      error: safeError(error),
     };
     console.log(JSON.stringify(result));
     return result;
   }
 }
 
-selfTest();
+await selfTest();
 if (process.argv.includes("--self-test")) process.exit(0);
 
 const hosts = ["takatak.ca", "lab.takatak.ca", "coolify.takatak.ca"];
@@ -217,8 +287,8 @@ const coolifyLogin = await probeAbsolute("coolify-login", "https://coolify.takat
 const coolifyDirectHistorical = await probeAbsolute("coolify-direct-209-port8000", "http://209.145.49.63:8000/");
 const coolifyDirectProduction = await probeAbsolute("coolify-direct-31-port8000", "http://31.220.96.134:8000/");
 
-const rootAlive = rootReady(root, origin);
-const healthHealthy = health.status === 200 && health.healthStatus === true;
+const rootAlive = rootReady(root);
+const healthHealthy = !health.error && health.status === 200 && health.healthStatus === true;
 const modelsAlive = [200, 401, 403].includes(models.status);
 const modelsAuthRequired = modelsProtected(models.status);
 
@@ -231,7 +301,7 @@ console.log(
       modelsAuthRequired,
       framing: {
         xFrameOptions: root.headers["x-frame-options"] ?? null,
-        contentSecurityPolicy: root.headers["content-security-policy"] ?? null,
+        frameAncestors: root.headers["frame-ancestors"] ?? null,
       },
       publicRuntime: {
         takatakReadiness: takatakReady.status,
