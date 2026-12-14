@@ -11,8 +11,6 @@ import { useSession } from '../../lib/session';
 import { colors, fonts, radius, type } from '../../lib/theme';
 import { useLanguage } from '../../lib/language';
 
-const ROLE: Record<string, string> = { owner: 'Propriétaire', admin: 'Administrateur', manager: 'Gestionnaire', member: 'Membre', viewer: 'Lecture seule', client: 'Client' };
-
 export default function Account() {
   const { me, lockEnabled, setLockEnabled, signOut } = useSession();
   const { language, setLanguage, t } = useLanguage();
