@@ -29,11 +29,12 @@ function signWorkspace(input:{tenantId:string;profileId:string;manage:boolean;in
 async function callSeo(path:string,method:"GET"|"POST"|"PATCH"|"DELETE",payload?:Record<string,unknown>,ingest=false) {
  const workspaceExportPath=/^\/v1\/workspace\/export\?collection=(sites|opportunities|prospects|briefs)&offset=(0|[1-9][0-9]{0,6})$/.test(path);
  const deletionReceiptsPath=/^\/v1\/workspace\/deletion-receipts\?offset=(0|[1-9][0-9]{0,6})$/.test(path);
- if(path!=="/v1/sites"&&!workspaceExportPath&&!deletionReceiptsPath&&!/^\/v1\/sites\/[0-9a-f-]{36}(?:\/(?:opportunities\/import|opportunities|summary|export|prospects|prospects\/[0-9a-f-]{36}\/status|briefs|verification|verification\/(?:start|check)|briefs\/[0-9a-f-]{36}\/review))?$/.test(path))return {kind:"unavailable" as const,sites:[]};
+  const auditHistoryPath=/^\/v1\/sites\/[0-9a-f]{8}-[0-9a-f-]{27,}\/audit\/history\?offset=(0|[1-9][0-9]{0,2})$/.test(path);
+ if(path!=="/v1/sites"&&!workspaceExportPath&&!deletionReceiptsPath&&!auditHistoryPath&&!/^\/v1\/sites\/[0-9a-f-]{36}(?:\/(?:opportunities\/import|opportunities|summary|export|prospects|prospects\/[0-9a-f-]{36}\/status|briefs|verification|verification\/(?:start|check)|briefs\/[0-9a-f-]{36}\/review))?$/.test(path))return {kind:"unavailable" as const,sites:[]};
  const {access}=await getServerAccessContext();
  if(access.mode!=="client_scoped"||!hasEffectivePermission(access,"view_dashboard"))return {kind:"unauthorized" as const,sites:[]};
- if(workspaceExportPath&&!hasEffectivePermission(access,"view_reports"))return {kind:"unauthorized" as const,sites:[]};
- if(path.endsWith("/summary")&&!hasEffectivePermission(access,"view_reports"))return {kind:"unauthorized" as const,sites:[]};
+  if((workspaceExportPath||auditHistoryPath||path.endsWith("/summary"))&&!hasEffectivePermission(access,"view_reports"))return {kind:"unauthorized" as const,sites:[]};
+  if(auditHistoryPath&&method!=="GET")return {kind:"unavailable" as const,sites:[]};
  const verificationRoute=path.includes("/verification");
  const manage=(method!=="GET"&&!ingest)||verificationRoute||deletionReceiptsPath;
  if(ingest&&(!hasEffectivePermission(access,"view_reports")||!hasEffectivePermission(access,"manage_integrations")))return {kind:"unauthorized" as const,sites:[]};
@@ -410,4 +411,105 @@ export async function getSeoDeletionReceipts(offset:number):Promise<
   })),
   offset,limit:100,hasMore:data.hasMore,nextOffset:data.nextOffset as number|null
  }};
+}
+
+
+export interface SeoAuditHistorySnapshot {
+ id:string;capturedAt:string;expiresAt:string;
+}
+export interface SeoAuditHistoryPage {
+ snapshots:SeoAuditHistorySnapshot[];offset:number;limit:25;
+ hasMore:boolean;nextOffset:number|null;
+}
+/** Read-only snapshot listing. SEO owns retention policy and active/expired filtering. */
+export async function getSeoAuditHistorySnapshots(siteId:string,offset=0):Promise<
+ {kind:"ready";page:SeoAuditHistoryPage}|
+ {kind:"unavailable"|"unconfigured"|"unauthorized";page:null}
+>{
+ if(!UUID_PATTERN.test(siteId)||!Number.isSafeInteger(offset)||offset<0||offset>100)
+  return {kind:"unavailable",page:null};
+ const {access}=await getServerAccessContext();
+ if(access.mode!=="client_scoped"||!hasEffectivePermission(access,"view_dashboard")||
+    !hasEffectivePermission(access,"view_reports"))
+  return {kind:"unauthorized",page:null};
+ const portfolio=await listSeoManagedSites();
+ if(portfolio.kind!=="ready")return {kind:portfolio.kind,page:null};
+ if(!portfolio.sites.some(site=>site.id===siteId))return {kind:"unauthorized",page:null};
+ const result=await callSeo("/v1/sites/"+siteId+"/audit/history?offset="+offset,"GET");
+ if(result.kind!=="ready")return {kind:result.kind,page:null};
+ const data=result.data as {siteId?:unknown;snapshots?:unknown;offset?:unknown;limit?:unknown;hasMore?:unknown;nextOffset?:unknown};
+ if(data.siteId!==siteId||!Array.isArray(data.snapshots)||data.snapshots.length>25||
+    data.offset!==offset||data.limit!==25||typeof data.hasMore!=="boolean"||
+    (data.hasMore?(typeof data.nextOffset!=="number"||!Number.isSafeInteger(data.nextOffset)||data.nextOffset<=offset):
+      data.nextOffset!==null))
+  return {kind:"unavailable",page:null};
+ const rows=data.snapshots.filter((row):row is SeoAuditHistorySnapshot=>{
+  if(!row||typeof row!=="object")return false;
+  const item=row as Record<string,unknown>;
+  return typeof item.id==="string"&&UUID_PATTERN.test(item.id)&&
+   typeof item.capturedAt==="string"&&Number.isFinite(Date.parse(item.capturedAt))&&
+   typeof item.expiresAt==="string"&&Number.isFinite(Date.parse(item.expiresAt));
+ });
+ if(rows.length!==data.snapshots.length)return {kind:"unavailable",page:null};
+ return {kind:"ready",page:{
+  snapshots:rows.map(row=>({id:row.id,capturedAt:row.capturedAt,expiresAt:row.expiresAt})),
+  offset,limit:25,hasMore:data.hasMore,nextOffset:data.nextOffset as number|null
+ }};
+}
+
+/** Download only a persisted active snapshot. The browser never sees the signing key. */
+export async function downloadSeoAuditHistoryCsv(siteId:string,snapshotId:string):Promise<
+ {kind:"ready";csv:string}|{kind:"unavailable"|"unconfigured"|"unauthorized";csv:null}
+>{
+ if(!UUID_PATTERN.test(siteId)||!UUID_PATTERN.test(snapshotId))
+  return {kind:"unavailable",csv:null};
+ const {access}=await getServerAccessContext();
+ if(access.mode!=="client_scoped"||!hasEffectivePermission(access,"view_dashboard")||
+    !hasEffectivePermission(access,"view_reports"))
+  return {kind:"unauthorized",csv:null};
+ const portfolio=await listSeoManagedSites();
+ if(portfolio.kind!=="ready")return {kind:portfolio.kind,csv:null};
+ if(!portfolio.sites.some(site=>site.id===siteId))return {kind:"unauthorized",csv:null};
+ const config=configuredEndpoint();
+ if(!config)return {kind:"unconfigured",csv:null};
+ const maxBytes=2_000_000;
+ try{
+  const response=await fetch(config.origin+"/v1/sites/"+siteId+"/audit/history/"+snapshotId+"/export",{
+   headers:{Authorization:"Bearer "+signWorkspace({
+    tenantId:access.activeClientId,profileId:access.profileId,manage:false,ingest:false
+   },config.key),Accept:"text/csv"},
+   cache:"no-store",redirect:"error",signal:AbortSignal.timeout(7000)
+  });
+  if(!response.ok)return {kind:response.status===401||response.status===403?"unauthorized":"unavailable",csv:null};
+  const contentType=(response.headers.get("content-type")??"").split(";",1)[0].trim().toLowerCase();
+  if(contentType!=="text/csv")return {kind:"unavailable",csv:null};
+  const declaredLength=response.headers.get("content-length");
+  if(declaredLength!==null&&/^\d+$/.test(declaredLength)&&Number(declaredLength)>maxBytes){
+   await response.body?.cancel();
+   return {kind:"unavailable",csv:null};
+  }
+  if(!response.body)return {kind:"unavailable",csv:null};
+  const reader=response.body.getReader();
+  const chunks:Uint8Array[]=[];
+  let total=0;
+  try{
+   while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    total+=value.byteLength;
+    if(total>maxBytes){
+     await reader.cancel();
+     return {kind:"unavailable",csv:null};
+    }
+    chunks.push(value);
+   }
+  }finally{
+   reader.releaseLock();
+  }
+  const bytes=new Uint8Array(total);
+  let position=0;
+  for(const chunk of chunks){bytes.set(chunk,position);position+=chunk.byteLength;}
+  const csv=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  return {kind:"ready",csv};
+ }catch{return {kind:"unavailable",csv:null};}
 }
