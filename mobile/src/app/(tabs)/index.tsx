@@ -84,7 +84,7 @@ export default function Home() {
                 <View style={{ flex: 1 }}>
                   <Text style={type.small}>{t('Note moyenne', 'Average rating')}</Text>
                   <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink }}>
-                    {data.home.kpis.avgRating.available && data.home.kpis.avgRating.value !== null ? data.home.kpis.avgRating.value.toFixed(1).replace('.', ',') : '—'}
+                    {data.home.kpis.avgRating.available && data.home.kpis.avgRating.value !== null ? data.home.kpis.avgRating.value.toLocaleString(localeFor(language), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—'}
                     <Text style={[type.small, { fontFamily: fonts.regular }]}>  {data.home.kpis.avgRating.reviewCount} {t('avis', 'reviews')}</Text>
                   </Text>
                 </View>
