@@ -82,10 +82,15 @@ export function AccessibleDialog({
   const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+  const escapeEnabledRef = useRef(closeOnEscape);
 
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    escapeEnabledRef.current = closeOnEscape;
+  }, [closeOnEscape]);
 
   useEffect(() => {
     if (!open) {
@@ -118,9 +123,10 @@ export function AccessibleDialog({
 
     const unlockBody = lockBodyScroll();
     const panel = panelRef.current;
+    const focusable = panel ? focusableElements(panel) : [];
+    const markedInitial = panel?.querySelector<HTMLElement>("[data-dialog-initial-focus]") ?? null;
     const initialFocus =
-      panel?.querySelector<HTMLElement>("[data-dialog-initial-focus]") ??
-      (panel ? focusableElements(panel)[0] : null) ??
+      (markedInitial && focusable.includes(markedInitial) ? markedInitial : focusable[0]) ??
       panel;
 
     const frame = window.requestAnimationFrame(() => {
@@ -128,7 +134,7 @@ export function AccessibleDialog({
     });
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !closeOnEscape) return;
+      if (event.key !== "Escape" || !escapeEnabledRef.current) return;
       event.preventDefault();
       closeRef.current();
     };
@@ -149,7 +155,7 @@ export function AccessibleDialog({
         });
       }
     };
-  }, [closeOnEscape, open, portalNode]);
+  }, [open, portalNode]);
 
   if (!open || !portalNode) return null;
 
