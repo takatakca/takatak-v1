@@ -28,7 +28,7 @@ NO-GO for a 100% LIVE claim. The production web origin is currently returning HT
 - Compact controls and segmented controls now meet a 44-point minimum touch height; selected language is exposed as selected to assistive technology.
 - Added locale and formatting unit tests.
 - Draft PR: https://github.com/takatakca/takatak-v1/pull/606
-- First native CI run found an ESM test-runner resolution issue caused by a runtime import from format.ts; typecheck passed. The formatter was changed to keep localeFor local and the type import erased at runtime. Exact-head re-run is queued/in progress; do not call it green until the completed run says success.
+- First native CI run found an ESM test-runner resolution issue caused by a runtime import from format.ts; typecheck passed. The formatter was changed to keep localeFor local and the type import erased at runtime. On exact head 329dbac1675695d3249563be4504a50cf5c281d1, native check is now SUCCESS (npm ci, TypeScript check, unit tests and JS bundle for Android/iOS). iOS simulator build and Android APK/AAB + owner-PC store-kit jobs remain IN_PROGRESS; root repository CI also remains IN_PROGRESS. Do not call the native platform builds or overall PR green until all required jobs complete successfully.
 
 ## Responsive/PWA evidence and limitation
 - The repo contains PWA manifest, service-worker/install support and responsive checks. Earlier responsive checks covered 320, 360, 390, 768, 1024 and 1440 px layouts and FR/EN variants; these are code/CI checks, not proof of today's public origin.
