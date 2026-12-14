@@ -1,0 +1,67 @@
+# Focused browser accessibility gate for the shared TAKATAK dialog primitive.
+# No production origin, account, provider, database or deployment is touched.
+name: TAKATAK mobile accessibility
+
+on:
+  pull_request:
+    paths:
+      - "src/components/ui/accessible-dialog.tsx"
+      - "src/components/layout/dashboard-sidebar.tsx"
+      - "src/components/website/promotions/SignupPromoModal.tsx"
+      - "src/components/team/confirmation-dialog.tsx"
+      - "src/components/website/layout/SiteShell.tsx"
+      - "src/components/layout/dashboard-shell.tsx"
+      - "src/components/layout/user-profile-menu.tsx"
+      - "src/components/layout/dashboard-topbar.tsx"
+      - "src/app/(website)/layout.tsx"
+      - "src/components/website/layout/SiteHeader.tsx"
+      - "src/app/(website)/website.css"
+      - "scripts/a11y-mobile-source-tests.ts"
+      - "scripts/a11y-mobile-browser-check.mjs"
+      - "scripts/header-scroll-tests.ts"
+      - "package.json"
+      - ".github/workflows/a11y-mobile.yml"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: takatak-a11y-mobile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  keyboard-and-axe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      CI: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node 22.23.x
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22.23.2
+          cache: npm
+
+      - name: Clean install
+        run: npm ci --ignore-scripts=false
+
+      - name: Source accessibility contracts
+        run: npm run qa:a11y-mobile
+
+      - name: Install isolated browser QA tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/a11y-tools"
+          cd "$RUNNER_TEMP/a11y-tools"
+          npm init -y > /dev/null
+          npm install --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.13.0 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+
+      - name: Axe and keyboard checks at 320, 360 and 390 px
+        env:
+          A11Y_BROWSER_TOOLS_ROOT: ${{ runner.temp }}/a11y-tools
+        run: npm run qa:a11y-mobile:browser
