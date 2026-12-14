@@ -6,6 +6,7 @@ import {
   disconnectGoogleBusinessAction,
   syncGoogleReviewsAction,
   toggleGoogleLocationSyncAction,
+  assignGoogleBusinessLocationReviewProfileAction,
 } from "@/app/dashboard/growth/reviews/actions";
 import { GrowthKpi } from "@/components/growth/growth-header";
 import { Badge } from "@/components/ui/badge";
@@ -93,19 +94,38 @@ export function GoogleBusinessPanel({ data, canManage, notice }: { data: GoogleB
               ) : null}
             </div>
             {data.locations.length ? (
-              <ul className="space-y-1 text-xs">
+              <ul className="space-y-2 text-xs">
                 {data.locations.map((l) => (
-                  <li key={l.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-100 px-3 py-1.5">
-                    <span className="font-medium text-slate-800">{l.title}</span>
-                    {l.address ? <span className="text-slate-400">{l.address}</span> : null}
-                    <span className="text-slate-500">· {l.reviewCount} reviews</span>
-                    {canManage ? (
-                      <form action={toggleGoogleLocationSyncAction} className="ml-auto">
+                  <li key={l.id} className="space-y-2 rounded-lg border border-slate-100 px-3 py-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-slate-800">{l.title}</span>
+                      {l.address ? <span className="text-slate-400">{l.address}</span> : null}
+                      <span className="text-slate-500">· {l.reviewCount} reviews</span>
+                      {canManage ? (
+                        <form action={toggleGoogleLocationSyncAction} className="ml-auto">
+                          <input type="hidden" name="locationId" value={l.id} />
+                          <input type="hidden" name="enabled" value={l.syncEnabled ? "false" : "true"} />
+                          <button className="text-slate-500 hover:text-slate-800">{l.syncEnabled ? w("Syncing ✓") : w("Sync off")}</button>
+                        </form>
+                      ) : null}
+                    </div>
+                    {canManage && data.reviewProfiles.length ? (
+                      <form action={assignGoogleBusinessLocationReviewProfileAction} className="flex flex-wrap items-center gap-2">
                         <input type="hidden" name="locationId" value={l.id} />
-                        <input type="hidden" name="enabled" value={l.syncEnabled ? "false" : "true"} />
-                        <button className="text-slate-500 hover:text-slate-800">{l.syncEnabled ? w("Syncing ✓") : w("Sync off")}</button>
+                        <label className="text-slate-500">{w("Inbox brand")}</label>
+                        <select name="reviewProfileId" defaultValue={l.reviewProfileId ?? ""} className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-slate-700">
+                          <option value="">{w("Unassigned — hidden from brand inboxes")}</option>
+                          {data.reviewProfiles.map((profile) => (
+                            <option key={profile.id} value={profile.id}>{profile.name} · {profile.businessBrandName}</option>
+                          ))}
+                        </select>
+                        <button className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:border-indigo-300">{w("Save mapping")}</button>
                       </form>
-                    ) : null}
+                    ) : (
+                      <p className="text-[11px] text-slate-500">
+                        {l.reviewProfileName ? w("Inbox brand") + ": " + l.reviewProfileName : w("No brand-linked review page is available for this location. Create one under Review pages to assign it.")}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>

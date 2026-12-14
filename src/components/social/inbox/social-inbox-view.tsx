@@ -184,6 +184,20 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
   const selected =
     rows.find((thread) => thread.id === selectedId) ?? null;
 
+  if (data.state !== "ready") {
+    const message = data.state === "selection_required"
+      ? fr ? "Choisissez une marque autorisée pour consulter sa boîte de réception." : "Choose an authorized brand to view its inbox."
+      : data.state === "brand_unresolved"
+        ? fr ? "Aucune marque autorisée n’a pu être déterminée. Vérifiez votre sélection." : "No authorized brand could be resolved. Check your selection."
+        : fr ? "Les avis de cette marque sont temporairement indisponibles. Réessayez plus tard." : "This brand's reviews are temporarily unavailable. Try again later.";
+    return (
+      <section className="m-6 rounded-xl border border-slate-200 bg-white p-6" role="status">
+        <h2 className="text-lg font-semibold text-slate-900">{fr ? "Boîte de réception indisponible" : "Inbox unavailable"}</h2>
+        <p className="mt-2 text-sm text-slate-600">{message}</p>
+      </section>
+    );
+  }
+
   return (
     <div className="flex h-[calc(100vh-66px)] min-h-[520px] bg-white">
       <section className="flex w-full max-w-[380px] shrink-0 flex-col border-r border-slate-200">
@@ -401,13 +415,17 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {rows.length === 0 ? (
             <p className="px-5 py-10 text-center text-sm text-slate-500">
-              {data.threads.length === 0
+              {data.mappingRequired
                 ? fr
-                  ? "Aucune conversation pour l’instant. Les avis Google de votre fiche paraissent ici dès qu’ils sont importés ; les messages privés et commentaires des autres réseaux suivront avec leur synchronisation."
-                  : "No conversations yet. Google reviews from your profile appear here once imported; private messages and comments from other networks will follow with their sync."
-                : fr
-                  ? "Aucune conversation ne correspond à ces filtres."
-                  : "No conversations match those filters."}
+                  ? "Aucun emplacement Google n’est associé à une page d’avis de cette marque. Un propriétaire ou administrateur peut faire l’association dans Croissance › Avis › Connexions."
+                  : "No Google location is assigned to this brand's review page yet. A workspace owner or admin can map it under Growth › Reviews › Connections."
+                : data.threads.length === 0
+                  ? fr
+                    ? "Aucune conversation pour l’instant. Les avis Google de votre fiche paraissent ici dès qu’ils sont importés ; les messages privés et commentaires des autres réseaux suivront avec leur synchronisation."
+                    : "No conversations yet. Google reviews from your profile appear here once imported; private messages and comments from other networks will follow with their sync."
+                  : fr
+                    ? "Aucune conversation ne correspond à ces filtres."
+                    : "No conversations match those filters."}
             </p>
           ) : (
             <ul>
