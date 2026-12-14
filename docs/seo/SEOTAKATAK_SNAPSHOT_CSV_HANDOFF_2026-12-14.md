@@ -62,3 +62,27 @@ This V1 branch now contains the dedicated read-only adapter, routes and history 
 - No email, external customer message, purchase/payment, DNS/Coolify/database mutation, production deploy, migration, live crawl, reset or account disconnect was performed.
 
 **Disposition:** backend/V1 code paths are being prepared on draft branches; production remains **NO-GO / NOT LIVE**. Do not claim full readiness until DNS, trusted TLS, app `/ready=200`, anonymous `/v1/sites=401`, exact served SHA, approved database/migration evidence and V1 tenant-isolation receipts all pass.
+
+
+## Backend API route inventory — V1 integration audit
+
+The following contract is present in the SEOTAKATAK backend source/README on its draft implementation branch. Presence in source is not proof that the endpoint is deployed.
+
+| Backend method/path | Purpose / backend scope | V1 bridge state on this branch |
+|---|---|---|
+| `GET /health`, `GET /ready` | Public liveness; dependency/schema readiness. | Not proxied through the customer dashboard; must be tested from infrastructure after DNS/TLS are fixed. |
+| `GET/POST /v1/sites`, `GET /v1/sites/:siteId`, `DELETE /v1/sites/:siteId` | Tenant-scoped site portfolio, add, read and confirmed deletion. | Existing V1 portfolio bridge. |
+| `GET /v1/sites/:siteId/verification`, `POST .../verification/start`, `POST .../verification/check` | DNS TXT ownership proof. | Existing V1 verification UI/actions; requires manage permission. |
+| `GET /v1/sites/:siteId/summary`, `GET .../opportunities`, `GET .../opportunities.csv` | Sampled site summary, imported queries and CSV. | Existing V1 bridge/routes; summary/report access is permission-gated. |
+| `POST /v1/sites/:siteId/opportunities/import` | Real Search Console rows; dedicated `seo:import`. | Existing server-side importer, bound to verified Search Console property and active workspace. |
+| `GET/POST .../prospects`, `PATCH .../prospects/:id/status` | Editorial backlink prospect list/actions. | Existing V1 bridge and UI. This is not independent earned-backlink proof. |
+| `GET/POST .../briefs`, `PATCH .../briefs/:id/review` | Unpublished content drafts and one-time human review. | Existing V1 bridge and UI. Review never publishes to a CMS. |
+| `GET /v1/workspace/export?collection=...`, `GET /v1/workspace/deletion-receipts`, `GET .../sites/:siteId/export` | Paginated tenant exports, operational deletion receipts, bounded JSON snapshot. | Existing V1 JSON export routes/permissions. |
+| `GET /v1/sites/:siteId/opportunity-insights` | Sampled weighted CTR suggestions. | Backend route exists; not currently in the V1 bridge allowlist/UI. |
+| `POST .../audit/technical`, `POST .../audit/pages`, `POST .../audit/pages/export` | Caller-supplied bounded page observations and CSV findings; requires DNS proof and `seo:manage`. | Backend routes exist; no V1 bridge/route in this branch. No automatic crawl is implied. |
+| `POST .../backlinks/verify-observation`, `POST .../backlinks/verify` | Submitted link observation or bounded independent HTTPS source check; requires DNS proof and `seo:manage`. | Backend routes exist; not currently bridged to V1. |
+| `POST .../merchant/inspect`, `POST .../merchant/diagnostics` | Merchant API read checks; dedicated `seo:import` and server-side per-merchant OAuth binding. | Backend routes exist; V1 merchant account mapping and OAuth proof are not complete. |
+| `GET/POST .../audit/policy`, `GET/POST .../audit/history`, `GET .../audit/history/:snapshotId` | Optional retention consent/policy, capture/list and immutable snapshot detail/comparison. | Listing is now exposed in PR #619; policy writes, manual capture and detail/comparison remain unbridged. |
+| `GET .../audit/history/:snapshotId/export` | Raw CSV from an existing active immutable snapshot; history feature must be enabled and site DNS verified. | Dedicated V1 CSV path/UI is added in PR #619; awaiting exact-head CI, coordinator review and backend release. |
+
+**Important distinctions:** `seo:manage` does not substitute for `seo:import`; Merchant inspection remains server-bound; a DNS challenge is not an A-record/TLS fix for the SEO API origin; caller-supplied audits are not independently fetched; and a successful unit/CI test does not prove production route availability. The V1 integration deliberately does not enable optional history or scheduled crawling.
