@@ -32,6 +32,7 @@ import { POST_STATUS_LABELS } from "@/lib/social/status";
 import {
   groupPlanningPosts,
   type PlanningPageData,
+  type PlanningReadyData,
   type PlanningPost,
 } from "@/lib/social/planning/planning-types";
 
@@ -207,6 +208,39 @@ export function SocialPlanningView({
   data: PlanningPageData;
   canCreate: boolean;
   canPublish?: boolean;
+}) {
+  const fr = useDashboardLanguage() === "fr";
+  const router = useRouter();
+  if (data.state !== "ready") {
+    const title = data.state === "selection_required"
+      ? fr ? "Sélectionnez une marque" : "Select a brand"
+      : fr ? "Planification indisponible" : "Planning unavailable";
+    const description = data.state === "selection_required"
+      ? fr ? "Choisissez une marque autorisée dans le sélecteur pour afficher son calendrier." : "Choose an authorized brand in the selector to view its calendar."
+      : data.state === "brand_unresolved"
+        ? fr ? "Aucune marque accessible n’a pu être déterminée. Vérifiez votre sélection ou réessayez." : "No accessible brand could be resolved. Check your selection or try again."
+        : fr ? "Les données de planification ne peuvent pas être chargées. Réessayez plus tard." : "Planning data could not be loaded. Try again later.";
+    return (
+      <section className="m-6 rounded-xl border border-slate-200 bg-white p-6" role="status">
+        <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+        <p className="mt-2 text-sm text-slate-600">{description}</p>
+        <button type="button" onClick={() => router.refresh()} className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">
+          {fr ? "Actualiser" : "Refresh"}
+        </button>
+      </section>
+    );
+  }
+  return <ReadySocialPlanningView data={data} canCreate={canCreate} canPublish={canPublish} />;
+}
+
+function ReadySocialPlanningView({
+  data,
+  canCreate,
+  canPublish,
+}: {
+  data: PlanningReadyData;
+  canCreate: boolean;
+  canPublish: boolean;
 }) {
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();

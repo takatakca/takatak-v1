@@ -14,6 +14,7 @@ import { MODULE_PLACEHOLDERS, NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } f
 import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src/lib/dashboard/nav-fr";
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
+import { blockedPlanning, planningReadState } from "../src/lib/social/planning/planning-read-state";
 import { AUDIT_CHECK_LABEL_FR, frenchAuditText } from "../src/lib/seo/site-audit-fr";
 import { SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
 import { SEO_TOOL_FR } from "../src/lib/seo/free-tools-fr";
@@ -232,6 +233,48 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   const planningView = readFileSync(join(ROOT, "src/components/social/planning/social-planning-view.tsx"), "utf8");
   assert.doesNotMatch(planningView, /not available yet/i, "every planning control works");
   assert.match(planningView, /heatFromScore\(data\.bestTimes\.scores/);
+}
+
+
+// Planning read state: no empty calendar, zero usage, or write/export controls
+// when the active authorized brand or its data cannot be established.
+{
+  const states = [
+    [false, null, [], "unavailable"],
+    [false, "A", ["A"], "unavailable"],
+    [true, null, [], "brand_unresolved"],
+    [true, "A", [], "brand_unresolved"],
+    [true, null, ["A"], "selection_required"],
+    [true, "B", ["A"], "selection_required"],
+    [true, "B", ["A", "C"], "selection_required"],
+    [true, "A", ["A"], "ready"],
+    [true, "B", ["A", "B"], "ready"],
+    [true, "A", ["B", "A"], "ready"],
+    [true, null, ["A", "B"], "selection_required"],
+    [false, "B", ["A", "B"], "unavailable"],
+  ] as const;
+  for (const [database, active, allowed, expected] of states) {
+    assert.equal(planningReadState(database, active, [...allowed]), expected);
+  }
+  for (const state of ["unavailable", "selection_required", "brand_unresolved"] as const) {
+    assert.deepEqual(blockedPlanning(state), {
+      state, posts: [], connectedPlatforms: [], postsUsedThisMonth: null,
+      monthlyPostAllowance: null, bestTimes: null,
+    });
+  }
+  const loader = readFileSync(join(ROOT, "src/lib/social/planning/planning-data.ts"), "utf8");
+  const calendar = readFileSync(join(ROOT, "src/app/dashboard/social/calendar/page.tsx"), "utf8");
+  const view = readFileSync(join(ROOT, "src/components/social/planning/social-planning-view.tsx"), "utf8");
+  assert.match(calendar, /getSocialPlanningData\(access, brand\)/);
+  assert.match(calendar, /requireWorkspacePermission\(\s*"view_social"/);
+  assert.match(loader, /if \(state !== "ready"\) return blockedPlanning\(state\)/);
+  assert.ok(loader.indexOf('if (state !== "ready")') < loader.indexOf("Promise.all("));
+  assert.equal([...loader.matchAll(/clientId: access\.activeClientId,\s*businessBrandId: active\.id,/g)].length, 2);
+  assert.match(loader, /return blockedPlanning\("unavailable"\)/);
+  assert.doesNotMatch(loader, /postsUsedThisMonth: 0|emptyPlanning/);
+  assert.ok(view.indexOf('if (data.state !== "ready")') < view.indexOf("return <ReadySocialPlanningView"));
+  assert.match(view, /onClick=\{\(\) => router\.refresh\(\)\}/);
+  console.log("planning read state: 15/15 fixtures and source guards passed");
 }
 
 // Growth plans: draft prices and the developer note are never shown to a client.

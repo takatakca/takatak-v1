@@ -17,7 +17,10 @@ export type PlanningPost = {
   publication: PlanningPublication | null;
 };
 
-export type PlanningPageData = {
+export type PlanningBlockedState = "selection_required" | "brand_unresolved" | "unavailable";
+
+export type PlanningReadyData = {
+  state: "ready";
   posts: PlanningPost[];
   connectedPlatforms: string[];
   postsUsedThisMonth: number;
@@ -25,6 +28,17 @@ export type PlanningPageData = {
   /** Best posting times from the brand's own measured posts, or null when there is not enough data. */
   bestTimes?: BestTimes | null;
 };
+
+export type PlanningBlockedData = {
+  state: PlanningBlockedState;
+  posts: [];
+  connectedPlatforms: [];
+  postsUsedThisMonth: null;
+  monthlyPostAllowance: null;
+  bestTimes: null;
+};
+
+export type PlanningPageData = PlanningReadyData | PlanningBlockedData;
 
 /** 7 × 24 scores (Sunday first, hour 0–23) from 0 to 1, from real engagement. */
 export type BestTimes = { scores: number[][]; sample: number; timeZone: string };
