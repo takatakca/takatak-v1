@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 import {
   confirmLinkValid,
   confirmed,
+  needsConfirmation,
   readState,
   unsubscribed,
   withConsent,
@@ -37,7 +38,9 @@ export interface NewsletterDb {
 
 function summary(state: NewsletterState, language: string): string {
   const label = { pending: "pending confirmation", confirmed: "confirmed", unsubscribed: "unsubscribed" }[state.status];
-  return `Newsletter subscriber · ${label} · ${language.toUpperCase()} · ${state.topics.join(", ")}`;
+  const confirmedTopics = state.topics.length ? state.topics.join(", ") : "none";
+  const pendingTopics = state.pendingTopics.length ? ` · pending: ${state.pendingTopics.join(", ")}` : "";
+  return `Newsletter subscriber · ${label} · ${language.toUpperCase()} · ${confirmedTopics}${pendingTopics}`;
 }
 
 function metadataWith(previous: unknown, state: NewsletterState, language: string): Prisma.InputJsonValue {
@@ -101,7 +104,7 @@ export async function recordSignup(
     const prev = existing ? readState(existing.metadata) : null;
     const lastConsent = prev?.consents.at(-1)?.givenAt;
     const recentlyAsked =
-      prev?.status === "pending" && lastConsent && now.getTime() - Date.parse(lastConsent) < RESEND_WINDOW_MS;
+      prev && needsConfirmation(prev) && lastConsent && now.getTime() - Date.parse(lastConsent) < RESEND_WINDOW_MS;
     // A repeat inside the window changes nothing (no new proof, no new email).
     if (existing && prev && recentlyAsked) {
       return { id: existing.id, status: prev.status, sendConfirmation: false, stamp: lastConsent ?? "" };
@@ -132,7 +135,7 @@ export async function recordSignup(
       },
     });
 
-    return { id: lead.id, status: state.status, sendConfirmation: state.status === "pending", stamp: proof.givenAt };
+    return { id: lead.id, status: state.status, sendConfirmation: needsConfirmation(state), stamp: proof.givenAt };
   });
 }
 
@@ -149,13 +152,13 @@ export async function applyLink(
     });
     const prev = lead ? readState(lead.metadata) : null;
     if (!lead || !prev) return null;
-    // A confirm link only confirms the sign-up it was sent for, within its validity.
-    if (input.action === "confirm" && prev.status === "pending" && !confirmLinkValid(prev, input.stamp ?? "", now)) {
+    // A confirm link only confirms the latest pending consent, within its validity.
+    if (input.action === "confirm" && needsConfirmation(prev) && !confirmLinkValid(prev, input.stamp ?? "", now)) {
       return "expired_link";
     }
 
     const next = input.action === "confirm" ? confirmed(prev, now) : unsubscribed(prev, now);
-    if (next.status === prev.status) return next.status;
+    if (next === prev) return next.status;
 
     const language =
       (lead.metadata as Record<string, unknown> | null)?.language === "en" ? "en" : "fr";
@@ -167,10 +170,16 @@ export async function applyLink(
         metadata: metadataWith(lead.metadata, next, language),
       },
     });
+    const auditAction =
+      input.action === "unsubscribe"
+        ? "newsletter_unsubscribed"
+        : prev.status === "confirmed"
+          ? "newsletter_topics_confirmed"
+          : "newsletter_confirmed";
     await tx.auditLog.create({
       data: {
         clientId: input.clientId,
-        action: next.status === "confirmed" ? "newsletter_confirmed" : "newsletter_unsubscribed",
+        action: auditAction,
         entityType: "Lead",
         entityId: lead.id,
       },
