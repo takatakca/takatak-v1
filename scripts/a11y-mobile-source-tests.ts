@@ -61,8 +61,12 @@ check("destructive confirmation cannot dismiss while loading", () => {
 });
 
 check("public and dashboard shells expose focus-visible skip links and main targets", () => {
-  assert.match(siteShell, /href="#main-content"/);
-  assert.match(siteShell, /focus:not-sr-only/);
+  assert.match(websiteLayout, /href="#main-content"/);
+  assert.match(websiteLayout, /focus:not-sr-only/);
+  assert.ok(
+    websiteLayout.indexOf('href="#main-content"') < websiteLayout.indexOf("<PromoTopBar"),
+    "public skip link must precede promo controls",
+  );
   assert.match(siteShell, /<main id="main-content" tabIndex=\{-1\}/);
   assert.match(dashboardShell, /href="#main-content"/);
   assert.match(dashboardShell, /<main id="main-content" tabIndex=\{-1\}/);
