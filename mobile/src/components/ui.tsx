@@ -86,6 +86,8 @@ export function Field({ label, hint, error, ...props }: TextInputProps & { label
       <TextInput
         placeholderTextColor={colors.faint}
         {...props}
+        accessibilityLabel={props.accessibilityLabel ?? label}
+        accessibilityHint={props.accessibilityHint ?? (error || hint || undefined)}
         onFocus={e => { setFocused(true); props.onFocus?.(e); }}
         onBlur={e => { setFocused(false); props.onBlur?.(e); }}
         style={[styles.input, props.multiline && { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 }, focused && styles.inputFocus, error ? { borderColor: colors.red } : null, props.style]}
@@ -142,7 +144,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
     <View style={styles.error}>
       <Icon name="info" size={18} color={colors.red} />
       <Text style={[type.small, { color: colors.red, flex: 1 }]}>{message}</Text>
-      {onRetry ? <Pressable onPress={onRetry} hitSlop={10}><Text style={{ color: colors.red, fontFamily: fonts.semibold, fontSize: 13 }}>{t('Réessayer', 'Try again')}</Text></Pressable> : null}
+      {onRetry ? <Pressable onPress={onRetry} hitSlop={10} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.red, fontFamily: fonts.semibold, fontSize: 13 }}>{t('Réessayer', 'Try again')}</Text></Pressable> : null}
     </View>
   );
 }
