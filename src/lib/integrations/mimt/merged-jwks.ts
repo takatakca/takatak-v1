@@ -60,7 +60,12 @@ export async function getMergedMimtJwks(
   fetchImpl: typeof fetch = fetch,
   nowMs: number = Date.now(),
 ): Promise<MergedMimtJwks> {
-  const issuer = new URL(config.issuer);
+  let issuer: URL;
+  try {
+    issuer = new URL(config.issuer);
+  } catch {
+    return fail();
+  }
   if (issuer.protocol !== "https:" || issuer.username || issuer.password || issuer.search || issuer.hash) return fail();
 
   const handoffRaw = mimtHandoffJwk(config);
