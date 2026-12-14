@@ -245,7 +245,7 @@ export function MobileSidebar({
     <AccessibleDialog
       open={open}
       onClose={onClose}
-      ariaLabel={w("Menu")}
+      ariaLabel={w("Menu · Menu")}
       overlayClassName="fixed inset-0 z-40 lg:hidden"
       backdropClassName="absolute inset-0 bg-slate-900/60"
       panelClassName="absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-xl"
