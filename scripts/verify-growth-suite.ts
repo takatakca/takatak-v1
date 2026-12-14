@@ -152,6 +152,7 @@ function verifyHonestMessagingCoverage(): void {
   assert.match(socialInbox, /Google Business Profile reviews only/i);
   assert.match(socialInbox, /const INBOX_PLATFORMS: SocialPlatformKey\[\] = \[\s*"google_business"\s*\]/);
   assert.doesNotMatch(socialInbox, /\["private"|\["comment"/);
+  assert.doesNotMatch(socialInbox, /setFilterOpen|filterOpen|kindFilter/);
   pass("Growth inbox copy and filters match implemented messaging coverage");
 }
 
