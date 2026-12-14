@@ -78,3 +78,10 @@ The database is the source of truth for customer data; GitHub notes are the sour
 ## Current audit pointer — 2026-12-14
 
 See [CRM-LIVE-AUDIT-2026-12-14.md](CRM-LIVE-AUDIT-2026-12-14.md) for the current verified main SHA, customer-intelligence Prisma baseline receipt, RLS/schema findings, the tenant-relation hardening branch, production HTTP 503 evidence, and the exact remaining live/data-integrity gates. The 2026-10-08 staging counts above are historical and must not be represented as current production data.
+
+
+## Production host and integrity-audit update — 2026-12-14
+
+The current `docs/COOLIFY_DIRECT_PRODUCTION.md` runbook is the authoritative host mapping: Coolify/Contabo at `31.220.96.134`, production domain `https://takatak.ca`, Traefik, port 3000. The older 209.145.49.63 observation in the historical deployment note is not the current origin. No DNS change is authorized by the current evidence.
+
+A safe aggregate audit utility is being added in PR #620. It is transactionally read-only and checks cross-tenant relation mismatches, orphans, duplicates, RLS and unresolved Prisma migration history without printing customer data. Its exact-head ephemeral CI and production post-baseline execution must complete before these data-integrity results can be certified. See [CRM-LIVE-AUDIT-2026-12-14.md](CRM-LIVE-AUDIT-2026-12-14.md).
