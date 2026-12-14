@@ -18,7 +18,7 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 function Navigator() {
   const { ready, signedIn } = useSession();
   const { ready: languageReady, t } = useLanguage();
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => undefined); }, [ready]);
+  useEffect(() => { if (ready && languageReady) SplashScreen.hideAsync().catch(() => undefined); }, [ready, languageReady]);
   if (!ready || !languageReady) return null;
   return (
     <LockGate active={signedIn}>
