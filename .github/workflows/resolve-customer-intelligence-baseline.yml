@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/resolve-customer-intelligence-baseline.mjs'
       - 'scripts/verify-customer-intelligence-baseline-resolver.mjs'
+      - 'scripts/audit-customer-intelligence-readonly.mjs'
       - '.github/workflows/resolve-customer-intelligence-baseline.yml'
       - '.github/workflows/ci.yml'
 
@@ -61,3 +62,9 @@ jobs:
           }
       - name: Reconcile only the verified customer intelligence baseline
         run: node scripts/resolve-customer-intelligence-baseline.mjs
+
+      - name: Read-only CRM integrity, RLS and migration-history audit
+        env:
+          AUDIT_TARGET: production
+          CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ secrets.TAKATAK_PRODUCTION_DATABASE_URL }}
+        run: npm run qa:customer-integrity
