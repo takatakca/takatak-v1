@@ -1,6 +1,6 @@
 // Locale-aware formatting and labels for the native TAKATAK app.
 import type { Language } from "./i18n";
-import { localeFor } from "./i18n";
+const localeFor = (language: Language) => language === "fr" ? "fr-CA" : "en-CA";
 
 export const formatDate = (iso: string | null | undefined, language: Language = "fr") =>
   iso ? new Intl.DateTimeFormat(localeFor(language), { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso.length === 10 ? `${iso}T12:00:00` : iso)) : "";
