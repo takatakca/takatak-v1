@@ -110,7 +110,10 @@ export async function recordSignup(
       return { id: existing.id, status: prev.status, sendConfirmation: false, stamp: lastConsent ?? "" };
     }
 
-    const state = withConsent(prev, proof, signup.topics);
+    // Bind the exact requested topic scope to each new consent proof. Existing
+    // stored proofs without this additive field remain readable.
+    const scopedProof: ConsentProof = { ...proof, topics: [...signup.topics] };
+    const state = withConsent(prev, scopedProof, signup.topics);
     const data = {
       message: summary(state, signup.language),
       status: "new_internal" as const,
@@ -131,7 +134,12 @@ export async function recordSignup(
         action: "newsletter_consent_recorded",
         entityType: "Lead",
         entityId: lead.id,
-        metadata: { version: proof.version, language: proof.language, sourcePage: proof.sourcePage },
+        metadata: {
+          version: scopedProof.version,
+          language: scopedProof.language,
+          sourcePage: scopedProof.sourcePage,
+          topics: scopedProof.topics,
+        },
       },
     });
 
