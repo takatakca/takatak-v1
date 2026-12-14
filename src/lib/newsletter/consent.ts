@@ -250,6 +250,8 @@ export interface ConsentProof {
   /** Hashed caller address (never the raw IP). */
   sourceHash: string;
   method: "web_form_checkbox";
+  /** Topic scope attached by recordSignup; absent only on legacy stored proofs. */
+  topics?: NewsletterTopic[];
 }
 
 export interface NewsletterState {
