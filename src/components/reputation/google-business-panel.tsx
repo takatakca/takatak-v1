@@ -112,9 +112,9 @@ export function GoogleBusinessPanel({ data, canManage, notice }: { data: GoogleB
                     {canManage && data.reviewProfiles.length ? (
                       <form action={assignGoogleBusinessLocationReviewProfileAction} className="flex flex-wrap items-center gap-2">
                         <input type="hidden" name="locationId" value={l.id} />
-                        <label className="text-slate-500">{w("Inbox brand")}</label>
+                        <label className="text-slate-500">{w("Marque de la boîte de réception · Inbox brand")}</label>
                         <select name="reviewProfileId" defaultValue={l.reviewProfileId ?? ""} className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-slate-700">
-                          <option value="">{w("Unassigned — hidden from brand inboxes")}</option>
+                          <option value="">{w("Non attribué — masqué des boîtes de marque · Unassigned — hidden from brand inboxes")}</option>
                           {data.reviewProfiles.map((profile) => (
                             <option key={profile.id} value={profile.id}>{profile.name} · {profile.businessBrandName}</option>
                           ))}
@@ -123,7 +123,7 @@ export function GoogleBusinessPanel({ data, canManage, notice }: { data: GoogleB
                       </form>
                     ) : (
                       <p className="text-[11px] text-slate-500">
-                        {l.reviewProfileName ? w("Inbox brand") + ": " + l.reviewProfileName : w("No brand-linked review page is available for this location. Create one under Review pages to assign it.")}
+                        {l.reviewProfileName ? w("Marque de la boîte de réception · Inbox brand") + ": " + l.reviewProfileName : w("Aucun profil d’avis lié à une marque n’est disponible pour cet établissement. Créez-en un dans Pages d’avis pour l’associer. · No brand-linked review page is available for this location. Create one under Review pages to assign it.")}
                       </p>
                     )}
                   </li>
