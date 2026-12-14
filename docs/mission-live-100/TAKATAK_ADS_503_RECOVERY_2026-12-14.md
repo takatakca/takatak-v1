@@ -55,3 +55,16 @@ No Coolify, Contabo or SSH operator connector is available in this session; no r
 
 
 **Next owner/operator handoff:** provide an authorized read-only session to the existing Coolify takatak-v1 resource on 31.220.96.134, including deployment history, domain mapping, container health and logs (no secret values). Once the precise failure is identified, perform only the smallest reversible correction on the existing resource, then rerun the exact-SHA health and Ads acceptance checks.
+
+
+## Guardian detail — 2026-12-14 12:51:31 UTC (fresh rerun)
+
+The production job from Guardian run 49205910050 attempt 2 reports these blocking checks:
+- apex_liveness: health endpoint did not return JSON 200
+- apex_ready: readiness HTTP 503
+- apex_release: X-TAKATAK-Release missing or not a full SHA
+- login_page: HTTP 503
+- dashboard_gate: anonymous dashboard stayed on /dashboard because the origin returned the fallback response; this is not evidence of a successful application response or an auth bypass
+- www_http: HTTP 503
+- lead_intake: HTTP 503
+Both TLS certificate checks passed: trusted for takatak.ca and www.takatak.ca. The French-language heuristic passed only because the fallback page did not contradict its marker; it is not evidence of a rendered French login page.
