@@ -7,6 +7,7 @@ import { Icon, IconName } from '../../components/Icon';
 import { api } from '../../lib/api';
 import { SITE_ORIGIN } from '../../lib/config';
 import { relative } from '../../lib/format';
+import { useLanguage } from '../../lib/language';
 import { useData } from '../../lib/useData';
 import { useSession } from '../../lib/session';
 import { colors, fonts, radius, type } from '../../lib/theme';
@@ -25,6 +26,7 @@ const KIND: Record<string, { icon: IconName; color: string }> = {
 
 export default function Alerts() {
   const { me } = useSession();
+  const { language, t } = useLanguage();
   const { data, setData, error, loading, refreshing, refresh } = useData(() => api.notifications(), [me?.workspace?.id]);
 
   const open = async (n: Notification) => {
@@ -47,8 +49,8 @@ export default function Alerts() {
     <Screen refreshing={refreshing} onRefresh={refresh}>
       <Stack.Screen options={{ title: 'Alertes' }} />
       {error ? <ErrorNote message={error} onRetry={refresh} /> : null}
-      {data?.unread ? <Button title={`Tout marquer comme lu (${data.unread})`} variant="ghost" icon="check" small onPress={readAll} style={{ alignSelf: 'flex-end', marginBottom: 6 }} /> : null}
-      {data && !data.notifications.length ? <Empty icon="bell" title="Aucune alerte" text="Les nouvelles demandes, commandes et approbations de votre entreprise apparaîtront ici." /> : null}
+      {data?.unread ? <Button title={t(`Tout marquer comme lu (${data.unread})`, `Mark all as read (${data.unread})`)} variant="ghost" icon="check" small onPress={readAll} style={{ alignSelf: 'flex-end', marginBottom: 6 }} /> : null}
+      {data && !data.notifications.length ? <Empty icon="bell" title={t('Aucune alerte', 'No alerts')} text={t('Les nouvelles demandes, commandes et approbations de votre entreprise apparaîtront ici.', 'New enquiries, orders and business approvals will appear here.')} /> : null}
       {data?.notifications.map(n => {
         const k = KIND[n.type] ?? KIND.system!;
         const unread = n.status === 'unread';
@@ -61,7 +63,7 @@ export default function Alerts() {
                 <Text style={[type.heading, { flex: 1, fontFamily: unread ? fonts.semibold : fonts.medium }]} numberOfLines={2}>{n.title}</Text>
               </View>
               {n.message ? <Text style={[type.small, { marginTop: 4 }]} numberOfLines={3}>{n.message}</Text> : null}
-              <Text style={[type.small, { marginTop: 6, fontSize: 11.5, color: colors.faint }]}>{relative(n.createdAt)}</Text>
+              <Text style={[type.small, { marginTop: 6, fontSize: 11.5, color: colors.faint }]}>{relative(n.createdAt, language)}</Text>
             </View>
           </Card>
         );
