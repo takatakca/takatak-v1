@@ -85,3 +85,8 @@ See [CRM-LIVE-AUDIT-2026-12-14.md](CRM-LIVE-AUDIT-2026-12-14.md) for the current
 The current `docs/COOLIFY_DIRECT_PRODUCTION.md` runbook is the authoritative host mapping: Coolify/Contabo at `31.220.96.134`, production domain `https://takatak.ca`, Traefik, port 3000. The older 209.145.49.63 observation in the historical deployment note is not the current origin. No DNS change is authorized by the current evidence.
 
 A safe aggregate audit utility is being added in PR #620. It is transactionally read-only and checks cross-tenant relation mismatches, orphans, duplicates, RLS and unresolved Prisma migration history without printing customer data. Its exact-head ephemeral CI and production post-baseline execution must complete before these data-integrity results can be certified. See [CRM-LIVE-AUDIT-2026-12-14.md](CRM-LIVE-AUDIT-2026-12-14.md).
+
+
+## Per-brand workspace visibility — 2026-12-14
+
+The canonical permissions model has no dedicated `view_customers` permission; CRM access is intended for authenticated workspace members with `view_dashboard`. Nevertheless, non-owner/admin memberships may be restricted to a subset of `businessBrandId` values. CRM must enforce that restriction in addition to `clientId`. The current follow-up is in PR #620: root profile queries, reservation search and nested reservation/evidence counts/details are filtered with the canonical `loadBrandRestriction` / `businessBrandIdFilter` rules. Synthetic PostgreSQL tests cover direct-ID, search, counts and reservation-linked evidence from an unassigned brand. Exact-head CI is still pending.
