@@ -37,8 +37,8 @@ The audit log records `newsletter_consent_recorded`, `newsletter_confirmed`, `ne
   - `List-Unsubscribe: <https://takatak.ca/api/public/newsletter/unsubscribe?t=TOKEN>`
   - `List-Unsubscribe-Post: List-Unsubscribe=One-Click`
 - New tokens are HMAC-signed in a versioned key-id format. `NEWSLETTER_TOKEN_SECRET` is the current key and
-  `NEWSLETTER_TOKEN_PREVIOUS_SECRETS` may retain up to four previous keys during rotation. Legacy 3-part links
-  remain verifiable while their signing key stays in the keyring. A confirm link cannot unsubscribe, and no one can
+  `NEWSLETTER_TOKEN_PREVIOUS_SECRETS` retains prior keys for as long as links signed by them must remain valid.
+  Legacy 3-part links remain verifiable while their signing key stays in the keyring. A confirm link cannot unsubscribe, and no one can
   build a link for another address.
 
 ## For the agent who sends the newsletter (TWILO)
@@ -60,7 +60,7 @@ Set in Coolify, takatak.ca app (names only here, values never in the repository)
 | --- | --- |
 | `WEBSITE_LEADS_ENABLED`, `WEBSITE_LEADS_CLIENT_ID` | already used by the website forms |
 | `NEWSLETTER_TOKEN_SECRET` | current 32+ character signing key |
-| `NEWSLETTER_TOKEN_PREVIOUS_SECRETS` | optional JSON array of up to 4 old 32+ character keys retained during rotation |
+| `NEWSLETTER_TOKEN_PREVIOUS_SECRETS` | optional JSON array of old 32–256 character keys; retain each key for the lifetime of links already sent with it |
 | `NEWSLETTER_SENDER_ADDRESS` | the public mailing address of Groupe TAKATAK, one line (**owner decision**) |
 | `SENDGRID_API_KEY` + `SENDER_EMAIL`, or Gmail SMTP | to send the confirmation email |
 
