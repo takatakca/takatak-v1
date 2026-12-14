@@ -27,7 +27,7 @@ test("translation and formatting locales stay consistent", () => {
 test("date, currency and business status helpers honor the selected language", () => {
   assert.match(formatDate("2026-12-13", "fr"), /2026/u);
   assert.match(formatDate("2026-12-13", "en"), /2026/u);
-  assert.match(amount(12345, "CAD", "en"), /CA\$/u);
+  assert.match(amount(12345, "CAD", "en"), /\$123\.45/u);
   assert.equal(invoiceStatus("paid", "en").label, "Paid");
   assert.equal(leadStatus("new_internal", "en").label, "New");
   assert.equal(statusOf("not_connected", "en").label, "Not connected");
