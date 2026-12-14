@@ -78,9 +78,12 @@ export default async function WebsiteLayout({
 }: {
   children: ReactNode;
 }) {
-  const session = await getWebsiteSession();
-  const catalogRows = await loadPublicCatalogRows();
-  const homeLocale = (await headers()).get(HOME_LANGUAGE_HEADER);
+  const [session, catalogRows, requestHeaders] = await Promise.all([
+    getWebsiteSession(),
+    loadPublicCatalogRows(),
+    headers(),
+  ]);
+  const homeLocale = requestHeaders.get(HOME_LANGUAGE_HEADER);
 
   return (
     <div
