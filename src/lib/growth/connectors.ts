@@ -118,7 +118,7 @@ export const CONNECTORS: ConnectorDef[] = [
     key: "meta_pixel",
     name: "Meta Pixel + Conversions API",
     category: "analytics",
-    purpose: "Website events for Facebook/Instagram retargeting and attribution.",
+    purpose: "Reserved Meta Pixel/CAPI configuration; no conversion event sender is wired in this release.",
     env: ["META_PIXEL_ID", "META_CONVERSIONS_API_TOKEN"],
     kind: "external",
   },
