@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Montserrat_700Bold, Montserrat_800ExtraBold } from '@expo-google-fonts/montserrat';
 import { SessionProvider, useSession } from '../lib/session';
+import { LanguageProvider, useLanguage } from '../lib/language';
 import { LockGate } from '../components/LockGate';
 import { colors, fonts } from '../lib/theme';
 
@@ -16,8 +17,9 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function Navigator() {
   const { ready, signedIn } = useSession();
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => undefined); }, [ready]);
-  if (!ready) return null;
+  const { ready: languageReady, t } = useLanguage();
+  useEffect(() => { if (ready && languageReady) SplashScreen.hideAsync().catch(() => undefined); }, [ready, languageReady]);
+  if (!ready || !languageReady) return null;
   return (
     <LockGate active={signedIn}>
       <Stack
@@ -36,11 +38,11 @@ function Navigator() {
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="invoices" options={{ title: 'Factures' }} />
-          <Stack.Screen name="leads" options={{ title: 'Demandes reçues' }} />
-          <Stack.Screen name="web" options={{ title: 'Sites et domaines' }} />
-          <Stack.Screen name="team" options={{ title: 'Équipe' }} />
-          <Stack.Screen name="workspaces" options={{ title: 'Entreprises', presentation: 'modal' }} />
+          <Stack.Screen name="invoices" options={{ title: t('Factures', 'Invoices') }} />
+          <Stack.Screen name="leads" options={{ title: t('Demandes reçues', 'Enquiries') }} />
+          <Stack.Screen name="web" options={{ title: t('Sites et domaines', 'Websites and domains') }} />
+          <Stack.Screen name="team" options={{ title: t('Équipe', 'Team') }} />
+          <Stack.Screen name="workspaces" options={{ title: t('Entreprises', 'Businesses'), presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
     </LockGate>
@@ -53,10 +55,12 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.canvas }}>
       <SafeAreaProvider>
-        <SessionProvider>
-          <StatusBar style="light" />
-          <Navigator />
-        </SessionProvider>
+        <LanguageProvider>
+          <SessionProvider>
+            <StatusBar style="light" />
+            <Navigator />
+          </SessionProvider>
+        </LanguageProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

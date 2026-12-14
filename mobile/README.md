@@ -6,6 +6,10 @@ Android. Elle remplacera la version PWABuilder des magasins comme mise à jour.
 - Identifiant : `ca.takatak.app` (le même que la version des magasins). Version `2.0.0`, code Android `100`.
 - Couleurs et logo officiels (BRAND.md) : bleu électrique sur marine, logo tiré de `public/icons`, jamais redessiné.
 
+## Langues
+
+L’interface native est disponible en français et en anglais. Au premier lancement, elle suit la langue de l’appareil (anglais si le système est en anglais, français autrement). Le choix peut être changé dans Compte > Langue et est conservé dans le stockage sécurisé de l’appareil. Les noms d’entreprise, contenus clients et messages fournis par les services restent affichés tels qu’ils sont enregistrés.
+
 ## Ce que fait l'app (première vague, décision du propriétaire du 2026-11-21)
 
 | Écran | Contenu |
