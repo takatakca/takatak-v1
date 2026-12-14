@@ -104,7 +104,7 @@ export default function Home() {
                   <Eyebrow style={{ marginTop: 26 }}>{t('Pages les plus visitées', 'Most visited pages')}</Eyebrow>
                   <Card style={{ paddingVertical: 4 }}>
                     {data.home.topPages.slice(0, 5).map((p, i, arr) => (
-                      <Row key={p.path} icon="globe" title={p.path} subtitle={`${p.sessions.toLocaleString(localeFor(language))} {t('visites', 'visits')}`} last={i === arr.length - 1}
+                      <Row key={p.path} icon="globe" title={p.path} subtitle={`${p.sessions.toLocaleString(localeFor(language))} ${t('visites', 'visits')}`} last={i === arr.length - 1}
                         right={p.changePct !== null ? <Text style={{ fontFamily: fonts.semibold, fontSize: 12.5, color: p.changePct >= 0 ? colors.green : colors.red }}>{p.changePct >= 0 ? '+' : ''}{Math.round(p.changePct)} %</Text> : undefined} />
                     ))}
                   </Card>
