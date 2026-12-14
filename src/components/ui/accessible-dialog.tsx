@@ -82,7 +82,10 @@ export function AccessibleDialog({
   const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) {
