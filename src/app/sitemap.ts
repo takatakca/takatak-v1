@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const paths = [
     "/marketplace",
-    "/blog",
     "/marketplace/post-project",
     "/domain",
     "/hosting",

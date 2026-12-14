@@ -34,7 +34,7 @@ const WEBSITE_ROUTE_REGISTRY: ReadonlyArray<{ route: string; file: string; dispo
   { route: "/", file: "page.tsx", disposition: "index" },
   { route: "/about", file: "about/page.tsx", disposition: "index" },
   { route: "/blog/[host]", file: "blog/[host]/page.tsx", disposition: "noindex" },
-  { route: "/blog", file: "blog/page.tsx", disposition: "index" },
+  { route: "/blog", file: "blog/page.tsx", disposition: "noindex" },
   { route: "/checkout", file: "checkout/page.tsx", disposition: "noindex" },
   { route: "/clover", file: "clover/page.tsx", disposition: "index" },
   { route: "/commander", file: "commander/page.tsx", disposition: "noindex" },
@@ -171,7 +171,8 @@ check("all 39 website page routes have an explicit indexing disposition", () => 
 
   const blogHost = readFileSync(`${WEBSITE}/blog/[host]/page.tsx`, "utf8");
   assert.match(blogHost, /if \(!blog\) notFound\(\);/, "missing blog hosts return a real 404");
-  assert.ok(STATIC_PAGES["/blog"], "the substantive blog landing page is indexable");
+  assert.equal(STATIC_PAGES["/blog"], undefined, "empty blog landing page stays noindex until real posts exist");
+  assert.equal(sitemapPaths.has("/blog"), false, "empty blog landing page stays out of sitemap");
   assert.equal(STATIC_PAGES["/search"], undefined);
   assert.equal(STATIC_PAGES["/marketplace/search"], undefined);
 });
