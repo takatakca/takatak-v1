@@ -68,7 +68,7 @@ export default function Account() {
       <Eyebrow style={{ marginTop: 24 }}>{t('Langue', 'Language')}</Eyebrow>
       <Card style={{ flexDirection: 'row', gap: 10 }}>
         {(['fr', 'en'] as const).map(value => (
-          <Button key={value} title={value === 'fr' ? 'Français' : 'English'} small variant={language === value ? 'primary' : 'secondary'} onPress={() => { void setLanguage(value); }} style={{ flex: 1 }} />
+          <Button key={value} title={value === 'fr' ? 'Français' : 'English'} small selected={language === value} variant={language === value ? 'primary' : 'secondary'} onPress={() => { void setLanguage(value); }} style={{ flex: 1 }} />
         ))}
       </Card>
 
