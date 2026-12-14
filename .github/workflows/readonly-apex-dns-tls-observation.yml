@@ -1,0 +1,58 @@
+name: TAKATAK apex DNS TLS and live readiness observation
+
+on:
+  push:
+    branches:
+      - probe/live-dns-20261214
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    name: Read-only apex DNS TLS and health
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Observe DNS, TLS and health without credentials or mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="takatak.ca"
+          origin="https://${host}"
+
+          echo "DNS A records:"
+          dig +short A "${host}" || true
+          echo "DNS AAAA records:"
+          dig +short AAAA "${host}" || true
+          echo "DNS CNAME records:"
+          dig +short CNAME "${host}" || true
+          echo "Resolved IPv4 addresses:"
+          getent ahostsv4 "${host}" | awk '!seen[$1]++ { print $1 }' || true
+
+          echo "TLS certificate summary:"
+          if timeout 10 openssl s_client -connect "${host}:443" -servername "${host}" -showcerts </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName; then
+            :
+          else
+            echo "TLS certificate could not be summarized."
+          fi
+
+          probe() {
+            path="$1"
+            headers="$(mktemp)"
+            body="$(mktemp)"
+            set +e
+            result="$(curl --silent --show-error --connect-timeout 5 --max-time 15 --path-as-is --output "$body" --dump-header "$headers" --write-out 'http_code=%{http_code} remote_ip=%{remote_ip}' "${origin}${path}")"
+            curl_exit=$?
+            set -e
+            echo "GET ${path}: ${result:-no-response} curl_exit=${curl_exit}"
+            awk 'tolower($1) == "content-type:" || tolower($1) == "server:" { print }' "$headers" || true
+            release_sha="$(awk 'tolower($1) == "x-takatak-release:" { $1 = ""; sub(/^[[:space:]]+/, ""); value = $0 } END { print value }' "$headers" | tr -d '\r')"
+            echo "X-TAKATAK-Release: ${release_sha:-missing-or-unattested}"
+            grep -Eo '<title>[^<]*</title>|<p class="status">[^<]*</p>|<h1>[^<]*</h1>|<p><span id="host">[^<]*</span>[^<]*</p>|<li>[^<]*</li>' "$body" | head -n 12 || true
+            rm -f "$headers" "$body"
+          }
+
+          probe "/api/health"
+          probe "/api/health/ready"
+          echo "Observation complete; this workflow is GET-only and never changes DNS or deployment state."
