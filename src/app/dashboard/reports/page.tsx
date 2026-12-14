@@ -8,8 +8,6 @@ import { ReportMetricList } from "@/components/reports/report-metric-list";
 import { ReportScheduleCard } from "@/components/reports/report-schedule-card";
 import { ReportSourceBanner } from "@/components/reports/source-banner";
 import { ReportTemplateCard } from "@/components/reports/report-template-card";
-import { getPrisma } from "@/lib/db/prisma";
-import { runDueMonthlySchedules } from "@/lib/reports/build-monthly";
 import { getReportsOverviewData } from "@/lib/reports/reporting-data";
 import { getServerAccessContext } from "@/lib/security/access-context";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
@@ -26,15 +24,11 @@ export default async function ReportsOverviewPage({
   const say = await accountSay();
   const params = await searchParams;
   const raw = Array.isArray(params.delivery) ? params.delivery[0] : params.delivery;
-  // Catch-up: an automatic monthly report that came due is built on the next visit.
+  // Rendering reports is read-only; the authorized cron route handles due schedules.
   const { access } = await getServerAccessContext();
-  const prisma = getPrisma();
   const canReadReports = access.mode === "client_scoped" && hasEffectivePermission(access, "view_reports");
   const canWriteReports = canReadReports && hasEffectivePermission(access, "create_content");
   const canReadWorkspaceReports = canReadReports && (await loadBrandRestriction(access)) === null;
-  if (access.mode === "client_scoped" && canReadWorkspaceReports && prisma) {
-    await runDueMonthlySchedules(prisma, { clientId: access.activeClientId, max: 1 }).catch(() => []);
-  }
   const data = await getReportsOverviewData(access);
   const canExport = canReadReports && data.source === "database";
   const kpis = [
