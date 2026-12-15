@@ -113,8 +113,8 @@ export function ReviewAuditForm() {
           Référence : {state.reference}
         </p>
         <p className="mt-2 text-xs leading-6 text-slate-500">
-          Aucun compte n'était requis. Vous payez seulement après un retrait
-          confirmé, et Google décide seul du retrait : aucun retrait n'est garanti.
+          Aucun compte n’était requis. Vous payez seulement après un retrait
+          confirmé, et Google décide seul du retrait : aucun retrait n’est garanti.
         </p>
       </div>
     );
@@ -152,13 +152,13 @@ export function ReviewAuditForm() {
           <input id="audit-rating" name="rating" type="number" min={1} max={5} step={0.1} className={inputClass} placeholder="3,8" />
         </div>
         <div>
-          <label className={labelClass} htmlFor="audit-negative">Nombre d'avis négatifs</label>
+          <label className={labelClass} htmlFor="audit-negative">Nombre d’avis négatifs</label>
           <input id="audit-negative" name="negativeReviewCount" type="number" min={0} max={10000} step={1} className={inputClass} placeholder="12" />
         </div>
       </div>
 
       <fieldset className="mt-7">
-        <legend className={labelClass}>Ces avis négatifs, c'est surtout quoi? (cochez tout ce qui s'applique)</legend>
+        <legend className={labelClass}>Ces avis négatifs, c’est surtout quoi? (cochez tout ce qui s’applique)</legend>
         <div className="mt-3 grid gap-2.5">
           {REVIEW_AUDIT_CATEGORIES.map((category) => (
             <label key={category.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-[#F5F8FC] px-4 py-3 text-sm leading-6 text-slate-700 transition-colors hover:border-[#1565D8]/50">
@@ -177,7 +177,7 @@ export function ReviewAuditForm() {
       <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-700">
         <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 shrink-0 accent-[#1565D8]" />
         <span>
-          J'accepte que TAKATAK m'envoie mon rapport d'audit par courriel et
+          J’accepte que TAKATAK m’envoie mon rapport d’audit par courriel et
           fasse le suivi de ma demande. Aucun compte requis, aucun paiement
           maintenant.
         </span>
@@ -207,7 +207,7 @@ export function ReviewAuditForm() {
       </button>
       <p className="mt-4 text-xs leading-6 text-slate-500">
         Gratuit et sans compte. Vous payez seulement après un retrait confirmé.
-        Google décide seul du retrait d'un avis : TAKATAK ne garantit aucun retrait.
+        Google décide seul du retrait d’un avis : TAKATAK ne garantit aucun retrait.
       </p>
     </form>
   );

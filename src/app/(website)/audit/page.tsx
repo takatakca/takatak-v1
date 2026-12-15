@@ -42,7 +42,7 @@ export default function ReviewAuditPage() {
             Quels de vos avis négatifs peuvent partir?
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-[#B8C4D3]">
-            Avant de créer un compte, faites l'audit : en deux minutes, vous
+            Avant de créer un compte, faites l’audit : en deux minutes, vous
             recevez par courriel le rapport de vos avis Google — lesquels
             peuvent être travaillés pour un retrait, lesquels sont
             probablement légitimes, et comment générer ensuite de vrais avis.
@@ -74,7 +74,7 @@ export default function ReviewAuditPage() {
             ))}
           </div>
           <p className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-7 text-slate-600">
-            Un avis d'expérience réelle, même dur, reste presque toujours en
+            Un avis d’expérience réelle, même dur, reste presque toujours en
             ligne : on vous le dira dans le rapport au lieu de vous vendre un
             retrait impossible. Pour ceux-là, la réponse publique soignée et
             plus de vrais avis de clients satisfaits font le travail.
