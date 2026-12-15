@@ -98,7 +98,7 @@ assert.ok(interrepoTest.includes("real SEO HTTP route"),"Inter-repo test exercis
 assert.ok(interrepoTest.includes("2_000_000"),"Inter-repo test checks the CSV size boundary.");
 assert.ok(interrepoTest.includes("Tenant A cannot read Tenant B site"),"Inter-repo test checks tenant isolation.");
 const ciSource = source(".github/workflows/ci.yml");
-assert.ok(ciSource.includes("7a4452e124077a58b25ac8c3c2ffaf8aff5790ab"),"CI pins the exact SEO harness commit.");
+assert.ok(ciSource.includes("b1483573422d7fe0e3dc7699ea56515336ce2ead"),"CI pins the exact SEO harness commit.");
 assert.ok(ciSource.includes("SEOTAKATAK V1 inter-repo HTTP integration"),"CI runs the inter-repo HTTP suite.");
 assert.match(auditHistoryListRoute,/private, no-store/,"Snapshot listing is private and never cached");
 assert.match(auditHistoryCsvRoute,/downloadSeoAuditHistoryCsv/,"CSV route calls the dedicated raw-response bridge");
