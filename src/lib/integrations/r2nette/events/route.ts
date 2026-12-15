@@ -13,9 +13,6 @@ import {
   verifyR2NetteRequest,
 } from "@/lib/integrations/r2nette/signature";
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
-
 const maximumBodySize = 100_000;
 
 export async function POST(request: Request) {

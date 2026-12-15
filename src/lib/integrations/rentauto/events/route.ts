@@ -13,9 +13,6 @@ import {
   verifyRentautoRequest,
 } from "@/lib/integrations/rentauto/signature";
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
-
 const maximumBodySize = 100_000;
 
 export async function POST(request: Request) {
