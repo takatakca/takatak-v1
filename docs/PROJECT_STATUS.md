@@ -1,3 +1,11 @@
+## 2026-12-15 UTC — Growth dashboard translations
+
+Candidate for #604. Updated the French status strings for Meta Pixel in `src/lib/growth/growth-fr.ts`. The missing translations caused [dashboard validation](https://github.com/takatakca/takatak-v1/actions/runs/49213765470) to fail. The label scan, growth checks and targeted lint passed locally. The combined change still needs review and hosted CI.
+
+Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # FINALISATION checkpoint — 2026-12-06
 
 Public site, 12 December 2026. On 9ab5e0cc, the Spanish home used English metadata and all 10 Marketplace group links returned 30 results per domain. The proposed correction uses the existing public package IDs and includes the Spanish home and both legal pages in the sitemap. Confirm the actual behaviour on both domains after publication. Signed by Taktak / Codex.

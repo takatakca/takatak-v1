@@ -139,8 +139,8 @@ export const GROWTH_FR: Record<string, string> = {
     "Demandes d’avis suivies, page de notation à votre image, boîte de commentaires privés et orientation vers les avis publics.",
   "Two-way WhatsApp conversations, review requests and alerts.":
     "Conversations WhatsApp dans les deux sens, demandes d’avis et alertes.",
-  "Website events for Facebook/Instagram retargeting and attribution.":
-    "Événements du site pour le reciblage et l’attribution sur Facebook et Instagram.",
+  "Reserved Meta Pixel/CAPI configuration; no conversion event sender is wired in this release.":
+    "Configuration réservée au pixel Meta et à l’API Conversions. Cette version ne transmet aucun événement de conversion.",
 
   // Connector categories and the Connectors page
   "Domains & Hosting": "Domaines et hébergement",

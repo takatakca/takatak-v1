@@ -1,3 +1,15 @@
+## 2026-12-15 UTC — Growth dashboard translations
+
+Isolated follow-up to #604 at `9bfddf1fdfa6abd6e70ca9809033b10e71e60521`. Use `git fetch origin codex/ecran-10-pr-604-20261215` to inspect the candidate.
+
+Updated the French status strings for Meta Pixel in `src/lib/growth/growth-fr.ts`. The missing translations caused [dashboard validation](https://github.com/takatakca/takatak-v1/actions/runs/49213765470) to fail. The label scan, growth checks and targeted lint passed locally.
+
+Start with `npm run qa:dashboard-labels && npm run qa:growth-suite`. Integrate the fix with the original work, resolve any current main conflicts and rerun CI at the combined revision. The original branch and production are unchanged by this patch.
+
+Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # 2026-12-06 — Taktak finalization handoff
 
 Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.
