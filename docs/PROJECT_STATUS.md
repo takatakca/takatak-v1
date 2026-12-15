@@ -1,3 +1,9 @@
+## Workspace plugins — 2026-12-10
+
+11 December, 23:41 EST. The production readiness probe returned 200 on main d8df45db. The two fresh scheduled GitHub events detected existing reservations. The registry remains on #551. See #522 for operator evidence.
+
+PR #551 adds workspace-specific settings. Its migration and service passed on disposable PostgreSQL 16.16. Production readiness returned HTTP 200 with the main SHA a6b859b during this pass. Issue #522 remains open for intermittent availability and the natural scheduler receipt.
+
 # FINALISATION checkpoint — 2026-12-06
 
 Public site, 12 December 2026. On 9ab5e0cc, the Spanish home used English metadata and all 10 Marketplace group links returned 30 results per domain. The proposed correction uses the existing public package IDs and includes the Spanish home and both legal pages in the sitemap. Confirm the actual behaviour on both domains after publication. Signed by Taktak / Codex.

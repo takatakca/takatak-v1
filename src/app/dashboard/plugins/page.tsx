@@ -10,21 +10,22 @@ import { filterPlugins, toPlugins } from "@/lib/growth/plugins";
 import { getConnectorStatuses } from "@/lib/growth/status";
 import { growthFr } from "@/lib/growth/growth-fr";
 
+import { isPluginEnabled, readEnabledPlugins } from "@/lib/growth/workspace-plugins";
+import { hasEffectivePermission } from "@/lib/security/effective-permissions";
+import { changeWorkspacePlugin } from "./actions";
+
 export const dynamic = "force-dynamic";
 
-type Search = { q?: string; category?: string; state?: string };
+type Search = { q?: string; category?: string; state?: string; result?: string };
 
-/**
- * Plugins: every capability TAKATAK can plug in (built in or via a provider),
- * with its real state, a search/filter, the page that manages it and, for
- * platform staff, a real connection test. No per-workspace install is faked:
- * Active means the platform really provides it (see docs/PLUGINS_MIGRATION_NEEDED.md).
- */
 export default async function PluginsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const say = await accountSay();
   const { access, showSetupDetails } = await requireGrowthAccess("/dashboard/plugins");
   const fr = await growthReadsFrench(access);
   const filter = await searchParams;
+  const workspace = access.mode === "client_scoped" ? access.activeClientId : null;
+  const enabledKeys = await readEnabledPlugins(access);
+  const canManage = hasEffectivePermission(access, "manage_integrations");
   const all = toPlugins(getConnectorStatuses());
   const shown = filterPlugins(all, filter, CONNECTOR_CATEGORY_ORDER);
   const count = (s: string) => all.filter((p) => p.pluginState === s).length;
@@ -72,9 +73,16 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
         </Link>
       </form>
       <HonestyNote>
-        {growthFr("A plugin is Active only when the platform really provides it (built in, or its server credentials are set). Per-workspace install is not available yet: it needs a database table that the owner must approve.", fr)}
-        {showSetupDetails ? growthFr(" Platform operators can run a real connection test on supported plugins.", fr) : ""}
+        {say("Le catalogue indique la disponibilité des extensions sur la plateforme. L’activation dans cet espace ne connecte aucun compte fournisseur. · The catalog shows platform availability. Enabling a workspace plugin does not connect a provider account.")}
+        {workspace && enabledKeys === null ? <p>{say("Le registre de cet espace est indisponible. · This workspace’s plugin registry is unavailable.")}</p> : null}
       </HonestyNote>
+      {filter.result ? (
+        <p role="status">{filter.result === "unavailable_plugin"
+          ? say("Cette extension est indisponible dans cet espace. · This plugin is unavailable in this workspace.")
+          : filter.result === "saved"
+          ? say("Préférence enregistrée. · Preference saved.")
+          : say("Modification non enregistrée. Vérifiez l’espace sélectionné et la disponibilité du plugin. · Change not saved. Check the selected workspace and plugin availability.")}</p>
+      ) : null}
       {shown.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-600">{say("Aucun plugin ne correspond. · No plugin matches.")}</p>
       ) : (
@@ -85,9 +93,34 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
             <section key={category} className="space-y-3">
               <h2 className="text-sm font-semibold text-slate-900">{growthFr(CONNECTOR_CATEGORY_LABELS[category], fr)}</h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {items.map((p) => (
-                  <ConnectorCard key={p.key} connector={p} showSetupDetails={showSetupDetails} fr={fr} />
-                ))}
+                {items.map(p => {
+                  const enabled = isPluginEnabled(enabledKeys, p.key);
+                  const openInWorkspace = enabled && p.pluginState === "active" && p.managedIn
+                    ? `/dashboard/plugins/open/${encodeURIComponent(p.key)}?workspace=${encodeURIComponent(workspace ?? "")}`
+                    : undefined;
+                  const connector = workspace ? { ...p, managedIn: openInWorkspace } : p;
+                  return (
+                    <div key={p.key} className="flex flex-col gap-2">
+                      <ConnectorCard connector={connector} showSetupDetails={showSetupDetails} fr={fr} />
+                      {workspace && enabledKeys !== null ? (
+                        <div className="flex items-center justify-between gap-2 px-1 text-sm">
+                          <span>{enabled ? say("Activé dans cet espace · Enabled in this workspace") : say("Désactivé dans cet espace · Disabled in this workspace")}</span>
+                          {canManage && (enabled || p.pluginState === "active") ? (
+                            <form action={changeWorkspacePlugin}>
+                              <input type="hidden" name="workspace" value={workspace} />
+                              <input type="hidden" name="plugin" value={p.key} />
+                              <input type="hidden" name="enabled" value={String(!enabled)} />
+                              <button className="min-h-10 font-semibold text-indigo-700" type="submit">
+                                {enabled ? say("Désactiver · Disable") : say("Activer · Enable")}
+                                <span className="sr-only"> {p.name}</span>
+                              </button>
+                            </form>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           );

@@ -1,19 +1,21 @@
-# Plugins: what exists and what needs an owner-approved migration
+# Plugins: per-workspace registry — implementation checkpoint
 
-Date: 2026-12-08. Signed: Claude Code (cloud, takatak-v1). No secrets.
+Date: 2026-12-08. Signed: GPT-6.2 @ ChatGPT.
 
-## Built now (no migration)
-`/dashboard/plugins` (menu: Growth Suite > Plugins) lists every connector in the catalog (`src/lib/growth/connectors.ts`) as a plugin with its real state:
-- Active: built in, or all server credentials present.
-- Needs setup: a credential is missing (variable names shown to platform staff only).
-- Planned: no adapter yet.
-It has search and category/state filters, an "Open" link to the page that manages each plugin, and, for platform staff, a real read-only connection test (Stripe, Twilio SMS, Cloudflare, Upmind).
+## Owner authorization
+Matt's 2026-12-08 16:13 HNE direction in the Drive journal authorizes the `WorkspacePlugin` migration with unique `(clientId, pluginKey)`. This authorizes implementation and testing of the schema. It is not evidence of a protected production backup or authorization to mutate the live database without the documented release gate.
 
-## Why no per-workspace install/activate
-The schema has no per-workspace settings or key-value store. `IntegrationAccount` is keyed by the fixed `Provider` enum (metricool, upmind, tryholo, openai, qmaps, flexs, stripe, supabase, internal, rentauto), so it cannot hold arbitrary plugins without changing the enum (a migration). Nothing was invented.
+## Source implemented on branch `feat/workspace-plugin-registry-20261208`
+- Prisma model `WorkspacePlugin` and `Client.workspacePlugins` relation.
+- Migration `20261208170000_workspace_plugins` creates a tenant-owned row with a constrained plugin key, object-only optional config, default-disabled state, unique `(clientId, pluginKey)`, and client cascade.
+- RLS is enabled. There are no Data API policies or grants to PUBLIC/anon/authenticated; reads/writes must use trusted server-side Prisma. `config` is non-secret metadata only; provider credentials/tokens are prohibited.
 
-## Migration needed (owner approval required)
-Add `WorkspacePlugin { id, clientId -> Client, pluginKey text, enabled bool, config Json?, enabledByProfileId, createdAt, updatedAt, @@unique([clientId, pluginKey]) }` with RLS matching other tenant tables, then:
-1. Server action to enable/disable (permission `manage_integrations`, audit-logged).
-2. Plugins page reads the rows to show per-workspace enabled state.
-3. Features consult `isPluginEnabled(clientId, key)`.
+## Application and verification — 2026-12-10
+
+The Plugins page reads enabled keys for the selected workspace and shows controls to users with manage_integrations. In the workspace catalog, the Open link rechecks the current server-selected workspace, availability and saved state at launch, including after a workspace switch or a concurrent disable. Existing product routes retain their own authorization and billing rules. A missing registry is shown as unavailable. The form accepts the desired state and catalog key, accepts no configuration payload, and checks the displayed workspace against the active server session before writing. An enable or disable and its audit entry commit together. Retries are idempotent.
+
+The branch migration and the application service passed on a disposable PostgreSQL 16.16 instance with two synthetic workspaces. The test covers default-off, isolation, stale workspace submissions, missing permissions, unknown keys, config rejection, concurrent retries, audit rollback, and RLS/grants for the two Data API roles. CI runs the same test after its ephemeral database migration and seed.
+
+## Production handoff
+
+Issue #522 records a successful host reservation at 23:07 EST on 11 December, followed by two independent GitHub schedule events that detected an existing reservation. Confirm the historical gaps with operator logs. Reconcile staging and production migration histories, including the distinct workspace_files migration IDs, and verify a protected backup by restoring it separately before production apply. Then verify the exact release, database privileges, authenticated workspace flows and provider-specific entitlements in the deployed application.
