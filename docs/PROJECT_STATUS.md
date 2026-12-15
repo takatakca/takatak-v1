@@ -1,3 +1,11 @@
+## 2026-12-15 UTC — Tenant isolation and CRM integrity checks
+
+Candidate for #624. Repaired the [broken CI step](https://github.com/takatakca/takatak-v1/actions/runs/49292873552) in `.github/workflows/ci.yml`. The read-only CRM audit in `scripts/` now checks the clean schema before tenant fixtures and tests for exactly eight intentional mismatches afterward. Address and TLS validation, clean audit, tenant tests and rejection of the inconsistent fixtures passed locally on disposable PostgreSQL 16 with Supabase stand-ins. No managed database queried. Review the independent baseline resolution utility and require a protected restore before considering any live schema operation. The combined change still needs review and hosted CI.
+
+Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # FINALISATION checkpoint — 2026-12-06
 
 Public site, 12 December 2026. On 9ab5e0cc, the Spanish home used English metadata and all 10 Marketplace group links returned 30 results per domain. The proposed correction uses the existing public package IDs and includes the Spanish home and both legal pages in the sitemap. Confirm the actual behaviour on both domains after publication. Signed by Taktak / Codex.

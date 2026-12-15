@@ -1,3 +1,15 @@
+## 2026-12-15 UTC — Tenant isolation and CRM integrity checks
+
+Isolated follow-up to #624 at `196ccd4f1b231cd50871aafc221fec3be1ac37a1`. Use `git fetch origin codex/ecran-10-pr-624-20261215` to inspect the candidate.
+
+Repaired the [broken CI step](https://github.com/takatakca/takatak-v1/actions/runs/49292873552) in `.github/workflows/ci.yml`. The read-only CRM audit in `scripts/` now checks the clean schema before tenant fixtures and tests for exactly eight intentional mismatches afterward. Address and TLS validation, clean audit, tenant tests and rejection of the inconsistent fixtures passed locally on disposable PostgreSQL 16 with Supabase stand-ins. No managed database queried. Review the independent baseline resolution utility and require a protected restore before considering any live schema operation.
+
+Start with `node --test scripts/customer-audit-connection.test.mjs`. Integrate the fix with the original work, resolve any current main conflicts and rerun CI at the combined revision. The original branch and production are unchanged by this patch.
+
+Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # 2026-12-06 — Taktak finalization handoff
 
 Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.

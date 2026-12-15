@@ -509,6 +509,15 @@ jobs:
             exit "$status"
           fi
 
+      # Check the clean baseline first. Tenant QA inserts intentional mismatches.
+      - name: Customer-intelligence integrity audit (ephemeral DB, READ ONLY)
+        env:
+          AUDIT_TARGET: ephemeral
+          CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: |
+          node --test scripts/customer-audit-connection.test.mjs
+          npm run qa:customer-integrity
+
       - name: Prisma tenant-isolation tests
         env:
           NODE_ENV: development
@@ -517,16 +526,16 @@ jobs:
           npm run qa:tenant-isolation 2>&1 | tee /tmp/qa-tenant.log
           status=${PIPESTATUS[0]}
           set -euo pipefail
-
-      - name: Customer-intelligence integrity audit (ephemeral DB, READ ONLY)
-        env:
-          AUDIT_TARGET: ephemeral
-          CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ env.DATABASE_URL }}
-        run: npm run qa:customer-integrity
           if [ "$status" -ne 0 ]; then
             echo "::error title=qa:tenant-isolation::$(grep -E 'FAIL |crashed|Error' /tmp/qa-tenant.log | tail -n 40 | tr '\n' ' | ')"
             exit "$status"
           fi
+
+      - name: Verify the CRM audit detects the tenant-isolation fixtures
+        env:
+          AUDIT_TARGET: ephemeral
+          CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: node scripts/verify-customer-audit-fixtures.mjs
 
       - name: Inventory isolation and concurrent stock adjustments on ephemeral DB
         env:

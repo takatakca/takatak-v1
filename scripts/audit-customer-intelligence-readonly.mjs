@@ -1,4 +1,5 @@
 import pg from "pg";
+import { auditConnection } from "./customer-audit-connection.mjs";
 
 const { Client } = pg;
 const TARGET = String(process.env.AUDIT_TARGET || "").trim();
@@ -7,28 +8,7 @@ const connectionString = String(
 ).trim();
 const EXPECTED_PROJECT_REF = "pcjfahhlozsseqqevimi";
 
-function fail(message) {
-  console.error("[customer-intelligence-audit] " + message);
-  process.exitCode = 1;
-}
-
-if (!["production", "ephemeral"].includes(TARGET)) {
-  fail("AUDIT_TARGET must be production or ephemeral.");
-}
-if (!connectionString) {
-  fail("CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL is missing.");
-}
-if (TARGET === "production" && !connectionString.includes(EXPECTED_PROJECT_REF)) {
-  fail("Production database project reference does not match; refusing connection.");
-}
-if (process.exitCode) process.exit(1);
-
-const isLocal =
-  /localhost|127\.0\.0\.1/.test(connectionString);
-const client = new Client({
-  connectionString,
-  ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
-});
+const client = new Client(auditConnection(TARGET, connectionString, EXPECTED_PROJECT_REF));
 
 const TABLES = [
   "customer_profiles",
@@ -46,7 +26,7 @@ async function countRows(sql, name) {
 async function main() {
   await client.connect();
   try {
-    await client.query("BEGIN TRANSACTION READ ONLY");
+    await client.query("BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
     await client.query("SET LOCAL statement_timeout = '20s'");
     const readonly = await client.query("SHOW transaction_read_only");
     if (readonly.rows[0]?.transaction_read_only !== "on") {
@@ -72,8 +52,8 @@ async function main() {
       ));
     }
 
-    const integrity = await Promise.all([
-      countRows(
+    const integrity = [
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_reservations r
            join public.customer_profiles p on p.id = r."customerProfileId"
@@ -81,7 +61,7 @@ async function main() {
             and r."clientId" <> p."clientId"`,
         "reservation_profile_client_mismatch",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_interactions i
            join public.customer_profiles p on p.id = i."customerProfileId"
@@ -89,7 +69,7 @@ async function main() {
             and i."clientId" <> p."clientId"`,
         "interaction_profile_client_mismatch",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_source_evidence e
            join public.customer_profiles p on p.id = e."customerProfileId"
@@ -97,7 +77,7 @@ async function main() {
             and e."clientId" <> p."clientId"`,
         "evidence_profile_client_mismatch",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_source_evidence e
            join public.customer_reservations r on r.id = e."customerReservationId"
@@ -105,7 +85,7 @@ async function main() {
             and e."clientId" <> r."clientId"`,
         "evidence_reservation_client_mismatch",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_profiles p
            join public.business_brands b on b.id = p."businessBrandId"
@@ -113,7 +93,7 @@ async function main() {
             and p."clientId" <> b."clientId"`,
         "profile_brand_client_mismatch",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_reservations r
            join public.business_brands b on b.id = r."businessBrandId"
@@ -121,7 +101,7 @@ async function main() {
             and r."clientId" <> b."clientId"`,
         "reservation_brand_client_mismatch",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_import_batches i
            join public.business_brands b on b.id = i."businessBrandId"
@@ -129,35 +109,35 @@ async function main() {
             and i."clientId" <> b."clientId"`,
         "import_batch_brand_client_mismatch",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_reservations r
            left join public.customer_profiles p on p.id = r."customerProfileId"
           where r."customerProfileId" is not null and p.id is null`,
         "orphan_reservation_profile",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_interactions i
            left join public.customer_profiles p on p.id = i."customerProfileId"
           where i."customerProfileId" is not null and p.id is null`,
         "orphan_interaction_profile",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_source_evidence e
            left join public.customer_profiles p on p.id = e."customerProfileId"
           where e."customerProfileId" is not null and p.id is null`,
         "orphan_evidence_profile",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count
            from public.customer_source_evidence e
            left join public.customer_reservations r on r.id = e."customerReservationId"
           where e."customerReservationId" is not null and r.id is null`,
         "orphan_evidence_reservation",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count from (
            select "clientId", "externalKey"
              from public.customer_profiles
@@ -165,7 +145,7 @@ async function main() {
          ) duplicates`,
         "duplicate_profile_external_keys",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count from (
            select "clientId", "sourceSystem", "reservationNumber"
              from public.customer_reservations
@@ -173,7 +153,7 @@ async function main() {
          ) duplicates`,
         "duplicate_reservation_keys",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count from (
            select "clientId", "externalKey"
              from public.customer_source_evidence
@@ -181,7 +161,7 @@ async function main() {
          ) duplicates`,
         "duplicate_evidence_external_keys",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count from (
            select "clientId", "externalKey"
              from public.customer_interactions
@@ -189,7 +169,7 @@ async function main() {
          ) duplicates`,
         "duplicate_interaction_external_keys",
       ),
-      countRows(
+      await countRows(
         `select count(*)::bigint as count from (
            select "clientId", "sourceFileSha256"
              from public.customer_import_batches
@@ -197,7 +177,7 @@ async function main() {
          ) duplicates`,
         "duplicate_import_batch_hashes",
       ),
-    ]);
+    ];
 
     const rls = await client.query(
       `select c.relname as table_name, c.relrowsecurity as rls_enabled,
@@ -234,7 +214,7 @@ async function main() {
       transactionReadOnly: readonly.rows[0]?.transaction_read_only === "on",
       rowCounts,
       integrity,
-      rls,
+      rls: rls.rows,
       migrationHistory: history.rows,
     };
     console.log(JSON.stringify(result, null, 2));
@@ -253,7 +233,7 @@ async function main() {
     if (nonZeroIntegrity.length) {
       console.error("[customer-intelligence-audit] Integrity mismatches found; no rows were changed.");
     }
-    if (badRls.length) {
+    if (badRls.length || rls.rows.length !== TABLES.length) {
       console.error("[customer-intelligence-audit] RLS policy coverage is missing or not SELECT-only.");
     }
     if (unresolvedHistory.length) {
@@ -262,7 +242,7 @@ async function main() {
     if (!targetAppliedOnce) {
       console.error("[customer-intelligence-audit] CRM baseline migration is not applied exactly once.");
     }
-    if (nonZeroIntegrity.length || badRls.length || unresolvedHistory.length || !targetAppliedOnce) {
+    if (nonZeroIntegrity.length || rls.rows.length !== TABLES.length || badRls.length || unresolvedHistory.length || !targetAppliedOnce) {
       process.exitCode = 2;
     } else {
       console.log("[customer-intelligence-audit] READ-ONLY INTEGRITY PASS.");
