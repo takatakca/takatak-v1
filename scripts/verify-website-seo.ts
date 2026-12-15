@@ -51,6 +51,7 @@ const STATIC_PAGES: Record<string, string> = {
   "/foodhub": "foodhub/page.tsx",
   "/seo": "seo/page.tsx",
   "/transfert": "transfert/page.tsx",
+  "/audit": "audit/page.tsx",
 };
 const DYNAMIC_PAGES: Record<string, string> = {
   "/services/${service.slug}": "services/[slug]/page.tsx",
