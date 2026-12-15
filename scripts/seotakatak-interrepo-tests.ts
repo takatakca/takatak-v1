@@ -89,8 +89,9 @@ function makeClient(
   tenant: string,
   permissions = ["view_dashboard", "view_reports"],
   mode = "client_scoped",
-  options: { fetchImpl?: typeof fetch; historyTimeoutMs?: number; csvTimeoutMs?: number } = {},
+  options: { fetchImpl?: typeof fetch; historyTimeoutMs?: number; csvTimeoutMs?: number; simulateRedirect?: boolean } = {},
 ) {
+  const { simulateRedirect = false, ...clientOptions } = options;
   const access = {
     mode,
     activeClientId: tenant,
@@ -110,12 +111,17 @@ function makeClient(
         "V1 bridge must target the configured HTTPS origin.",
       );
       requests += 1;
+      assert.equal(init?.method, "GET", "The V1 bridge must use GET only.");
+      assert.equal(init?.redirect, "error", "The V1 bridge must refuse redirects.");
+      assert.equal(init?.cache, "no-store", "The V1 bridge must disable caching.");
       // The bridge signs the request exactly as production does; only the
       // transport boundary maps the fake HTTPS origin to the isolated HTTP server.
-      const response = await fetch(
-        new URL(source.pathname + source.search, "http://127.0.0.1:3001"),
-        init,
+      const target = new URL(
+        source.pathname + source.search,
+        "http://127.0.0.1:3001",
       );
+      if (simulateRedirect) target.searchParams.set("ci_redirect", "1");
+      const response = await fetch(target, init);
       let safeSummary: Record<string, unknown> = {};
       try {
         const body = await response.clone().json() as Record<string, unknown>;
@@ -139,7 +145,7 @@ function makeClient(
       });
       return response;
     },
-    ...options,
+    ...clientOptions,
   });
   return {
     client,
@@ -150,6 +156,10 @@ function makeClient(
 }
 
 async function run(): Promise<void> {
+  const seoStore = await import(join(seoRoot!, "src/store.mjs"));
+  const seoApp = await import(join(seoRoot!, "src/app.mjs"));
+  assert.equal(seoStore.POSTGREST_REQUEST_TIMEOUT_MS, 8_000);
+  assert.equal(seoApp.AUDIT_HISTORY_DEADLINE_MS, 26_000);
   await waitForServer();
 
   const clientA = makeClient(tenantA);
@@ -254,6 +264,23 @@ async function run(): Promise<void> {
 
   const snapshotA = page0.kind === "ready" ? page0.page.snapshots[0]?.id : null;
   assert.ok(snapshotA);
+
+  const redirectClient = makeClient(
+    tenantA,
+    ["view_dashboard", "view_reports"],
+    "client_scoped",
+    { simulateRedirect: true },
+  );
+  const redirectedHistory = await redirectClient.client.getSeoAuditHistorySnapshots(siteA, 0);
+  check(
+    "HTTP 302 history response is rejected and never followed",
+    redirectedHistory.kind === "unavailable" && redirectClient.requests === 1,
+  );
+  const redirectedCsv = await redirectClient.client.downloadSeoAuditHistoryCsv(siteA, snapshotA);
+  check(
+    "HTTP 302 CSV response is rejected and never followed",
+    redirectedCsv.kind === "unavailable" && redirectClient.requests === 2,
+  );
   before = clientA.requests;
   const csv = await clientA.client.downloadSeoAuditHistoryCsv(siteA, snapshotA);
   check(
