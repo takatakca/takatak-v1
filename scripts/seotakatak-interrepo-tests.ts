@@ -406,14 +406,21 @@ async function run(): Promise<void> {
   );
 }
 
-try {
-  await run();
-} finally {
-  if (server.exitCode === null) server.kill("SIGTERM");
-  if (server.exitCode === null) {
-    await Promise.race([
-      new Promise<void>((resolve) => server.once("exit", () => resolve())),
-      delay(3_000),
-    ]);
+async function main(): Promise<void> {
+  try {
+    await run();
+  } finally {
+    if (server.exitCode === null) server.kill("SIGTERM");
+    if (server.exitCode === null) {
+      await Promise.race([
+        new Promise<void>((resolve) => server.once("exit", () => resolve())),
+        delay(3_000),
+      ]);
+    }
   }
 }
+
+void main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});
