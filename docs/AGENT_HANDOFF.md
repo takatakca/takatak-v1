@@ -1,3 +1,15 @@
+## 2026-12-15 UTC — Écran 10 integration handoff
+
+The starting main was `39876a1f2e65edf8e150bacf4cd9fe51381f19ff`. To retrieve the candidate use `git fetch origin codex/ecran-10-checkout-deps-20261215` then `git log --oneline 39876a1f2e65edf8e150bacf4cd9fe51381f19ff..FETCH_HEAD`. The last implementation commit before this documentation is `18f0dfa3`.
+
+Changed checkout return handling under `src/app/(website)`, `src/components/auth`, `src/lib/auth/otp` and `src/lib/security`, mobile domain artwork, integration route declarations, both lockfiles, source-check exclusions, Passenger startup and QA scripts. The Facebook checks include #590’s test changes. The register lists verification and independent candidates for #604, #614, #624 and the backend.
+
+Start locally with `npm ci --ignore-scripts=false` and `npm run db:generate`. The build, 187 named commands and package checks passed across the work session. Hosted CI and the managed Supabase checks must be repeated on the integrated SHA. The independently completed rollout served the original main at 05:42 and 05:46 UTC. No candidate was deployed. Keep release control with the coordinator.
+
+[Finalization review](ECRAN_10_FINALIZATION_2026-12-15.md) · [Evidence register](ECRAN_10_EVIDENCE_2026-12-15.md). Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # 2026-12-06 — Taktak finalization handoff
 
 Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.

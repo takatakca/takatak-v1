@@ -1,3 +1,13 @@
+## 2026-12-15 UTC — Current release priorities
+
+1. Correlate web availability failures with host and proxy evidence. Verify rollback and scheduler receipts for the current release. Confirm the upstream and revision for the public backend.
+2. Review the isolated fixes. Reconcile #590 once, then run exact-revision CI including ephemeral Auth, PostgREST and two-workspace checks. Review the three PR repair branches with their original changes.
+3. Verify remaining dependency risks and protected database restore history. Resolve the dashboard destination, pilot and provider gates before widening access. The current assessment supersedes the dated checklist below.
+
+[Finalization review](ECRAN_10_FINALIZATION_2026-12-15.md) · [Evidence register](ECRAN_10_EVIDENCE_2026-12-15.md). Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # FINALISATION executable queue — 2026-12-06
 
 **Refresh — 2026-12-07 (Taktak):** main is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this queue was written). Gate 1 below is superseded for the deploy path: production served `75a033bd` through the exact-SHA workflow after its build finished (PR #537 commit note), so the two Coolify production secrets are no longer the recorded deploy blocker. Gates 2–6 remain as recorded.

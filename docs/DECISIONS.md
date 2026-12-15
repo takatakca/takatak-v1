@@ -1,3 +1,11 @@
+## 2026-12-15 UTC — Checkout and release verification
+
+Legacy checkout return handling accepts only the two known relative checkout paths in the absence of a V1 destination. The login UI keeps new email challenge addresses in tab storage, and recovery switches to its own verifier. The Passenger entry verifies database certificates by default. Use the local inventory only for environment presence. Confirm live releases from the actual serving endpoints and operator records.
+
+[Finalization review](ECRAN_10_FINALIZATION_2026-12-15.md) · [Evidence register](ECRAN_10_EVIDENCE_2026-12-15.md). Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # TAKATAK V1 — Decisions
 
 ## Technical constraints

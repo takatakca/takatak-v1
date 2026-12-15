@@ -1,3 +1,11 @@
+## 2026-12-15 UTC — Écran 10 release evidence
+
+Both public readiness endpoints served `39876a1f2e65edf8e150bacf4cd9fe51381f19ff` with all three checks passing after an earlier incident. The homepage changes in #631 are visible. The public backend still reported `8e3614626d847e720c0c62a0ae9291486c0f844c`, 39 commits behind backend main. The checkout, dependency, TLS and regression fixes are branch candidates. Authenticated tenants, provider delivery, backup recovery, workers and owner decisions remain open.
+
+[Finalization review](ECRAN_10_FINALIZATION_2026-12-15.md) · [Evidence register](ECRAN_10_EVIDENCE_2026-12-15.md). Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # FINALISATION checkpoint — 2026-12-06
 
 Public site, 12 December 2026. On 9ab5e0cc, the Spanish home used English metadata and all 10 Marketplace group links returned 30 results per domain. The proposed correction uses the existing public package IDs and includes the Spanish home and both legal pages in the sitemap. Confirm the actual behaviour on both domains after publication. Signed by Taktak / Codex.

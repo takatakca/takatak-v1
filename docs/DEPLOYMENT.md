@@ -1,3 +1,13 @@
+## 2026-12-15 UTC — Current discovery and proof
+
+At 05:42 and 05:46 UTC the apex and www readiness endpoints both identified `39876a1f2e65edf8e150bacf4cd9fe51381f19ff`. Deployment history showed an independent build finishing at 05:41:32. The GitHub deployment waiter had been canceled earlier. These are separate events.
+
+The November application identifier below returned HTTP 404. Discover the current application using an authorized read-only `GET /api/v1/applications`. Require a unique match for `takatakca/takatak-v1` on `main`, the root Dockerfile and the production hostnames. Verify deployment history and the exact revision returned by `/api/health/ready` on both hosts. Treat historical IPs, resource IDs and prior authorizations as dated notes. The current coordinator controls any promotion or rollback. Retain the last verified image, configuration and recovery evidence.
+
+[Finalization review](ECRAN_10_FINALIZATION_2026-12-15.md) · [Evidence register](ECRAN_10_EVIDENCE_2026-12-15.md). Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # TAKATAK V1 — Deployment
 
 Guardian observation — 2026-11-07T20:43Z. `X-TAKATAK-Release` on `https://takatak.ca/api/health/ready` was `6488d57e24885011034ff95b3578646f39d86ce6`. DNS for both `takatak.ca` and `www.takatak.ca` was 209.145.49.63. The apex certificate is Let's Encrypt for `takatak.ca` only, valid through 30 January 2027. `www` served `CN=TRAEFIK DEFAULT CERT` and Coolify 503. Do not treat a skipped GitHub production job as proof that native Coolify stayed still. Signed: TAKATAK GUARDIAN.
