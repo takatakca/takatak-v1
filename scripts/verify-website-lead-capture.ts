@@ -22,6 +22,7 @@ import {
 } from "../src/lib/website-leads/store";
 import { priceMarketplaceOrder } from "../src/lib/website-leads/package-pricing";
 import { leadAlertEmail } from "../src/lib/website-leads/notify";
+import { buildReviewAuditReport } from "../src/lib/website-leads/review-audit";
 import { CONTACT_TOPICS, contactCategory, contactTitle, type ContactTopic } from "../src/lib/website/contact-topics";
 import { ACCEPTED_EXTENSIONS } from "../src/lib/website-leads/attachment-rules";
 import {
@@ -139,6 +140,7 @@ function domainInput(overrides: Partial<WebsiteRequestInput> = {}): WebsiteReque
     project: null,
     order: null,
     hosting: null,
+    audit: null,
     ...overrides,
   };
 }
@@ -537,6 +539,66 @@ async function main() {
     assert.match(String(fake.leads[0].message), /^Hosting request: Bronze Hosting/);
     assert.equal(fake.notifications[0].title, "New hosting request");
     assert.match(recorded.summary, /^Hosting request: Bronze Hosting · Ref /);
+  });
+
+  await check("review audit survey validates, becomes a high-priority lead with follow-up, and reports honestly", async () => {
+    const ok = validateWebsiteRequest({
+      kind: "review_audit", language: "fr", sourcePage: "/audit",
+      company: "  Café Exemple  ", name: "Marie", email: "Marie@Example.TEST",
+      phone: "514 555-0100",
+      googleProfileUrl: "https://www.google.com/maps/place/Cafe+Exemple",
+      reviewLinks: ["https://maps.app.goo.gl/abc123", "https://maps.app.goo.gl/abc123"],
+      rating: 3.8, negativeReviewCount: 12,
+      categories: ["fake_no_visit", "legitimate_experience", "fake_no_visit"],
+      message: "Trois avis 1 étoile la même semaine.", consent: true,
+    });
+    assert.ok(ok.ok);
+    if (!ok.ok) return;
+    assert.equal(ok.value.company, "Café Exemple");
+    assert.deepEqual(ok.value.audit?.reviewLinks, ["https://maps.app.goo.gl/abc123"]);
+    assert.deepEqual(ok.value.audit?.categories, ["fake_no_visit", "legitimate_experience"]);
+    for (const bad of [
+      { kind: "review_audit", email: "a@example.com", consent: true, googleProfileUrl: "https://www.google.com/maps" },
+      { kind: "review_audit", company: "X", consent: true, googleProfileUrl: "https://www.google.com/maps" },
+      { kind: "review_audit", company: "X", email: "a@example.com", googleProfileUrl: "https://www.google.com/maps" },
+      { kind: "review_audit", company: "X", email: "a@example.com", consent: true },
+      { kind: "review_audit", company: "X", email: "a@example.com", consent: true, googleProfileUrl: "https://evil.example.com/maps" },
+      { kind: "review_audit", company: "X", email: "a@example.com", consent: true, googleProfileUrl: "https://www.google.com/maps", rating: 9 },
+      { kind: "review_audit", company: "X", email: "a@example.com", consent: true, googleProfileUrl: "https://www.google.com/maps", categories: ["delete_everything"] },
+    ]) {
+      assert.equal(validateWebsiteRequest(bad).ok, false, JSON.stringify(bad));
+    }
+    const now = new Date("2026-12-15T06:00:00Z");
+    const fake = fakeDb(now);
+    const recorded = await recordWebsiteRequest(fake.db, {
+      clientId: CLIENT, authUserId: null, sourceHash: "h", now, request: ok.value,
+    });
+    assert.match(String(fake.leads[0].message), /^Audit avis Google : Café Exemple/);
+    assert.match(String(fake.leads[0].message), /Catégories cochées : fake_no_visit, legitimate_experience/);
+    assert.equal(fake.leads[0].priority, "high");
+    assert.equal((fake.leads[0].followUpAt as Date).toISOString(), "2026-12-16T06:00:00.000Z");
+    assert.equal(fake.notifications[0].title, "New review audit request");
+    assert.equal(String(fake.notifications[0].message).includes("marie@example.test"), false);
+    const report = buildReviewAuditReport({
+      business: "Café Exemple", contactName: "Marie", reference: recorded.reference,
+      googleProfileUrl: ok.value.audit?.googleProfileUrl ?? null,
+      reviewLinks: ok.value.audit?.reviewLinks ?? [], rating: 3.8, negativeReviewCount: 12,
+      categories: ok.value.audit?.categories ?? [], details: ok.value.message,
+      origin: "https://takatak.ca",
+    });
+    assert.match(report.subject, /Rapport d'audit de vos avis Google — Café Exemple/);
+    assert.match(report.text, /À travailler : un avis sans expérience réelle/);
+    assert.match(report.text, /Probablement légitime/);
+    assert.match(report.text, /payez seulement après le retrait confirmé/);
+    assert.match(report.text, /ne garantit donc jamais un retrait/);
+    assert.match(report.text, /Jamais de faux avis/);
+    const route = readFileSync("src/app/api/public/website-requests/route.ts", "utf8");
+    assert.match(route, /sendReviewAuditReport\(/);
+    const page = readFileSync("src/app/(website)/audit/page.tsx", "utf8");
+    assert.match(page, /ReviewAuditForm/);
+    const reviews = readFileSync("src/components/reputation/website/review-product-page.tsx", "utf8");
+    assert.match(reviews, /to="\/audit"/);
+    assert.ok(reviews.indexOf('to="/audit"') < reviews.indexOf("copy.cta", reviews.indexOf('to="/audit"')), "audit CTA before workspace CTA");
   });
 
   await check("hosting plans fall back to the request form when Upmind cannot load", () => {
