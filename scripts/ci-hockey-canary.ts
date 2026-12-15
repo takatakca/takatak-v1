@@ -28,6 +28,11 @@ import {
 } from "../src/lib/hockey/family/rsvp-service";
 import { ServiceError } from "../src/lib/services/service-error";
 
+// This canary creates and deletes synthetic memberships. Refuse external targets.
+const target = new URL(process.env.DATABASE_URL || "");
+assert.equal(process.env.EPHEMERAL_SUPABASE, "1", "Use the ephemeral CI database");
+assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(target.hostname));
+assert.equal(target.searchParams.has("host"), false);
 const prismaCandidate = getPrisma();
 if (!prismaCandidate) {
   throw new Error("DATABASE_URL must point to the ephemeral CI database.");
@@ -40,7 +45,16 @@ const teamExact = "ci-ahmv-team-exact";
 const teamNear = "ci-ahmv-team-exact-9";
 const sourceEventExact = "ci-ahmv-event-exact";
 const sourceEventNear = "ci-ahmv-event-near";
-const now = new Date("2026-10-03T12:00:00.000Z");
+// Guardian and child cleanup compare future events with the wall clock.
+const now = new Date();
+function eventTime(days: number, hours: number, minutes = 0, seconds = 0) {
+  const date = new Date(now);
+  date.setUTCDate(date.getUTCDate() + days);
+  date.setUTCHours(hours, minutes, seconds, 0);
+  return date;
+}
+const from = eventTime(6, 0);
+const to = eventTime(9, 23, 59, 59);
 
 async function cleanup() {
   await prisma.masterIdentity.deleteMany({
@@ -80,7 +94,7 @@ async function main() {
     }),
   ]);
 
-  await prisma.hockeyMembership.create({
+  const fixtureMembership = await prisma.hockeyMembership.create({
     data: {
       identityId: identityA.id,
       sourceApplication: "ahmverdun",
@@ -91,7 +105,7 @@ async function main() {
       externalCustomerId: "cus_ci_ahmv_canary",
       externalSubscriptionId: "sub_ci_ahmv_canary",
       currentPeriodStart: now,
-      currentPeriodEnd: new Date("2026-11-03T12:00:00.000Z"),
+      currentPeriodEnd: eventTime(31, 12),
     },
   });
 
@@ -164,8 +178,8 @@ async function main() {
       teamId: teamExact,
       eventType: "game",
       title: "CI Verdun vs visiteurs",
-      startsAt: new Date("2026-10-10T23:00:00.000Z"),
-      endsAt: new Date("2026-10-11T00:30:00.000Z"),
+      startsAt: eventTime(7, 23),
+      endsAt: eventTime(8, 0, 30),
       timezone: "America/Toronto",
       arenaName: "Auditorium de Verdun",
       arenaAddress: "4110 boulevard LaSalle, Montréal, QC",
@@ -212,8 +226,8 @@ async function main() {
     event: {
       ...exactEnvelope.event,
       title: "CI Verdun vs visiteurs — heure modifiée",
-      startsAt: new Date("2026-10-10T23:30:00.000Z"),
-      endsAt: new Date("2026-10-11T01:00:00.000Z"),
+      startsAt: eventTime(7, 23, 30),
+      endsAt: eventTime(8, 1),
       sourceUpdatedAt: new Date(now.getTime() + 60_000),
     },
   };
@@ -247,8 +261,8 @@ async function main() {
         teamId: teamNear,
         eventType: "game",
         title: "CI near-match team event",
-        startsAt: new Date("2026-10-11T18:00:00.000Z"),
-        endsAt: new Date("2026-10-11T19:30:00.000Z"),
+        startsAt: eventTime(8, 18),
+        endsAt: eventTime(8, 19, 30),
         timezone: "America/Toronto",
         arenaName: "Aréna test",
         arenaAddress: "Montréal, QC",
@@ -265,8 +279,8 @@ async function main() {
   const schedule = await getHockeyFamilySchedule({
     authUserId: authUserA,
     familyId: family.familyId,
-    from: new Date("2026-10-09T00:00:00.000Z"),
-    to: new Date("2026-10-12T23:59:59.000Z"),
+    from,
+    to,
   });
 
   const childProjection = schedule.members.find(
@@ -291,13 +305,27 @@ async function main() {
     await getHockeyFamilySchedule({
       authUserId: authUserB,
       familyId: family.familyId,
-      from: new Date("2026-10-09T00:00:00.000Z"),
-      to: new Date("2026-10-12T23:59:59.000Z"),
+      from,
+      to,
     });
   } catch (error) {
     denied = error instanceof ServiceError && error.code === "forbidden";
   }
   assert.equal(denied, true);
+
+  // Essential keeps its restrictions. Exercise the premium-only paths with
+  // the premium fixture after proving that Essential cannot issue an invite.
+  assert.equal(membership.features.includes("family_live_coordination"), false);
+  await assert.rejects(
+    createHockeyFamilyGuardianInvite({ authUserId: authUserA, familyId: family.familyId, now }),
+    (error: unknown) => error instanceof ServiceError && error.code === "forbidden",
+  );
+  await prisma.hockeyMembership.update({
+    where: { id: fixtureMembership.id },
+    data: { planCode: "parent_premium", planName: "AHMV Parent Premium" },
+  });
+  const premium = await getHockeyMembershipSnapshot(authUserA);
+  assert.ok(premium.features.includes("family_live_coordination"));
 
   const guardianInvite = await createHockeyFamilyGuardianInvite({
     authUserId: authUserA,
@@ -329,8 +357,8 @@ async function main() {
   const sharedSchedule = await getHockeyFamilySchedule({
     authUserId: authUserB,
     familyId: family.familyId,
-    from: new Date("2026-10-09T00:00:00.000Z"),
-    to: new Date("2026-10-12T23:59:59.000Z"),
+    from,
+    to,
   });
   assert.equal(sharedSchedule.familyId, family.familyId);
   assert.ok(
@@ -385,8 +413,8 @@ async function main() {
   const sharedScheduleAfterPlan = await getHockeyFamilySchedule({
     authUserId: authUserB,
     familyId: family.familyId,
-    from: new Date("2026-10-09T00:00:00.000Z"),
-    to: new Date("2026-10-12T23:59:59.000Z"),
+    from,
+    to,
   });
   assert.equal(sharedScheduleAfterPlan.responsibilities.length, 1);
   assert.equal(
@@ -470,8 +498,8 @@ async function main() {
     await getHockeyFamilySchedule({
       authUserId: authUserB,
       familyId: family.familyId,
-      from: new Date("2026-10-09T00:00:00.000Z"),
-      to: new Date("2026-10-12T23:59:59.000Z"),
+      from,
+      to,
     });
   } catch (error) {
     removedGuardianDenied =
@@ -530,8 +558,8 @@ async function main() {
     await getHockeyFamilySchedule({
       authUserId: authUserA,
       familyId: family.familyId,
-      from: new Date("2026-10-09T00:00:00.000Z"),
-      to: new Date("2026-10-12T23:59:59.000Z"),
+      from,
+      to,
     });
   assert.equal(
     ownerScheduleAfterChildDeactivation.members.some(
