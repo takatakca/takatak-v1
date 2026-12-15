@@ -1,3 +1,15 @@
+## 2026-12-15 UTC — MIMT handoff test import
+
+Isolated follow-up to #614 at `e97158ea07d3eced8b0484c10be7582c3a4a2c8b`. Use `git fetch origin codex/ecran-10-pr-614-20261215` to inspect the candidate.
+
+Updated `scripts/mimt-handoff-tests.ts` to load the merged key helper from its defining module. This repairs the [typecheck](https://github.com/takatakca/takatak-v1/actions/runs/49266703361) and [handoff test](https://github.com/takatakca/takatak-v1/actions/runs/49266703536). Local typecheck, targeted lint and all 40 simulated handoff checks passed. No live identity exchange.
+
+Start with `npm run typecheck && npm run qa:mimt-handoff`. Integrate the fix with the original work, resolve any current main conflicts and rerun CI at the combined revision. The original branch and production are unchanged by this patch.
+
+Signed by Codex on 15 December 2026 UTC.
+
+---
+
 # 2026-12-06 — Taktak finalization handoff
 
 Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.
