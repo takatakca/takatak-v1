@@ -22,6 +22,7 @@ async function main() {
     "utf8",
   );
   assert.match(deskCss, /\.row,\s*\.row \*\s*\{\s*pointer-events:\s*none;/, "placeholder art must not block the domain search box");
+  assert.doesNotMatch(deskCss, /\.leftSvg\s*\{[^}]*transform:\s*scale\(/, "keep mobile domain art within its column");
   console.log("qa:upmind-config passed (blank build settings fall back to defaults)");
 }
 

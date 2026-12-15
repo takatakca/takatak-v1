@@ -29,8 +29,7 @@
   border-top: none;
 }
 
-/* Decorative loading placeholder. Under 950px it is scaled 5x and spills over
-   the domain search box, so it must never receive clicks or taps. */
+/* Decorative placeholders must never receive clicks or taps. */
 .row,
 .row * {
   pointer-events: none;
@@ -77,9 +76,10 @@
     margin: 15px;
   }
 
+  /* Keep the SVG inside its own column on the domain and checkout pages. */
   .leftSvg {
-    transform: scale(5);
-    transform-origin: 30px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .rightSvg {
