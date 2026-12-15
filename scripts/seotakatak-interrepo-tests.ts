@@ -141,7 +141,7 @@ function makeClient(
           body: "non-json",
           contentType: response.headers.get("content-type"),
           byteLength: Buffer.byteLength(diagnosticText, "utf8"),
-          startsWithExpectedCsvHeader: diagnosticText.startsWith('"site_domain"'),
+          startsWithActualCsvHeader: diagnosticText.startsWith('"site_domain"'),
           containsSyntheticSiteDomain: diagnosticText.includes("example.com"),
           prefix: diagnosticText.slice(0, 48),
         };
@@ -294,14 +294,14 @@ async function run(): Promise<void> {
   console.log("synthetic V1 CSV bridge result", {
     kind: csv.kind,
     byteLength: csv.kind === "ready" ? Buffer.byteLength(csv.csv, "utf8") : null,
-    startsWithExpectedCsvHeader: csv.kind === "ready" && csv.csv.startsWith('"site_domain"'),
+    startsWithExpectedCsvHeader: csv.kind === "ready" && csv.csv.startsWith("site_domain,source,coverage,independently_fetched,processed_at,"),
     containsSyntheticSiteDomain: csv.kind === "ready" && csv.csv.includes("example.com"),
     requestCount: clientA.requests - before,
   });
   check(
     "Tenant A downloads its own active snapshot as CSV",
     csv.kind === "ready" &&
-      csv.csv.startsWith('"site_domain"') &&
+      csv.csv.startsWith("site_domain,source,coverage,independently_fetched,processed_at,") &&
       csv.csv.includes("example.com") &&
       clientA.requests - before === 1,
   );
