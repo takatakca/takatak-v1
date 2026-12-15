@@ -92,15 +92,24 @@ async function main() {
         },
         select: { id: true },
       });
-    const [reviewA1, reviewA2, reviewAUnassigned, reviewACrossTenant, reviewAInactive, reviewB1, reviewManual] = await Promise.all([
+    const [reviewA1, reviewA2, reviewAUnassigned, reviewACrossTenant, reviewAInactive, reviewB1] = await Promise.all([
       makeReview(clientA.id, locationA1.id, "a1"),
       makeReview(clientA.id, locationA2.id, "a2"),
       makeReview(clientA.id, locationAUnassigned.id, "a-unassigned"),
       makeReview(clientA.id, locationACrossTenant.id, "a-cross-tenant-profile"),
       makeReview(clientA.id, locationAInactive.id, "a-inactive-profile"),
       makeReview(clientB.id, locationB1.id, "b1"),
-      makeReview(clientA.id, locationA1.id, "manual-source", "manual"),
     ]);
+
+    // The migrated schema permits only Google in external_reviews. A synthetic
+    // non-Google row is a negative constraint test, not a valid Inbox fixture.
+    // Perform it after the accepted inserts finish so failure cannot race cleanup.
+    await assert.rejects(
+      () => makeReview(clientA.id, locationA1.id, "manual-source", "manual"),
+      /external_reviews_source_values/,
+      "external_reviews refuses unsupported sources",
+    );
+    pass("database rejects unsupported external review sources");
 
     const a1 = option(brandA1.id, "Brand A1");
     const a2 = option(brandA2.id, "Brand A2");
