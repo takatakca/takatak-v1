@@ -6,6 +6,7 @@ import "server-only";
 
 import { sendModeratorEmail, type ModeratorEmailResult } from "@/lib/contributions/moderator-email";
 
+import { buildReviewAuditReport, type ReviewAuditReportInput } from "./review-audit";
 import { notificationTitle } from "./store";
 import type { WebsiteRequestKind } from "./validation";
 
@@ -38,4 +39,12 @@ export async function sendLeadAlert(input: {
 }): Promise<ModeratorEmailResult> {
   const email = leadAlertEmail(input);
   return sendModeratorEmail({ to: input.to, ...email, fromName: "TAKATAK Website" });
+}
+
+/** Visitor-facing audit report: the one website-lead email sent to the visitor. */
+export async function sendReviewAuditReport(
+  input: ReviewAuditReportInput & { to: string },
+): Promise<ModeratorEmailResult> {
+  const email = buildReviewAuditReport(input);
+  return sendModeratorEmail({ to: input.to, ...email, fromName: "TAKATAK" });
 }
