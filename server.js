@@ -27,14 +27,6 @@ function loadDotEnv(filePath) {
   }
 }
 
-function forceNoVerifySsl(url) {
-  if (!url) return url;
-  if (/sslmode=/i.test(url)) {
-    return url.replace(/sslmode=[^&]*/gi, "sslmode=no-verify");
-  }
-  return `${url}${url.includes("?") ? "&" : "?"}sslmode=no-verify`;
-}
-
 function sslModeOf(url) {
   const match = String(url || "").match(/sslmode=([^&"]+)/i);
   return match ? match[1] : "unset";
@@ -70,11 +62,7 @@ const appDir = __dirname;
 const releaseSha = require("./scripts/server-release.cjs").readReleaseSha(appDir);
 loadDotEnv(path.join(appDir, ".env"));
 process.env.NODE_ENV = "production";
-process.env.DATABASE_URL = forceNoVerifySsl(process.env.DATABASE_URL);
-process.env.DIRECT_URL = forceNoVerifySsl(process.env.DIRECT_URL);
-if (process.env.PGSSL_REJECT_UNAUTHORIZED === undefined) {
-  process.env.PGSSL_REJECT_UNAUTHORIZED = "false";
-}
+require("./scripts/passenger-database.cjs").configurePassengerDatabase(process.env);
 
 const passenger =
   typeof PhusionPassenger !== "undefined" ? PhusionPassenger : null;

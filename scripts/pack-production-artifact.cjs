@@ -91,6 +91,7 @@ const include = [
   "prisma/.generated-schema.sha256",
   "server.js",
   "scripts/server-release.cjs",
+  "scripts/passenger-database.cjs",
   "package.json",
   "package-lock.json",
   "next.config.ts",

@@ -98,3 +98,27 @@ test("public smoke is GET-only and rejects stale runtime, HTML overlays and miss
   assert.equal((await verifyProductionRelease(sha, mockedFetch())).release, sha);
   for (const options of [{ stale: true }, { html: true }, { noDatabase: true }]) await assert.rejects(verifyProductionRelease(sha, mockedFetch(options)));
 });
+
+test("Passenger verifies PostgreSQL by default and limits the legacy exception to explicit false", () => {
+  const { configurePassengerDatabase } = createRequire(import.meta.url)("./passenger-database.cjs");
+  for (const setting of [undefined, "true", "invalid", "false"]) {
+    const env = {
+      PGSSL_REJECT_UNAUTHORIZED: setting,
+      DATABASE_URL: "postgresql://db.example.test/db?sslmode=no-verify&sslmode=disable&schema=public",
+      DIRECT_URL: "postgres://db.example.test/db?sslmode=verify-full",
+    };
+    configurePassengerDatabase(env);
+    const mode = setting === "false" ? "no-verify" : "verify-full";
+    assert.equal(env.PGSSL_REJECT_UNAUTHORIZED, String(setting !== "false"));
+    for (const name of ["DATABASE_URL", "DIRECT_URL"]) {
+      assert.deepEqual(new URL(env[name]).searchParams.getAll("sslmode"), [mode]);
+    }
+    assert.equal(new URL(env.DATABASE_URL).searchParams.get("schema"), "public");
+  }
+  const empty = {};
+  configurePassengerDatabase(empty);
+  assert.equal(empty.DATABASE_URL, undefined);
+  assert.equal(empty.DIRECT_URL, undefined);
+  assert.throws(() => configurePassengerDatabase({ DATABASE_URL: "bad-input" }),
+    { message: "Invalid PostgreSQL connection in DATABASE_URL" });
+});

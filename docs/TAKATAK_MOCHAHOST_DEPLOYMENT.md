@@ -180,7 +180,7 @@ Phone-first authentication is configured in the hosted Supabase Auth project, no
 
 Optional / feature-specific application integrations: Stripe, Upmind. Legacy server-side Twilio OTP variables may remain temporarily for rollback compatibility, but the public TAKATAK phone login/registration flow must use Supabase Phone Auth. A missing optional integration must not crash email fallback login.
 
-`PGSSL_REJECT_UNAUTHORIZED=false` is used on MochaHost because the platform TLS chain is not in the default trust store. That is a host constraint, not an invitation to disable TLS on localhost.
+The Passenger entry uses `sslmode=verify-full` for both PostgreSQL URLs by default. Before changing a legacy host, provision its CA chain and test database readiness with the correct hostname. Only the explicit historical exception `PGSSL_REJECT_UNAUTHORIZED=false` selects the legacy mode on a host with an untrusted platform chain. Document and retire that exception. Do not carry it into new deployments. The Docker entry runs Next directly and uses separate database configuration.
 
 ## Rollback
 

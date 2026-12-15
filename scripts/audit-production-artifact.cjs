@@ -64,6 +64,7 @@ const has = (relative) =>
   paths.has(relative) || fs.existsSync(path.join(appRoot, relative));
 
 assert("server.js", has("server.js"));
+assert("Passenger startup helpers", has("scripts/server-release.cjs") && has("scripts/passenger-database.cjs"));
 assert("package.json", has("package.json"));
 assert("package-lock.json", has("package-lock.json"));
 assert(".next production output", fs.existsSync(path.join(appRoot, ".next")));
