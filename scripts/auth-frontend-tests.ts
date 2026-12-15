@@ -10,8 +10,9 @@ import {
 } from "../src/lib/auth/parse-auth-response";
 import { phoneAuthMessage } from "../src/lib/auth/phone-auth-message";
 import { normalizePhone, validatePhone } from "../src/lib/auth/otp/phone";
-import { authSwitchHref, sanitizeNextPath } from "../src/lib/security/safe-redirect";
+import { authPageNavigation, type AuthPageQuery, authSwitchHref, sanitizeNextPath } from "../src/lib/security/safe-redirect";
 import proxy from "../src/proxy";
+import { challengeEmail, emailChallengeHref } from "../src/lib/auth/otp/email-challenge";
 
 let failed = 0;
 
@@ -88,6 +89,29 @@ function verifySafeNextPathInputs() {
   );
 }
 
+function verifyAuthPageNavigation() {
+  const cases: Array<[string, AuthPageQuery, string]> = [
+    ["default", {}, "/dashboard"],
+    ["old login", { redirect: "/checkout/" }, "/checkout"],
+    ["old registration", { redirect: "/checkout" }, "/checkout"],
+    ["next wins", { next: "/dashboard/invoices", redirect: "/checkout" }, "/dashboard/invoices"],
+    ["modern checkout query", { next: "/checkout?plan=hosting&lang=fr" }, "/checkout?plan=hosting&lang=fr"],
+    ["unknown legacy page", { redirect: "/other" }, "/dashboard"],
+    ["legacy query", { redirect: "/checkout?unexpected=value" }, "/dashboard"],
+    ["external legacy URL", { redirect: "https://example.test" }, "/dashboard"],
+    ["repeated redirect", { redirect: ["/checkout", "/checkout"] }, "/dashboard"],
+    ["repeated next", { next: ["/a", "/b"], redirect: "/checkout" }, "/dashboard"],
+    ["invalid next", { next: "//example.test", redirect: "/checkout/" }, "/dashboard"],
+    ["empty next", { next: "", redirect: "/checkout/" }, "/dashboard"],
+  ];
+  for (const [label, params, expected] of cases) {
+    const { nextPath, loginHref, registerHref } = authPageNavigation(params);
+    const query = expected === "/dashboard" ? "" : `?next=${encodeURIComponent(expected)}`;
+    assert(`auth pages agree on the return path for ${label}`,
+      nextPath === expected && loginHref === `/login${query}` && registerHref === `/register${query}`);
+  }
+}
+
 async function verifySupportReturnPaths() {
   console.log("[auth-frontend] support request context after sign-in");
   const origin = "https://takatak.ca";
@@ -141,6 +165,21 @@ async function verifySupportReturnPaths() {
 
 async function main() {
   verifySafeNextPathInputs();
+  verifyAuthPageNavigation();
+  const stored = "checkout@example.test";
+  for (const provider of ["supabase-email", "recovery-email"] as const) {
+    const href = emailChallengeHref(provider, "/checkout");
+    const query = new URL(href, "https://example.test").searchParams;
+    assert(`${provider} keeps the address out of the URL and retains checkout`,
+      href === `/otp?provider=${provider}&next=%2Fcheckout` && challengeEmail(query, stored) === stored);
+    assert(`${provider} without tab state needs a new address`, challengeEmail(query, null) === "");
+    assert(`${provider} keeps the default destination implicit`,
+      emailChallengeHref(provider, "/dashboard") === `/otp?provider=${provider}`);
+  }
+  assert("older email links still work", challengeEmail(new URLSearchParams({email: stored}), "old@example.test") === stored);
+  assert("unrelated OTP pages never select a stale address", challengeEmail(new URLSearchParams(), stored) === "");
+  assert("phone challenge never selects the stored address",
+    challengeEmail(new URLSearchParams({provider: "supabase-phone", phone: "fixture"}), stored) === "");
   await verifySupportReturnPaths();
   console.log("[auth-frontend] phone OTP error messages");
   assert("Nigeria local with chosen country", normalizePhone("070 1234 5678", "NG") === "+2347012345678");

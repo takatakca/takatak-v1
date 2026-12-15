@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { challengeEmail, emailChallengeHref } from "@/lib/auth/otp/email-challenge";
 import { Loader2, Mail, Phone } from "lucide-react";
 import {
   type ClipboardEvent,
@@ -11,7 +12,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { sanitizeNextPath } from "@/lib/security/safe-redirect";
 import { createSupabaseBrowserClient } from "@/lib/auth/supabase-browser";
 import {
   formatAuthErrorMessage,
@@ -20,7 +20,7 @@ import {
 import { useLanguage } from "@/lib/website/use-language";
 import { authMessageFr } from "@/lib/auth/auth-messages-fr";
 
-export function OtpForm() {
+export function OtpForm({ nextPath: next, loginHref }: { nextPath: string; loginHref: string }) {
   // Public page: the visitor's site language (French first for French browsers).
   const fr = useLanguage().lang === "fr";
   const searchParams = useSearchParams();
@@ -39,20 +39,17 @@ export function OtpForm() {
   const [step, setStep] = useState<"code" | "enter-email">("code");
   const [emailDraft, setEmailDraft] = useState("");
 
-  const next = sanitizeNextPath(searchParams.get("next"));
   const provider = searchParams.get("provider");
 
   useEffect(() => {
-    const queryEmail = searchParams.get("email")?.trim() ?? "";
+    const queryEmail = challengeEmail(searchParams, sessionStorage.getItem("verifyEmail"));
     const queryPhone = searchParams.get("phone")?.trim() ?? "";
 
     setEmail(queryEmail);
     setPhone(queryPhone);
     setEmailDraft(queryEmail);
 
-    if (!queryEmail && !queryPhone) {
-      setStep("enter-email");
-    }
+    setStep(queryEmail || queryPhone ? "code" : "enter-email");
 
     const storedAttempts = sessionStorage.getItem("otpAttempts");
     if (storedAttempts) {
@@ -434,6 +431,9 @@ export function OtpForm() {
       setPhone("");
       sessionStorage.setItem("verifyEmail", nextEmail);
       sessionStorage.removeItem("verifyPhone");
+      // The recovery code came from /api/auth/login, not the initial
+      // Supabase challenge. Keep verification and resend on that provider.
+      window.history.replaceState(null, "", emailChallengeHref("recovery-email", next));
       setOtp(new Array(6).fill(""));
       setAttempts(0);
       setLocked(false);
@@ -492,7 +492,7 @@ export function OtpForm() {
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : null}
-          {loading ? "Sending code…" : "Send sign-in code"}
+          {loading ? (fr ? "Envoi du code…" : "Sending code…") : fr ? "Recevoir un code" : "Send sign-in code"}
         </button>
 
         <button
@@ -553,7 +553,7 @@ export function OtpForm() {
             onChange={(event) => handleChange(event.target.value, index)}
             onPaste={(event) => handlePaste(event, index)}
             onKeyDown={(event) => handleKeyDown(event, index)}
-            aria-label={`Digit ${index + 1}`}
+            aria-label={fr ? `Chiffre ${index + 1} sur 6` : `Digit ${index + 1} of 6`}
             className={`h-12 w-10 rounded-lg border bg-background text-center text-lg font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-muted ${
               digit ? "border-border" : "border-rose-300"
             }`}
@@ -596,8 +596,8 @@ export function OtpForm() {
           className="text-xs font-semibold text-primary disabled:text-muted-foreground"
         >
           {canResend
-            ? "Resend one-time password"
-            : `Please wait… ${countdown}s`}
+            ? (fr ? "Renvoyer le code" : "Resend one-time password")
+            : (fr ? `Veuillez patienter… ${countdown} s` : `Please wait… ${countdown}s`)}
         </button>
         <button
           type="button"
@@ -610,7 +610,7 @@ export function OtpForm() {
           {fr ? "Se connecter avec un courriel de récupération déjà vérifié" : "Sign in using an already verified recovery email"}
         </button>
         <Link
-          href="/login"
+          href={loginHref}
           className="block text-xs font-semibold text-primary"
         >
           {fr ? "Aller à la connexion" : "Go to Login"}

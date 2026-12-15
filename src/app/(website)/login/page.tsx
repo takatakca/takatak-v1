@@ -4,17 +4,18 @@ import { Link } from "@/lib/website/nav";
 import { LocalText } from "@/components/auth/local-text";
 import { EmailGoogleAuthForm } from "@/components/auth/email-google-auth-form";
 import { isSupabaseConfigured } from "@/lib/auth/env";
-import { authSwitchHref } from "@/lib/security/safe-redirect";
+import { authPageNavigation, type AuthPageQuery } from "@/lib/security/safe-redirect";
 
 export const metadata = {
   title: "Connexion · Sign in",
   robots: { index: false, follow: false },
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<AuthPageQuery & { error?: string | string[] }> }) {
   const configured = isSupabaseConfigured();
-  const { next, error } = await searchParams;
-  const registerHref = authSwitchHref("/register", next);
+  const query = await searchParams;
+  const { error } = query;
+  const { nextPath, registerHref } = authPageNavigation(query);
   const invalidInvitation = error === "invitation_token_missing" || error === "invalid_invitation_link";
 
   return (
@@ -38,7 +39,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="mt-6">
           {configured ? (
             <Suspense>
-              <EmailGoogleAuthForm mode="login" />
+              <EmailGoogleAuthForm mode="login" nextPath={nextPath} />
             </Suspense>
           ) : (
             <div className="space-y-3 text-center">

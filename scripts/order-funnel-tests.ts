@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import { registerHrefFor } from "../src/lib/website/home-plan";
 import { pricing } from "../src/lib/website/pricing";
-import { authSwitchHref } from "../src/lib/security/safe-redirect";
+import { authPageNavigation, authSwitchHref } from "../src/lib/security/safe-redirect";
 import { readFileSync } from "node:fs";
 import {
   ADD_ONS,
@@ -27,7 +27,14 @@ assert.equal(registerHrefFor([]), "/register");
 assert.equal(authSwitchHref("/register", "/checkout"), "/register?next=%2Fcheckout");
 assert.equal(authSwitchHref("/register", undefined), "/register");
 assert.equal(authSwitchHref("/register", "https://evil.example"), "/register");
-assert.match(readFileSync("src/app/(website)/login/page.tsx", "utf8"), /authSwitchHref\("\/register",/);
+const legacyLogin = authPageNavigation({ redirect: "/checkout/" });
+assert.equal(legacyLogin.registerHref, "/register?next=%2Fcheckout");
+const registration = new URL(legacyLogin.registerHref, "https://takatak.ca");
+assert.equal(authPageNavigation(Object.fromEntries(registration.searchParams)).loginHref, "/login?next=%2Fcheckout");
+const loginPage = readFileSync("src/app/(website)/login/page.tsx", "utf8");
+assert.match(loginPage, /authPageNavigation\(query\)/);
+assert.match(loginPage, /to=\{registerHref\}/);
+assert.match(loginPage, /mode="login" nextPath=\{nextPath\}/);
 
 // Every step sells only catalog prices, and the owner's order of steps holds.
 assert.deepEqual(STEPS, ["website", "hosting", "social", "marketing", "reviews", "phone", "credits"]);

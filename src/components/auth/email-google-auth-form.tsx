@@ -2,13 +2,13 @@
 
 // Claude (Anthropic) · 2026-11-12 — the only sign-in and sign-up methods on
 // takatak.ca (owner order): an email code, or Google. No phone number.
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { emailChallengeHref } from "@/lib/auth/otp/email-challenge";
 import { Loader2, Mail } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/auth/supabase-browser";
 import { normalizeEmail, validateEmail } from "@/lib/auth/registration-validation";
 import { formatAuthErrorMessage, parseAuthResponse } from "@/lib/auth/parse-auth-response";
-import { sanitizeNextPath } from "@/lib/security/safe-redirect";
 import { useLanguage } from "@/lib/website/use-language";
 import { authMessageFr } from "@/lib/auth/auth-messages-fr";
 
@@ -23,17 +23,15 @@ const GOOGLE_MARK = (
   </svg>
 );
 
-export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?: string }) {
+export function EmailGoogleAuthForm({ mode, nextPath: next }: { mode: Mode; nextPath: string }) {
   // Public pages: the visitor's site language (French first for French browsers).
   const fr = useLanguage().lang === "fr";
   const router = useRouter();
-  const searchParams = useSearchParams();
   const inFlight = useRef(false);
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<"email" | "google" | null>(null);
-  const next = sanitizeNextPath(nextPath ?? searchParams.get("next"));
   const needsTerms = mode === "register";
 
   function requireTerms(): boolean {
@@ -76,11 +74,7 @@ export function EmailGoogleAuthForm({ mode, nextPath }: { mode: Mode; nextPath?:
       sessionStorage.setItem("verifyEmail", normalized);
       sessionStorage.removeItem("verifyPhone");
       sessionStorage.removeItem("otpAttempts");
-      const otpUrl = new URL("/otp", window.location.origin);
-      otpUrl.searchParams.set("email", normalized);
-      otpUrl.searchParams.set("provider", "supabase-email");
-      if (next !== "/dashboard") otpUrl.searchParams.set("next", next);
-      router.push(`${otpUrl.pathname}${otpUrl.search}`);
+      router.push(emailChallengeHref("supabase-email", next));
     } catch {
       setError(fr ? "Erreur réseau. Vérifiez votre connexion et réessayez." : "A network error occurred. Check your connection and try again.");
     } finally {

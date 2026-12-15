@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { SignupPromoPanel } from "@/components/website/promotions/SignupPromoPanel";
 import { PlanCarryOver } from "@/components/website/funnel/PlanCarryOver";
 import { isSupabaseConfigured } from "@/lib/auth/env";
-import { sanitizeNextPath } from "@/lib/security/safe-redirect";
+import { authPageNavigation, type AuthPageQuery } from "@/lib/security/safe-redirect";
 
 export const metadata = {
   title: "Créer un compte · Create account",
@@ -16,9 +16,9 @@ export const metadata = {
   },
 };
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<AuthPageQuery> }) {
   const configured = isSupabaseConfigured();
-  const next = sanitizeNextPath((await searchParams).next);
+  const { nextPath, loginHref } = authPageNavigation(await searchParams);
 
   return (
     // On phones the form comes first, the 10 % panel under it (owner, 2026-11-30); side by side on large screens.
@@ -38,7 +38,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <PlanCarryOver />
           {configured ? (
             <Suspense>
-              <EmailGoogleAuthForm mode="register" nextPath={next} />
+              <EmailGoogleAuthForm mode="register" nextPath={nextPath} />
             </Suspense>
           ) : (
             <div className="space-y-3 text-center">
@@ -57,7 +57,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           <LocalText fr="Vous avez déjà un compte ?" en="Already have an account?" />{" "}
-          <Link to={next === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`} className="text-primary">
+          <Link to={loginHref} className="text-primary">
             <LocalText fr="Se connecter" en="Sign in" />
           </Link>
         </p>

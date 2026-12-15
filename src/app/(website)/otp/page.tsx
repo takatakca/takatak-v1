@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { Link } from "@/lib/website/nav";
 import { LocalText } from "@/components/auth/local-text";
 import { OtpForm } from "@/components/auth/otp-form";
+import { authPageNavigation, type AuthPageQuery } from "@/lib/security/safe-redirect";
 
 export const metadata = {
   title: "Entrez votre code · Enter your code",
@@ -20,7 +21,8 @@ function OtpLoadingState() {
   );
 }
 
-export default function OtpPage() {
+export default async function OtpPage({ searchParams }: { searchParams: Promise<AuthPageQuery> }) {
+  const { nextPath, loginHref } = authPageNavigation(await searchParams);
   return (
     <div className="mx-auto max-w-md px-4 py-24">
       <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
@@ -35,11 +37,11 @@ export default function OtpPage() {
         </p>
         <div className="mt-6">
           <Suspense fallback={<OtpLoadingState />}>
-            <OtpForm />
+            <OtpForm nextPath={nextPath} loginHref={loginHref} />
           </Suspense>
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          <Link to="/login" className="text-primary">
+          <Link to={loginHref} className="text-primary">
             <LocalText fr="Retour à la connexion" en="Return to sign in" />
           </Link>
         </p>

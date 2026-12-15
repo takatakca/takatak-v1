@@ -23,6 +23,31 @@ export function sanitizeNextPath(raw: string | null | undefined, fallback: strin
 
 /** Link between sign-in and sign-up that keeps the (validated) destination. */
 export function authSwitchHref(path: "/login" | "/register", rawNext: string | null | undefined): string {
-  const next = sanitizeNextPath(rawNext);
+  return switchHref(path, sanitizeNextPath(rawNext));
+}
+
+function switchHref(path: "/login" | "/register", next: string): string {
   return next === FALLBACK ? path : `${path}?next=${encodeURIComponent(next)}`;
+}
+
+export type AuthPageQuery = {
+  next?: string | string[];
+  redirect?: string | string[];
+};
+
+/**
+ * The retired site passed redirect=/checkout/ through the Vercel alias.
+ * Only translate that known destination. An explicit next always takes
+ * precedence, including empty, invalid or repeated values (dashboard).
+ */
+export function authPageNavigation({ next, redirect }: AuthPageQuery) {
+  const legacyCheckout = next === undefined && (redirect === "/checkout" || redirect === "/checkout/");
+  const nextPath = legacyCheckout
+    ? "/checkout"
+    : sanitizeNextPath(typeof next === "string" ? next : undefined);
+  return {
+    nextPath,
+    loginHref: switchHref("/login", nextPath),
+    registerHref: switchHref("/register", nextPath),
+  };
 }
