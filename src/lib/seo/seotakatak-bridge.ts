@@ -457,7 +457,8 @@ export function createSeoAuditHistoryClient(deps:SeoAuditHistoryClientDependenci
  const fetchImpl=deps.fetchImpl??fetch;
  const historyTimeoutMs=deps.historyTimeoutMs??SEO_AUDIT_HISTORY_TIMEOUT_MS;
  const csvTimeoutMs=deps.csvTimeoutMs??SEO_AUDIT_CSV_TIMEOUT_MS;
- const canRead=(access:TenantAccess)=>access.mode==="client_scoped"&&
+ const canRead=(access:TenantAccess):access is Extract<TenantAccess,{mode:"client_scoped"}>=>
+  access.mode==="client_scoped"&&
   deps.hasPermission(access,"view_dashboard")&&deps.hasPermission(access,"view_reports");
 
  async function getSeoAuditHistorySnapshots(siteId:string,offset=0):Promise<SeoAuditHistoryPageResult>{
