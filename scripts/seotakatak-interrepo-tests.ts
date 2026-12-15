@@ -112,10 +112,32 @@ function makeClient(
       requests += 1;
       // The bridge signs the request exactly as production does; only the
       // transport boundary maps the fake HTTPS origin to the isolated HTTP server.
-      return fetch(
+      const response = await fetch(
         new URL(source.pathname + source.search, "http://127.0.0.1:3001"),
         init,
       );
+      let safeSummary: Record<string, unknown> = {};
+      try {
+        const body = await response.clone().json() as Record<string, unknown>;
+        safeSummary = {
+          ok: body.ok,
+          error: body.error,
+          siteId: body.siteId,
+          snapshotCount: Array.isArray(body.snapshots) ? body.snapshots.length : null,
+          offset: body.offset,
+          limit: body.limit,
+          hasMore: body.hasMore,
+          nextOffset: body.nextOffset,
+        };
+      } catch {
+        safeSummary = { body: "non-json-or-empty" };
+      }
+      console.log("synthetic SEO HTTP response", {
+        status: response.status,
+        pathname: source.pathname,
+        ...safeSummary,
+      });
+      return response;
     },
     ...options,
   });
@@ -133,6 +155,12 @@ async function run(): Promise<void> {
   const clientA = makeClient(tenantA);
   let before = clientA.requests;
   const page0 = await clientA.client.getSeoAuditHistorySnapshots(siteA, 0);
+  console.log("synthetic V1 first page result", {
+    kind: page0.kind,
+    snapshotCount: page0.kind === "ready" ? page0.page.snapshots.length : null,
+    offset: page0.kind === "ready" ? page0.page.offset : null,
+    requestCount: clientA.requests - before,
+  });
   check(
     "Tenant A reads its own history through the signed V1 bridge and real SEO HTTP route",
     page0.kind === "ready" &&
