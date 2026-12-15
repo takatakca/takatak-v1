@@ -89,7 +89,7 @@ function makeClient(
   tenant: string,
   permissions = ["view_dashboard", "view_reports"],
   mode = "client_scoped",
-  options: Record<string, unknown> = {},
+  options: { fetchImpl?: typeof fetch; historyTimeoutMs?: number; csvTimeoutMs?: number } = {},
 ) {
   const access = {
     mode,
