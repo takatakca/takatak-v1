@@ -76,6 +76,35 @@ assert.match(portfolio,/view_reports/,"Data export requires active report access
 assert.match(evidencePage,/snapshot\.json/,"Client report offers honest, capped SEO JSON export");
 assert.match(seoJsonExport,/Cache-Control.*private, no-store/,"Client SEO export is never cached publicly");
 assert.match(seoJsonExport,/downloadSeoSiteSnapshot/,"JSON export route verifies tenant-scoped backend access");
+
+const auditHistoryListRoute=source("src/app/api/seo/sites/[siteId]/audit/history/route.ts");
+const auditHistoryCsvRoute=source("src/app/api/seo/sites/[siteId]/audit/history/[snapshotId]/export/route.ts");
+assert.match(portfolio,/auditHistoryPath=/,"Snapshot history uses an exact route allowlist");
+assert.match(portfolio,/getSeoAuditHistorySnapshots/,"Snapshot history listing uses the signed tenant bridge");
+assert.match(portfolio,/downloadSeoAuditHistoryCsv/,"Snapshot CSV uses a dedicated raw-response bridge");
+assert.match(portfolio,/maxBytes=2_000_000/,"Snapshot CSV is bounded to two megabytes");
+assert.match(portfolio,/getReader\(\)/,"Snapshot CSV is size-limited while streaming");
+assert.match(portfolio,/redirect:"error"/,"Snapshot CSV refuses redirects");
+assert.match(portfolio,/contentType!=="text\/csv"/,"Snapshot CSV validates its response media type");
+assert.match(evidencePage,/audit\/history/,"Client SEO report exposes stored audit snapshot downloads");
+assert.ok(portfolio.includes('if((workspaceExportPath||auditHistoryPath||path.endsWith("/summary"))&&!hasEffectivePermission(access,"view_reports"))'),"Snapshot listing requires the active workspace report permission");
+assert.ok(portfolio.includes("SEO_AUDIT_HISTORY_TIMEOUT_MS=28_000"),"History bridge timeout is 28 seconds.");
+assert.ok(portfolio.includes("SEO_AUDIT_CSV_TIMEOUT_MS=38_000"),"CSV bridge timeout is 38 seconds.");
+assert.ok(portfolio.includes("createSeoAuditHistoryClient"),"Snapshot operations use the injectable production bridge.");
+const historyClientSource = portfolio.slice(portfolio.indexOf("export function createSeoAuditHistoryClient"));
+assert.ok(!historyClientSource.includes("listSeoManagedSites("),"History and CSV rely on backend signed site ownership without a duplicate portfolio request.");
+const interrepoTest = source("scripts/seotakatak-interrepo-tests.ts");
+assert.ok(interrepoTest.includes("real SEO HTTP route"),"Inter-repo test exercises the signed bridge against real SEO HTTP.");
+assert.ok(interrepoTest.includes("2_000_000"),"Inter-repo test checks the CSV size boundary.");
+assert.ok(interrepoTest.includes("Tenant A cannot read Tenant B site"),"Inter-repo test checks tenant isolation.");
+const ciSource = source(".github/workflows/ci.yml");
+assert.ok(ciSource.includes("7a4452e124077a58b25ac8c3c2ffaf8aff5790ab"),"CI pins the exact SEO harness commit.");
+assert.ok(ciSource.includes("SEOTAKATAK V1 inter-repo HTTP integration"),"CI runs the inter-repo HTTP suite.");
+assert.match(auditHistoryListRoute,/private, no-store/,"Snapshot listing is private and never cached");
+assert.match(auditHistoryCsvRoute,/downloadSeoAuditHistoryCsv/,"CSV route calls the dedicated raw-response bridge");
+assert.match(auditHistoryCsvRoute,/text\/csv/,"CSV route serves only CSV output");
+assert.match(auditHistoryCsvRoute,/private, no-store/,"Audit CSV downloads are private and never cached");
+
 const exportsPage=source("src/app/dashboard/seo/exports/page.tsx");
 const exportsRoute=source("src/app/api/seo/workspace/export/[collection]/route.ts");
 assert.match(portfolio,/getSeoWorkspaceExportPage/,"Workspace export stays server-side and signed");
