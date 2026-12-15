@@ -136,7 +136,15 @@ function makeClient(
           nextOffset: body.nextOffset,
         };
       } catch {
-        safeSummary = { body: "non-json-or-empty" };
+        const diagnosticText = await response.clone().text();
+        safeSummary = {
+          body: "non-json",
+          contentType: response.headers.get("content-type"),
+          byteLength: Buffer.byteLength(diagnosticText, "utf8"),
+          startsWithExpectedCsvHeader: diagnosticText.startsWith('"site_domain"'),
+          containsSyntheticSiteDomain: diagnosticText.includes("example.com"),
+          prefix: diagnosticText.slice(0, 48),
+        };
       }
       console.log("synthetic SEO HTTP response", {
         status: response.status,
@@ -283,6 +291,13 @@ async function run(): Promise<void> {
   );
   before = clientA.requests;
   const csv = await clientA.client.downloadSeoAuditHistoryCsv(siteA, snapshotA);
+  console.log("synthetic V1 CSV bridge result", {
+    kind: csv.kind,
+    byteLength: csv.kind === "ready" ? Buffer.byteLength(csv.csv, "utf8") : null,
+    startsWithExpectedCsvHeader: csv.kind === "ready" && csv.csv.startsWith('"site_domain"'),
+    containsSyntheticSiteDomain: csv.kind === "ready" && csv.csv.includes("example.com"),
+    requestCount: clientA.requests - before,
+  });
   check(
     "Tenant A downloads its own active snapshot as CSV",
     csv.kind === "ready" &&
