@@ -3,25 +3,26 @@ import { ShieldCheck, Star, Workflow } from "lucide-react";
 
 import { BrandHeroBackdrop } from "@/components/brand/brand-hero-backdrop";
 import { ReviewAuditForm } from "@/components/reputation/website/review-audit-form";
+import { ReviewAuditInstant } from "@/components/reputation/website/review-audit-instant";
 import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 export const metadata: Metadata = {
   title: "Audit gratuit de vos avis Google",
   description:
-    "Sans compte : dites-nous quels avis négatifs vous nuisent, recevez par courriel le rapport TAKATAK — quels avis peuvent être travaillés, lesquels risquent de rester. Vous payez seulement après un retrait confirmé.",
+    "Mettez le nom de votre compagnie, voyez vos résultats tout de suite : score de réputation, note et avis Google en direct, problèmes détectés et actions à faire. Aucun courriel, aucun compte, aucune attente.",
   alternates: { canonical: "/audit" },
 };
 
 const STEPS = [
   {
     icon: Star,
-    title: "1. Vous décrivez vos avis",
-    body: "Votre fiche Google, les liens des avis négatifs, votre note et ce qui cloche : faux avis, concurrent, spam, expérience réelle…",
+    title: "1. Vous mettez votre compagnie",
+    body: "Nom de la compagnie et ville : on cherche votre fiche en direct, pendant que vous regardez.",
   },
   {
     icon: ShieldCheck,
-    title: "2. Vous recevez le rapport",
-    body: "Par courriel, tout de suite : catégorie par catégorie, ce qui peut être travaillé pour un retrait et ce qui risque de rester, sans promesse inventée.",
+    title: "2. Vos résultats, tout de suite",
+    body: "Score, note, avis récents, problèmes détectés et actions à faire — à l’écran, sans courriel et sans attendre une réponse.",
   },
   {
     icon: Workflow,
@@ -40,28 +41,28 @@ export default function ReviewAuditPage() {
             TAKATAK REVIEW · AUDIT GRATUIT
           </p>
           <h1 className="mt-5 max-w-4xl text-balance text-4xl font-extrabold leading-[1.06] tracking-[-.035em] sm:text-6xl">
-            Quels de vos avis négatifs peuvent partir?
+            Votre note Google, vos problèmes, vos actions. Tout de suite.
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-[#B8C4D3]">
-            Avant de créer un compte, faites l’audit : en deux minutes, vous
-            recevez par courriel le rapport de vos avis Google — lesquels
-            peuvent être travaillés pour un retrait, lesquels sont
-            probablement légitimes, et comment générer ensuite de vrais avis.
+            Mettez le nom de votre compagnie : pop, vos résultats en direct.
+            Score de réputation, note et avis Google, ce qui vous coûte des
+            clients et quoi faire — maintenant, pas après un formulaire.
           </p>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-xs text-[#D8E2EE]">
-            <li>Sans compte, sans paiement maintenant</li>
+            <li>Résultats immédiats, sans courriel ni compte</li>
             <li>Vous payez seulement après un retrait confirmé</li>
             <li>Aucun retrait garanti : Google décide</li>
           </ul>
+          <ReviewAuditInstant />
         </div>
       </section>
 
-      <div className="bg-[#060D1F] pb-14"><PremiumMediaBand photo="/media/product/shot-reviews.webp" alt="Aperçu des avis TAKATAK" videoKey="reviews" chip="Sans compte · rapport par courriel · aucun retrait garanti" /></div>
+      <div className="bg-[#060D1F] pb-14"><PremiumMediaBand photo="/media/product/shot-reviews.webp" alt="Aperçu des avis TAKATAK" videoKey="reviews" chip="Résultats immédiats · sans courriel · aucun retrait garanti" /></div>
 
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
+      <section id="audit-detaille" className="mx-auto grid max-w-7xl scroll-mt-24 gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight">
-            Un audit honnête, pas une promesse.
+            Vous voulez qu’on travaille vos avis négatifs?
           </h2>
           <div className="mt-8 grid gap-6">
             {STEPS.map((step) => (
