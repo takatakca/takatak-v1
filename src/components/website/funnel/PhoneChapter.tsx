@@ -48,7 +48,7 @@ const HOLD_PLANS: { plan: HoldPlan; name: Record<Lang, string> }[] = [
 ];
 
 function price(lang: Lang, p: MimtPlan) {
-  return p.monthlyCents === 0 ? (lang === "fr" ? "0 $" : "$0") : money(lang, p.monthlyCents / 100);
+  return p.monthlyCents === 0 ? (lang === "fr" ? "Gratuit" : "Free") : money(lang, p.monthlyCents / 100);
 }
 
 /** The phone chapter: the system at work, a live number search, and three ways to start, from $0. */
