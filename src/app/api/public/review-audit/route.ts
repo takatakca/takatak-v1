@@ -146,7 +146,7 @@ export async function POST(request: Request) {
     result.status === "fulfilled" ? result.value : [],
   );
   // Google d'abord, puis Photon, puis Nominatim (plus riche en tags).
-  const places: LiveAuditPlace[] =
+  let places: LiveAuditPlace[] =
     bySource.find((list) => list.length > 0) ?? [];
 
   if (places.length === 0) {
