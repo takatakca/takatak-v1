@@ -281,7 +281,7 @@ jobs:
               if (success.has(status)) process.exit(0);
               if (failure.has(status)) process.exit(12);
               process.exit(10);
-              NODE
+          NODE
               rc=$?
               set -e
               if [ "$rc" -eq 0 ]; then
