@@ -48,7 +48,8 @@ export const metadata: Metadata = {
   publisher: "TAKATAK",
 
   other: {
-    "takatak-site-verification": "Uiqdl66eHgBENWGITqm8nInBumnb1n2b"
+    "takatak-site-verification": "Uiqdl66eHgBENWGITqm8nInBumnb1n2b",
+    "facebook-domain-verification": "k0ljn63sckxxmi9vxlf7umsnc4gcfk",
   },
 
   metadataBase: new URL(getApplicationOrigin()),

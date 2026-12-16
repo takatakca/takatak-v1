@@ -82,6 +82,8 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+      - name: KnowledgeAI selected #195 workspace issuer checks
+        run: npm run qa:knowledgeai-workspace-issuer
 
       - name: Workspace billing exemption isolation
         run: npm run qa:billing-exemption

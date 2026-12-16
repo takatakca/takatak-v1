@@ -148,7 +148,7 @@ export function AgentsPanel({
       <Card>
         <CardHeader
           title={w("Vos agents IA · Your AI agents")}
-          subtitle={w("Activez les agents voulus ; ils travaillent sur les moteurs TAK-TAK et vous demandent l’approbation avant de publier · Turn on the agents you want; they run on the TAK-TAK engines and ask before publishing.")}
+          subtitle={w("Activez les agents voulus ; ils travaillent sur les moteurs TAKATAK et vous demandent l’approbation avant de publier · Turn on the agents you want; they run on the TAKATAK engines and ask before publishing.")}
         />
         <CardBody className="grid gap-3 lg:grid-cols-2">
           {settings.map((s) => {
@@ -167,7 +167,7 @@ export function AgentsPanel({
                   {lang === "fr" && AGENT_FR[s.key] ? <p className="text-slate-700">{AGENT_FR[s.key]}</p> : <p className="text-slate-500">{s.mission}</p>}
                 </div>
                 {!gatewayConfigured && isNativeAgent(s.key) ? (
-                  <p className="text-[11px] font-medium text-emerald-700">{w("Fonctionne sur les moteurs TAK-TAK · Runs on the TAK-TAK engines")}</p>
+                  <p className="text-[11px] font-medium text-emerald-700">{w("Fonctionne sur les moteurs TAKATAK · Runs on the TAKATAK engines")}</p>
                 ) : null}
                 {elsewhere ? (
                   <p className="text-[11px] text-slate-600">

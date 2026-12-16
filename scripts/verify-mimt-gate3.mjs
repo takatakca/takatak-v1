@@ -20,7 +20,7 @@ assert.doesNotMatch(page, /demo|mock|sample|fake/i);
 assert.doesNotMatch(page, /\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/);
 assert.doesNotMatch(page, /\+1\s?\d/);
 assert.ok(page.includes("getVoipConnectionStatus()"));
-assert.ok(page.includes("No data until MIMT is connected"));
+assert.ok(page.includes('"/dashboard/support?demande=voip-activation"'));
 assert.ok(page.includes("probeMimtOverview"));
 assert.doesNotMatch(page, /<button|onClick|"use client"|getPrisma|fetch\(/);
 pass("dashboard page still has no prices, brands, or direct fetch");

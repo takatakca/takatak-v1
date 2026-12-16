@@ -16,7 +16,7 @@ export interface GenerationDb extends Db {
 }
 
 /**
- * What one call returns. A TAK-TAK call (billed in AI credits) can also fail
+ * What one call returns. A TAKATAK call (billed in AI credits) can also fail
  * for lack of credits or of a connected engine, and adds non-secret details
  * (engine, credits) kept with the draft.
  */
@@ -25,7 +25,7 @@ export type StudioCallResult =
   | Extract<GenerationResult, { ok: false }>
   | { ok: false; code: "insufficient_credits" | "no_engine" };
 
-/** Where a draft is generated: a provider key of AI Studio, or the TAK-TAK engines (credits). */
+/** Where a draft is generated: a provider key of AI Studio, or the TAKATAK engines (credits). */
 export type StudioProvider = AiStudioProvider | "takbot";
 
 export type GenerationOutcome =

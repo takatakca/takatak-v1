@@ -19,7 +19,7 @@ export interface AiControlEngine {
   key: string;
   name: string;
   category: AiProviderCategory;
-  /** Usable by TAK-TAK (the AI on the homepage and in the studio). */
+  /** Usable by TAKATAK (the AI on the homepage and in the studio). */
   inTakbot: boolean;
   /** A key is available to the server (saved in the dashboard or set as a server variable). */
   connected: boolean;
@@ -97,7 +97,7 @@ function studioSwitch(connected: ReadonlySet<string>): AiControlSwitch {
       key: "studio",
       on: true,
       label: "AI Studio content generator",
-      detail: `On through the TAK-TAK engines (${takbot.engine.name} first): ${takbot.credits} AI credits per draft, refunded on failure. Setting AI_STUDIO_GENERATION_ENABLED runs it on a provider key without credits instead.`,
+      detail: `On through the TAKATAK engines (${takbot.engine.name} first): ${takbot.credits} AI credits per draft, refunded on failure. Setting AI_STUDIO_GENERATION_ENABLED runs it on a provider key without credits instead.`,
       settings,
     };
   }
@@ -118,7 +118,7 @@ export async function getAiControlSnapshot(now = Date.now()): Promise<AiControlS
   const prisma = getPrisma();
   const since = new Date(now - 30 * DAY_MS);
 
-  // Engines: the provider catalog with each key's state, plus whether TAK-TAK can use it.
+  // Engines: the provider catalog with each key's state, plus whether TAKATAK can use it.
   const takbotKeys = new Set(TAKBOT_ENGINES.map((engine) => engine.key));
   const connected = await connectedEngines(now).catch(() => new Set<string>());
   let keyViews: Awaited<ReturnType<typeof listProviderKeys>> | null = null;
@@ -154,10 +154,10 @@ export async function getAiControlSnapshot(now = Date.now()): Promise<AiControlS
     {
       key: "trial",
       on: Boolean(trial?.enabled),
-      label: "TAK-TAK free trial",
+      label: "TAKATAK free trial",
       detail: trial?.enabled
         ? `On: ${trial.credits} free credits per new workspace, on ${trial.engineName ?? "the trial engine"}.`
-        : "Off: new visitors cannot try TAK-TAK for free.",
+        : "Off: new visitors cannot try TAKATAK for free.",
       settings: ["TAKBOT_TRIAL_ENABLED", "TAKBOT_TRIAL_CREDITS", "TAKBOT_TRIAL_ENGINE"],
     },
     {

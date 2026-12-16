@@ -4,6 +4,7 @@ import { registerHrefFor } from "../src/lib/website/home-plan";
 import { pricing } from "../src/lib/website/pricing";
 import { authSwitchHref } from "../src/lib/security/safe-redirect";
 import { readFileSync } from "node:fs";
+import { MIMT_PLAN_LIST } from "../src/lib/website/mimt-plans";
 import {
   ADD_ONS,
   EMPTY_FUNNEL,
@@ -43,7 +44,22 @@ assert.deepEqual(pricing.websites.filter((w) => "monthly" in w).map((w) => w.key
 const hosting = stepOffer("hosting");
 assert.ok(hosting.kind === "tiers" && hosting.tiers.every((t) => t.cadence === "monthly"));
 assert.equal(stepOffer("reviews").kind, "quote");
-assert.equal(stepOffer("phone").kind, "waitlist", "the business phone is not launched: no price");
+assert.equal(stepOffer("phone").kind, "waitlist", "the business phone is not launched: no TAKATAK cart price");
+assert.equal(MIMT_PLAN_LIST.free.monthlyCents, 0, "the MIMT free plan remains free in its source catalog");
+assert.equal(MIMT_PLAN_LIST.lock.monthlyCents, 1299, "MIMT Essential price remains unchanged");
+assert.equal(MIMT_PLAN_LIST.business.monthlyCents, 3499, "MIMT Business per-line price remains unchanged");
+
+const publicOrderFunnel = readFileSync("src/components/website/funnel/OrderFunnel.tsx", "utf8");
+assert.doesNotMatch(publicOrderFunnel, /Your business line, from \$0|MIMT Free at \$0|dès 0 \$|MIMT Gratuit à 0 \$/i);
+assert.match(publicOrderFunnel, /MIMT Free/);
+assert.match(publicOrderFunnel, /MIMT Gratuit/);
+const phoneChapter = readFileSync("src/components/website/funnel/PhoneChapter.tsx", "utf8");
+assert.doesNotMatch(phoneChapter, /from \$0/i);
+
+const pricingPage = readFileSync("src/components/website/pages/pricing-page-content.tsx", "utf8");
+assert.match(pricingPage, /plannedLabel = uiLang === "fr"/);
+assert.match(pricingPage, /"Ver planes"/);
+assert.doesNotMatch(pricingPage, /tk\("pricing\.planned"\)/);
 assert.equal(ADD_ONS.domain.tier().amount, pricing.domain.register.amount);
 
 // Recommendation: business pick first, else the catalog's featured tier.

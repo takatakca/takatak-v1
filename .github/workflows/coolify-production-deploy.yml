@@ -26,11 +26,14 @@ jobs:
           github.event.workflow_run.event == 'push' &&
           github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # Allow for artifact validation (8m), queue + build (60m), readiness and setup.
+    timeout-minutes: 110
     environment: production
     env:
       COOLIFY_DEPLOY_URL: ${{ secrets.COOLIFY_TAKATAK_DEPLOY_WEBHOOK }}
       COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_TAKATAK_API_TOKEN }}
+      COOLIFY_API_BASE: https://coolify.takatak.ca/api/v1
+      COOLIFY_APP_UUID: cu7j0hwri5jmgri2gozfqc6v
     steps:
       - name: Checkout the exact CI-verified source
         uses: actions/checkout@v4
@@ -72,20 +75,25 @@ jobs:
                 branch: "main",
                 per_page: 100,
               });
-              const run = response.data.workflow_runs.find(item => item.head_sha === expectedSha);
-              if (run?.status === "completed") {
-                if (run.conclusion !== "success") {
-                  core.setFailed(`Production artifact validation for ${expectedSha} concluded ${run.conclusion}.`);
-                  return;
-                }
-                core.info(`Exact production artifact validated by run ${run.id}.`);
+              const successful = response.data.workflow_runs.find(item =>
+                item.head_sha === expectedSha &&
+                item.status === "completed" &&
+                item.conclusion === "success"
+              );
+              if (successful) {
+                core.info(`Exact production artifact validated by successful run ${successful.id}.`);
                 return;
+              }
+              const matching = response.data.workflow_runs.filter(item => item.head_sha === expectedSha);
+              const pending = matching.filter(item => item.status !== "completed");
+              if (matching.length && pending.length === 0) {
+                core.info(`No successful validation run for ${expectedSha} yet; completed runs were ${matching.map(item => `${item.id}:${item.conclusion}`).join(", ")}. Continuing to wait for a successful validation.`);
               }
               await new Promise(resolve => setTimeout(resolve, 10000));
             }
             core.setFailed(`Timed out waiting for exact production artifact validation for ${expectedSha}; deployment is blocked.`);
 
-      - name: Request Coolify deploy from exact main source
+      - name: Validate Coolify transport inputs
         shell: bash
         run: |
           set -euo pipefail
@@ -100,19 +108,213 @@ jobs:
               exit 1
               ;;
           esac
-          curl --fail-with-body --silent --show-error --retry 2 \
-            --max-time 30 \
-            -X POST \
-            -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}" \
-            "$COOLIFY_DEPLOY_URL" >/dev/null
-          echo "Coolify deploy queued for CI-verified current main."
 
-      - name: Wait for exact live release and strict runtime readiness
+      - name: Read Coolify history and refuse ambiguous or concurrent deployment
+        id: preflight
         shell: bash
         env:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
+          history_file="$RUNNER_TEMP/coolify-history.json"
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 2             --connect-timeout 15 --max-time 45             -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}"             "${COOLIFY_API_BASE}/deployments/applications/${COOLIFY_APP_UUID}?skip=0&take=100"             -o "$history_file"
+
+          HISTORY_FILE="$history_file" node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          import {appendFileSync} from 'node:fs';
+
+          const body = JSON.parse(readFileSync(process.env.HISTORY_FILE, 'utf8'));
+          const deployments = Array.isArray(body?.deployments) ? body.deployments : [];
+          const expected = process.env.EXPECTED_SHA.toLowerCase();
+          const output = process.env.GITHUB_OUTPUT;
+
+          const normalized = value => String(value ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+          const successful = new Set(['finished', 'success', 'succeeded', 'successful', 'completed']);
+          const failed = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled']);
+          const isExpectedCommit = value => {
+            const commit = String(value ?? '').trim().toLowerCase();
+            return commit === expected || (commit.length >= 7 && expected.startsWith(commit));
+          };
+          const created = item => Date.parse(item?.created_at ?? '') || 0;
+
+          deployments.sort((a, b) => created(b) - created(a));
+          const active = deployments.filter(item => {
+            const status = normalized(item?.status);
+            return !successful.has(status) && !failed.has(status);
+          });
+          if (active.length) {
+            const ownActive = active.find(item => isExpectedCommit(item?.commit));
+            if (ownActive?.deployment_uuid) {
+              appendFileSync(output, `request_needed=false\ndeployment_uuid=${ownActive.deployment_uuid}\npreflight_reason=follow-existing\n`);
+              console.log(`Following existing exact-main Coolify deployment ${ownActive.deployment_uuid} with status ${normalized(ownActive.status)}.`);
+              process.exit(0);
+            }
+            console.error('Another Coolify deployment is active for this application; refusing a concurrent production write.');
+            for (const item of active.slice(0, 5)) {
+              console.error(`active deployment_uuid=${item?.deployment_uuid ?? 'unknown'} commit=${item?.commit ?? 'unknown'} status=${item?.status ?? 'unknown'}`);
+            }
+            process.exit(1);
+          }
+
+          const exact = deployments.find(item => isExpectedCommit(item?.commit));
+          if (exact?.deployment_uuid) {
+            const status = normalized(exact?.status);
+            if (successful.has(status)) {
+              appendFileSync(output, `request_needed=false\ndeployment_uuid=${exact.deployment_uuid}\npreflight_reason=reuse-success\n`);
+              console.log(`Exact-main Coolify deployment already succeeded: ${exact.deployment_uuid}.`);
+              process.exit(0);
+            }
+            if (!failed.has(status)) {
+              console.error(`Exact-main deployment has unknown non-terminal status ${status}; refusing a new request.`);
+              process.exit(1);
+            }
+            console.log(`Latest exact-main deployment ${exact.deployment_uuid} is terminal ${status}; a single new request is permitted because no deployment is active.`);
+          } else {
+            console.log('No prior exact-main Coolify deployment found and no deployment is active; a single request is permitted.');
+          }
+          appendFileSync(output, 'request_needed=true\ndeployment_uuid=\npreflight_reason=request-once\n');
+          NODE
+
+      - name: Request Coolify deploy exactly once and keep receipt
+        id: request
+        if: steps.preflight.outputs.request_needed == 'true'
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          response_file="$RUNNER_TEMP/coolify-deploy-response.json"
+          request_epoch="$(date -u +%s)"
+          set +e
+          http_code="$(curl --silent --show-error             --connect-timeout 15 --max-time 120             -X POST             -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}"             -H "Accept: application/json"             -o "$response_file"             -w '%{http_code}'             "$COOLIFY_DEPLOY_URL")"
+          curl_rc=$?
+          set -e
+
+          if [ "$curl_rc" -eq 0 ] && [ "$http_code" = "200" ]; then
+            RESPONSE_FILE="$response_file" node --input-type=module <<'NODE'
+            import {readFileSync, appendFileSync} from 'node:fs';
+            const body = JSON.parse(readFileSync(process.env.RESPONSE_FILE, 'utf8'));
+            const rows = Array.isArray(body?.deployments) ? body.deployments : [];
+            const exact = rows.find(item => item?.resource_uuid === process.env.COOLIFY_APP_UUID) ?? rows[0];
+            if (!exact?.deployment_uuid) {
+              throw new Error('Coolify returned HTTP 200 without deployment_uuid; refusing to continue.');
+            }
+            if (exact?.resource_uuid && exact.resource_uuid !== process.env.COOLIFY_APP_UUID) {
+              throw new Error(`Coolify receipt targets unexpected resource ${exact.resource_uuid}.`);
+            }
+            appendFileSync(process.env.GITHUB_OUTPUT, `deployment_uuid=${exact.deployment_uuid}\nreceipt_source=post-response\n`);
+            console.log(`Coolify accepted exactly one deployment request: ${exact.deployment_uuid}.`);
+          NODE
+            exit 0
+          fi
+
+          echo "::warning::Coolify POST did not return a clean HTTP 200 (curl_rc=$curl_rc http=$http_code). No retry will be sent. Reconciling by read-only history."
+          sleep 5
+          history_file="$RUNNER_TEMP/coolify-history-after-request.json"
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 2             --connect-timeout 15 --max-time 45             -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}"             "${COOLIFY_API_BASE}/deployments/applications/${COOLIFY_APP_UUID}?skip=0&take=100"             -o "$history_file"
+
+          HISTORY_FILE="$history_file" REQUEST_EPOCH="$request_epoch" node --input-type=module <<'NODE'
+          import {readFileSync, appendFileSync} from 'node:fs';
+          const body = JSON.parse(readFileSync(process.env.HISTORY_FILE, 'utf8'));
+          const deployments = Array.isArray(body?.deployments) ? body.deployments : [];
+          const expected = process.env.EXPECTED_SHA.toLowerCase();
+          const floor = Number(process.env.REQUEST_EPOCH) * 1000 - 30_000;
+          const matches = deployments
+            .filter(item => {
+              const commit = String(item?.commit ?? '').trim().toLowerCase();
+              const exactCommit = commit === expected || (commit.length >= 7 && expected.startsWith(commit));
+              const created = Date.parse(item?.created_at ?? '') || 0;
+              return exactCommit && created >= floor && item?.deployment_uuid;
+            })
+            .sort((a, b) => (Date.parse(b.created_at ?? '') || 0) - (Date.parse(a.created_at ?? '') || 0));
+          if (matches.length !== 1) {
+            throw new Error(`Ambiguous Coolify POST reconciliation: found ${matches.length} matching deployments. No retry was sent.`);
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `deployment_uuid=${matches[0].deployment_uuid}\nreceipt_source=history-reconciliation\n`);
+          console.log(`Recovered unique Coolify deployment receipt after POST ambiguity: ${matches[0].deployment_uuid}.`);
+          NODE
+
+      - name: Select Coolify deployment receipt
+        id: receipt
+        shell: bash
+        env:
+          PREFLIGHT_UUID: ${{ steps.preflight.outputs.deployment_uuid }}
+          REQUEST_UUID: ${{ steps.request.outputs.deployment_uuid }}
+          PREFLIGHT_REASON: ${{ steps.preflight.outputs.preflight_reason }}
+          REQUEST_SOURCE: ${{ steps.request.outputs.receipt_source }}
+        run: |
+          set -euo pipefail
+          uuid="${REQUEST_UUID:-${PREFLIGHT_UUID:-}}"
+          if [ -z "$uuid" ]; then
+            echo "::error::No Coolify deployment UUID is available; refusing to continue."
+            exit 1
+          fi
+          case "$uuid" in
+            *[!A-Za-z0-9_-]*|'')
+              echo "::error::Coolify deployment UUID has an unexpected format."
+              exit 1
+              ;;
+          esac
+          echo "deployment_uuid=$uuid" >> "$GITHUB_OUTPUT"
+          echo "Coolify receipt selected: $uuid (preflight=${PREFLIGHT_REASON:-none}, source=${REQUEST_SOURCE:-existing})."
+
+      - name: Follow Coolify deployment UUID to terminal state
+        id: terminal
+        shell: bash
+        env:
+          DEPLOYMENT_UUID: ${{ steps.receipt.outputs.deployment_uuid }}
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          deployment_file="$RUNNER_TEMP/coolify-deployment.json"
+          # A native deploy can still be queued when CI finishes. Bound the
+          # total wait by elapsed time, including HTTP calls and queue time.
+          deadline=$((SECONDS + 60 * 60))
+          while (( SECONDS < deadline )); do
+            if curl --fail-with-body --silent --show-error               --connect-timeout 15 --max-time 45               -H "Authorization: Bearer ${COOLIFY_DEPLOY_TOKEN}"               "${COOLIFY_API_BASE}/deployments/${DEPLOYMENT_UUID}"               -o "$deployment_file"; then
+              set +e
+              DEPLOYMENT_FILE="$deployment_file" node --input-type=module <<'NODE'
+              import {readFileSync} from 'node:fs';
+              const item = JSON.parse(readFileSync(process.env.DEPLOYMENT_FILE, 'utf8'));
+              const expected = process.env.EXPECTED_SHA.toLowerCase();
+              const commit = String(item?.commit ?? '').trim().toLowerCase();
+              const exactCommit = commit === expected || (commit.length >= 7 && expected.startsWith(commit));
+              if (!exactCommit) {
+                console.error(`Receipt commit mismatch: expected ${expected}, got ${commit || 'missing'}.`);
+                process.exit(11);
+              }
+              const status = String(item?.status ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+              const success = new Set(['finished', 'success', 'succeeded', 'successful', 'completed']);
+              const failure = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled']);
+              console.log(`Coolify deployment ${item?.deployment_uuid ?? process.env.DEPLOYMENT_UUID}: status=${status || 'unknown'} commit=${commit} image=${item?.docker_registry_image_tag ?? 'not-reported'} updated_at=${item?.updated_at ?? 'unknown'}.`);
+              if (success.has(status)) process.exit(0);
+              if (failure.has(status)) process.exit(12);
+              process.exit(10);
+          NODE
+              rc=$?
+              set -e
+              if [ "$rc" -eq 0 ]; then
+                echo "Coolify deployment reached a successful terminal state."
+                exit 0
+              fi
+              if [ "$rc" -eq 11 ] || [ "$rc" -eq 12 ]; then
+                echo "::error::Coolify receipt is terminal but unacceptable (code $rc)."
+                exit "$rc"
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::Coolify deployment $DEPLOYMENT_UUID did not reach a successful terminal state within 60 minutes (queue and build)."
+          exit 1
+
+      - name: Wait for exact live release and strict runtime readiness
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEPLOYMENT_UUID: ${{ steps.receipt.outputs.deployment_uuid }}
+        run: |
+          set -euo pipefail
+          echo "Verifying public readiness after Coolify receipt $DEPLOYMENT_UUID."
           for attempt in $(seq 1 96); do
             echo "Production readiness attempt $attempt/96 for $EXPECTED_SHA"
             if node scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha "$EXPECTED_SHA"; then

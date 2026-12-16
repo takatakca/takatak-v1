@@ -46,7 +46,7 @@ export function HomeEcosystemGrid() {
           <p className="mt-3 text-base text-muted-foreground">{t("home.eco.subtitle")}</p>
         </Reveal>
 
-        <ul className="mt-8 grid grid-cols-1 gap-2.5 sm:mt-10 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4 lg:gap-4">
+        <ul className="tk-swipe-rail mt-8 sm:mt-10">
           {SERVICES.map(({ key, icon: Icon, to }) => (
             <li key={key}>
               <Link

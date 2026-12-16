@@ -7,7 +7,9 @@ const { spawnSync } = require("node:child_process");
 
 const workflow = fs.readFileSync(".github/workflows/release-production.yml", "utf8");
 const validationWorkflow = fs.readFileSync(".github/workflows/validate-production-artifact.yml", "utf8");
-const lines = workflow.split(/\r?\n/);
+// Syntax-check every run block even when a native Coolify receipt skips the POST step.
+const coolifyWorkflow = fs.readFileSync(".github/workflows/coolify-production-deploy.yml", "utf8");
+const lines = [workflow, coolifyWorkflow].join("\n").split(/\r?\n/);
 const bash = process.platform === "win32" ? "C:\\Program Files\\Git\\bin\\bash.exe" : "bash";
 const scripts = [fs.readFileSync("deploy/linux/promote-production.sh", "utf8")];
 for (let index = 0; index < lines.length; index += 1) {
@@ -34,9 +36,9 @@ try {
     const file = path.join(temporary, `script-${index}.sh`);
     fs.writeFileSync(file, script);
     const result = spawnSync(bash, ["--noprofile", "--norc", "-n", file.replaceAll("\\", "/")], { encoding: "utf8" });
-    if (result.status !== 0) throw new Error(`Bash syntax failed for promotion script ${index}: ${result.stderr || result.error?.message || "unknown failure"}`);
+    if (result.status !== 0) throw new Error(`Bash syntax failed for production script ${index}: ${result.stderr || result.error?.message || "unknown failure"}`);
   }
-  console.log(`Manual production contract and ${scripts.length} Bash scripts passed syntax checks.`);
+  console.log(`Manual production contract and Coolify workflow checked. ${scripts.length} Bash scripts passed syntax checks.`);
 } finally {
   const resolved = path.resolve(temporary);
   if (!resolved.startsWith(`${path.resolve(os.tmpdir())}${path.sep}takatak-workflow-`)) throw new Error("Refusing unrelated temporary cleanup");

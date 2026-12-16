@@ -506,7 +506,7 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
     included: [
       { icon: Mic2 },
       { icon: BookMarked },
-      // Live: the dashboard writes these drafts on the TAK-TAK engines (AI credits).
+      // Live: the dashboard writes these drafts on the TAKATAK engines (AI credits).
       { icon: Wand2 },
       { icon: Megaphone },
       { icon: Clapperboard },
@@ -577,7 +577,7 @@ export const CORE_CATEGORIES: readonly CoreCategory[] = [
     steps: 4,
     faqs: 4,
     // Sold in the MIMT app (src/lib/website/mimt-plans.ts), never in a TAKATAK cart: "planned" keeps it out
-    // of carts and order totals, and its label (cat.planned) reads "MIMT · from $0". Voip is the only
+    // of carts and order totals, and its label (cat.planned) reads "MIMT". Voip is the only
     // category using it; give a new planned category its own label before reusing it.
     pricing: { kind: "planned" },
     from: "planned",
