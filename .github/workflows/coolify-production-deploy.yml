@@ -74,14 +74,19 @@ jobs:
                 branch: "main",
                 per_page: 100,
               });
-              const run = response.data.workflow_runs.find(item => item.head_sha === expectedSha);
-              if (run?.status === "completed") {
-                if (run.conclusion !== "success") {
-                  core.setFailed(`Production artifact validation for ${expectedSha} concluded ${run.conclusion}.`);
-                  return;
-                }
-                core.info(`Exact production artifact validated by run ${run.id}.`);
+              const successful = response.data.workflow_runs.find(item =>
+                item.head_sha === expectedSha &&
+                item.status === "completed" &&
+                item.conclusion === "success"
+              );
+              if (successful) {
+                core.info(`Exact production artifact validated by successful run ${successful.id}.`);
                 return;
+              }
+              const matching = response.data.workflow_runs.filter(item => item.head_sha === expectedSha);
+              const pending = matching.filter(item => item.status !== "completed");
+              if (matching.length && pending.length === 0) {
+                core.info(`No successful validation run for ${expectedSha} yet; completed runs were ${matching.map(item => `${item.id}:${item.conclusion}`).join(", ")}. Continuing to wait for a successful validation.`);
               }
               await new Promise(resolve => setTimeout(resolve, 10000));
             }
