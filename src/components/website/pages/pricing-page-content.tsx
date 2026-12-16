@@ -6,6 +6,7 @@ import { Reveal } from "@/components/website/home/Reveal";
 import { CategoryIcon, Kicker, NavyBackdrop, accentStyle, cadenceSuffix, money, useCopy } from "@/components/website/premium/ui";
 import { CORE_CATEGORIES, SOCIAL_SOFTWARE_PLANS, type CategoryKey } from "@/lib/website/core-categories";
 import { Link } from "@/lib/website/nav";
+import { useLanguage } from "@/lib/website/use-language";
 import { usePublicPricing } from "@/lib/website/catalog-pricing-context";
 import { type PricingGroup } from "@/lib/website/pricing";
 import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
@@ -53,6 +54,8 @@ function PriceRows({ rows }: { rows: readonly Row[] }) {
 /** /pricing: every price from the code catalogs, in the order of the TAKATAK core. */
 export function PricingPageContent() {
   const { tk } = useCopy();
+  const { uiLang } = useLanguage();
+  const plannedLabel = uiLang === "fr" ? "Voir les forfaits" : uiLang === "es" ? "Ver planes" : "See plans";
   const { pricingGroups: groups } = usePublicPricing();
   const groupRows = (key: string): Row[] => {
     const group = groups.find((g) => g.key === key);
@@ -116,7 +119,7 @@ export function PricingPageContent() {
                     <PriceRows rows={rows} />
                   ) : c.from === "planned" ? (
                     <p className="mt-5 inline-flex items-center gap-2 text-sm text-amber-100">
-                      <Clock3 size={15} aria-hidden /> {tk("pricing.planned")}
+                      <Clock3 size={15} aria-hidden /> {plannedLabel}
                     </p>
                   ) : (
                     <p className="mt-5 inline-flex items-center gap-2 text-sm text-white/75">
