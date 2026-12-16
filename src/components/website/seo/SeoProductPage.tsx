@@ -337,7 +337,7 @@ export function SeoProductPage({ packages }: { packages: MarketplaceCard[] }) {
           en: "Ads stop when the budget stops. Organic search keeps bringing customers: people who type \"near me\", compare reviews, or ask an AI what to choose.",
         })}
       >
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="tk-swipe-rail">
           {[
             { icon: Globe2, t: { fr: "Google", en: "Google" }, d: { fr: "Les pages rapides, claires et bien balisées sortent mieux. C’est la base, et c’est mesurable.", en: "Fast, clear, well-tagged pages show better. It is the base, and it is measurable." } },
             { icon: MapPin, t: { fr: "La carte locale", en: "The local map" }, d: { fr: "Fiche Google, annuaires, QMAPS, avis : c’est là que se choisit le resto ou le plombier du quartier.", en: "Google profile, directories, QMAPS, reviews: that's where the neighbourhood restaurant or plumber gets picked." } },
@@ -363,7 +363,7 @@ export function SeoProductPage({ packages }: { packages: MarketplaceCard[] }) {
         title={tx({ fr: "Ce qui est inclus, avec son état réel", en: "What's included, with its real state" })}
         sub={tx({ fr: "« En ligne » fonctionne aujourd’hui. « Accès anticipé » est ouvert à nos premiers clients. Rien n’est caché.", en: "\"Live\" works today. \"Early access\" is open to our first clients. Nothing is hidden." })}
       >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="tk-swipe-rail">
           {FEATURES.map((f, i) => (
             <Reveal as="li" key={f.t.en} delay={(i % 3) * 80}>
               <div className="tk-glass tk-lift h-full rounded-2xl p-6">
@@ -383,7 +383,7 @@ export function SeoProductPage({ packages }: { packages: MarketplaceCard[] }) {
 
       {/* 4. How */}
       <Section id="seo-how" title={tx({ fr: "Comment ça marche", en: "How it works" })} sub={tx({ fr: "Cinq étapes, du premier audit au plan du mois.", en: "Five steps, from the first audit to the monthly plan." })}>
-        <ol className="relative grid gap-4 md:grid-cols-5">
+        <ol className="tk-swipe-rail relative">
           <span aria-hidden className="absolute left-0 right-0 top-[27px] hidden h-px bg-[linear-gradient(90deg,transparent,rgb(41_195_255/0.6),transparent)] md:block" />
           {STEPS.map((s, i) => (
             <Reveal as="li" key={s.t.en} delay={i * 80} className="relative">
@@ -474,7 +474,7 @@ export function SeoProductPage({ packages }: { packages: MarketplaceCard[] }) {
         title={tx({ fr: "Pour démarrer : forfaits faits pour vous", en: "To start: packages done for you" })}
         sub={tx({ fr: "Prix de départ du catalogue, avant taxes. Le détail de chaque forfait s’ouvre en un clic.", en: "Catalog starting prices, before taxes. Each package's details open in one click." })}
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="tk-swipe-rail">
           {packages.map((p) => (
             <Link
               key={p.id}
