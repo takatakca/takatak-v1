@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   parseGooglePlaces,
   parseOsmPlaces,
+  parsePhotonPlaces,
   scoreLiveAudit,
 } from "../src/lib/reputation/review-audit-live";
 
@@ -79,7 +80,7 @@ assert.ok(osm[0].googleMapsUri?.includes("google.com/maps/search"));
 const osmAudit = scoreLiveAudit(osm[0]);
 assert.equal(osmAudit.scoreLabel, "Score de fiche");
 assert.ok(osmAudit.problems.some((p) => p.includes("pas encore branchés")));
-assert.ok(osmAudit.problems.some((p) => p.includes("téléphone")));
+assert.ok(osmAudit.problems.some((p) => p.includes("Téléphone introuvable")));
 
 // Entrées vides / invalides : aucun plantage, aucune fiche inventée.
 assert.deepEqual(parseGooglePlaces(null), []);
@@ -98,6 +99,8 @@ const route = readFileSync("src/app/api/public/review-audit/route.ts", "utf8");
 assert.match(route, /GOOGLE_PLACES_API_KEY/);
 assert.match(route, /places\.googleapis\.com/);
 assert.match(route, /nominatim\.openstreetmap\.org/);
+assert.match(route, /photon\.komoot\.io/);
+assert.match(route, /Promise\.allSettled/);
 assert.match(route, /no-store/);
 const instant = readFileSync(
   "src/components/reputation/website/review-audit-instant.tsx",
@@ -106,5 +109,29 @@ const instant = readFileSync(
 assert.match(instant, /\/api\/public\/review-audit/);
 assert.match(instant, /Résultats immédiats/);
 assert.doesNotMatch(instant, /GOOGLE_PLACES_API_KEY|apiKey/);
+
+
+// Photon : fiche publique rapide, Canada seulement, aucune note inventée.
+const photon = parsePhotonPlaces({
+  features: [
+    { properties: { name: "Café Exemple", housenumber: "124", street: "Rue Saint-Viateur Ouest", city: "Montréal", postcode: "H2T 2L1", countrycode: "CA", osm_value: "cafe" } },
+    { properties: { name: "Café Étranger", city: "Paris", countrycode: "FR", osm_value: "cafe" } },
+  ],
+});
+assert.equal(photon.length, 1);
+assert.equal(photon[0].address, "124 Rue Saint-Viateur Ouest, Montréal, H2T 2L1");
+assert.equal(photon[0].rating, null);
+
+// Fiche Google seule : score de départ neutre, aucun manque inventé.
+const unknown = scoreLiveAudit({
+  source: "google_search", name: "X", address: "Montréal", category: null,
+  rating: null, reviewCount: null, website: null, phone: null,
+  googleMapsUri: "https://www.google.com/maps/search/?api=1&query=X",
+  businessStatus: null, hasHours: false, reviews: [],
+});
+assert.equal(unknown.score, 50);
+assert.equal(unknown.scoreLabel, "Score de départ");
+assert.ok(!unknown.problems.some((p) => p.includes("Aucun site web")));
+assert.ok(!unknown.problems.some((p) => p.includes("Aucun numéro")));
 
 console.log("review-audit-live: OK");
