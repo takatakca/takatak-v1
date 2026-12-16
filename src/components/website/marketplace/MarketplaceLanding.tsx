@@ -16,6 +16,7 @@ import { FeaturedServicesStrip } from "./FeaturedServicesStrip";
 import { MarketplaceCategoryGrid } from "./MarketplaceCategoryGrid";
 import { MarketplaceHero } from "./MarketplaceHero";
 import { PopularServicesGrid } from "./PopularServicesGrid";
+import { PremiumVideoShowcase } from "./PremiumVideoShowcase";
 import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 const COPY = {
@@ -95,6 +96,8 @@ export function MarketplaceLanding({ cards }: { cards: MarketplaceCard[] }) {
         </section>
 
         <AdDisplaySection />
+
+        <PremiumVideoShowcase />
 
         <FeaturedServicesStrip cards={cards} />
 
