@@ -264,6 +264,21 @@ jobs:
       - name: SEOTAKATAK free-tools and access contracts
         run: npm run qa:seo-free-tools
 
+      - name: Checkout pinned SEOTAKATAK HTTP integration harness
+        uses: actions/checkout@v5
+        with:
+          repository: takatakca/SEOTAKATAK
+          ref: b1483573422d7fe0e3dc7699ea56515336ce2ead
+          path: .ci/SEOTAKATAK
+          persist-credentials: false
+
+      - name: SEOTAKATAK V1 inter-repo HTTP integration
+        env:
+          V1_REPO_ROOT: ${{ github.workspace }}
+        run: |
+          cd .ci/SEOTAKATAK
+          bash scripts/test-audit-postgrest.sh --interrepo
+
       - name: Report export and delivery
         run: npm run qa:report-export
 

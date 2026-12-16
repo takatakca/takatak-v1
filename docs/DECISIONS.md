@@ -57,3 +57,10 @@ TAKATAK V1 remains the identity/client/permission master. A new independent site
 ### PR #196 review readiness (2026-10-16)
 
 A passing V1 full CI allows the feature PR to be marked ready for designated-coordinator review only. It does not authorize an automatic merge, alteration of TAKATAK V1 production environments or backend SQL migration. PR #196 SHA `90f8fdeef6ea499e99f796c3563cefa4f6c8a6e9` passed CI `38884438610`; production SEO remains blocked by Coolify and database owner approval.
+
+## 2026-12-14 — SEOTAKATAK stored-snapshot CSV bridge (draft branch)
+
+- Preserve the JSON-only `callSeo` contract. Raw audit CSV must use a separate exact-path server-only helper and route; do not broaden the generic JSON proxy.
+- Snapshot listing and download require a current `client_scoped` workspace with `view_dashboard` + `view_reports`, verify the site belongs to that workspace, issue a short-lived V1-signed JWT from the trusted access context, refuse redirects, and return private/no-store files. CSV is accepted only as `text/csv` and bounded during stream reading (2,000,000 bytes). No browser JWT/key, no client-supplied tenant ID, no re-crawl, no write or relabel of provenance.
+- The V1 branch `feat/seotakatak-snapshot-csv-bridge-20261214` is for review only. Main stays owner/coordinator controlled; no merge/deploy follows from a passing CI.
+- Backend endpoints remain on SEO draft PR #15. Optional history migration 0006 and `SEO_AUDIT_HISTORY_ENABLED` must not be activated until database-owner review, backup/restore proof and explicit retention approval.
