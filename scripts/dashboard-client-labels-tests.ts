@@ -1,3 +1,7 @@
+import { browserDashboardLocale, isDashboardLocale } from "../src/lib/dashboard/ui-language";
+import { NAV_ES } from "../src/lib/dashboard/nav-es";
+import { labText } from "../src/lib/lab/copy";
+import { modelUrl, webUiModels } from "../src/lib/lab/providers";
 // Owner's order (Nov 2026): no prototype in front of a client. These checks
 // keep build-phase labels, dead "Coming soon" buttons and developer notes out
 // of the client dashboard.
@@ -123,6 +127,34 @@ assert.equal(navLabel("Monthly Reports", "fr"), "Rapports mensuels");
 assert.equal(navLabel("Monthly Reports", "en"), "Monthly Reports");
 assert.equal(asDashboardLanguage("fr"), "fr");
 assert.equal(asDashboardLanguage("de"), "en");
+for (const label of Object.keys(NAV_FR)) assert.ok(NAV_ES[label], `Spanish name missing for "${label}"`);
+assert.equal(navLabel("Monthly Reports", "es"), "Informes mensuales");
+assert.equal(labText.es.open, "Abrir en otra pestaña");
+// The Lab lists only the current user's visible models, with one target per
+// model. "openai" may just be the transport for an unrelated provider.
+const labProviders = ["openai", "anthropic", "groq", "zai"].map((key) => ({
+  key, name: key, state: "unavailable" as const,
+}));
+const labModels = webUiModels({ data: [
+  { id: "gpt-5-mini", name: "Mini", owned_by: "openai" },
+  { id: "gpt-5-mini" }, { id: "openai/second" },
+  { id: "claude-example", owned_by: "openai" },
+  { id: "groq/llama", owned_by: "openai" },
+  { id: "z.ai/example" }, { id: "gpt-oss-120b", owned_by: "openai" },
+  { id: "gpt-hidden", info: { meta: { hidden: true } } },
+  { id: "disabled", is_active: false }, { id: "x&q=send" }, { id: "a,b" }, null,
+] }, labProviders);
+assert.deepEqual(labModels?.map((m) => m.provider), ["openai", "openai", "anthropic", "groq", "zai", "other"]);
+assert.equal(webUiModels({ error: "denied" }, labProviders), null);
+assert.equal(modelUrl("https://lab.takatak.ca", "groq/llama"), "https://lab.takatak.ca/?model=groq%2Fllama");
+assert.equal(isDashboardLocale("es"), true);
+assert.equal(isDashboardLocale("de"), false);
+assert.equal(browserDashboardLocale("de, es-MX;q=0.9, fr;q=0.7"), "es");
+assert.equal(browserDashboardLocale("es;q=0, fr-CA;q=0.9"), "fr");
+assert.equal(browserDashboardLocale(null), "en");
+assert.equal(browserDashboardLocale("it", "fr"), "fr");
+assert.ok(ACCOUNT_LANGUAGES.includes("es"));
+
 assert.ok((ACCOUNT_LANGUAGES as readonly string[]).includes("fr"), "French is offered in Account settings");
 assert.match(readFileSync(join(ROOT, "src/components/account/account-settings-view.tsx"), "utf8"), /<option value="fr">Français<\/option>/);
 // The dashboard home and its quick actions follow the account language too.
@@ -142,9 +174,9 @@ assert.match(readFileSync(join(ROOT, "src/lib/social/social-data.ts"), "utf8"), 
 assert.equal([...homeData.matchAll(/prisma\.socialAnalyticsDaily\.(?:aggregate|findMany)\(\{\s*where: \{ \.\.\.socialWhere,/g)].length, 3);
 // Seed report templates ("… Foundation") stay in the local demo.
 assert.match(readFileSync(join(ROOT, "src/lib/reports/reporting-data.ts"), "utf8"), /scope\.allowMockFallback \? all : all\.filter\(\(t\) => !isSeedTemplate\(t\)\)/);
-// One-click FR / EN switch: only "en" or "fr", only the caller's own profile.
+// One-click FR / EN switch: only supported locales, only the caller's own profile.
 const switchAction = readFileSync(join(ROOT, "src/app/dashboard/language-actions.ts"), "utf8");
-assert.match(switchAction, /if \(raw !== "en" && raw !== "fr"\) return;/);
+assert.match(switchAction, /if \(!isDashboardLocale\(raw\)\) return;/);
 assert.match(switchAction, /where: \{ id: profileDetails\.id \}/, "the switch changes the caller's own profile only");
 assert.match(readFileSync(join(ROOT, "src/components/layout/dashboard-topbar.tsx"), "utf8"), /<LanguageSwitch \/>/);
 assert.equal(homeText("Total Reach", "en"), "Total Reach");
@@ -205,7 +237,8 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
 // Growth plans: draft prices and the developer note are never shown to a client.
 {
   const pricing = readFileSync(join(ROOT, "src/app/dashboard/growth/pricing/page.tsx"), "utf8");
-  assert.match(pricing, /if \(!exempt && !checkoutEnabled && access\.mode !== "platform_admin" && active\.length === 0\) \{\s*return \(\s*<ModulePlaceholder/);
+  assert.doesNotMatch(pricing, /ModulePlaceholder/, "pricing renders the real catalog with an activation request, never a placeholder");
+  assert.match(pricing, /demande=growth-plan/, "each plan carries a prefilled activation request when checkout is closed");
   assert.match(pricing, /const showPrices = checkoutEnabled \|\| access\.mode === "platform_admin"/);
   assert.doesNotMatch(pricing, /During the pilot|Prices are draft values|Prix provisoires/);
 }

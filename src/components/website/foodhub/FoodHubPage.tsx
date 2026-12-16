@@ -26,6 +26,7 @@ import { BRAND_ICONS } from "@/lib/website/brand-icons";
 import { openLiveChat } from "@/lib/website/chat-provider";
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 type T = { fr: string; en: string };
 
@@ -266,6 +267,7 @@ export function FoodHubPage() {
         </div>
       </Section>
 
+      <PremiumMediaBand photo="/photos/commerce-cafe.webp" alt="Derrière le comptoir d’un café" videoKey="website" focus="45% 50%" chip="Uber Eats · DoorDash · Skip · Clover — un seul écran" />
       <section className="px-4 pb-20 pt-6">
         <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#0B1B3D,#1565D8_60%,#29C3FF)] p-8 text-center sm:p-12">
           <h2 className="text-3xl font-extrabold tracking-[-0.025em] sm:text-4xl">{tx({ fr: "Fini la pile de tablettes.", en: "No more stack of tablets." })}</h2>

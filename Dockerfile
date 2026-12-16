@@ -85,7 +85,7 @@ COPY --from=build --chown=node:node /app /app
 USER node
 EXPOSE 3000
 
-# Fail closed if DB/auth are not configured (unlike public /api/health).
+# Container liveness only; external /api/health/ready remains the strict DB/auth gate.
 HEALTHCHECK --interval=30s --timeout=8s --start-period=90s --retries=3 \
   CMD ["node", "scripts/container-healthcheck.cjs"]
 

@@ -25,6 +25,13 @@ check("tucked extras fade out instead of collapsing the header", () => {
   assert.match(header, /className=\{`pointer-events-auto mx-auto flex/, "the nav row stays usable");
 });
 
+check("the compact header keeps the menu and all language choices available at 320px", () => {
+  assert.match(header, /<TakatakLogo wordmarkClassName="max-\[384px\]:hidden"/);
+  assert.match(header, /<LanguageSwitcher [^>]*compact/);
+  assert.match(header, /aria-controls="tk-site-menu"/);
+  assert.match(header, /es: "Inicio de TAKATAK"/);
+});
+
 check("the compact nav switch has two thresholds", () => {
   assert.match(header, /setScrolled\(\(was\) => \(was \? y > 4 : y > 24\)\)/);
 });

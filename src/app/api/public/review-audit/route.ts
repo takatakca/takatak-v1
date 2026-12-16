@@ -1,0 +1,189 @@
+import { NextResponse } from "next/server";
+
+import {
+  parseGooglePlaces,
+  parseOsmPlaces,
+  parsePhotonPlaces,
+  scoreLiveAudit,
+  type LiveAuditPlace,
+} from "@/lib/reputation/review-audit-live";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * Audit avis instantané : le visiteur met le nom de sa compagnie et reçoit
+ * ses résultats tout de suite (score, note, avis, problèmes, actions).
+ * Aucun courriel, aucun compte, aucun paiement avant les résultats.
+ *
+ * Sources en direct, dans l'ordre :
+ * 1. Google Places API (New) si une clé serveur est configurée
+ *    (GOOGLE_PLACES_API_KEY, sinon GOOGLE_MAPS_API_KEY, sinon la clé
+ *    Routes existante — si Places n'y est pas activé, on retombe en 2).
+ * 2. Annuaire public OpenStreetMap (Nominatim), sans clé : fiche réelle,
+ *    adresse, catégorie, site/téléphone/heures quand ils sont publiés.
+ * La clé ne quitte jamais le serveur et n'est jamais renvoyée au client.
+ */
+
+const RATE_LIMIT = 12;
+const RATE_WINDOW_MS = 60_000;
+const CACHE_TTL_MS = 10 * 60_000;
+
+const hits = new Map<string, number[]>();
+const cache = new Map<string, { at: number; payload: unknown }>();
+
+function clientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "unknown";
+}
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((at) => now - at < RATE_WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > RATE_LIMIT;
+}
+
+async function fetchGooglePlaces(query: string): Promise<LiveAuditPlace[]> {
+  const apiKey =
+    process.env.GOOGLE_PLACES_API_KEY?.trim() ||
+    process.env.GOOGLE_MAPS_API_KEY?.trim() ||
+    process.env.GOOGLE_MAPS_ROUTES_API_KEY?.trim();
+  if (!apiKey) return [];
+  const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": apiKey,
+      "X-Goog-FieldMask":
+        "places.id,places.displayName,places.formattedAddress,places.rating," +
+        "places.userRatingCount,places.googleMapsUri,places.websiteUri," +
+        "places.nationalPhoneNumber,places.primaryTypeDisplayName," +
+        "places.regularOpeningHours,places.businessStatus,places.reviews",
+    },
+    body: JSON.stringify({
+      textQuery: query,
+      languageCode: "fr",
+      regionCode: "CA",
+      maxResultCount: 5,
+    }),
+    signal: AbortSignal.timeout(6_000),
+  });
+  if (!response.ok) return [];
+  return parseGooglePlaces(await response.json().catch(() => null));
+}
+
+async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.searchParams.set("q", query);
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("limit", "5");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("extratags", "1");
+  url.searchParams.set("countrycodes", "ca");
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)",
+      "Accept-Language": "fr-CA,fr;q=0.9",
+    },
+    signal: AbortSignal.timeout(4_000),
+  });
+  if (!response.ok) return [];
+  return parseOsmPlaces(await response.json().catch(() => null));
+}
+
+async function fetchPhotonPlaces(query: string): Promise<LiveAuditPlace[]> {
+  const url = new URL("https://photon.komoot.io/api/");
+  url.searchParams.set("q", query);
+  url.searchParams.set("limit", "5");
+  url.searchParams.set("lang", "fr");
+  const response = await fetch(url, {
+    headers: { "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)" },
+    signal: AbortSignal.timeout(4_000),
+  });
+  if (!response.ok) return [];
+  return parsePhotonPlaces(await response.json().catch(() => null));
+}
+
+export async function POST(request: Request) {
+  if (rateLimited(clientIp(request))) {
+    return NextResponse.json(
+      { ok: false, error: "Trop de recherches en peu de temps. Réessayez dans une minute." },
+      { status: 429, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const body = (await request.json().catch(() => null)) as {
+    company?: unknown;
+    city?: unknown;
+  } | null;
+  const company = typeof body?.company === "string" ? body.company.trim().slice(0, 160) : "";
+  const city = typeof body?.city === "string" ? body.city.trim().slice(0, 80) : "";
+  if (company.length < 2) {
+    return NextResponse.json(
+      { ok: false, error: "Mettez le nom de votre compagnie pour voir vos résultats tout de suite." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const query = city ? `${company} ${city}` : company;
+  const cacheKey = query.toLocaleLowerCase("fr-CA");
+  const cached = cache.get(cacheKey);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
+    return NextResponse.json(cached.payload, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
+  // Sources en parallèle : pop pop, pas d'attente en série.
+  const settled = await Promise.allSettled([
+    fetchGooglePlaces(query),
+    fetchPhotonPlaces(query),
+    fetchOsmPlaces(query),
+  ]);
+  const bySource = settled.map((result) =>
+    result.status === "fulfilled" ? result.value : [],
+  );
+  // Google d'abord, puis Photon, puis Nominatim (plus riche en tags).
+  let places: LiveAuditPlace[] =
+    bySource.find((list) => list.length > 0) ?? [];
+
+  if (places.length === 0) {
+    // Jamais un cul-de-sac : résultats immédiats quand même, avec la fiche
+    // Google exacte en direct (carte + lien) et les actions de base.
+    // Aucune note inventée : rating/reviewCount restent null.
+    places = [
+      {
+        source: "google_search",
+        name: company,
+        address: city || null,
+        category: null,
+        rating: null,
+        reviewCount: null,
+        website: null,
+        phone: null,
+        googleMapsUri: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
+        businessStatus: null,
+        hasHours: false,
+        reviews: [],
+      },
+    ];
+  }
+
+  const [place, ...alternatives] = places;
+  const payload = {
+    ok: true,
+    fetchedAt: new Date().toISOString(),
+    place,
+    audit: scoreLiveAudit(place),
+    alternatives: alternatives.slice(0, 4).map((alt) => ({
+      name: alt.name,
+      address: alt.address,
+      rating: alt.rating,
+      reviewCount: alt.reviewCount,
+    })),
+  };
+  cache.set(cacheKey, { at: Date.now(), payload });
+  return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
+}

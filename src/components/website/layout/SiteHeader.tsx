@@ -82,8 +82,12 @@ export function SiteHeader() {
           scrolled ? "h-14" : "h-16"
         }`}
       >
-        <Link to="/" className="flex shrink-0 items-center gap-1.5" aria-label="TAKATAK home">
-          <TakatakLogo />
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-1.5"
+          aria-label={tx({ en: "TAKATAK home", fr: "Accueil TAKATAK", es: "Inicio de TAKATAK" })}
+        >
+          <TakatakLogo wordmarkClassName="max-[384px]:hidden" />
         </Link>
 
         {/* Priority discovery actions */}

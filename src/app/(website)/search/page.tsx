@@ -5,7 +5,7 @@ import { PUBLIC_SERVICE_FR, PUBLIC_SERVICES } from "@/lib/website/public-service
 import { foldSearchText, searchMarketplacePackages } from "@/lib/website/marketplace-catalog";
 
 export const metadata: Metadata = {
-  title: "Rechercher · Search",
+  title: "Rechercher",
   alternates: { canonical: "/search" },
 };
 

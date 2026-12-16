@@ -56,7 +56,7 @@ check("prompts forbid invented facts and carry the visitor's words", () => {
   assert.ok(long.length < 3500);
 });
 
-check("credits: each run is billed at most once through the TAK-TAK ledger", () => {
+check("credits: each run is billed at most once through the TAKATAK ledger", () => {
   assert.equal(nativeMode("chat_concierge"), "chat");
   assert.equal(nativeMode("social_autopilot"), "write");
   assert.equal(nativeMode("report_writer"), "write");

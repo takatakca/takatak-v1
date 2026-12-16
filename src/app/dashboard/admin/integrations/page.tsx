@@ -83,7 +83,7 @@ export default async function AdminIntegrationsPage() {
         <Card className="sm:col-span-2">
           <CardBody className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">{fr ? "Moteurs IA TAK-TAK" : "TAK-TAK AI engines"}</h3>
+              <h3 className="text-sm font-semibold text-slate-900">{fr ? "Moteurs IA TAKATAK" : "TAKATAK AI engines"}</h3>
               <p className="text-xs text-slate-500">
                 {fr ? "Clés, moteurs branchés, agents, crédits et coûts sur un seul écran." : "Keys, engines, agents, credits and costs on one screen."}
               </p>

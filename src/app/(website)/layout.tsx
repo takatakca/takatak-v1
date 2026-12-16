@@ -4,7 +4,7 @@ import type {
 } from "next";
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
-import { HOME_LANGUAGE_HEADER, HOME_SEO, homeLanguage } from "@/lib/website/home-seo";
+import { HOME_LANGUAGE_HEADER, HOME_SEO, serverUiLanguage } from "@/lib/website/home-seo";
 import localFont from "next/font/local";
 
 import { SiteShell } from "@/components/website/layout/SiteShell";
@@ -48,7 +48,8 @@ export const metadata: Metadata = {
   publisher: "TAKATAK",
 
   other: {
-    "takatak-site-verification": "Uiqdl66eHgBENWGITqm8nInBumnb1n2b"
+    "takatak-site-verification": "Uiqdl66eHgBENWGITqm8nInBumnb1n2b",
+    "facebook-domain-verification": "k0ljn63sckxxmi9vxlf7umsnc4gcfk",
   },
 
   metadataBase: new URL(getApplicationOrigin()),
@@ -87,7 +88,7 @@ export default async function WebsiteLayout({
       className={`website-surface ${inter.variable} ${montserrat.variable}`}
     >
       <WebsiteProviders
-        initialLanguage={homeLanguage(homeLocale)}
+        initialLanguage={serverUiLanguage(homeLocale)}
         isAuthenticated={session.isAuthenticated}
         email={session.email}
         catalogRows={catalogRows}
