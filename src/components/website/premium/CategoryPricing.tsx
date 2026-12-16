@@ -82,9 +82,8 @@ function TierCard({
 }
 
 function TierGrid({ tiers, cta, ctaProps }: { tiers: readonly PriceTier[]; cta: CategoryCta; ctaProps: CtaProps }) {
-  const cols = tiers.length >= 4 ? "lg:grid-cols-4" : tiers.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2 lg:max-w-4xl";
   return (
-    <div className={`grid gap-5 pt-3 sm:grid-cols-2 ${cols}`}>
+    <div className="tk-swipe-rail pt-3">
       {tiers.map((tier, i) => (
         <Reveal key={tier.nameKey} delay={i * 80}>
           <TierCard tier={tier} cta={cta} ctaProps={ctaProps} />
@@ -173,7 +172,7 @@ export function CategoryPricing({ category, ...ctaProps }: { category: CoreCateg
         </div>
         <div id="social-pricing-panel" role="tabpanel" aria-labelledby={`social-pricing-tab-${mode}`}>
           {mode === "software" ? (
-            <div className="grid gap-5 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="tk-swipe-rail pt-3">
               {pricing.software.map((tier, i) => {
                 const entry = SOCIAL_SOFTWARE_PLANS[i].entry;
                 const annual = Math.round(entry.displayAnnualMonthlyCad * 100) / 100;
@@ -234,7 +233,7 @@ export function CategoryPricing({ category, ...ctaProps }: { category: CoreCateg
   if (category.key === "voip") {
     return (
       <div className="grid gap-6">
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="tk-swipe-rail">
           {MIMT_START_PLANS.map((p) => (
             <div key={p.code} className={`rounded-2xl p-6 ring-1 ${p.featured ? "bg-white text-[#060D1F] ring-white" : "bg-white/[0.04] text-white ring-white/10"}`}>
               <p className="text-[15px] font-semibold">MIMT {p.name[lang]}</p>

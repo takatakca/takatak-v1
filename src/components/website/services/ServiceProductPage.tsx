@@ -156,7 +156,7 @@ export function ServiceProductPage({ page }: { page: ServicePage }) {
       {/* What it does, then the steps */}
       <Section id="svc-what" title={t("service.whatItDoes")} sub={tx(page.intro)} tinted>
         <h3 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-white/55">{t("service.howItWorks")}</h3>
-        <ol className="relative mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="tk-swipe-rail relative mt-5">
           <span aria-hidden className="pointer-events-none absolute left-8 right-8 top-[42px] hidden h-px bg-[linear-gradient(90deg,transparent,rgb(41_195_255/0.45),transparent)] lg:block" />
           {page.steps.slice(0, 4).map((s, i) => {
             const Icon = icons[i] ?? Check;
@@ -180,7 +180,7 @@ export function ServiceProductPage({ page }: { page: ServicePage }) {
       {/* Packages, from the price list */}
       {page.packages.length > 0 && (
         <Section id="svc-packages" title={t("service.packages")}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="tk-swipe-rail">
             {page.packages.map((p, i) => (
               <Reveal key={p.key} delay={i * 70} className="tk-glass tk-lift flex flex-col rounded-2xl p-6">
                 <p className="text-[15px] font-semibold text-white/85">{tx(p.name)}</p>
