@@ -21,7 +21,7 @@ export function HomeHowItWorks() {
           </h2>
         </Reveal>
 
-        <ol className="relative mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+        <ol className="tk-swipe-rail relative mt-10">
           <span
             aria-hidden
             className="pointer-events-none absolute left-[16.66%] right-[16.66%] top-7 hidden h-px bg-gradient-to-r from-primary/10 via-primary/40 to-primary/10 md:block"
