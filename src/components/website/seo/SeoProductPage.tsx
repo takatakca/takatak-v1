@@ -34,6 +34,7 @@ import { fastestDelivery, packageTitle, startingPrice } from "@/lib/website/mark
 import { Link } from "@/lib/website/nav";
 import { useInViewport } from "@/lib/website/use-in-viewport";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 type T = { fr: string; en: string };
 type State = "live" | "early" | "provider" | "planned";
@@ -570,6 +571,7 @@ export function SeoProductPage({ packages }: { packages: MarketplaceCard[] }) {
           </div>
         </div>
       </section>
+      <div className="pb-16"><PremiumMediaBand photo="/media/product/shot-seo.webp" alt="Aperçu SEO TAKATAK" chip="Google · carte locale · recherche IA" /></div>
     </div>
   );
 }

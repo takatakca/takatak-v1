@@ -10,6 +10,7 @@ import { Link } from "@/lib/website/nav";
 import { cadenceKeys } from "@/lib/website/pricing";
 import { servicePages } from "@/lib/website/service-pages";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumMediaBand, PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 /** Icons for the services that have no category of their own. */
 const SERVICE_ICON: Record<string, LucideIcon> = {
@@ -69,6 +70,10 @@ export function ServicesIndexContent() {
         </div>
       </section>
 
+      <div className="pb-6">
+        <PremiumMediaBand photo="/photos/commerce-cafe.webp" alt="Derrière le comptoir d’un café" videoKey="website" focus="45% 50%" chip="Sites, hébergement, marketing — un seul compte" />
+      </div>
+
       <div className="mx-auto max-w-7xl px-4 pb-20">
         {groups.map((group) => {
           const items = servicePages.filter((page) => page.eyebrow.en === group);
@@ -112,6 +117,21 @@ export function ServicesIndexContent() {
           );
         })}
       </div>
+      <PremiumProofCta
+        eyebrow={{ fr: "Pas sûr par où commencer?", en: "Not sure where to start?" }}
+        title={{ fr: "Décrivez votre projet, on vous répond avec un plan et un prix.", en: "Describe your project, we reply with a plan and a price." }}
+        sub={{ fr: "Un seul compte pour vos services, des prix affichés en dollars canadiens et une équipe à Montréal.", en: "One account for your services, prices shown in Canadian dollars, and a team in Montréal." }}
+        photo="/photos/artisan-atelier.webp"
+        alt={{ fr: "Un artisan dans son atelier", en: "A craftsman in his workshop" }}
+        videoKey="local"
+        focus="40% 40%"
+        primary={{ to: "/marketplace/post-project", label: { fr: "Démarrer un projet", en: "Start a project" } }}
+        secondary={{ to: "/contact", label: { fr: "Nous joindre", en: "Contact us" } }}
+        proof={[
+          { fr: "Prix affichés avant de commencer", en: "Prices shown before you start" },
+          { fr: "Soutien en français et en anglais", en: "Support in French and English" },
+        ]}
+      />
     </div>
   );
 }

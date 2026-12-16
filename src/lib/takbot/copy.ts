@@ -38,7 +38,7 @@ export const takbotModeCopy: Record<TakbotMode, { name: Bi; hint: Bi; placeholde
 
 export const takbotCopy = {
   meta: {
-    title: "TAKATAK — une IA, tous les moteurs · one AI, every engine",
+    title: "TAKATAK — une IA, tous les moteurs",
     description: "TAKATAK, le bot IA maître de TAKATAK : posez votre question une fois, il la confie à Claude, ChatGPT, Gemini, Mistral et d’autres. Payez en crédits.",
   },
   hero: {

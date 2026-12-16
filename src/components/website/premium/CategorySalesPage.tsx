@@ -14,6 +14,8 @@ import {
   type CoreCategory,
 } from "@/lib/website/core-categories";
 import { Link } from "@/lib/website/nav";
+import { SERVICE_MEDIA } from "@/lib/website/home-media";
+import { PremiumMediaBand, PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 import { pricing } from "@/lib/website/pricing";
 import { useHeaderHeight } from "./CategoryNavigator";
 import { CategoryVisual } from "./CategoryVisual";
@@ -67,6 +69,7 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
   const name = tk(`cat.${k}.name`);
   const vars = faqVars(k, lang);
   const ctaProps = { onDomainSearch: openDomain, page: category.route };
+  const media = SERVICE_MEDIA[k];
   useHeaderHeight();
 
   return (
@@ -166,6 +169,11 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
         </ul>
       </nav>
 
+      {/* Refonte 2026-12-15 : photo/vidéo existante pleine largeur, chip produit. */}
+      <div className="pb-4 pt-10 sm:pt-14">
+        <PremiumMediaBand photo={media.photo} alt={media.alt[lang]} videoKey={media.video} focus={media.focus} zoom={media.zoom} chip={media.chip[lang]} />
+      </div>
+
       {/* 2. See it live: the service plays in a laptop, step by step */}
       <Section id="live" title={tk("cat.page.live")} subtitle={tk("cat.page.liveSub")}>
         <ServiceLiveDemo categoryKey={k} />
@@ -244,6 +252,24 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
           ))}
         </div>
       </Section>
+
+      {/* Refonte 2026-12-15 : preuve honnête + CTA avant les prix (prix intacts). */}
+      <PremiumProofCta
+        eyebrow={{ fr: "Pourquoi TAKATAK", en: "Why TAKATAK" }}
+        title={{ fr: "Une équipe d’ici, un seul compte, des prix affichés.", en: "A local team, one account, prices up front." }}
+        sub={{ fr: "Configuration gérée par TAKATAK, soutien en français et en anglais, et le prix que vous voyez ici est celui du catalogue — aucun prix inventé pour la page.", en: "Setup managed by TAKATAK, support in French and English, and the price you see here is the catalog price — nothing invented for the page." }}
+        photo={media.photo}
+        alt={media.alt}
+        videoKey={media.video}
+        focus={media.focus}
+        primary={{ to: "/contact", label: { fr: "Parler à l’équipe", en: "Talk to the team" } }}
+        secondary={{ to: "/pricing", label: { fr: "Voir tous les tarifs", en: "See all pricing" } }}
+        proof={[
+          { fr: "Prix en dollars canadiens", en: "Prices in Canadian dollars" },
+          { fr: "Soutien en français et en anglais", en: "Support in French and English" },
+          { fr: "Un seul compte TAKATAK", en: "One TAKATAK account" },
+        ]}
+      />
 
       {/* 6. Pricing */}
       <Section id="pricing" title={tk("cat.page.pricing")} subtitle={tk("cat.page.pricingSub")} tinted>

@@ -414,7 +414,7 @@ export function OrderFunnel() {
                 {lang === "fr" ? "Choisir mon numéro" : "Choose my number"} <ArrowRight size={16} aria-hidden />
               </Link>
               <a href={MIMT_LINKS.signup[lang]} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[14.5px] font-semibold text-white ring-1 ring-white/25 hover:bg-white/10">
-                {lang === "fr" ? "Commencer à 0 $" : "Start at $0"}
+                {lang === "fr" ? "Ouvrir mon compte" : "Open my account"}
               </a>
             </div>
           </div>

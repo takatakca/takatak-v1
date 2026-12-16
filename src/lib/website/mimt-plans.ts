@@ -47,7 +47,7 @@ export const MIMT_PLAN_LIST: Record<MimtPlanCode, MimtPlan> = {
     name: { fr: "Gratuit", en: "Free" },
     monthlyCents: 0,
     perLine: false,
-    pitch: { fr: "Ouvrez votre compte MIMT à 0 $ et commencez tout de suite.", en: "Open your MIMT account at $0 and start right away." },
+    pitch: { fr: "Ouvrez votre compte MIMT et commencez tout de suite.", en: "Open your MIMT account and start right away." },
     caps: [],
     features: [F.noNumber, F.browser, F.addLater],
   },

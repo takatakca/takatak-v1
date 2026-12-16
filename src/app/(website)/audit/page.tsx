@@ -3,6 +3,7 @@ import { ShieldCheck, Star, Workflow } from "lucide-react";
 
 import { BrandHeroBackdrop } from "@/components/brand/brand-hero-backdrop";
 import { ReviewAuditForm } from "@/components/reputation/website/review-audit-form";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 export const metadata: Metadata = {
   title: "Audit gratuit de vos avis Google",
@@ -54,6 +55,8 @@ export default function ReviewAuditPage() {
           </ul>
         </div>
       </section>
+
+      <div className="bg-[#060D1F] pb-14"><PremiumMediaBand photo="/media/product/shot-reviews.webp" alt="Aperçu des avis TAKATAK" videoKey="reviews" chip="Sans compte · rapport par courriel · aucun retrait garanti" /></div>
 
       <section className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
         <div>

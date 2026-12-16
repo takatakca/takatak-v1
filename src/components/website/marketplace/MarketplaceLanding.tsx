@@ -12,6 +12,7 @@ import { MarketplaceHero } from "./MarketplaceHero";
 import { PopularServicesGrid } from "./PopularServicesGrid";
 import { TrustBlock } from "./TrustBlock";
 import { WorkflowsBlock } from "./WorkflowsBlock";
+import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 const COPY = {
   popular: { fr: "Services populaires", en: "Popular services" },
@@ -41,7 +42,9 @@ export function MarketplaceLanding({ cards }: { cards: MarketplaceCard[] }) {
         </section>
 
         <FeaturedServicesStrip cards={cards} />
-        <HowItWorks />
+        <div id="comment-ca-fonctionne" className="scroll-mt-24">
+          <HowItWorks />
+        </div>
 
         <section>
           <h2 className="mb-6 text-2xl font-bold text-foreground md:text-3xl">{COPY.explore[lang]}</h2>
@@ -51,6 +54,21 @@ export function MarketplaceLanding({ cards }: { cards: MarketplaceCard[] }) {
         <WorkflowsBlock />
         <TrustBlock />
       </div>
+      <PremiumProofCta
+        eyebrow={{ fr: "Place de marché TAKATAK", en: "TAKATAK marketplace" }}
+        title={{ fr: "Un projet sur mesure? Décrivez-le, on s’en occupe.", en: "A custom project? Describe it, we handle it." }}
+        sub={{ fr: "Logos, sites web, contenu et automatisation livrés par TAKATAK, avec les prix affichés avant de commencer.", en: "Logos, websites, content and automation delivered by TAKATAK, with prices shown before you start." }}
+        photo="/photos/studio-design.webp"
+        alt={{ fr: "Une designer au téléphone dans son atelier", en: "A designer on the phone in her studio" }}
+        videoKey="marketing"
+        focus="55% 40%"
+        primary={{ to: "/marketplace/post-project", label: { fr: "Publier un projet", en: "Post a project" } }}
+        secondary={{ to: "/freelancers", label: { fr: "Devenir pigiste", en: "Become a freelancer" } }}
+        proof={[
+          { fr: "Prix affichés en dollars canadiens", en: "Prices shown in Canadian dollars" },
+          { fr: "Livraison et révisions incluses", en: "Delivery and revisions included" },
+        ]}
+      />
     </>
   );
 }

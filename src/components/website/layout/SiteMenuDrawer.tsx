@@ -8,7 +8,7 @@ import { useLanguage } from "@/lib/website/use-language";
 import { LanguageSwitcher } from "@/components/website/layout/LanguageSwitcher";
 import { useAuth } from "@/lib/website/auth-context";
 
-type Item = { to: string; label: { en: string; fr: string; es?: string }; search?: Record<string, unknown> };
+type Item = { to: string; label: { en: string; fr: string; es?: string }; search?: Record<string, unknown>; hash?: string };
 type Group = { heading: { en: string; fr: string; es?: string }; items: Item[] };
 
 const GROUPS: Group[] = [
@@ -23,6 +23,9 @@ const GROUPS: Group[] = [
         label: { en: "Trending", fr: "Tendances", es: "Tendencias" },
         search: { q: "", category: "", sort: "recommended", group: "trending" },
       },
+      { to: "/takbot", label: { en: "TAKATAK AI", fr: "IA TAKATAK", es: "IA TAKATAK" } },
+      { to: "/audit", label: { en: "Google review audit", fr: "Audit d’avis Google", es: "Auditoría de reseñas de Google" } },
+      { to: "/free-tools", label: { en: "Free SEO tools", fr: "Outils SEO gratuits", es: "Herramientas SEO gratuitas" } },
     ],
   },
   {
@@ -41,6 +44,8 @@ const GROUPS: Group[] = [
       { to: "/services/social-media", label: { en: "Social media", fr: "Réseaux sociaux", es: "Redes sociales" } },
       { to: "/services/local-listings", label: { en: "Local visibility", fr: "Visibilité locale", es: "Visibilidad local" } },
       { to: "/services/lead-generation", label: { en: "Lead generation", fr: "Génération de prospects", es: "Generación de clientes potenciales" } },
+      { to: "/seo", label: { en: "SEO", fr: "SEO", es: "SEO" } },
+      { to: "/services/reviews", label: { en: "Reviews & reputation", fr: "Avis et réputation", es: "Reseñas y reputación" } },
     ],
   },
   {
@@ -52,13 +57,20 @@ const GROUPS: Group[] = [
       { to: "/services/automation", label: { en: "Automation", fr: "Automatisation", es: "Automatización" } },
       { to: "/services/ai-business-tools", label: { en: "AI business tools", fr: "Outils IA d'affaires", es: "Herramientas de IA para empresas" } },
       { to: "/services/data-admin", label: { en: "Data & admin", fr: "Données et administration", es: "Datos y administración" } },
+      { to: "/monitoring", label: { en: "Website monitoring", fr: "Surveillance de site web", es: "Supervisión de sitios web" } },
+      { to: "/transfert", label: { en: "Transfer to TAKATAK", fr: "Transfert vers TAKATAK", es: "Transferencia a TAKATAK" } },
+      { to: "/foodhub", label: { en: "Food Hub", fr: "Food Hub", es: "Food Hub" } },
+      { to: "/clover", label: { en: "Clover suite", fr: "Suite Clover", es: "Suite Clover" } },
     ],
   },
   {
     heading: { en: "Company", fr: "Entreprise", es: "Empresa" },
     items: [
-      { to: "/services", label: { en: "How TAKATAK works", fr: "Comment TAKATAK fonctionne", es: "Cómo funciona TAKATAK" } },
-      { to: "/dashboard/support", label: { en: "Support", fr: "Soutien", es: "Soporte" } },
+      { to: "/services", label: { en: "All services", fr: "Tous les services", es: "Todos los servicios" } },
+      { to: "/marketplace", hash: "comment-ca-fonctionne", label: { en: "How TAKATAK works", fr: "Comment TAKATAK fonctionne", es: "Cómo funciona TAKATAK" } },
+      { to: "/contact", label: { en: "Support", fr: "Soutien", es: "Soporte" } },
+      { to: "/about", label: { en: "About TAKATAK", fr: "À propos de TAKATAK", es: "Acerca de TAKATAK" } },
+      { to: "/infolettre", label: { en: "Newsletter", fr: "Infolettre", es: "Boletín" } },
       { to: "/marketplace/post-project", label: { en: "Start a project", fr: "Démarrer un projet", es: "Iniciar un proyecto" } },
       { to: "/freelancers", label: { en: "Partner / freelancer", fr: "Partenaire / pigiste", es: "Socio / freelancer" } },
     ],
@@ -150,6 +162,7 @@ export function SiteMenuDrawer({ open, onClose }: { open: boolean; onClose: () =
                     key={`${item.to}-${item.label.en}`}
                     to={item.to as never}
                     search={item.search as never}
+                    hash={item.hash}
                     onClick={onClose}
                     className="group flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[15px] text-foreground/85 transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                   >

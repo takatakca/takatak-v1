@@ -9,7 +9,7 @@ import { isSupabaseConfigured } from "@/lib/auth/env";
 import { sanitizeNextPath } from "@/lib/security/safe-redirect";
 
 export const metadata = {
-  title: "Créer un compte · Create account",
+  title: "Créer un compte",
   robots: {
     index: false,
     follow: false,

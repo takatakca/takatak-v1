@@ -4,7 +4,7 @@ import { getApplicationOrigin } from "@/lib/config/app-origin";
 export const metadata = {
   metadataBase: new URL(getApplicationOrigin()),
   alternates: { canonical: "/privacy" },
-  title: "Privacy Policy — TAKATAK Dashboard",
+  title: "Politique de confidentialité — TAKATAK",
   description:
     "Privacy practices for the TAKATAK User Official Dashboard.",
   robots: {
