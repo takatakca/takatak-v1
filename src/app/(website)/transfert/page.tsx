@@ -4,9 +4,10 @@ import { ArrowLeftRight, ShieldCheck } from "lucide-react";
 
 import { LocalText } from "@/components/auth/local-text";
 import { LegacyTransferRequestForm } from "@/components/website/transfer/LegacyTransferRequestForm";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 export const metadata: Metadata = {
-  title: "Transfert de domaine ou de site Web · Domain or website transfer",
+  title: "Transfert de domaine ou de site Web",
   description: "Ancien client ou nouveau client : demandez le transfert de votre domaine ou de votre site Web vers TAKATAK.",
   alternates: { canonical: "/transfert" },
 };
@@ -28,6 +29,7 @@ export default function TransferRequestPage() {
             en="Were you on our former platform? Fill in this form to ask for your website, your domain or both to move to TAKATAK.CA. Your current site and email stay unchanged until the migration is approved."
           />
         </p>
+        <div className="mt-10"><PremiumMediaBand photo="/photos/hero-cafe.webp" alt="Une femme sourit à son téléphone dans un café" videoKey="domains" focus="55% 40%" chip="Domaine ou site Web — vérification avant tout transfert" /></div>
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_270px]">
           <LegacyTransferRequestForm />
           <aside className="h-fit rounded-2xl border border-white/15 bg-[#0B1B3D] p-5">

@@ -13,6 +13,7 @@ import { fill } from "@/lib/website/home-funnel";
 import { useHomeTheme } from "@/lib/website/home-theme";
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 interface CatalogResponse {
   engines: { key: string; name: string; modes: TakbotMode[]; bestFor: string; inline: boolean; connected: boolean }[];
@@ -457,6 +458,16 @@ export function TakbotStudio() {
           </div>
         </div>
       </section>
+      <PremiumProofCta
+        eyebrow={{ fr: "IA TAKATAK", en: "TAKATAK AI" }}
+        title={{ fr: "Demandez une fois. TAKATAK choisit la meilleure IA.", en: "Ask once. TAKATAK picks the best AI." }}
+        sub={{ fr: "Texte, image, vidéo, voix et recherche dans un seul compte TAKATAK, avec vos crédits affichés.", en: "Text, image, video, voice and research in one TAKATAK account, with your credits shown." }}
+        photo="/media/product/takbot-fr.jpg"
+        alt={{ fr: "Aperçu de l’IA TAKATAK", en: "TAKATAK AI preview" }}
+        primary={{ to: "/register", label: { fr: "Créer mon compte", en: "Create my account" } }}
+        secondary={{ to: "/pricing", label: { fr: "Voir les tarifs", en: "See pricing" } }}
+        proof={[{ fr: "Crédits affichés", en: "Credits shown" }, { fr: "Un seul compte TAKATAK", en: "One TAKATAK account" }]}
+      />
     </div>
   );
 }

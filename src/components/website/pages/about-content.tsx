@@ -25,6 +25,7 @@ import { homeCopy, SUITE_GROUPS, type SuiteGroup, type SuiteProduct, type SuiteS
 import { Link } from "@/lib/website/nav";
 import { externalLinkProps } from "@/lib/website/product-destinations";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 type Bi = { en: string; fr: string };
 
@@ -254,6 +255,8 @@ export function AboutContent() {
           </div>
         </section>
       </div>
+      <PremiumMediaBand photo="/photos/hero-cafe.webp" alt="Une femme sourit à son téléphone dans un café" videoKey="domains" focus="55% 40%" chip="TAKATAK · Montréal, Québec" />
+      <div className="pb-10" />
     </div>
   );
 }

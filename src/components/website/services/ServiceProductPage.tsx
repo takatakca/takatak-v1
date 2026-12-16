@@ -40,6 +40,7 @@ import { Link } from "@/lib/website/nav";
 import { cadenceKeys } from "@/lib/website/pricing";
 import type { FlowKind, ServicePackage, ServicePage } from "@/lib/website/service-pages";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 /** One icon per step, by the kind of work the service does. */
 const STEP_ICONS: Record<FlowKind, readonly LucideIcon[]> = {
@@ -76,6 +77,18 @@ function Section({ id, title, sub, tinted = false, children }: { id: string; tit
     </section>
   );
 }
+
+/** Existing marketplace visuals per service slug (public/marketplace/visuals). */
+const SERVICE_VISUAL: Record<string, string> = {
+  "logo-branding": "/marketplace/visuals/branding.jpg",
+  "mobile-apps": "/marketplace/visuals/mobile.jpg",
+  "menu-flyer-design": "/marketplace/visuals/menu.jpg",
+  "lead-generation": "/marketplace/visuals/leads.jpg",
+  automation: "/marketplace/visuals/automation.jpg",
+  "ai-business-tools": "/marketplace/visuals/ai.jpg",
+  "data-admin": "/marketplace/visuals/data.jpg",
+  marketplace: "/marketplace/visuals/website.jpg",
+};
 
 /** A service page for the services that have no category sales page: navy, layered, prices in the visitor's language. */
 export function ServiceProductPage({ page }: { page: ServicePage }) {
@@ -201,6 +214,15 @@ export function ServiceProductPage({ page }: { page: ServicePage }) {
           </div>
         </Section>
       )}
+
+      {/* Refonte 2026-12-15 : visuel existant pleine largeur avant le CTA. */}
+      <div className="pb-4 pt-6">
+        <PremiumMediaBand
+          photo={SERVICE_VISUAL[page.slug] ?? "/photos/studio-design.webp"}
+          alt={tx(page.title)}
+          chip={tx(page.eyebrow)}
+        />
+      </div>
 
       {/* Closing call to action */}
       <section className="px-4 pb-20 pt-6">

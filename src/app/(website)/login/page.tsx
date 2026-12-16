@@ -7,7 +7,7 @@ import { isSupabaseConfigured } from "@/lib/auth/env";
 import { authSwitchHref } from "@/lib/security/safe-redirect";
 
 export const metadata = {
-  title: "Connexion · Sign in",
+  title: "Connexion",
   robots: { index: false, follow: false },
 };
 

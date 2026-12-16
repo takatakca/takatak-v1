@@ -29,7 +29,7 @@ const T = {
   start: { fr: "Pour commencer", en: "To start" },
   month: { fr: "/mois", en: "/mo" },
   line: { fr: "par ligne", en: "per line" },
-  free: { fr: "Commencer à 0 $", en: "Start at $0" },
+  free: { fr: "Ouvrir mon compte", en: "Open my account" },
   choose: { fr: "Choisir mon numéro", en: "Choose my number" },
   popular: { fr: "Pour les équipes", en: "For teams" },
   more: { fr: "Aussi offerts :", en: "Also available:" },
