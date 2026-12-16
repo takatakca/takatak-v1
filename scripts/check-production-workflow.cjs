@@ -38,6 +38,36 @@ try {
     const result = spawnSync(bash, ["--noprofile", "--norc", "-n", file.replaceAll("\\", "/")], { encoding: "utf8" });
     if (result.status !== 0) throw new Error(`Bash syntax failed for production script ${index}: ${result.stderr || result.error?.message || "unknown failure"}`);
   }
+  // Exercise the actual inline classifiers with local JSON. Never run the curl steps.
+  const expected = "a".repeat(40);
+  const input = path.join(temporary, "coolify.json");
+  const output = path.join(temporary, "outputs");
+  function checkReceipt(step, data, exitCode, decision) {
+    const script = scripts.find(block => block.includes(step));
+    const source = script?.match(/node --input-type=module <<'NODE'\r?\n([\s\S]*?)\r?\nNODE\b/)?.[1];
+    if (!source) throw new Error("Missing Coolify classifier for " + step);
+    fs.writeFileSync(input, JSON.stringify(data));
+    fs.writeFileSync(output, "");
+    const result = spawnSync(process.execPath, ["--input-type=module"], {
+      input: source, encoding: "utf8", timeout: 5000,
+      env: { HISTORY_FILE: input, DEPLOYMENT_FILE: input, EXPECTED_SHA: expected, GITHUB_OUTPUT: output },
+    });
+    const actual = fs.readFileSync(output, "utf8");
+    if (result.status !== exitCode || (decision ? !actual.includes(decision) : actual !== "")) {
+      throw new Error("Coolify fixture failed: " + JSON.stringify(data) + " " + result.stderr + " " + actual);
+    }
+  }
+  const other = { deployment_uuid: "older", commit: "b".repeat(40), status: "cancelled-by-user" };
+  const own = { ...other, deployment_uuid: "current", commit: expected };
+  const history = (deployments, code, decision) => checkReceipt("preflight_reason=", { deployments }, code, decision);
+  history([other], 0, "request_needed=true\n");
+  history([other, { ...own, status: "queued" }], 0, "request_needed=false\ndeployment_uuid=current\npreflight_reason=follow-existing\n");
+  history([other, { ...own, status: "finished" }], 0, "request_needed=false\ndeployment_uuid=current\npreflight_reason=reuse-success\n");
+  for (const status of ["queued", "in_progress", "unknown"]) history([other, { ...other, status }], 1);
+  checkReceipt("Receipt commit mismatch", own, 12);
+  checkReceipt("Receipt commit mismatch", { ...own, status: "in_progress" }, 10);
+  checkReceipt("Receipt commit mismatch", { ...own, status: "finished" }, 0);
+  checkReceipt("Receipt commit mismatch", { ...other, status: "finished" }, 11);
   console.log(`Manual production contract and Coolify workflow checked. ${scripts.length} Bash scripts passed syntax checks.`);
 } finally {
   const resolved = path.resolve(temporary);
