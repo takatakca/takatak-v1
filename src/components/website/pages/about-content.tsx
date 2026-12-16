@@ -26,6 +26,7 @@ import { Link } from "@/lib/website/nav";
 import { externalLinkProps } from "@/lib/website/product-destinations";
 import { useLanguage } from "@/lib/website/use-language";
 import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
+import { CorporateTrustBand } from "@/components/website/premium/CorporateTrustBand";
 
 type Bi = { en: string; fr: string };
 
@@ -255,6 +256,7 @@ export function AboutContent() {
           </div>
         </section>
       </div>
+      <CorporateTrustBand />
       <PremiumMediaBand photo="/photos/hero-cafe.webp" alt="Une femme sourit à son téléphone dans un café" videoKey="domains" focus="55% 40%" chip="TAKATAK · Montréal, Québec" />
       <div className="pb-10" />
     </div>
