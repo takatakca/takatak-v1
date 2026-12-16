@@ -50,14 +50,16 @@ assert.equal(MIMT_PLAN_LIST.lock.monthlyCents, 1299, "MIMT Essential price remai
 assert.equal(MIMT_PLAN_LIST.business.monthlyCents, 3499, "MIMT Business per-line price remains unchanged");
 
 const publicOrderFunnel = readFileSync("src/components/website/funnel/OrderFunnel.tsx", "utf8");
-assert.doesNotMatch(publicOrderFunnel, /Your business line, from \\$0|MIMT Free at \\$0|dès 0 \\$|MIMT Gratuit à 0 \$/i);
+assert.doesNotMatch(publicOrderFunnel, /Your business line, from \$0|MIMT Free at \$0|dès 0 \$|MIMT Gratuit à 0 \$/i);
 assert.match(publicOrderFunnel, /MIMT Free/);
 assert.match(publicOrderFunnel, /MIMT Gratuit/);
+const phoneChapter = readFileSync("src/components/website/funnel/PhoneChapter.tsx", "utf8");
+assert.doesNotMatch(phoneChapter, /from \$0/i);
 
 const pricingPage = readFileSync("src/components/website/pages/pricing-page-content.tsx", "utf8");
 assert.match(pricingPage, /plannedLabel = uiLang === "fr"/);
 assert.match(pricingPage, /"Ver planes"/);
-assert.doesNotMatch(pricingPage, /tk\\("pricing\\.planned"\\)/);
+assert.doesNotMatch(pricingPage, /tk\("pricing\.planned"\)/);
 assert.equal(ADD_ONS.domain.tier().amount, pricing.domain.register.amount);
 
 // Recommendation: business pick first, else the catalog's featured tier.
