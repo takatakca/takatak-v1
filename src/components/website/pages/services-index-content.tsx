@@ -10,7 +10,8 @@ import { Link } from "@/lib/website/nav";
 import { cadenceKeys } from "@/lib/website/pricing";
 import { servicePages } from "@/lib/website/service-pages";
 import { useLanguage } from "@/lib/website/use-language";
-import { PremiumMediaBand, PremiumProofCta } from "@/components/website/refonte/PremiumSections";
+import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
+import { SwipeRail } from "@/components/website/marketplace/SwipeRail";
 
 /** Icons for the services that have no category of their own. */
 const SERVICE_ICON: Record<string, LucideIcon> = {
@@ -57,22 +58,23 @@ export function ServicesIndexContent() {
             <span className="h-1.5 w-1.5 rounded-full bg-sky-300" aria-hidden /> TAKATAK
           </p>
           <h1 id="services-title" className="tk-gradient-text mt-6 text-[40px] font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[56px]">
-            {lang === "fr" ? "Tous les services" : "All services"}
+            {lang === "fr" ? "Tous les services, une seule place" : "Every service, one place"}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/72 sm:text-[17px]">
             {lang === "fr"
-              ? "Tous les services livrés par TAKATAK, avec configuration gérée et soutien canadien. Prix en dollars canadiens, avant taxes."
-              : "Every service TAKATAK delivers, with managed setup and Canadian support. Prices in Canadian dollars, before taxes."}
+              ? "Balayez les cartes de gauche à droite et réservez dans la place de marché unique TAKATAK. Prix en dollars canadiens, avant taxes."
+              : "Swipe the cards left and right and reserve in the single TAKATAK marketplace. Prices in Canadian dollars, before taxes."}
           </p>
-          <Link to="/pricing" className="tk-btn-ghost mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold">
-            {t("common.viewPricing")} <ArrowRight size={15} aria-hidden />
-          </Link>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/marketplace" className="tk-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-[15px] font-bold text-white">
+              {lang === "fr" ? "Réserver dans la place de marché" : "Reserve in the marketplace"} <ArrowRight size={15} aria-hidden />
+            </Link>
+            <Link to="/pricing" className="tk-btn-ghost inline-flex items-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold">
+              {t("common.viewPricing")} <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
         </div>
       </section>
-
-      <div className="pb-6">
-        <PremiumMediaBand photo="/photos/commerce-cafe.webp" alt="Derrière le comptoir d’un café" videoKey="website" focus="45% 50%" chip="Sites, hébergement, marketing — un seul compte" />
-      </div>
 
       <div className="mx-auto max-w-7xl px-4 pb-20">
         {groups.map((group) => {
@@ -81,13 +83,14 @@ export function ServicesIndexContent() {
           return (
             <section key={group} aria-label={tx(items[0]!.eyebrow)} className="mt-12 first:mt-4">
               <h2 className="text-[12px] font-semibold uppercase tracking-[0.22em] text-sky-300">{tx(items[0]!.eyebrow)}</h2>
-              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4">
+                <SwipeRail dark label={{ fr: "Services, cartes côte à côte", en: "Services, cards side by side" }}>
                 {items.map((service, i) => {
                   const amount = service.packages.reduce((min, pack) => (pack.amount < min ? pack.amount : min), service.packages[0]?.amount ?? 0);
                   const cadence = service.packages.find((pack) => pack.amount === amount)?.cadence;
                   return (
-                    <Reveal key={service.slug} delay={i * 50} className="h-full">
-                      <Link to={service.route} className="tk-glass tk-lift group flex h-full flex-col rounded-2xl p-5">
+                    <Reveal key={service.slug} delay={i * 50} className="flex w-full">
+                      <Link to={service.route} className="tk-glass tk-lift group flex w-full flex-col rounded-2xl p-5">
                         <div className="flex items-start gap-3.5">
                           <ServiceIcon slug={service.slug} />
                           <div className="min-w-0">
@@ -112,6 +115,7 @@ export function ServicesIndexContent() {
                     </Reveal>
                   );
                 })}
+                </SwipeRail>
               </div>
             </section>
           );

@@ -8,70 +8,45 @@ import { useLanguage } from "@/lib/website/use-language";
 import { LanguageSwitcher } from "@/components/website/layout/LanguageSwitcher";
 import { useAuth } from "@/lib/website/auth-context";
 
-type Item = { to: string; label: { en: string; fr: string; es?: string }; search?: Record<string, unknown>; hash?: string };
+type Item = { to: string; label: { en: string; fr: string; es?: string }; search?: Record<string, unknown>; params?: Record<string, string>; hash?: string };
 type Group = { heading: { en: string; fr: string; es?: string }; items: Item[] };
 
+// Marketplace unique 2026-12-16 (ordre Matt 08:43) : navigation réduite.
+// Tous les services vivent dans la place de marché; le menu ne garde que
+// les entrées qui mènent à une réservation, un tarif ou un soutien.
 const GROUPS: Group[] = [
   {
-    heading: { en: "Discover", fr: "Découvrir", es: "Descubrir" },
+    heading: { en: "Marketplace", fr: "Place de marché", es: "Mercado de servicios" },
     items: [
-      { to: "/marketplace", label: { en: "Marketplace", fr: "Place de marché", es: "Mercado de servicios" } },
-      { to: "/deals", label: { en: "Deals", fr: "Offres", es: "Ofertas" } },
+      { to: "/marketplace", label: { en: "All services — reserve", fr: "Tous les services — réserver", es: "Todos los servicios — reservar" } },
+      {
+        to: "/marketplace/category/$slug",
+        label: { en: "Visual ads CPM / DSP", fr: "Publicité visuelle CPM / DSP", es: "Publicidad visual CPM / DSP" },
+        params: { slug: "online_advertising" },
+      },
+      { to: "/marketplace/post-project", label: { en: "Reserve a custom project", fr: "Réserver un projet sur mesure", es: "Reservar un proyecto a medida" } },
       { to: "/pricing", label: { en: "Pricing", fr: "Tarifs", es: "Precios" } },
       {
         to: "/marketplace/search",
         label: { en: "Trending", fr: "Tendances", es: "Tendencias" },
         search: { q: "", category: "", sort: "recommended", group: "trending" },
       },
-      { to: "/takbot", label: { en: "TAKATAK AI", fr: "IA TAKATAK", es: "IA TAKATAK" } },
-      { to: "/audit", label: { en: "Google review audit", fr: "Audit d’avis Google", es: "Auditoría de reseñas de Google" } },
-      { to: "/free-tools", label: { en: "Free SEO tools", fr: "Outils SEO gratuits", es: "Herramientas SEO gratuitas" } },
     ],
   },
   {
-    heading: { en: "Build", fr: "Construire", es: "Crear" },
-    items: [
-      { to: "/services/websites", label: { en: "Websites", fr: "Sites web", es: "Sitios web" } },
-      { to: "/services/mobile-apps", label: { en: "Mobile apps", fr: "Applications mobiles", es: "Aplicaciones móviles" } },
-      { to: "/services/logo-branding", label: { en: "Branding", fr: "Image de marque", es: "Imagen de marca" } },
-      { to: "/services/menu-flyer-design", label: { en: "Menu & flyer design", fr: "Menus et dépliants", es: "Diseño de menús y folletos" } },
-    ],
-  },
-  {
-    heading: { en: "Grow", fr: "Croître", es: "Crecer" },
-    items: [
-      { to: "/services/marketing", label: { en: "Marketing", fr: "Marketing", es: "Marketing" } },
-      { to: "/services/social-media", label: { en: "Social media", fr: "Réseaux sociaux", es: "Redes sociales" } },
-      { to: "/services/local-listings", label: { en: "Local visibility", fr: "Visibilité locale", es: "Visibilidad local" } },
-      { to: "/services/lead-generation", label: { en: "Lead generation", fr: "Génération de prospects", es: "Generación de clientes potenciales" } },
-      { to: "/seo", label: { en: "SEO", fr: "SEO", es: "SEO" } },
-      { to: "/services/reviews", label: { en: "Reviews & reputation", fr: "Avis et réputation", es: "Reseñas y reputación" } },
-    ],
-  },
-  {
-    heading: { en: "Operate", fr: "Opérer", es: "Operar" },
+    heading: { en: "Essentials", fr: "Essentiels", es: "Esenciales" },
     items: [
       { to: "/domain", label: { en: "Domains", fr: "Domaines", es: "Dominios" } },
       { to: "/hosting", label: { en: "Hosting", fr: "Hébergement", es: "Alojamiento" } },
-      { to: "/services/voip", label: { en: "VoIP", fr: "Téléphonie VoIP", es: "Telefonía VoIP" } },
-      { to: "/services/automation", label: { en: "Automation", fr: "Automatisation", es: "Automatización" } },
-      { to: "/services/ai-business-tools", label: { en: "AI business tools", fr: "Outils IA d'affaires", es: "Herramientas de IA para empresas" } },
-      { to: "/services/data-admin", label: { en: "Data & admin", fr: "Données et administration", es: "Datos y administración" } },
-      { to: "/monitoring", label: { en: "Website monitoring", fr: "Surveillance de site web", es: "Supervisión de sitios web" } },
-      { to: "/transfert", label: { en: "Transfer to TAKATAK", fr: "Transfert vers TAKATAK", es: "Transferencia a TAKATAK" } },
-      { to: "/foodhub", label: { en: "Food Hub", fr: "Food Hub", es: "Food Hub" } },
-      { to: "/clover", label: { en: "Clover suite", fr: "Suite Clover", es: "Suite Clover" } },
+      { to: "/audit", label: { en: "Google review audit", fr: "Audit d’avis Google", es: "Auditoría de reseñas de Google" } },
+      { to: "/takbot", label: { en: "TAKATAK AI", fr: "IA TAKATAK", es: "IA TAKATAK" } },
     ],
   },
   {
     heading: { en: "Company", fr: "Entreprise", es: "Empresa" },
     items: [
-      { to: "/services", label: { en: "All services", fr: "Tous les services", es: "Todos los servicios" } },
-      { to: "/marketplace", hash: "comment-ca-fonctionne", label: { en: "How TAKATAK works", fr: "Comment TAKATAK fonctionne", es: "Cómo funciona TAKATAK" } },
       { to: "/contact", label: { en: "Support", fr: "Soutien", es: "Soporte" } },
       { to: "/about", label: { en: "About TAKATAK", fr: "À propos de TAKATAK", es: "Acerca de TAKATAK" } },
-      { to: "/infolettre", label: { en: "Newsletter", fr: "Infolettre", es: "Boletín" } },
-      { to: "/marketplace/post-project", label: { en: "Start a project", fr: "Démarrer un projet", es: "Iniciar un proyecto" } },
       { to: "/freelancers", label: { en: "Partner / freelancer", fr: "Partenaire / pigiste", es: "Socio / freelancer" } },
     ],
   },
@@ -162,6 +137,7 @@ export function SiteMenuDrawer({ open, onClose }: { open: boolean; onClose: () =
                     key={`${item.to}-${item.label.en}`}
                     to={item.to as never}
                     search={item.search as never}
+                    params={item.params as never}
                     hash={item.hash}
                     onClick={onClose}
                     className="group flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[15px] text-foreground/85 transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
