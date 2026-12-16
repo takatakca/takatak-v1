@@ -1,3 +1,4 @@
+import type { UiLanguage } from "@/lib/website/i18n";
 import { NextResponse } from "next/server";
 
 import {
@@ -45,7 +46,7 @@ function rateLimited(ip: string): boolean {
   return recent.length > RATE_LIMIT;
 }
 
-async function fetchGooglePlaces(query: string): Promise<LiveAuditPlace[]> {
+async function fetchGooglePlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
   const apiKey =
     process.env.GOOGLE_PLACES_API_KEY?.trim() ||
     process.env.GOOGLE_MAPS_API_KEY?.trim() ||
@@ -64,17 +65,17 @@ async function fetchGooglePlaces(query: string): Promise<LiveAuditPlace[]> {
     },
     body: JSON.stringify({
       textQuery: query,
-      languageCode: "fr",
+      languageCode: language,
       regionCode: "CA",
       maxResultCount: 5,
     }),
     signal: AbortSignal.timeout(6_000),
   });
   if (!response.ok) return [];
-  return parseGooglePlaces(await response.json().catch(() => null));
+  return parseGooglePlaces(await response.json().catch(() => null), language);
 }
 
-async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
+async function fetchOsmPlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.searchParams.set("q", query);
   url.searchParams.set("format", "jsonv2");
@@ -85,7 +86,7 @@ async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
   const response = await fetch(url, {
     headers: {
       "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)",
-      "Accept-Language": "fr-CA,fr;q=0.9",
+      "Accept-Language": `${language}-CA,${language};q=0.9`,
     },
     signal: AbortSignal.timeout(4_000),
   });
@@ -93,11 +94,11 @@ async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
   return parseOsmPlaces(await response.json().catch(() => null));
 }
 
-async function fetchPhotonPlaces(query: string): Promise<LiveAuditPlace[]> {
+async function fetchPhotonPlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
   const url = new URL("https://photon.komoot.io/api/");
   url.searchParams.set("q", query);
   url.searchParams.set("limit", "5");
-  url.searchParams.set("lang", "fr");
+  url.searchParams.set("lang", language);
   const response = await fetch(url, {
     headers: { "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)" },
     signal: AbortSignal.timeout(4_000),
@@ -115,9 +116,11 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json().catch(() => null)) as {
+    language?: unknown;
     company?: unknown;
     city?: unknown;
   } | null;
+  const language = body?.language === "en" || body?.language === "es" ? body.language : "fr";
   const company = typeof body?.company === "string" ? body.company.trim().slice(0, 160) : "";
   const city = typeof body?.city === "string" ? body.city.trim().slice(0, 80) : "";
   if (company.length < 2) {
@@ -128,7 +131,7 @@ export async function POST(request: Request) {
   }
 
   const query = city ? `${company} ${city}` : company;
-  const cacheKey = query.toLocaleLowerCase("fr-CA");
+  const cacheKey = `${language}:${query.toLocaleLowerCase(language)}`;
   const cached = cache.get(cacheKey);
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
     return NextResponse.json(cached.payload, {
@@ -138,9 +141,9 @@ export async function POST(request: Request) {
 
   // Sources en parallèle : pop pop, pas d'attente en série.
   const settled = await Promise.allSettled([
-    fetchGooglePlaces(query),
-    fetchPhotonPlaces(query),
-    fetchOsmPlaces(query),
+    fetchGooglePlaces(query, language),
+    fetchPhotonPlaces(query, language),
+    fetchOsmPlaces(query, language),
   ]);
   const bySource = settled.map((result) =>
     result.status === "fulfilled" ? result.value : [],
@@ -176,7 +179,7 @@ export async function POST(request: Request) {
     ok: true,
     fetchedAt: new Date().toISOString(),
     place,
-    audit: scoreLiveAudit(place),
+    audit: scoreLiveAudit(place, language),
     alternatives: alternatives.slice(0, 4).map((alt) => ({
       name: alt.name,
       address: alt.address,
