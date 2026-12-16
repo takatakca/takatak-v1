@@ -237,7 +237,8 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
 // Growth plans: draft prices and the developer note are never shown to a client.
 {
   const pricing = readFileSync(join(ROOT, "src/app/dashboard/growth/pricing/page.tsx"), "utf8");
-  assert.match(pricing, /if \(!exempt && !checkoutEnabled && access\.mode !== "platform_admin" && active\.length === 0\) \{\s*return \(\s*<ModulePlaceholder/);
+  assert.doesNotMatch(pricing, /ModulePlaceholder/, "pricing renders the real catalog with an activation request, never a placeholder");
+  assert.match(pricing, /demande=growth-plan/, "each plan carries a prefilled activation request when checkout is closed");
   assert.match(pricing, /const showPrices = checkoutEnabled \|\| access\.mode === "platform_admin"/);
   assert.doesNotMatch(pricing, /During the pilot|Prices are draft values|Prix provisoires/);
 }
