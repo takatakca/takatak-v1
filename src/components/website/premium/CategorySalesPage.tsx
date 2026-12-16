@@ -24,6 +24,7 @@ import { FloatCard } from "./mockups";
 import { ScaledMock } from "./ScaledMock";
 import { ServiceLiveDemo } from "./ServiceLiveDemo";
 import { CategoryPricing } from "./CategoryPricing";
+import { MimtPremiumHero } from "./MimtPremiumHero";
 import {
   AvailabilityBadge,
   CategoryIcon,
@@ -126,6 +127,9 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
             </div>
           </div>
           <div className="lg:col-span-7">
+            {k === "voip" ? (
+              <MimtPremiumHero lang={lang} />
+            ) : (
             <CategoryVisual
               category={category}
               idBase={`cat-${k}`}
@@ -142,6 +146,7 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
                 </div>
               }
             />
+            )}
           </div>
         </div>
       </section>
