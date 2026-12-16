@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   parseGooglePlaces,
   parseOsmPlaces,
+  parsePhotonPlaces,
   scoreLiveAudit,
   type LiveAuditPlace,
 } from "@/lib/reputation/review-audit-live";
@@ -67,7 +68,7 @@ async function fetchGooglePlaces(query: string): Promise<LiveAuditPlace[]> {
       regionCode: "CA",
       maxResultCount: 5,
     }),
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(6_000),
   });
   if (!response.ok) return [];
   return parseGooglePlaces(await response.json().catch(() => null));
@@ -86,10 +87,23 @@ async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
       "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)",
       "Accept-Language": "fr-CA,fr;q=0.9",
     },
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(4_000),
   });
   if (!response.ok) return [];
   return parseOsmPlaces(await response.json().catch(() => null));
+}
+
+async function fetchPhotonPlaces(query: string): Promise<LiveAuditPlace[]> {
+  const url = new URL("https://photon.komoot.io/api/");
+  url.searchParams.set("q", query);
+  url.searchParams.set("limit", "5");
+  url.searchParams.set("lang", "fr");
+  const response = await fetch(url, {
+    headers: { "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)" },
+    signal: AbortSignal.timeout(4_000),
+  });
+  if (!response.ok) return [];
+  return parsePhotonPlaces(await response.json().catch(() => null));
 }
 
 export async function POST(request: Request) {
@@ -122,19 +136,18 @@ export async function POST(request: Request) {
     });
   }
 
-  let places: LiveAuditPlace[] = [];
-  try {
-    places = await fetchGooglePlaces(query);
-  } catch {
-    places = [];
-  }
-  if (places.length === 0) {
-    try {
-      places = await fetchOsmPlaces(query);
-    } catch {
-      places = [];
-    }
-  }
+  // Sources en parallèle : pop pop, pas d'attente en série.
+  const settled = await Promise.allSettled([
+    fetchGooglePlaces(query),
+    fetchPhotonPlaces(query),
+    fetchOsmPlaces(query),
+  ]);
+  const bySource = settled.map((result) =>
+    result.status === "fulfilled" ? result.value : [],
+  );
+  // Google d'abord, puis Photon, puis Nominatim (plus riche en tags).
+  let places: LiveAuditPlace[] =
+    bySource.find((list) => list.length > 0) ?? [];
 
   if (places.length === 0) {
     // Jamais un cul-de-sac : résultats immédiats quand même, avec la fiche

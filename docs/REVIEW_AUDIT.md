@@ -16,11 +16,14 @@ immédiats à l'écran — pas un formulaire dont la réponse arrive plus tard.
    Google Places API (New) si `GOOGLE_PLACES_API_KEY` (sinon
    `GOOGLE_MAPS_API_KEY`, sinon la clé Routes existante) est configurée et
    que Places y est activé; sinon annuaire public OpenStreetMap
-   (Nominatim, Canada) : fiche réelle, adresse, catégorie,
-   site/téléphone/heures publiés; sinon fiche Google exacte en direct
+   (Photon + Nominatim en parallèle, Canada) : fiche réelle, adresse,
+   catégorie, site/téléphone/heures publiés quand ils y sont; sinon fiche Google exacte en direct
    (carte + lien) avec score de fiche et actions — **aucune note inventée**
    (`rating`/`reviewCount` restent `null`, étiquetés comme tels).
    Rate-limit 12/min/IP, cache mémoire 10 min, `Cache-Control: no-store`.
+   Sources interrogées en parallèle (timeouts 4–6 s) : réponse pop pop.
+   Sans fiche annuaire, score de départ neutre 50/100 étiqueté comme tel,
+   aucun manque inventé (site/téléphone/heures = à vérifier sur Google).
 3. **Formulaire détaillé en secondaire** (`#audit-detaille`,
    `ReviewAuditForm`, inchangé) : pour faire travailler les avis négatifs
    contestables. Lead/CRM haute priorité + rapport par courriel existants

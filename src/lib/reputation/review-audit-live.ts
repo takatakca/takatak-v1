@@ -126,6 +126,39 @@ export function parseOsmPlaces(payload: unknown): LiveAuditPlace[] {
   });
 }
 
+/** Normalise une réponse Photon (annuaire public OpenStreetMap, rapide). */
+export function parsePhotonPlaces(payload: unknown): LiveAuditPlace[] {
+  const features = record(payload).features;
+  if (!Array.isArray(features)) return [];
+  return features.flatMap((raw) => {
+    const props = record(record(raw).properties);
+    const name = str(props.name);
+    if (!name || str(props.countrycode) !== "CA") return [];
+    const street = [str(props.housenumber), str(props.street)].filter(Boolean).join(" ");
+    const city = str(props.city) ?? str(props.locality);
+    const address =
+      [street || null, city, str(props.postcode)].filter(Boolean).join(", ") || city;
+    return [
+      {
+        source: "openstreetmap" as const,
+        name,
+        address,
+        category: str(props.osm_value)?.replaceAll("_", " ") ?? null,
+        rating: null,
+        reviewCount: null,
+        website: null,
+        phone: null,
+        googleMapsUri: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+          `${name} ${address ?? ""}`.trim(),
+        )}`,
+        businessStatus: null,
+        hasHours: false,
+        reviews: [],
+      },
+    ];
+  });
+}
+
 function frNumber(value: number): string {
   return value.toLocaleString("fr-CA");
 }
@@ -154,9 +187,12 @@ export function scoreLiveAudit(place: LiveAuditPlace): LiveAuditResult {
     (place.website ? 5 : 0) + (place.phone ? 5 : 0) + (place.hasHours ? 5 : 0);
 
   const hasGoogleData = place.rating !== null;
+  const unknownFiche = place.source === "google_search";
   const score = hasGoogleData
     ? note + volume + avisRecents + fiche
-    : Math.round(((fiche + avisRecents) / 35) * 100);
+    : unknownFiche
+      ? 50
+      : Math.round(((fiche + avisRecents) / 35) * 100);
 
   if (place.businessStatus && place.businessStatus !== "OPERATIONAL") {
     problems.push("Votre fiche Google n'est pas affichée comme ouverte et active.");
@@ -194,17 +230,34 @@ export function scoreLiveAudit(place: LiveAuditPlace): LiveAuditResult {
       "Répondez publiquement à chaque avis négatif, calmement et vite — puis faites vérifier lesquels peuvent être travaillés pour un retrait.",
     );
   }
-  if (!place.website) {
-    problems.push("Aucun site web sur votre fiche : le client qui veut vous choisir ne trouve pas où cliquer.");
+  if (!unknownFiche && !place.website) {
+    problems.push(
+      place.source === "google_places"
+        ? "Aucun site web sur votre fiche Google : le client qui veut vous choisir ne trouve pas où cliquer."
+        : "Site web introuvable dans l'annuaire public : si Google ne l'affiche pas non plus, le client ne trouve pas où cliquer.",
+    );
     actions.push("Ajoutez votre site web (ou une page de commande) directement sur la fiche Google.");
   }
-  if (!place.phone) {
-    problems.push("Aucun numéro de téléphone sur votre fiche : les appels partent chez le concurrent.");
+  if (!unknownFiche && !place.phone) {
+    problems.push(
+      place.source === "google_places"
+        ? "Aucun numéro de téléphone sur votre fiche Google : les appels partent chez le concurrent."
+        : "Téléphone introuvable dans l'annuaire public : vérifiez que le bon numéro est sur votre fiche Google.",
+    );
     actions.push("Ajoutez le numéro que vous répondez vraiment, avec les heures.");
   }
-  if (!place.hasHours) {
-    problems.push("Vos heures d'ouverture ne sont pas affichées sur la fiche.");
+  if (!unknownFiche && !place.hasHours) {
+    problems.push(
+      place.source === "google_places"
+        ? "Vos heures d'ouverture ne sont pas affichées sur votre fiche Google."
+        : "Heures d'ouverture introuvables dans l'annuaire public : vérifiez qu'elles sont publiées sur Google.",
+    );
     actions.push("Publiez vos heures, jours fériés inclus, pour ne pas perdre les clients du soir et du week-end.");
+  }
+  if (unknownFiche) {
+    actions.push(
+      "Vérifiez sur votre fiche Google ci-dessous : site web, téléphone et heures doivent y être, sinon les clients partent chez le concurrent.",
+    );
   }
   if (!hasGoogleData) {
     problems.push(
@@ -221,8 +274,10 @@ export function scoreLiveAudit(place: LiveAuditPlace): LiveAuditResult {
     actions.push("Protégez l'avance : avis frais en continu et réponses publiques à chaque avis.");
   }
 
-  const verdict = !hasGoogleData
-    ? "Fiche trouvée — voici ce qui cloche déjà, tout de suite."
+  const verdict = unknownFiche
+    ? "Votre fiche Google en direct, ci-dessous — voici votre audit de départ, tout de suite."
+    : !hasGoogleData
+      ? "Fiche trouvée — voici ce qui cloche déjà, tout de suite."
     : score >= 80
       ? "Fiche forte. Il reste à protéger l'avance."
       : score >= 60
@@ -233,7 +288,7 @@ export function scoreLiveAudit(place: LiveAuditPlace): LiveAuditResult {
 
   return {
     score,
-    scoreLabel: hasGoogleData ? "Score de réputation" : "Score de fiche",
+    scoreLabel: hasGoogleData ? "Score de réputation" : unknownFiche ? "Score de départ" : "Score de fiche",
     verdict,
     breakdown: { note, volume, avisRecents, fiche },
     problems,
