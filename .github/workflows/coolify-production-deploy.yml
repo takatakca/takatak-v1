@@ -130,7 +130,7 @@ jobs:
 
           const normalized = value => String(value ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_');
           const successful = new Set(['finished', 'success', 'succeeded', 'successful', 'completed']);
-          const failed = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled']);
+          const failed = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled', 'cancelled_by_user']);
           const isExpectedCommit = value => {
             const commit = String(value ?? '').trim().toLowerCase();
             return commit === expected || (commit.length >= 7 && expected.startsWith(commit));
@@ -285,7 +285,7 @@ jobs:
               }
               const status = String(item?.status ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_');
               const success = new Set(['finished', 'success', 'succeeded', 'successful', 'completed']);
-              const failure = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled']);
+              const failure = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled', 'cancelled_by_user']);
               console.log(`Coolify deployment ${item?.deployment_uuid ?? process.env.DEPLOYMENT_UUID}: status=${status || 'unknown'} commit=${commit} image=${item?.docker_registry_image_tag ?? 'not-reported'} updated_at=${item?.updated_at ?? 'unknown'}.`);
               if (success.has(status)) process.exit(0);
               if (failure.has(status)) process.exit(12);
