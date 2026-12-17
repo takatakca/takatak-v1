@@ -38,12 +38,12 @@ function clientIp(request: Request): string {
   return forwarded?.split(",")[0]?.trim() || "unknown";
 }
 
-function rateLimited(ip: string): boolean {
+function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((at) => now - at < RATE_WINDOW_MS);
   recent.push(now);
   hits.set(ip, recent);
-  return recent.length > RATE_LIMIT;
+  return recent.length > limit;
 }
 
 async function fetchGooglePlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
@@ -61,7 +61,7 @@ async function fetchGooglePlaces(query: string, language: UiLanguage): Promise<L
         "places.id,places.displayName,places.formattedAddress,places.rating," +
         "places.userRatingCount,places.googleMapsUri,places.websiteUri," +
         "places.nationalPhoneNumber,places.primaryTypeDisplayName," +
-        "places.regularOpeningHours,places.businessStatus,places.reviews",
+        "places.regularOpeningHours,places.businessStatus,places.reviews,places.photos",
     },
     body: JSON.stringify({
       textQuery: query,
@@ -107,6 +107,49 @@ async function fetchPhotonPlaces(query: string, language: UiLanguage): Promise<L
   return parsePhotonPlaces(await response.json().catch(() => null));
 }
 
+async function searchPlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
+  const settled = await Promise.allSettled([
+    fetchGooglePlaces(query, language),
+    fetchPhotonPlaces(query, language),
+    fetchOsmPlaces(query, language),
+  ]);
+  const lists = settled.map((r) => (r.status === "fulfilled" ? r.value : []));
+  // Merge sources, Google first (real rating/count/photo), dedupe by name+address.
+  const seen = new Set<string>(); const merged: LiveAuditPlace[] = [];
+  for (const list of lists) for (const place of list) {
+    const key = `${place.name.toLowerCase()}|${(place.address ?? "").toLowerCase()}`;
+    if (!seen.has(key)) { seen.add(key); merged.push(place); }
+  }
+  return merged.slice(0, 5);
+}
+
+function suggestion(place: LiveAuditPlace) {
+  return {
+    name: place.name, address: place.address, category: place.category,
+    rating: place.rating, reviewCount: place.reviewCount, source: place.source,
+    photoUrl: place.photoName
+      ? `/api/public/review-audit/photo?name=${encodeURIComponent(place.photoName)}`
+      : null,
+  };
+}
+
+/** Autocomplete as-you-type (RepVive-style): real businesses, rating, count. */
+export async function GET(request: Request) {
+  if (rateLimited(clientIp(request), 60)) {
+    return NextResponse.json({ ok: false, suggestions: [] }, { status: 429, headers: { "Cache-Control": "no-store" } });
+  }
+  const url = new URL(request.url);
+  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 160);
+  const langParam = url.searchParams.get("language");
+  const language: UiLanguage = langParam === "en" || langParam === "es" ? langParam : "fr";
+  if (q.length < 2) return NextResponse.json({ ok: true, suggestions: [] }, { headers: { "Cache-Control": "no-store" } });
+  const places = await searchPlaces(q, language);
+  return NextResponse.json(
+    { ok: true, suggestions: places.map(suggestion) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
 export async function POST(request: Request) {
   if (rateLimited(clientIp(request))) {
     return NextResponse.json(
@@ -139,18 +182,7 @@ export async function POST(request: Request) {
     });
   }
 
-  // Sources en parallèle : pop pop, pas d'attente en série.
-  const settled = await Promise.allSettled([
-    fetchGooglePlaces(query, language),
-    fetchPhotonPlaces(query, language),
-    fetchOsmPlaces(query, language),
-  ]);
-  const bySource = settled.map((result) =>
-    result.status === "fulfilled" ? result.value : [],
-  );
-  // Google d'abord, puis Photon, puis Nominatim (plus riche en tags).
-  let places: LiveAuditPlace[] =
-    bySource.find((list) => list.length > 0) ?? [];
+  let places: LiveAuditPlace[] = await searchPlaces(query, language);
 
   if (places.length === 0) {
     // Jamais un cul-de-sac : résultats immédiats quand même, avec la fiche

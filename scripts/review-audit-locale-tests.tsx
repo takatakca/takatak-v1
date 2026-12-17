@@ -17,7 +17,7 @@ import { validateWebsiteRequest } from "../src/lib/website-leads/validation";
 const expected = {
   fr: [
     "Votre note Google",
-    "Voir mes résultats",
+    "Vérifier quels avis se qualifient",
     "Votre entreprise",
     "J’accepte que TAKATAK",
     "Recevoir mon rapport",
@@ -29,7 +29,7 @@ const expected = {
   ],
   en: [
     "Your Google rating",
-    "See my results",
+    "Check which reviews qualify",
     "Your business",
     "I agree to receive",
     "Get my audit report",
@@ -41,7 +41,7 @@ const expected = {
   ],
   es: [
     "Su calificación en Google",
-    "Ver mis resultados",
+    "Verificar qué reseñas califican",
     "Su empresa",
     "Acepto que TAKATAK",
     "Recibir mi informe",

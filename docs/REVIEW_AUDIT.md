@@ -55,3 +55,17 @@ test vraie compagnie, captures) dans la PR et le registre après
 déploiement — jamais affirmée depuis ce fichier seul.
 
 Signed: Taktak
+
+## RepVive-exact (Matt screenshot 2026-12-17 00:38 EST)
+`/reviews` top + `/audit`: "See which reviews qualify in 30 seconds",
+OUR 4 GUARANTEES (risk-free/no upfront, pay only when reviews come down,
+10+ new 5-star/month, protected 24/7), business-name input with live
+autocomplete dropdown (photo, category, ★ rating, review count, address),
+"Can't find your business?" hint, green "Check which reviews qualify →".
+Autocomplete: `GET /api/public/review-audit?q=…` (Google Places first when
+key configured — real rating/count/photo via server photo proxy — else
+OpenStreetMap real listings, rating null never invented). Qualify banner
+counts recent ≤2★ reviews to check; pay only after confirmed removal,
+Google decides. No fake reviews, no payment, no email before results.
+Blocker for screenshot-exact rating/photo on every business: Matt gesture
+`GOOGLE_PLACES_API_KEY` in Coolify + Places API enabled.
