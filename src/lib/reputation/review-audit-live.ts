@@ -31,6 +31,7 @@ export type LiveAuditPlace = {
   businessStatus: string | null;
   hasHours: boolean;
   reviews: LiveAuditReview[];
+  photoName?: string | null;
 };
 
 export type LiveAuditResult = {
@@ -88,6 +89,7 @@ export function parseGooglePlaces(payload: unknown, language: UiLanguage = "fr")
         businessStatus: str(place.businessStatus),
         hasHours: Boolean(record(place.regularOpeningHours).weekdayDescriptions),
         reviews,
+        photoName: str(record(Array.isArray(place.photos)?place.photos[0]:null).name),
       },
     ];
   });
