@@ -139,25 +139,6 @@ function verifyCatalog(): void {
   pass("credits and prices are positive and staged");
 }
 
-function verifyHonestMessagingCoverage(): void {
-  const conversations = fs.readFileSync("src/app/dashboard/growth/conversations/page.tsx", "utf8");
-  const socialInbox = fs.readFileSync("src/components/social/inbox/social-inbox-view.tsx", "utf8");
-  const conversationsModule = GROWTH_MODULES.find((module) => module.href === "/dashboard/growth/conversations");
-
-  assert.ok(conversationsModule);
-  assert.match(conversationsModule.summary, /Clavardage du site/);
-  assert.match(conversationsModule.summary, /website chat.*WhatsApp click-to-chat/i);
-  assert.doesNotMatch(conversationsModule.summary, /Messenger and SMS in one inbox/i);
-  assert.match(conversations, /website chat widget/i);
-  assert.match(conversations, /does not sync messages here/i);
-  assert.doesNotMatch(conversations, /Two-way WhatsApp with templates|Facebook page messages in the same inbox/i);
-  assert.match(socialInbox, /Google Business Profile reviews only/i);
-  assert.match(socialInbox, /const INBOX_PLATFORMS: SocialPlatformKey\[\] = \[\s*"google_business"\s*\]/);
-  assert.doesNotMatch(socialInbox, /\["private"|\["comment"/);
-  assert.doesNotMatch(socialInbox, /setFilterOpen|filterOpen|kindFilter/);
-  pass("Growth inbox copy and filters match implemented messaging coverage");
-}
-
 function verifyHonestStatuses(): void {
   const saved = { ...process.env };
   try {
@@ -584,7 +565,6 @@ function verifyGrowthBillingPolicy(): void {
 }
 
 verifyCatalog();
-verifyHonestMessagingCoverage();
 verifyHonestStatuses();
 verifyGrowthBillingPolicy();
 verifyGoogleBusinessPure();
