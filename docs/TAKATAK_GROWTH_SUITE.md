@@ -1,6 +1,6 @@
 # TAKATAK Growth Suite
 
-Status: **Phases 1–3 implemented in source; production activation and real customer outcomes remain separately gated:**
+Status: **Phases 1–3 built:**
 - **Phase 1:** catalog, SEO audit, request builder.
 - **Phase 2:** reputation backend, AI credit ledger.
 - **Phase 3:** analytics, audiences, web chat.
@@ -119,23 +119,18 @@ Install snippet (shown per site on `/dashboard/growth/analytics`):
 
 What it records:
 - **Page views:** includes single-page-app navigation.
-- **Automatic contact-intent events:** `call_click`, `email_click`, `whatsapp_click` and `form_submit`. Important: `form_submit` is a browser-side submission attempt, not proof that the server accepted a lead, booking or purchase.
-- **Confirmed outcomes:** call `window.takatak.track("lead_created", { conversion: true })` only after the server confirms the lead. Use `booking_confirmed` or `purchase_completed` for those outcomes. Do not fire these events on the initial click or before server success.
-- **Custom events:** `window.takatak.track("name", { conversion: true })` records an explicitly named conversion.
-- **Attribution limits:** only `utm_source`, `utm_medium` and `utm_campaign` are stored. The path excludes query strings. There is no `utm_term`, `utm_content`, click-ID capture or persistent first-touch attribution across page navigations.
+- **Automatic conversions:** `call_click`, `email_click`, `whatsapp_click` and `form_submit`.
+- **Custom events:** `window.takatak.track("name", { conversion: true })`.
 
 Privacy and safety rules:
 - **Visitor ID:** `HMAC(daily-salt, siteId|ip|userAgent)`. It resets every day, and raw IP addresses and user agents are never stored.
 - **Opt-outs:** Global Privacy Control and Do Not Track are honoured, and bots are skipped.
-- **Browser storage:** the tracker uses no cookies or persistent browser storage. Cookie-free operation is not, by itself, a legal determination; keep the privacy notice accurate and confirm the lawful basis before activation.
 - **Where data is accepted from:** only the site's own `https://domain` and `https://www.domain` origins, and the page URL must be on that host too.
 - **No query strings stored:** query strings are dropped from paths, and only the UTM source, medium and campaign values are kept.
 - **Country:** filled in only when a CDN geo header is present (Cloudflare, Vercel).
-- Set `ANALYTICS_HASH_SECRET` (32+ chars) so visitor IDs stay consistent across server processes. Without it, the process-local fallback can split visitor counts across application processes.
+- Set `ANALYTICS_HASH_SECRET` (32+ chars) so visitor IDs stay consistent across server processes.
 
-**Provider conversion status:** the GA4 reader currently imports sessions, active users and page views only; GA4 key-event conversions are not imported. The Meta Pixel/CAPI connector currently records configuration presence only; a Meta conversion-event sender is not implemented. No Meta conversion event is sent by this release.
-
-Dashboard: page views, daily unique visits and tracked conversion events, conversion rate (daily-unique visits with at least one tracked conversion; this is not a verified-sales rate unless only confirmed-success events are sent), a daily chart, top pages, traffic sources, campaigns, devices and countries, with a site and period filter.
+Dashboard: page views, daily unique visits, conversions, conversion rate (visits with at least one conversion, so never above 100%), a daily chart, top pages, traffic sources, campaigns, devices and countries, with a site and period filter.
 
 **Retargeting audiences:** rules made of page-path prefixes and/or event names, plus a lookback window. Reach is the number of matching daily-unique visits. The audiences are listed on `/dashboard/growth/audiences`. Syncing them to Meta or Google turns on when those ad accounts are connected.
 
@@ -403,10 +398,16 @@ See [GROWTH_SUITE_ROLLBACK.md](GROWTH_SUITE_ROLLBACK.md): feature switches, per-
   - tenant isolation for all of the above, and the database constraints.
 
 Both run in CI.
-
-
+Status: **Phases 1–3 implemented in source; production activation and real customer outcomes remain separately gated:**
+- **Automatic contact-intent events:** `call_click`, `email_click`, `whatsapp_click` and `form_submit`. Important: `form_submit` is a browser-side submission attempt, not proof that the server accepted a lead, booking or purchase.
+- **Confirmed outcomes:** call `window.takatak.track("lead_created", { conversion: true })` only after the server confirms the lead. Use `booking_confirmed` or `purchase_completed` for those outcomes. Do not fire these events on the initial click or before server success.
+- **Custom events:** `window.takatak.track("name", { conversion: true })` records an explicitly named conversion.
+- **Attribution limits:** only `utm_source`, `utm_medium` and `utm_campaign` are stored. The path excludes query strings. There is no `utm_term`, `utm_content`, click-ID capture or persistent first-touch attribution across page navigations.
+- **Browser storage:** the tracker uses no cookies or persistent browser storage. Cookie-free operation is not, by itself, a legal determination; keep the privacy notice accurate and confirm the lawful basis before activation.
+- Set `ANALYTICS_HASH_SECRET` (32+ chars) so visitor IDs stay consistent across server processes. Without it, the process-local fallback can split visitor counts across application processes.
+**Provider conversion status:** the GA4 reader currently imports sessions, active users and page views only; GA4 key-event conversions are not imported. The Meta Pixel/CAPI connector currently records configuration presence only; a Meta conversion-event sender is not implemented. No Meta conversion event is sent by this release.
+Dashboard: page views, daily unique visits and tracked conversion events, conversion rate (daily-unique visits with at least one tracked conversion; this is not a verified-sales rate unless only confirmed-success events are sent), a daily chart, top pages, traffic sources, campaigns, devices and countries, with a site and period filter.
 ### Analytics and conversion production checkpoint — 2026-12-13
-
 - GitHub `main` was read at `d807861abd15748d081d37f6f33cae568382ae65`. The brand-scoped Analytics correction is merged as PR #485 (`46e7aff0794b18ce66f1f5fd4ac7c71e217f4fc2`); this verifies code/CI, not current production activation.
 - The December 4 production journal recorded zero active Analytics sites and zero active brand assignments. It recorded the public tracking script returning HTTP 200 on the then-served release, but the authenticated limited-member journey remained unverified.
 - The November 1 code audit recorded that `public/takatak-analytics.js` was not installed on `takatak.ca`. No active site key or production install has since been proven in the current evidence set.
