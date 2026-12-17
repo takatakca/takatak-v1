@@ -29,6 +29,7 @@ import { GROWTH_MODULES } from "../src/lib/growth/modules";
 import { ALL_IN_BUNDLE, GROWTH_STAGES, SERVICE_PLANS } from "../src/lib/growth/plans";
 import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connectors";
 import { AI_AGENTS } from "../src/lib/growth/ai-engine";
+import { resolveDashboardRange, unavailableConversionsKpi } from "../src/lib/dashboard/home-data";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
 for (const label of ["Foundation", "Future phase", "Coming soon", "Phase 6/7", "Phase 12", "Internal demo", "Mock data", "No automation"]) {
@@ -490,6 +491,38 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.doesNotMatch(readFileSync(path, "utf8"), /export const metadata\s*=\s*\{[^}]*title:/, `${relative(ROOT, path)}: fixed tab title`);
   }
 }
+
+// Core dashboard data integrity: impossible calendar dates are rejected and
+// intent/internal lead statuses are never presented as confirmed conversions.
+assert.deepEqual(
+  resolveDashboardRange("2026-02-31", "2026-03-10"),
+  { from: "2026-02-08", to: "2026-03-10" },
+  "an impossible date falls back to the 30-day window",
+);
+assert.deepEqual(
+  resolveDashboardRange("2024-02-29", "2024-03-01"),
+  { from: "2024-02-29", to: "2024-03-01" },
+  "a valid leap day is preserved",
+);
+assert.deepEqual(
+  resolveDashboardRange("2026-03-10", "2026-03-09"),
+  { from: "2026-02-07", to: "2026-03-09" },
+  "a reversed range falls back to the default window",
+);
+const unavailableConversions = unavailableConversionsKpi();
+assert.equal(unavailableConversions.value, null);
+assert.equal(unavailableConversions.previous, null);
+assert.equal(unavailableConversions.available, false);
+assert.equal(unavailableConversions.href, "/dashboard/leads/inbox");
+assert.equal(
+  unavailableConversions.hint,
+  "Confirmed conversions are unavailable until a server-confirmed receipt is connected.",
+);
+assert.equal(
+  HOME_FR[unavailableConversions.hint],
+  "Les conversions confirmées seront affichées lorsqu’un reçu de conversion validé par le serveur sera branché.",
+  "conversion availability copy is translated into French",
+);
 
 console.log(
   `dashboard client labels: ok (${clientPages.length} client screens and ${sharedComponents.length} shared components scanned, ${STAFF_ONLY_ROUTES.size} staff-only)`,
