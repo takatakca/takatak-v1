@@ -6,10 +6,6 @@ Android. Elle remplacera la version PWABuilder des magasins comme mise à jour.
 - Identifiant : `ca.takatak.app` (le même que la version des magasins). Version `2.0.0`, code Android `100`.
 - Couleurs et logo officiels (BRAND.md) : bleu électrique sur marine, logo tiré de `public/icons`, jamais redessiné.
 
-## Langues
-
-L’interface native est disponible en français et en anglais. Au premier lancement, elle suit la langue de l’appareil (anglais si le système est en anglais, français autrement). Le choix peut être changé dans Compte > Langue et est conservé dans le stockage sécurisé de l’appareil. Les noms d’entreprise, contenus clients et messages fournis par les services restent affichés tels qu’ils sont enregistrés.
-
 ## Ce que fait l'app (première vague, décision du propriétaire du 2026-11-21)
 
 | Écran | Contenu |
@@ -83,3 +79,5 @@ Les boutiques demandent une connexion qui fonctionne. Elle est **désactivée pa
 - `TAKATAK_MOBILE_REVIEW_CODE` : un code de 6 chiffres choisi par le propriétaire.
 
 Il tape les deux mêmes valeurs dans la console de la boutique (« Sign in details »). Ces valeurs ne vont jamais dans le dépôt ni dans une conversation. Avec ce courriel, l'application n'envoie aucun courriel : le réviseur tape le code et voit seulement les données fictives intégrées à l'application. Ce compte ne passe ni par Supabase ni par la base de données, et son jeton est refusé par toutes les vraies routes `/api/mobile/v1`. Pour couper l'accès, il suffit de retirer une des deux variables.
+## Langues
+L’interface native est disponible en français et en anglais. Au premier lancement, elle suit la langue de l’appareil (anglais si le système est en anglais, français autrement). Le choix peut être changé dans Compte > Langue et est conservé dans le stockage sécurisé de l’appareil. Les noms d’entreprise, contenus clients et messages fournis par les services restent affichés tels qu’ils sont enregistrés.
