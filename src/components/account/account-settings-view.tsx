@@ -297,6 +297,7 @@ function AccountPanel({
       }
 
       await fetch("/auth/signout", { method: "POST", credentials: "same-origin" });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload after sign-out clears client state on purpose
       window.location.href = "/login";
     } catch {
       setConfirmDelete(false);
