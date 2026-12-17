@@ -146,6 +146,14 @@ const labModels = webUiModels({ data: [
 ] }, labProviders);
 assert.deepEqual(labModels?.map((m) => m.provider), ["openai", "openai", "anthropic", "groq", "zai", "other"]);
 assert.equal(webUiModels({ error: "denied" }, labProviders), null);
+// Catalogue rejection must discard any previous visible list, while an obsolete
+// request cannot mutate the current session after cleanup.
+const labWorkspaceSource = readFileSync(join(ROOT, "src/components/lab/lab-workspace.tsx"), "utf8");
+const labCatalogueCatch = labWorkspaceSource.match(/\}\)\.catch\(\(\) => \{([\s\S]*?)\}\)\.finally\(\(\) => clearTimeout\(timeout\)\);/)?.[1];
+assert.ok(labCatalogueCatch, "Lab catalogue failure handler exists");
+assert.match(labCatalogueCatch, /if \(active\)\s*\{[\s\S]*setModels\(\[\]\);[\s\S]*setStatus\("session"\);/, "failed catalogue request clears stale models");
+assert.match(labWorkspaceSource, /return \(\) => \{ active = false; clearTimeout\(timeout\); abort\.abort\(\); \};/, "obsolete requests cannot change a newer session");
+
 assert.equal(modelUrl("https://lab.takatak.ca", "groq/llama"), "https://lab.takatak.ca/?model=groq%2Fllama");
 assert.equal(isDashboardLocale("es"), true);
 assert.equal(isDashboardLocale("de"), false);
