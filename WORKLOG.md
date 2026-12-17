@@ -805,3 +805,5 @@ Registre demandé par Irqc le 2026-10-31 ~03:12, gelé à aujourd'hui et livré.
 2026-11-30 | Codex | codex/dashboard-live-data → PR #432 | CI relancée sur main actuel | Mode démo verrouillé, accueil filtré et accès aux photos Google Business | Vérifier la révision servie et les parcours authentifiés. Trafic web en PR #433.
 
 2026-11-30 | Codex | codex/workspace-job-monitor → PR #437 | CI en cours | Affiche les tâches réelles aux membres autorisés, avec filtre par marque | Vérifier avec un espace connecté en production.
+- 2026-12-10 | Claude Code @ cloud (session_01Hdrs2XKD3S2d1GxYyGiRWy) | claude/lint-unused-20261210 → draft PR | active : retire 4 imports/types inutilisés (Eye, EyeOff, Bi, hashOAuthState), sans changement de comportement ; typecheck + eslint OK | CI verte puis OUI de Matt ; 453/456/460/461 non touchés
+- 2026-12-05 | Claude (cloud session upbeat-einstein) | claude/upbeat-einstein-zqkf58 → PR #511 | active : CI | Titre d’onglet par défaut en français (« TAKATAK », et « Tableau de bord — TAKATAK » dans la langue du compte pour les pages sans titre propre) ; #479 et #481 vérifiées en ligne | Fusionner quand la CI est verte, vérifier en ligne

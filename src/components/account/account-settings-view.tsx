@@ -1,7 +1,7 @@
 "use client";
 
 import { useWord } from "@/components/dashboard/use-word";
-import { Eye, EyeOff, Gem, Loader2 } from "lucide-react";
+import { Gem, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
