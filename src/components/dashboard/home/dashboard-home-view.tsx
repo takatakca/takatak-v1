@@ -47,6 +47,7 @@ function MovementBadge({
 
 function StatusText({ status, language }: { status: string; language: DashboardLanguage }) {
   const t = (text: string) => homeText(text, language);
+  const locale = language === "fr" ? "fr-CA" : "en-CA";
   if (status === "connected") {
     return <span className="text-sm font-medium text-emerald-600">{t("Connected")}</span>;
   }
@@ -67,6 +68,7 @@ function KpiCard({
   series,
   color,
   hint,
+  locale,
 }: {
   href: string;
   title: string;
@@ -75,14 +77,15 @@ function KpiCard({
   series: number[];
   color: string;
   hint?: string;
+  locale: string;
 }) {
-  const change = formatChangePct(value, previous);
+  const change = formatChangePct(value, previous, locale);
   return (
     <Link href={href} prefetch={false} className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
       <p className="text-sm text-slate-500">{title}</p>
       <div className="mt-1 flex items-center gap-2">
         <p className="text-2xl font-semibold tracking-tight text-slate-900">
-          {formatCompactNumber(value)}
+          {formatCompactNumber(value, locale)}
         </p>
         {change ? <MovementBadge tone={change.tone} label={change.label} /> : null}
       </div>
@@ -105,7 +108,7 @@ export function DashboardHomeView({
 }) {
   const t = (text: string) => homeText(text, language);
   const performanceTotal = data.performance.reduce((sum, slice) => sum + slice.value, 0);
-  const ratingChange = formatChangePoints(data.kpis.avgRating.value, data.kpis.avgRating.previous);
+  const ratingChange = formatChangePoints(data.kpis.avgRating.value, data.kpis.avgRating.previous, locale);
 
   return (
     <div className="space-y-6">
@@ -125,6 +128,7 @@ export function DashboardHomeView({
 
       <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         <KpiCard
+          locale={locale}
           href="/dashboard/social/analytics"
           title={t(data.kpis.reach.label)}
           value={data.kpis.reach.value}
@@ -134,6 +138,7 @@ export function DashboardHomeView({
           hint={!data.kpis.reach.available ? t(data.kpis.reach.hint) : undefined}
         />
         <KpiCard
+          locale={locale}
           href="/dashboard/social/posts"
           title={t(data.kpis.engagement.label)}
           value={data.kpis.engagement.value}
@@ -143,6 +148,7 @@ export function DashboardHomeView({
           hint={!data.kpis.engagement.available ? t(data.kpis.engagement.hint) : undefined}
         />
         <KpiCard
+          locale={locale}
           href="/dashboard/growth/analytics"
           title={t(data.kpis.websiteTraffic.label)}
           value={data.kpis.websiteTraffic.value}
@@ -152,6 +158,7 @@ export function DashboardHomeView({
           hint={!data.kpis.websiteTraffic.available ? t(data.kpis.websiteTraffic.hint) : undefined}
         />
         <KpiCard
+          locale={locale}
           href={data.kpis.conversions.href ?? "/dashboard/leads/inbox"}
           title={t(data.kpis.conversions.label)}
           value={data.kpis.conversions.value}
@@ -175,7 +182,7 @@ export function DashboardHomeView({
           </div>
           <p className="mt-6 text-[11px] text-slate-400">
             {data.kpis.avgRating.reviewCount
-              ? `(${formatCompactNumber(data.kpis.avgRating.reviewCount)} ${language === "fr" ? "avis" : "reviews"})`
+              ? `(${formatCompactNumber(data.kpis.avgRating.reviewCount, locale)} ${language === "fr" ? "avis" : "reviews"})`
               : t(data.kpis.avgRating.hint)}
           </p>
         </Link>
@@ -224,7 +231,7 @@ export function DashboardHomeView({
           <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row">
             <DonutChart
               slices={data.performance}
-              totalLabel={formatCompactNumber(performanceTotal || null)}
+              totalLabel={formatCompactNumber(performanceTotal || null, locale)}
             />
             <ul className="w-full space-y-3">
               {data.performance.map((slice) => {
@@ -238,7 +245,7 @@ export function DashboardHomeView({
                         {t(slice.label)}
                       </span>
                       <span className="text-slate-900">
-                        {formatCompactNumber(slice.value)}
+                        {formatCompactNumber(slice.value, locale)}
                         <span className="ml-2 text-xs text-slate-400">{pct}%</span>
                       </span>
                     </Link>
@@ -268,7 +275,7 @@ export function DashboardHomeView({
                 {data.topPages.map((page) => (
                   <tr key={page.path} className="border-t border-slate-100">
                     <td className="px-5 py-3 font-medium text-slate-800">{page.path}</td>
-                    <td className="px-2 py-3 text-slate-600">{formatCompactNumber(page.pageviews)}</td>
+                    <td className="px-2 py-3 text-slate-600">{formatCompactNumber(page.pageviews, locale)}</td>
                     <td className="px-5 py-3 text-right text-slate-500">
                       {page.changePct == null ? "—" : `${page.changePct > 0 ? "+" : ""}${page.changePct}%`}
                     </td>
@@ -299,7 +306,7 @@ export function DashboardHomeView({
                   <LinkedPlatformIcon platform={post.platform} />
                   <p className="min-w-0 flex-1 text-sm text-slate-700">{post.caption}</p>
                   <span className="shrink-0 text-sm font-medium text-slate-900">
-                    {post.engagement == null ? "—" : formatCompactNumber(post.engagement)}
+                    {post.engagement == null ? "—" : formatCompactNumber(post.engagement, locale)}
                   </span>
                 </li>
               ))}
@@ -338,7 +345,7 @@ export function DashboardHomeView({
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-medium text-slate-800">{review.reviewerName}</p>
                         <span className="shrink-0 text-[11px] text-slate-400">
-                          {formatRelativeTime(review.reviewedAt, language === "fr" ? "fr-CA" : "en-CA")}
+                          {formatRelativeTime(review.reviewedAt, locale)}
                         </span>
                       </div>
                       <div className="mt-0.5 flex items-center gap-1">

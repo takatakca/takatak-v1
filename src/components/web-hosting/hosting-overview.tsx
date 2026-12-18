@@ -286,14 +286,14 @@ export function HostingOverview({
   }[] = [
     {
       label: w("Active Hosting Plans"),
-      value: formatCompactNumber(activePlans),
+      value: formatCompactNumber(activePlans, locale),
       color: "#8b5cf6",
       icon: Server,
       iconClass: "bg-violet-100 text-violet-600",
     },
     {
       label: w("Hosted Websites"),
-      value: formatCompactNumber(hostedWebsites),
+      value: formatCompactNumber(hostedWebsites, locale),
       color: "#22c55e",
       icon: Globe,
       iconClass: "bg-emerald-100 text-emerald-600",
@@ -307,7 +307,7 @@ export function HostingOverview({
     },
     {
       label: w("Storage Usage"),
-      value: storage ? `${formatCompactNumber(storage.used)} / ${formatCompactNumber(storage.total)}` : "—",
+      value: storage ? `${formatCompactNumber(storage.used, locale)} / ${formatCompactNumber(storage.total, locale)}` : "—",
       color: "#f97316",
       icon: HardDrive,
       iconClass: "bg-orange-100 text-orange-500",
@@ -679,11 +679,11 @@ export function HostingOverview({
                 <div className="grid grid-cols-2 gap-3">
                   <TextField
                     label={w("Storage Limit")}
-                    value={diskPair ? `${formatCompactNumber(diskPair.total)}` : "—"}
+                    value={diskPair ? `${formatCompactNumber(diskPair.total, locale)}` : "—"}
                   />
                   <TextField
                     label={w("Bandwidth Limit")}
-                    value={bandwidthPair ? `${formatCompactNumber(bandwidthPair.total)}` : "—"}
+                    value={bandwidthPair ? `${formatCompactNumber(bandwidthPair.total, locale)}` : "—"}
                   />
                 </div>
                 <div className="divide-y divide-slate-100">

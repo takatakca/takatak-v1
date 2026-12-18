@@ -125,21 +125,21 @@ export function DomainsManager({
   const kpis = [
     {
       label: w("Total Domains"),
-      value: formatCompactNumber(domains.length),
+      value: formatCompactNumber(domains.length, locale),
       icon: Globe,
       iconClass: "bg-violet-100 text-violet-600",
       color: "#8b5cf6",
     },
     {
       label: w("Active Domains"),
-      value: formatCompactNumber(activeCount),
+      value: formatCompactNumber(activeCount, locale),
       icon: ShieldCheck,
       iconClass: "bg-emerald-100 text-emerald-600",
       color: "#22c55e",
     },
     {
       label: w("Expiring Soon"),
-      value: formatCompactNumber(expiringCount),
+      value: formatCompactNumber(expiringCount, locale),
       icon: CalendarClock,
       iconClass: "bg-orange-100 text-orange-500",
       color: "#f97316",
@@ -154,7 +154,7 @@ export function DomainsManager({
     },
     {
       label: w("Auto-Renew Enabled"),
-      value: formatCompactNumber(autoRenewCount),
+      value: formatCompactNumber(autoRenewCount, locale),
       icon: RefreshCw,
       iconClass: "bg-teal-100 text-teal-600",
       color: "#14b8a6",
@@ -418,7 +418,7 @@ export function DomainsManager({
                   { key: "expired", value: statusCounts.expired, color: "#ef4444" },
                   { key: "not_connected", value: statusCounts.not_connected, color: "#94a3b8" },
                 ]}
-                totalLabel={formatCompactNumber(domains.length || null)}
+                totalLabel={formatCompactNumber(domains.length || null, locale)}
               />
               <ul className="space-y-2 text-sm">
                 <li className="flex justify-between gap-4 text-slate-600">

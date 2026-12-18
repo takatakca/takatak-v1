@@ -53,7 +53,7 @@ function UsageTrack({
   return (
     <div className="min-w-[120px]">
       <p className="text-xs text-slate-600">
-        {pair ? `${formatCompactNumber(pair.used)} / ${formatCompactNumber(pair.total)}` : "—"}
+        {pair ? `${formatCompactNumber(pair.used, locale)} / ${formatCompactNumber(pair.total, locale)}` : "—"}
       </p>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
         <div
@@ -157,7 +157,7 @@ export function HostingAccountsOverview({
             <p className="text-sm text-slate-500">{fr ? "Utilisation du disque" : "Disk Usage"}</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">
               {diskRollup
-                ? `${formatCompactNumber(diskRollup.used)} / ${formatCompactNumber(diskRollup.total)}`
+                ? `${formatCompactNumber(diskRollup.used, locale)} / ${formatCompactNumber(diskRollup.total, locale)}`
                 : "—"}
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
@@ -173,7 +173,7 @@ export function HostingAccountsOverview({
             <p className="text-sm text-slate-500">{fr ? "Utilisation de la bande passante" : "Bandwidth Usage"}</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">
               {bandwidthRollup
-                ? `${formatCompactNumber(bandwidthRollup.used)} / ${formatCompactNumber(bandwidthRollup.total)}`
+                ? `${formatCompactNumber(bandwidthRollup.used, locale)} / ${formatCompactNumber(bandwidthRollup.total, locale)}`
                 : "—"}
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">

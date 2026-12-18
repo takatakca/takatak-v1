@@ -31,7 +31,7 @@ import { ALL_IN_BUNDLE, GROWTH_STAGES, SERVICE_PLANS } from "../src/lib/growth/p
 import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connectors";
 import { AI_AGENTS } from "../src/lib/growth/ai-engine";
 import { resolveDashboardRange, unavailableConversionsKpi } from "../src/lib/dashboard/home-data";
-import { formatRelativeTime } from "../src/components/dashboard/home/format";
+import { formatChangePct, formatChangePoints, formatCompactNumber, formatRelativeTime } from "../src/components/dashboard/home/format";
 import { daysLeft, daysUntil, daysUntilCalendarDate, formatCalendarDate, isExpiringSoon } from "../src/lib/web-hosting/display";
 import type { DomainSummary } from "../src/lib/web-hosting/types";
 
@@ -538,7 +538,21 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   }
 }
 
-// Date-only expiries use UTC calendar days, not elapsed 24-hour periods.
+// Metric labels are localized and zero baselines are not assigned a false percentage.\nassert.equal(formatChangePct(1, 0, "fr-CA")?.label, "Nouveau", "zero baseline is not presented as a false 100% increase");
+assert.equal(formatChangePct(0, 0, "en-CA")?.label, "0%");
+assert.equal(
+  formatChangePct(1.5, 1, "fr-CA")?.label,
+  new Intl.NumberFormat("fr-CA", { style: "percent", maximumFractionDigits: 0 }).format(0.5),
+);
+assert.equal(
+  formatCompactNumber(1500, "fr-CA"),
+  new Intl.NumberFormat("fr-CA", { notation: "compact", maximumFractionDigits: 1 }).format(1500),
+);
+assert.equal(
+  formatChangePoints(4.2, 3.7, "fr-CA")?.label,
+  new Intl.NumberFormat("fr-CA", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(0.5),
+);
+\n// Date-only expiries use UTC calendar days, not elapsed 24-hour periods.
 const lateUtcToday = new Date("2026-11-21T23:59:59.000Z");
 assert.equal(daysUntilCalendarDate("2026-11-21", lateUtcToday), 0);
 assert.equal(daysLeft("2026-11-21", "en-CA", lateUtcToday), "0 days left");

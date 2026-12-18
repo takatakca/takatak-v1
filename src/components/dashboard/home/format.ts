@@ -1,15 +1,27 @@
-export function formatCompactNumber(value: number | null | undefined): string {
+export function formatCompactNumber(value: number | null | undefined, locale = "en-CA"): string {
   if (value == null) return "—";
-  const abs = Math.abs(value);
-  if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  if (abs >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
-  if (Number.isInteger(value)) return String(value);
-  return value.toFixed(1).replace(/\.0$/, "");
+  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
-export function formatChangePct(current: number | null, previous: number | null): {
+export function formatChangePct(current: number | null, previous: number | null, locale = "en-CA"): {
   label: string;
   tone: "up" | "down" | "flat";
+} | null {
+  if (current == null || previous == null) return null;
+  if (previous === 0 && current === 0) return { label: "0%", tone: "flat" };
+  if (previous === 0) {
+    const label = locale.startsWith("fr") ? "Nouveau" : locale.startsWith("es") ? "Nuevo" : "New";
+    return { label, tone: "up" };
+  }
+  const pct = ((current - previous) / previous) * 100;
+  if (pct > 0.05 || pct < -0.05) {
+    const label = new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: Math.abs(pct) >= 10 ? 0 : 1,
+    }).format(Math.abs(pct) / 100);
+    return { label, tone: pct > 0 ? "up" : "down" };
+  }
+  return { label: "0%", tone: "flat" };
 } | null {
   if (current == null || previous == null) return null;
   if (previous === 0 && current === 0) return { label: "0%", tone: "flat" };
@@ -21,9 +33,17 @@ export function formatChangePct(current: number | null, previous: number | null)
   return { label: "0%", tone: "flat" };
 }
 
-export function formatChangePoints(current: number | null, previous: number | null): {
+export function formatChangePoints(current: number | null, previous: number | null, locale = "en-CA"): {
   label: string;
   tone: "up" | "down" | "flat";
+} | null {
+  if (current == null || previous == null) return null;
+  const delta = current - previous;
+  if (Math.abs(delta) < 0.05) return { label: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(0), tone: "flat" };
+  return {
+    label: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(delta)),
+    tone: delta > 0 ? "up" : "down",
+  };
 } | null {
   if (current == null || previous == null) return null;
   const delta = current - previous;

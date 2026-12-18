@@ -60,21 +60,21 @@ export function WebIntegrationOverview({
   const kpis = [
     {
       label: w("Total Domains"),
-      value: formatCompactNumber(data.kpis.domains),
+      value: formatCompactNumber(data.kpis.domains, locale),
       icon: Globe,
       iconClass: "bg-violet-100 text-violet-600",
       hint: data.kpis.domains ? undefined : w("No domains tracked yet"),
     },
     {
       label: w("Active Websites"),
-      value: formatCompactNumber(activeWebsites),
+      value: formatCompactNumber(activeWebsites, locale),
       icon: Server,
       iconClass: "bg-blue-100 text-blue-600",
       hint: activeWebsites ? undefined : w("No hosted websites yet"),
     },
     {
       label: w("SSL Certificates"),
-      value: formatCompactNumber(certificates.length),
+      value: formatCompactNumber(certificates.length, locale),
       icon: ShieldCheck,
       iconClass: "bg-emerald-100 text-emerald-600",
       hint: certificates.length
@@ -159,7 +159,7 @@ export function WebIntegrationOverview({
         <article className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
           <h3 className="text-sm font-semibold text-slate-900">{w("Statut des domaines · Domains Status")}</h3>
           <div className="mt-4 flex items-center gap-4">
-            <DonutChart slices={donutSlices} totalLabel={formatCompactNumber(data.domains.length || null)} />
+            <DonutChart slices={donutSlices} totalLabel={formatCompactNumber(data.domains.length || null, locale)} />
             <ul className="space-y-2 text-sm">
               <li className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2 text-slate-600">
