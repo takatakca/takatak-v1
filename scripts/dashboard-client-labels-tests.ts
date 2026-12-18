@@ -538,7 +538,8 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   }
 }
 
-// Metric labels are localized and zero baselines are not assigned a false percentage.\nassert.equal(formatChangePct(1, 0, "fr-CA")?.label, "Nouveau", "zero baseline is not presented as a false 100% increase");
+// Metric labels are localized and zero baselines are not assigned a false percentage.
+assert.equal(formatChangePct(1, 0, "fr-CA")?.label, "Nouveau", "zero baseline is not presented as a false 100% increase");
 assert.equal(formatChangePct(0, 0, "en-CA")?.label, "0%");
 assert.equal(
   formatChangePct(1.5, 1, "fr-CA")?.label,
@@ -552,7 +553,8 @@ assert.equal(
   formatChangePoints(4.2, 3.7, "fr-CA")?.label,
   new Intl.NumberFormat("fr-CA", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(0.5),
 );
-\n// Date-only expiries use UTC calendar days, not elapsed 24-hour periods.
+
+// Date-only expiries use UTC calendar days, not elapsed 24-hour periods.
 const lateUtcToday = new Date("2026-11-21T23:59:59.000Z");
 assert.equal(daysUntilCalendarDate("2026-11-21", lateUtcToday), 0);
 assert.equal(daysLeft("2026-11-21", "en-CA", lateUtcToday), "0 days left");

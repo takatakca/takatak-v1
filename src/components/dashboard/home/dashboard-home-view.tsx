@@ -47,7 +47,6 @@ function MovementBadge({
 
 function StatusText({ status, language }: { status: string; language: DashboardLanguage }) {
   const t = (text: string) => homeText(text, language);
-  const locale = language === "fr" ? "fr-CA" : "en-CA";
   if (status === "connected") {
     return <span className="text-sm font-medium text-emerald-600">{t("Connected")}</span>;
   }
@@ -107,6 +106,7 @@ export function DashboardHomeView({
   language?: DashboardLanguage;
 }) {
   const t = (text: string) => homeText(text, language);
+  const locale = language === "fr" ? "fr-CA" : "en-CA";
   const performanceTotal = data.performance.reduce((sum, slice) => sum + slice.value, 0);
   const ratingChange = formatChangePoints(data.kpis.avgRating.value, data.kpis.avgRating.previous, locale);
 
