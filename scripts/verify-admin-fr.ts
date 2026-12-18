@@ -119,7 +119,7 @@ check("agent missions, invoice states, Metricool and Upmind states have French",
 });
 
 check("text built with numbers or names gets French", () => {
-  assert.equal(adminFr("3 of 21 TAK-TAK engines have a key.", true), "3 des 21 moteurs TAK-TAK ont une clé.");
+  assert.equal(adminFr("3 of 21 TAKATAK engines have a key.", true), "3 des 21 moteurs TAKATAK ont une clé.");
   assert.equal(adminFr("On: 50 free credits per new workspace, on the trial engine.", true), "Allumé : 50 crédits gratuits par nouvel espace, sur le moteur d’essai.");
   assert.equal(adminFr("An API key is 16 to 512 characters.", true), "Une clé API compte de 16 à 512 caractères.");
   assert.equal(

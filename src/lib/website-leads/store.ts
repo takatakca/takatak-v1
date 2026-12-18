@@ -59,6 +59,8 @@ function cad(cents: number): string {
 function subjectOf(request: WebsiteRequestInput, order: PricedPackageOrder | null | undefined): string {
   if (request.kind === "domain_request") return `Domain request: ${request.domain?.fqdn ?? ""}`;
   if (request.kind === "hosting_request") return `Hosting request: ${request.hosting?.planName ?? ""}`;
+  if (request.kind === "review_audit")
+    return `Audit avis Google : ${request.company ?? ""}`;
   if (request.kind === "package_order") {
     return `Package order: ${order?.title ?? request.order?.packageId ?? ""} (${order?.tierName ?? request.order?.tierName ?? ""})`;
   }
@@ -70,6 +72,7 @@ export function notificationTitle(kind: WebsiteRequestInput["kind"]): string {
   if (kind === "package_order") return "New website order";
   if (kind === "domain_request") return "New domain request";
   if (kind === "hosting_request") return "New hosting request";
+  if (kind === "review_audit") return "New review audit request";
   return "New project request";
 }
 
@@ -91,6 +94,17 @@ function composeMessage(request: WebsiteRequestInput, order: PricedPackageOrder 
     for (const addon of order.addons) lines.push(`Add-on: ${addon.label} · ${cad(addon.priceCents)}`);
     if (order.discountCents > 0) lines.push(`Promo ${order.promoCode}: -${cad(order.discountCents)}`);
     lines.push(`Total quoted (catalog price, not charged): ${cad(order.totalCents)}`);
+  }
+  if (request.audit) {
+    if (request.audit.rating !== null) lines.push(`Note actuelle : ${request.audit.rating}/5`);
+    if (request.audit.negativeReviewCount !== null)
+      lines.push(`Avis négatifs à examiner : ${request.audit.negativeReviewCount}`);
+    if (request.audit.googleProfileUrl)
+      lines.push(`Fiche Google : ${request.audit.googleProfileUrl}`);
+    for (const link of request.audit.reviewLinks) lines.push(`Avis : ${link}`);
+    if (request.audit.categories.length)
+      lines.push(`Catégories cochées : ${request.audit.categories.join(", ")}`);
+    lines.push("Rapport d'audit envoyé au visiteur par courriel; suivi à faire dans le CRM.");
   }
   if (request.project?.category) lines.push(`Category: ${request.project.category}`);
   if (request.project?.timeline) lines.push(`Timeline: ${request.project.timeline}`);
@@ -172,7 +186,9 @@ export async function recordWebsiteRequest(
         company: request.company,
         message: composeMessage(request, order),
         status: "new_internal",
-        priority: order ? "high" : "normal",
+        priority: order || request.kind === "review_audit" ? "high" : "normal",
+        followUpAt:
+          request.kind === "review_audit" ? new Date(now.getTime() + 24 * 60 * 60 * 1000) : null,
         valueCents: order ? order.totalCents : request.project?.budgetCents ?? null,
         currency: "CAD",
         metadata: {
@@ -183,6 +199,7 @@ export async function recordWebsiteRequest(
           domain: request.domain,
           project: request.project,
           hosting: request.hosting,
+          audit: request.audit,
           order,
           authenticated: Boolean(input.authUserId),
           authUserId: input.authUserId,

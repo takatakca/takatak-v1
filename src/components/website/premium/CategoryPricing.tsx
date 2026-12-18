@@ -13,7 +13,7 @@ import {
   type CoreCategory,
   type PriceTier,
 } from "@/lib/website/core-categories";
-import { MIMT_LINKS, MIMT_START_PLANS } from "@/lib/website/mimt-plans";
+import { MIMT_LINKS, MIMT_PLAN_LIST } from "@/lib/website/mimt-plans";
 import { Link } from "@/lib/website/nav";
 import { CtaButton, SegmentedTabs, cadenceSuffix, money, useCopy } from "./ui";
 
@@ -82,9 +82,8 @@ function TierCard({
 }
 
 function TierGrid({ tiers, cta, ctaProps }: { tiers: readonly PriceTier[]; cta: CategoryCta; ctaProps: CtaProps }) {
-  const cols = tiers.length >= 4 ? "lg:grid-cols-4" : tiers.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2 lg:max-w-4xl";
   return (
-    <div className={`grid gap-5 pt-3 sm:grid-cols-2 ${cols}`}>
+    <div className="tk-swipe-rail pt-3">
       {tiers.map((tier, i) => (
         <Reveal key={tier.nameKey} delay={i * 80}>
           <TierCard tier={tier} cta={cta} ctaProps={ctaProps} />
@@ -173,7 +172,7 @@ export function CategoryPricing({ category, ...ctaProps }: { category: CoreCateg
         </div>
         <div id="social-pricing-panel" role="tabpanel" aria-labelledby={`social-pricing-tab-${mode}`}>
           {mode === "software" ? (
-            <div className="grid gap-5 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="tk-swipe-rail pt-3">
               {pricing.software.map((tier, i) => {
                 const entry = SOCIAL_SOFTWARE_PLANS[i].entry;
                 const annual = Math.round(entry.displayAnnualMonthlyCad * 100) / 100;
@@ -231,24 +230,68 @@ export function CategoryPricing({ category, ...ctaProps }: { category: CoreCateg
   }
 
   // The phone is MIMT: its real plans, bought in the MIMT app.
+  // Ordre Matt 2026-12-16 09:13 : cartes swipe premium, tous les forfaits
+  // payants visibles (12,99 / 29,99 / 34,99 / 44,99 — prix lus des données,
+  // jamais retapés), commande simple en un clic vers l'app MIMT.
   if (category.key === "voip") {
+    const plans = [
+      MIMT_PLAN_LIST.free,
+      MIMT_PLAN_LIST.lock,
+      MIMT_PLAN_LIST.premium,
+      MIMT_PLAN_LIST.business,
+      MIMT_PLAN_LIST.business_pro,
+    ];
     return (
       <div className="grid gap-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          {MIMT_START_PLANS.map((p) => (
-            <div key={p.code} className={`rounded-2xl p-6 ring-1 ${p.featured ? "bg-white text-[#060D1F] ring-white" : "bg-white/[0.04] text-white ring-white/10"}`}>
-              <p className="text-[15px] font-semibold">MIMT {p.name[lang]}</p>
-              <p className="mt-3 text-[36px] font-bold leading-none">
-                {p.monthlyCents === 0 ? (lang === "fr" ? "0 $" : "$0") : money(lang, p.monthlyCents / 100)}
+        <p className="tk-swipe-hint" aria-hidden>{lang === "fr" ? "Glissez" : "Swipe"}</p>
+        <div className="tk-swipe-rail pt-3">
+          {plans.map((p) => (
+            <article
+              key={p.code}
+              className={`tk-lift relative flex h-full flex-col rounded-[26px] p-6 ring-1 ${
+                p.featured
+                  ? "bg-[linear-gradient(160deg,#FFFFFF,#DCEBFF)] text-[#060D1F] ring-white shadow-[0_30px_70px_-25px_rgb(31_139_255/0.8)]"
+                  : "bg-white/[0.04] text-white ring-white/10"
+              }`}
+            >
+              {p.featured && (
+                <span className="tk-accent-bg absolute -top-3 left-6 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
+                  {tk("cat.price.recommended")}
+                </span>
+              )}
+              <p className="text-[12px] font-bold uppercase tracking-[0.22em] opacity-60">MIMT</p>
+              <h3 className="mt-1 text-xl font-extrabold tracking-[-0.02em]">{p.name[lang]}</h3>
+              <p className="mt-4 text-[40px] font-extrabold leading-none tracking-[-0.03em]">
+                {p.monthlyCents === 0 ? (lang === "fr" ? "Gratuit" : "Free") : money(lang, p.monthlyCents / 100)}
                 {p.monthlyCents > 0 && (
-                  <span className="ml-1 text-[13px] font-normal opacity-60">
+                  <span className="ml-1 text-[13px] font-semibold opacity-60">
                     {lang === "fr" ? "/mois" : "/mo"}
                     {p.perLine ? (lang === "fr" ? " · par ligne" : " · per line") : ""}
                   </span>
                 )}
               </p>
-              <p className="mt-3 text-[13.5px] opacity-75">{p.pitch[lang]}</p>
-            </div>
+              <p className="mt-3 text-[14px] leading-6 opacity-75">{p.pitch[lang]}</p>
+              <ul className="mb-6 mt-5 grid gap-2 text-[13.5px] leading-5">
+                {[...p.caps, ...p.features].map((f) => (
+                  <li key={f.fr} className="flex items-start gap-2">
+                    <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0 text-[#29C3FF]" aria-hidden />
+                    <span>{f[lang]}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={MIMT_LINKS.signup[lang]}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mt-auto inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 pt-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29C3FF] ${
+                  p.featured ? "tk-btn-primary text-white" : "tk-btn-ghost text-white"
+                }`}
+                style={{ marginTop: "auto", transform: "translateY(0)" }}
+              >
+                <span className="pt-0">{lang === "fr" ? "Commencer dans l'app MIMT" : "Start in the MIMT app"}</span>
+                <ArrowRight size={15} aria-hidden />
+              </a>
+            </article>
           ))}
         </div>
         <div className="flex flex-wrap gap-3">

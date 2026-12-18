@@ -15,7 +15,7 @@ const PROVIDER_LABELS = { openai: "OpenAI", anthropic: "Anthropic (Claude)" } as
 /**
  * One AI Studio generator screen (content, campaigns, video). It works as
  * soon as an engine is available: a provider key set for AI Studio, or the
- * TAK-TAK engines already connected (billed in AI credits). Clients never
+ * TAKATAK engines already connected (billed in AI credits). Clients never
  * see a form with disabled controls: without an engine they get the
  * "done by the TAKATAK team" page.
  */
@@ -49,18 +49,18 @@ export async function StudioGeneratorScreen({
       engine.kind === "takbot" ? studioCreditBalance(access.activeClientId) : Promise.resolve(null),
       engine.kind === "takbot" ? trialStatus(access.activeClientId).catch(() => null) : Promise.resolve(null),
     ]);
-    // A new workspace can take its free TAK-TAK trial credits from here, once ever.
+    // A new workspace can take its free TAKATAK trial credits from here, once ever.
     const trialCredits = trial && trial.enabled && !trial.claimed && !trial.premium ? trial.credits : null;
     const engineLabel =
       engine.kind === "direct"
         ? `${PROVIDER_LABELS[engine.config.provider]} · ${engine.config.model}`
-        : "Moteurs TAK-TAK · TAK-TAK engines";
+        : "Moteurs TAKATAK · TAKATAK engines";
     return (
       <div className="space-y-5">
         <AiHeader
           title={title}
           subtitle={subtitle}
-          badges={[{ label: engine.kind === "direct" ? PROVIDER_LABELS[engine.config.provider] : "TAK-TAK" }, { label: say("Brouillons seulement · Drafts only") }]}
+          badges={[{ label: engine.kind === "direct" ? PROVIDER_LABELS[engine.config.provider] : "TAKATAK" }, { label: say("Brouillons seulement · Drafts only") }]}
         />
         <ContentGeneratorForm
           voices={voices.source === "database" ? voices.voices.map((v) => ({ id: v.id, name: v.name, brandName: v.brandName })) : []}
@@ -86,7 +86,7 @@ export async function StudioGeneratorScreen({
 
   const reason =
     engine.kind === "off"
-      ? `${DISABLED_REASON_LABELS[engine.reason]} Aucun moteur TAK-TAK n’est branché non plus · No TAK-TAK engine is connected either.`
+      ? `${DISABLED_REASON_LABELS[engine.reason]} Aucun moteur TAKATAK n’est branché non plus · No TAKATAK engine is connected either.`
       : "Choisissez un espace client pour créer ses brouillons (en haut de l’écran) · Select a client workspace to generate drafts for it.";
   return (
     <div className="space-y-5">

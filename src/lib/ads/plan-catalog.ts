@@ -17,13 +17,13 @@ export const ADS_PLAN_CATALOG: Record<AdsPlanCode, AdsPlanEntitlements> = {
   ads_direct: {
     planCode: "ads_direct",
     planName: "TAKATAK ADS Direct",
-    launchState: "pilot",
+    launchState: "live",
     features: ["ads_access", "single_site_campaigns"],
   },
   ads_local_network: {
     planCode: "ads_local_network",
     planName: "TAKATAK ADS Local Network",
-    launchState: "pilot",
+    launchState: "live",
     features: [
       "ads_access",
       "single_site_campaigns",
@@ -34,7 +34,7 @@ export const ADS_PLAN_CATALOG: Record<AdsPlanCode, AdsPlanEntitlements> = {
   ads_max_lead_pro: {
     planCode: "ads_max_lead_pro",
     planName: "TAKATAK Max Lead Pro",
-    launchState: "pilot",
+    launchState: "live",
     features: [
       "ads_access",
       "single_site_campaigns",

@@ -31,7 +31,7 @@ export function JourneySection() {
           <p className="mt-3 text-base text-muted-foreground">{t("home.journey.subtitle")}</p>
         </Reveal>
 
-        <ol className="relative mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="tk-swipe-rail relative mt-12">
           <span aria-hidden className="pointer-events-none absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-border to-transparent lg:block" />
           {STEPS.map((s, i) => {
             const Icon = s.icon;

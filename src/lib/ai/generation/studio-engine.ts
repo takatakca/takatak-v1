@@ -1,8 +1,8 @@
 import "server-only";
 
 // Which engine AI Studio uses right now. A provider key set for AI Studio
-// (AI_STUDIO_GENERATION_ENABLED) wins; otherwise the TAK-TAK engines already
-// connected write the drafts, billed in AI credits like TAK-TAK itself. Keys
+// (AI_STUDIO_GENERATION_ENABLED) wins; otherwise the TAKATAK engines already
+// connected write the drafts, billed in AI credits like TAKATAK itself. Keys
 // never leave the server: pages only see a label and a price.
 import { routeTakbotRequest } from "@/lib/takbot/catalog";
 import { connectedEngines, creditBalance, runTakbot } from "@/lib/takbot/server";
@@ -17,7 +17,7 @@ export type StudioEngine =
   | { kind: "takbot"; credits: number; dailyLimit: number }
   | { kind: "off"; reason: Extract<AiStudioConfig, { enabled: false }>["reason"] };
 
-/** The TAK-TAK mode used for AI Studio drafts (the "write" price in credits). */
+/** The TAKATAK mode used for AI Studio drafts (the "write" price in credits). */
 export const STUDIO_TAKBOT_MODE = "write";
 
 export async function resolveStudioEngine(): Promise<StudioEngine> {
@@ -34,7 +34,7 @@ export async function studioCreditBalance(clientId: string): Promise<number | nu
   return creditBalance(clientId);
 }
 
-/** Writes one draft on the TAK-TAK engines; the job id makes the debit idempotent. */
+/** Writes one draft on the TAKATAK engines; the job id makes the debit idempotent. */
 export async function takbotStudioCall(
   clientId: string,
   prompt: { system: string; user: string },

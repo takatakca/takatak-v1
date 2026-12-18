@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { PackageResultCard } from "@/components/website/marketplace/package-result-card";
 import type { MarketplaceCategory, MarketplacePackage } from "@/lib/website/marketplace-catalog";
+import type { MarketplaceGroup } from "@/lib/website/marketplace-groups";
 import { categoryName } from "@/lib/website/marketplace-i18n";
 import { useLanguage } from "@/lib/website/use-language";
 
@@ -18,6 +19,8 @@ const COPY = {
   search: { fr: "Recherche", en: "Search" },
   placeholder: { fr: "Chercher un forfait", en: "Search packages" },
   category: { fr: "Catégorie", en: "Category" },
+  unknownGroup: { fr: "Groupe introuvable", en: "Unknown group" },
+  removeGroup: { fr: "Retirer le groupe", en: "Remove group" },
   all: { fr: "Toutes les catégories", en: "All categories" },
   sort: { fr: "Trier", en: "Sort" },
   recommended: { fr: "Recommandés", en: "Recommended" },
@@ -39,23 +42,28 @@ const COPY = {
 export function MarketplaceSearchView({
   query,
   category,
+  group,
+  unknownGroup,
   sort,
   categories,
   results,
 }: {
   query: string;
   category: string;
+  group: Pick<MarketplaceGroup, "slug" | "label"> | null;
+  unknownGroup: boolean;
   sort: string;
   categories: MarketplaceCategory[];
   results: MarketplacePackage[];
 }) {
   const { lang } = useLanguage();
   const selected = categories.find((item) => item.slug === category);
+  const groupTitle = unknownGroup ? COPY.unknownGroup[lang] : group?.label[lang];
   const title = query
     ? COPY.resultsFor[lang].replace("{q}", query)
     : selected
       ? categoryName(selected.slug, selected.name, lang)
-      : COPY.browse[lang];
+      : groupTitle ?? COPY.browse[lang];
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <Link href="/marketplace" className="text-xs text-slate-500 transition hover:text-slate-950">
@@ -65,7 +73,20 @@ export function MarketplaceSearchView({
       <h1 className="mt-3 text-3xl font-bold text-slate-950">{title}</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">{COPY.lead[lang]}</p>
 
+      {groupTitle && (
+        <p className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          {(query || selected) && <strong>{groupTitle}</strong>}
+          <Link
+            href={{ pathname: "/marketplace/search", query: { q: query, category, sort } }}
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            {COPY.removeGroup[lang]}
+          </Link>
+        </p>
+      )}
+
       <form method="get" className="mt-6 flex flex-wrap items-end gap-3 border-y border-slate-200 py-3">
+        {group && <input type="hidden" name="group" value={group.slug} />}
         <div className="min-w-52 flex-1">
           <label htmlFor="search-q" className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">
             {COPY.search[lang]}

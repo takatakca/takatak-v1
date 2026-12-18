@@ -1,5 +1,7 @@
 # 2026-12-06 — Taktak finalization handoff
 
+Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.
+
 12 December 2026, 19:54 EST. Follow #557 for the Lab. On 34218e6c both public readiness endpoints returned 200, while the Lab root, health and model list returned the Coolify 503. Check the existing Open WebUI resource and its domain, upstream health and logs before any restart. Preserve its data. Verify the chosen model in the frame and in a new tab with two authorized workspaces. The dashboard fallback uses the existing credit and permission checks. No shared Lab credential, release workflow or schema change. Signed Taktak / Codex Work.
 
 11 December, 23:41 EST. Public readiness 200 on main d8df45db. Lab /health still returned 503. Check #565 for the compact public menu, the Spanish homepage and the language chosen at first render. The scheduler has resumed per #522. Confirm the missing historical slots with the host logs. Matt controls release.

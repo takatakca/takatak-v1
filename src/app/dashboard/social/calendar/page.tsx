@@ -18,7 +18,7 @@ export default async function SocialCalendarPage() {
     "/dashboard/social/calendar",
   );
   const brand = await resolveBrandSessionContextFromRequest(access);
-  const data = await getSocialPlanningData(access, brand.activeBrandId);
+  const data = await getSocialPlanningData(access, brand);
 
   return (
     <SocialPlanningView

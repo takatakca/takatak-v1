@@ -4,6 +4,7 @@ import { Link, useRouterState } from "@/lib/website/nav";
 import { useEffect, useState } from "react";
 import { X, Sparkles } from "lucide-react";
 import { useLanguage } from "@/lib/website/use-language";
+import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 import {
   getPromoState,
   markModalShown,
@@ -69,18 +70,20 @@ export function SignupPromoModal() {
   const close = () => setOpen(false);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="promo-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+    <AccessibleDialog
+      open={open}
+      onClose={close}
+      labelledBy="promo-modal-title"
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center px-4"
+      backdropClassName="absolute inset-0 bg-black/60"
+      panelClassName="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
     >
-      <div className="absolute inset-0 bg-black/60" onClick={close} />
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
         <button
+          type="button"
+          data-dialog-initial-focus
           aria-label={C.close[lang]}
           onClick={close}
-          className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+          className="absolute right-3 top-3 rounded-md text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <X size={18} />
         </button>
@@ -116,7 +119,6 @@ export function SignupPromoModal() {
             {C.later[lang]}
           </button>
         </div>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }
