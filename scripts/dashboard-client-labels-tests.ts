@@ -544,8 +544,8 @@ assert.equal(daysUntilCalendarDate("2026-11-21", lateUtcToday), 0);
 assert.equal(daysLeft("2026-11-21", "en-CA", lateUtcToday), "0 days left");
 assert.equal(daysLeft("2026-11-22", "en-CA", lateUtcToday), "1 day left");
 assert.equal(daysLeft("2026-11-20", "en-CA", lateUtcToday), "Expired");
-assert.equal(daysLeft("2026-11-21", "fr-CA", lateUtcToday), "0 jour restant");
-assert.equal(daysLeft("2026-11-21", "es-CA", lateUtcToday), "0 día restante");
+assert.equal(daysLeft("2026-11-21", "fr-CA", lateUtcToday), "0 jours restants");
+assert.equal(daysLeft("2026-11-21", "es-CA", lateUtcToday), "0 días restantes");
 assert.equal(daysUntil("2026-11-22", "fr-CA", lateUtcToday), "dans 1 jour");
 assert.equal(daysUntil("2026-11-20", "es-CA", lateUtcToday), "hace 1 día");
 const expiryDomain = (expiresAt: string): DomainSummary => ({
