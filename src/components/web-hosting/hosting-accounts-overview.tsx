@@ -50,6 +50,7 @@ function UsageTrack({
   pair: { used: number; total: number; percent: number } | null;
   color: string;
 }) {
+  const locale = useDashboardLocale();
   return (
     <div className="min-w-[120px]">
       <p className="text-xs text-slate-600">
