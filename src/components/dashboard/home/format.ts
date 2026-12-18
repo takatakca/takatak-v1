@@ -1,12 +1,16 @@
 export function formatCompactNumber(value: number | null | undefined, locale = "en-CA"): string {
   if (value == null) return "—";
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat(locale, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
 }
 
-export function formatChangePct(current: number | null, previous: number | null, locale = "en-CA"): {
-  label: string;
-  tone: "up" | "down" | "flat";
-} | null {
+export function formatChangePct(
+  current: number | null,
+  previous: number | null,
+  locale = "en-CA",
+): { label: string; tone: "up" | "down" | "flat" } | null {
   if (current == null || previous == null) return null;
   if (previous === 0 && current === 0) return { label: "0%", tone: "flat" };
   if (previous === 0) {
@@ -22,34 +26,22 @@ export function formatChangePct(current: number | null, previous: number | null,
     return { label, tone: pct > 0 ? "up" : "down" };
   }
   return { label: "0%", tone: "flat" };
-} | null {
-  if (current == null || previous == null) return null;
-  if (previous === 0 && current === 0) return { label: "0%", tone: "flat" };
-  if (previous === 0) return { label: "100%", tone: "up" };
-  const pct = ((current - previous) / previous) * 100;
-  const rounded = Math.abs(pct) >= 10 ? pct.toFixed(0) : pct.toFixed(1);
-  if (pct > 0.05) return { label: `${rounded}%`, tone: "up" };
-  if (pct < -0.05) return { label: `${Math.abs(Number(rounded))}%`, tone: "down" };
-  return { label: "0%", tone: "flat" };
 }
 
-export function formatChangePoints(current: number | null, previous: number | null, locale = "en-CA"): {
-  label: string;
-  tone: "up" | "down" | "flat";
-} | null {
+export function formatChangePoints(
+  current: number | null,
+  previous: number | null,
+  locale = "en-CA",
+): { label: string; tone: "up" | "down" | "flat" } | null {
   if (current == null || previous == null) return null;
   const delta = current - previous;
-  if (Math.abs(delta) < 0.05) return { label: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(0), tone: "flat" };
+  const formatter = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  if (Math.abs(delta) < 0.05) return { label: formatter.format(0), tone: "flat" };
   return {
-    label: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(delta)),
-    tone: delta > 0 ? "up" : "down",
-  };
-} | null {
-  if (current == null || previous == null) return null;
-  const delta = current - previous;
-  if (Math.abs(delta) < 0.05) return { label: "0.0", tone: "flat" };
-  return {
-    label: Math.abs(delta).toFixed(1),
+    label: formatter.format(Math.abs(delta)),
     tone: delta > 0 ? "up" : "down",
   };
 }
