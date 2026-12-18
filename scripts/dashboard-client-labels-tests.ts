@@ -32,7 +32,7 @@ import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connect
 import { AI_AGENTS } from "../src/lib/growth/ai-engine";
 import { resolveDashboardRange, unavailableConversionsKpi } from "../src/lib/dashboard/home-data";
 import { formatRelativeTime } from "../src/components/dashboard/home/format";
-import { daysLeft, daysUntilCalendarDate, formatCalendarDate, isExpiringSoon } from "../src/lib/web-hosting/display";
+import { daysLeft, daysUntil, daysUntilCalendarDate, formatCalendarDate, isExpiringSoon } from "../src/lib/web-hosting/display";
 import type { DomainSummary } from "../src/lib/web-hosting/types";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
