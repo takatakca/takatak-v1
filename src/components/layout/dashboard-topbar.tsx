@@ -23,25 +23,22 @@ function defaultRange(): { from: string; to: string } {
   return { from: isoDate(from), to: isoDate(to) };
 }
 
-function formatRangeLabel(from: string, to: string): string {
-  const fromDate = new Date(`${from}T00:00:00`);
-  const toDate = new Date(`${to}T00:00:00`);
-  const sameYear = fromDate.getFullYear() === toDate.getFullYear();
-  const fromLabel = fromDate.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: sameYear ? undefined : "numeric",
-  });
-  const toLabel = toDate.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  return `${fromLabel} - ${toLabel}`;
+function formatRangeLabel(from: string, to: string, locale: string): string {
+  const fromDate = new Date(`${from}T00:00:00.000Z`);
+  const toDate = new Date(`${to}T00:00:00.000Z`);
+  if (
+    Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime()) ||
+    fromDate.toISOString().slice(0, 10) !== from ||
+    toDate.toISOString().slice(0, 10) !== to || fromDate > toDate
+  ) return "—";
+  return new Intl.DateTimeFormat(locale, {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).formatRange(fromDate, toDate);
 }
 
 function DateRangePicker() {
   const w = useWord();
+  const locale = useDashboardLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -111,7 +108,7 @@ function DateRangePicker() {
         className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
       >
         <CalendarRange className="h-4 w-4 text-slate-400" aria-hidden="true" />
-        <span className="hidden sm:inline">{formatRangeLabel(from, to)}</span>
+        <span className="hidden sm:inline">{formatRangeLabel(from, to, locale)}</span>
         <span className="sm:hidden">{w("Dates")}</span>
       </button>
       {open ? (
@@ -222,8 +219,8 @@ export function DashboardTopbar({
           href="/dashboard/notifications"
           aria-label={
             unreadNotificationCount
-              ? `${unreadNotificationCount} unread notifications`
-              : w("Notifications")
+              ? `${new Intl.NumberFormat(language).format(unreadNotificationCount)} ${language === "fr" ? "notifications non lues" : language === "es" ? "notificaciones sin leer" : "unread notifications"}`
+              : language === "es" ? "Notificaciones" : w("Notifications")
           }
           className="relative rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
         >

@@ -209,9 +209,9 @@ export function summarizeClientInvoices(invoices: ClientInvoiceView[]): ClientIn
   };
 }
 
-export function formatMinor(amountMinor: number, currency: string): string {
+export function formatMinor(amountMinor: number, currency: string, locale = "fr-CA"): string {
   try {
-    return new Intl.NumberFormat("fr-CA", { style: "currency", currency }).format(amountMinor / 100);
+    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(amountMinor / 100);
   } catch {
     return `${(amountMinor / 100).toFixed(2)} ${currency}`;
   }

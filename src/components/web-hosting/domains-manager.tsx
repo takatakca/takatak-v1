@@ -36,6 +36,7 @@ import {
   registrarLabel,
   sslForDomain,
   websiteUrl,
+  formatCalendarDate,
 } from "@/lib/web-hosting/display";
 import { SSL_STATUS_LABELS } from "@/lib/web-hosting/status";
 import type { DomainRenewalNotice } from "@/lib/web-hosting/domain-renewal-notices";
@@ -46,17 +47,12 @@ import type {
   ProvisioningStepSummary,
   SslCertificateSummary,
 } from "@/lib/web-hosting/types";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 const DOMAIN_TABS = ["Overview", "Edit Details", "DNS Records", "Redirects", "Security"];
 
-function formatExpiry(expiresAt: string | null): string {
-  if (!expiresAt) return "—";
-  return new Date(`${expiresAt}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+function formatExpiry(expiresAt: string | null, locale: string): string {
+  return formatCalendarDate(expiresAt, locale);
 }
 
 export function DomainsManager({
@@ -77,7 +73,8 @@ export function DomainsManager({
   sourceLabel: string;
 }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const locale = useDashboardLocale();
+  const fr = locale === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [registrarFilter, setRegistrarFilter] = useState("all");
@@ -187,7 +184,7 @@ export function DomainsManager({
                   <span className="font-medium">{notice.domainName}</span>
                   <span className="text-slate-700">
                     {notice.daysRemaining === 0 ? w("Recorded expiry today") : `${notice.daysRemaining} day${notice.daysRemaining === 1 ? "" : "s"} left`}
-                    {" · "}{formatExpiry(notice.expiresAt)}
+                    {" · "}{formatExpiry(notice.expiresAt, locale)}
                     {notice.autoRenew ? w(" · Auto-renew recorded as on (confirm with provider)") : ""}
                   </span>
                 </li>
@@ -330,8 +327,8 @@ export function DomainsManager({
                           <ReadOnlySwitch on={domain.autoRenew} />
                         </td>
                         <td className={`px-3 py-3 text-xs ${expirySoon ? "text-rose-600" : "text-slate-600"}`}>
-                          <p>{formatExpiry(domain.expiresAt)}</p>
-                          <p className={expirySoon ? "text-rose-500" : "text-slate-400"}>{daysLeft(domain.expiresAt)}</p>
+                          <p>{formatExpiry(domain.expiresAt, locale)}</p>
+                          <p className={expirySoon ? "text-rose-500" : "text-slate-400"}>{daysLeft(domain.expiresAt, locale)}</p>
                         </td>
                         <td className="px-3 py-3">
                           <span className="inline-flex items-center gap-1 text-xs text-slate-600">
@@ -469,7 +466,7 @@ export function DomainsManager({
                       <p className="text-[11px] text-slate-400">
                         {step.groupName}
                         {step.completedAt || step.startedAt || step.plannedAt
-                          ? ` · ${formatRelativeTime(step.completedAt ?? step.startedAt ?? step.plannedAt)}`
+                          ? ` · ${formatRelativeTime(step.completedAt ?? step.startedAt ?? step.plannedAt, locale)}`
                           : ""}
                       </p>
                     </div>
@@ -525,12 +522,12 @@ export function DomainsManager({
               <p>
                 <span className="text-slate-400">{fr ? "Enregistré" : "Registered"}</span>
                 <br />
-                {formatExpiry(selected.createdAt)}
+                {formatExpiry(selected.createdAt, locale)}
               </p>
               <p>
                 <span className="text-slate-400">{fr ? "Expire" : "Expires"}</span>
                 <br />
-                {formatExpiry(selected.expiresAt)}
+                {formatExpiry(selected.expiresAt, locale)}
               </p>
               <p>
                 <span className="text-slate-400">{w("DNS / SSL")}</span>
@@ -611,7 +608,7 @@ export function DomainsManager({
                       {w(SSL_STATUS_LABELS[selectedSsl?.status ?? selected.sslStatus] ?? selected.sslStatus)}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      {selectedSsl?.expiresAt ? `Until ${formatExpiry(selectedSsl.expiresAt)}` : w("No expiry tracked")}
+                      {selectedSsl?.expiresAt ? `${locale === "fr" ? "Jusqu’au" : locale === "es" ? "Hasta" : "Until"} ${formatExpiry(selectedSsl.expiresAt, locale)}` : w("No expiry tracked")}
                     </p>
                   </div>
                   <Link

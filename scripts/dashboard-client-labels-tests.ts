@@ -31,6 +31,9 @@ import { ALL_IN_BUNDLE, GROWTH_STAGES, SERVICE_PLANS } from "../src/lib/growth/p
 import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connectors";
 import { AI_AGENTS } from "../src/lib/growth/ai-engine";
 import { resolveDashboardRange, unavailableConversionsKpi } from "../src/lib/dashboard/home-data";
+import { formatRelativeTime } from "../src/components/dashboard/home/format";
+import { daysLeft, daysUntil, formatCalendarDate, isExpiringSoon } from "../src/lib/web-hosting/display";
+import type { DomainSummary } from "../src/lib/web-hosting/types";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
 for (const label of ["Foundation", "Future phase", "Coming soon", "Phase 6/7", "Phase 12", "Internal demo", "Mock data", "No automation"]) {
@@ -534,6 +537,30 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.doesNotMatch(readFileSync(path, "utf8"), /export const metadata\s*=\s*\{[^}]*title:/, `${relative(ROOT, path)}: fixed tab title`);
   }
 }
+
+// Date-only expiries use UTC calendar days, not elapsed 24-hour periods.
+const lateUtcToday = new Date("2026-11-21T23:59:59.000Z");
+assert.equal(daysUntil("2026-11-21", lateUtcToday), 0);
+assert.equal(daysLeft("2026-11-21", "en-CA", lateUtcToday), "0 days left");
+assert.equal(daysLeft("2026-11-22", "en-CA", lateUtcToday), "1 day left");
+assert.equal(daysLeft("2026-11-20", "en-CA", lateUtcToday), "Expired");
+assert.equal(daysLeft("2026-11-21", "fr-CA", lateUtcToday), "0 jour restant");
+assert.equal(daysLeft("2026-11-21", "es-CA", lateUtcToday), "0 día restante");
+const expiryDomain = (expiresAt: string): DomainSummary => ({
+  id: "expiry-test", domainName: "example.ca", brandName: null, brandWebsite: null,
+  brandCategory: null, brandTimezone: "UTC", brandImageUrl: null, registrar: "test",
+  status: "tracked", dnsStatus: "valid", sslStatus: "valid", autoRenew: false,
+  expiresAt, createdAt: null,
+});
+assert.equal(isExpiringSoon(expiryDomain("2026-11-21"), lateUtcToday), true);
+assert.equal(formatCalendarDate("2026-12-17", "en-CA").includes("17"), true);
+assert.equal(formatCalendarDate("2026-12-17", "fr-CA").includes("17"), true);
+assert.equal(formatCalendarDate("2026-12-17", "fr-CA").includes("16"), false);
+assert.equal(
+  formatRelativeTime("2026-12-17T11:57:00.000Z", "fr-CA", new Date("2026-12-17T12:00:00.000Z")).includes("3"),
+  true,
+  "relative time uses the requested locale",
+);
 
 // Core dashboard data integrity: impossible calendar dates are rejected and
 // intent/internal lead statuses are never presented as confirmed conversions.

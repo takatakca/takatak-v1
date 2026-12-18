@@ -21,7 +21,7 @@ import {
 import { listClientIssuedInvoices } from "@/lib/billing/client-invoicing/invoice-service";
 import { formatMinor, type ClientInvoiceStatus } from "@/lib/billing/client-invoices/invoice-view";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -68,9 +68,9 @@ const FILTERS: Array<{ key: ClientInvoiceFilter; label: string }> = [
   { key: "paid", label: "Payées · Paid" },
 ];
 
-function day(value: string | null): string {
+function day(value: string | null, locale: string): string {
   return value
-    ? new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(new Date(value))
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "America/Toronto" }).format(new Date(value))
     : "—";
 }
 
@@ -79,7 +79,8 @@ export default async function ClientBillingPage({
 }: {
   searchParams: Promise<{ connect?: string | string[]; filtre?: string | string[] }>;
 }) {
-  const say = await accountSay();
+  const [say, language] = await Promise.all([accountSay(), getAccountLanguage()]);
+  const locale = language === "fr" ? "fr-CA" : "en-CA";
   const access = await requireWorkspacePermission("manage_settings", "/dashboard/client-billing");
   const { connect, filtre } = await searchParams;
   const filter = parseClientInvoiceFilter(filtre);
@@ -160,19 +161,21 @@ export default async function ClientBillingPage({
         <section aria-label={say("Résumé · Summary")} className="grid gap-4 sm:grid-cols-3">
           <SummaryTile
             label={say("À encaisser · To collect")}
-            value={formatMinor(summary.outstandingMinor, summary.currency)}
-            detail={`${summary.outstandingCount} facture${summary.outstandingCount > 1 ? "s" : ""} ouverte${summary.outstandingCount > 1 ? "s" : ""}`}
+            value={formatMinor(summary.outstandingMinor, summary.currency, locale)}
+            detail={say(`${summary.outstandingCount} facture${summary.outstandingCount > 1 ? "s" : ""} ouverte${summary.outstandingCount > 1 ? "s" : ""} · ${summary.outstandingCount} open invoice${summary.outstandingCount > 1 ? "s" : ""}`)}
           />
           <SummaryTile
             label={say("En retard · Overdue")}
-            value={formatMinor(summary.overdueMinor, summary.currency)}
-            detail={summary.overdueCount > 0 ? `${summary.overdueCount} facture${summary.overdueCount > 1 ? "s" : ""} à relancer` : say("Aucune facture en retard · No overdue invoice")}
+            value={formatMinor(summary.overdueMinor, summary.currency, locale)}
+            detail={summary.overdueCount > 0
+              ? say(`${summary.overdueCount} facture${summary.overdueCount > 1 ? "s" : ""} à relancer · ${summary.overdueCount} invoice${summary.overdueCount > 1 ? "s" : ""} to follow up`)
+              : say("Aucune facture en retard · No overdue invoice")}
             tone={summary.overdueCount > 0 ? "danger" : "muted"}
           />
           <SummaryTile
             label={say("Payé (30 derniers jours) · Paid (last 30 days)")}
-            value={formatMinor(summary.paidLast30DaysMinor, summary.currency)}
-            detail={`${summary.paidLast30DaysCount} paiement${summary.paidLast30DaysCount > 1 ? "s" : ""}`}
+            value={formatMinor(summary.paidLast30DaysMinor, summary.currency, locale)}
+            detail={say(`${summary.paidLast30DaysCount} paiement${summary.paidLast30DaysCount > 1 ? "s" : ""} · ${summary.paidLast30DaysCount} payment${summary.paidLast30DaysCount > 1 ? "s" : ""}`)}
           />
           {summary.otherCurrencyCount > 0 ? (
             <p className="text-xs text-slate-500 sm:col-span-3">
@@ -233,13 +236,13 @@ export default async function ClientBillingPage({
                     {shown.map((invoice) => (
                       <tr key={invoice.id}>
                         <td className="px-5 py-3 font-medium text-slate-900">{invoice.number ?? say("Facture · Invoice")}</td>
-                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.issuedAt)}</td>
-                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.dueAt)}</td>
+                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.issuedAt, locale)}</td>
+                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.dueAt, locale)}</td>
                         <td className="whitespace-nowrap px-5 py-3 text-right font-medium text-slate-900">
-                          {formatMinor(invoice.totalMinor, invoice.currency)}
+                          {formatMinor(invoice.totalMinor, invoice.currency, locale)}
                         </td>
                         <td className="whitespace-nowrap px-5 py-3 text-right text-slate-600">
-                          {canActOnClientInvoice(invoice.status) ? formatMinor(invoice.amountDueMinor, invoice.currency) : "—"}
+                          {canActOnClientInvoice(invoice.status) ? formatMinor(invoice.amountDueMinor, invoice.currency, locale) : "—"}
                         </td>
                         <td className="px-5 py-3">
                           <Badge tone={INVOICE_STATUS[invoice.status]?.tone ?? "muted"}>

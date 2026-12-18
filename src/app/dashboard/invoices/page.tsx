@@ -8,22 +8,22 @@ import {
   type ClientInvoiceStatus,
 } from "@/lib/billing/client-invoices/invoice-view";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 const STATUS_LABELS: Record<ClientInvoiceStatus, string> = {
-  paid: "Payée",
-  open: "À payer",
-  overdue: "En retard",
-  void: "Annulée",
-  uncollectible: "Irrécouvrable",
-  refunded: "Remboursée",
+  paid: "Payée · Paid",
+  open: "À payer · Due",
+  overdue: "En retard · Overdue",
+  void: "Annulée · Void",
+  uncollectible: "Irrécouvrable · Uncollectible",
+  refunded: "Remboursée · Refunded",
 };
 
 const SOURCE_LABELS = {
-  stripe: "Abonnement",
-  facturations: "Facture de services",
+  stripe: "Abonnement · Subscription",
+  facturations: "Facture de services · Service invoice",
 } as const;
 
 const STATUS_TONES: Record<ClientInvoiceStatus, "success" | "warning" | "danger" | "muted"> = {
@@ -35,20 +35,20 @@ const STATUS_TONES: Record<ClientInvoiceStatus, "success" | "warning" | "danger"
   refunded: "muted",
 };
 
-function day(value: string | null): string {
+function day(value: string | null, locale: string): string {
   return value
-    ? new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(new Date(value))
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "America/Toronto" }).format(new Date(value))
     : "—";
 }
 
 const PAYMENT_NOTICES: Record<string, { tone: string; text: string }> = {
   success: {
     tone: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    text: "Merci! Stripe a reçu votre paiement. La facture sera marquée payée dès sa confirmation, en général en moins d’une minute.",
+    text: "Merci! Stripe a reçu votre paiement. La facture sera marquée payée dès sa confirmation, en général en moins d’une minute. · Thank you! Stripe received your payment. The invoice will be marked paid as soon as it is confirmed, usually within a minute.",
   },
   cancelled: {
     tone: "border-slate-200 bg-slate-50 text-slate-700",
-    text: "Paiement annulé. Aucun montant n’a été prélevé.",
+    text: "Paiement annulé. Aucun montant n’a été prélevé. · Payment cancelled. No amount was charged.",
   },
 };
 
@@ -57,7 +57,8 @@ export default async function InvoicesPage({
 }: {
   searchParams: Promise<{ payment?: string | string[] }>;
 }) {
-  const say = await accountSay();
+  const [say, language] = await Promise.all([accountSay(), getAccountLanguage()]);
+  const locale = language === "fr" ? "fr-CA" : "en-CA";
   const { payment } = await searchParams;
   const notice = typeof payment === "string" && Object.hasOwn(PAYMENT_NOTICES, payment) ? PAYMENT_NOTICES[payment] : undefined;
   const access = await requireWorkspacePermission("manage_settings", "/dashboard/invoices");
@@ -79,7 +80,7 @@ export default async function InvoicesPage({
 
       {notice ? (
         <p role="status" className={`rounded-lg border px-4 py-3 text-sm ${notice.tone}`}>
-          {notice.text}
+          {say(notice.text)}
         </p>
       ) : null}
 
@@ -89,7 +90,7 @@ export default async function InvoicesPage({
             <CardBody>
               <p className="text-xs font-medium text-slate-500">{say("Solde à payer · Balance due")}</p>
               <p className="mt-2 text-xl font-bold text-slate-950">
-                {formatMinor(summary.outstandingMinor, summary.currency)}
+                {formatMinor(summary.outstandingMinor, summary.currency, locale)}
               </p>
             </CardBody>
           </Card>
@@ -104,7 +105,7 @@ export default async function InvoicesPage({
           <Card>
             <CardBody>
               <p className="text-xs font-medium text-slate-500">{say("Dernier paiement · Last payment")}</p>
-              <p className="mt-2 text-xl font-bold text-slate-950">{day(summary.lastPaidAt)}</p>
+              <p className="mt-2 text-xl font-bold text-slate-950">{day(summary.lastPaidAt, locale)}</p>
             </CardBody>
           </Card>
         </section>
@@ -147,23 +148,23 @@ export default async function InvoicesPage({
                   <tr key={invoice.id} className="align-top">
                     <td className="px-5 py-3">
                       <div className="font-medium text-slate-900">{invoice.number ?? say("Facture · Invoice")}</div>
-                      <div className="text-xs text-slate-400">{SOURCE_LABELS[invoice.source]}</div>
+                      <div className="text-xs text-slate-400">{say(SOURCE_LABELS[invoice.source])}</div>
                       {invoice.description ? (
                         <div className="max-w-xs truncate text-xs text-slate-500">{invoice.description}</div>
                       ) : null}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.issuedAt)}</td>
-                    <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.dueAt)}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.issuedAt, locale)}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.dueAt, locale)}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-right font-medium text-slate-900">
-                      {formatMinor(invoice.totalMinor, invoice.currency)}
+                      {formatMinor(invoice.totalMinor, invoice.currency, locale)}
                       {invoice.amountDueMinor > 0 && invoice.amountDueMinor !== invoice.totalMinor ? (
                         <div className="text-xs font-normal text-amber-700">
-                          {say("Reste · Remaining")}{" "}{formatMinor(invoice.amountDueMinor, invoice.currency)}
+                          {say("Reste · Remaining")}{" "}{formatMinor(invoice.amountDueMinor, invoice.currency, locale)}
                         </div>
                       ) : null}
                     </td>
                     <td className="px-5 py-3">
-                      <Badge tone={STATUS_TONES[invoice.status]}>{STATUS_LABELS[invoice.status]}</Badge>
+                      <Badge tone={STATUS_TONES[invoice.status]}>{say(STATUS_LABELS[invoice.status])}</Badge>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-right">
                       <div className="flex justify-end gap-3 text-sm">

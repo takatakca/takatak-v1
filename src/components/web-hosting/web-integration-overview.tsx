@@ -1,6 +1,7 @@
 "use client";
 
 import { useWord } from "@/components/dashboard/use-word";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -36,6 +37,7 @@ export function WebIntegrationOverview({
   certificates: SslCertificateSummary[];
 }) {
   const w = useWord();
+  const locale = useDashboardLocale();
   const activeWebsites = data.hostingServices.filter(
     (service) => service.status === "active_internal" || service.status === "pending_setup",
   ).length;
@@ -278,7 +280,7 @@ export function WebIntegrationOverview({
                         </td>
                         <td className="px-3 py-3 text-xs text-slate-600">
                           <p>{domain.expiresAt ?? "—"}</p>
-                          <p className="text-slate-400">{daysLeft(domain.expiresAt)}</p>
+                          <p className="text-slate-400">{daysLeft(domain.expiresAt, locale)}</p>
                         </td>
                       </tr>
                     );

@@ -34,19 +34,23 @@ export function formatChangePoints(current: number | null, previous: number | nu
   };
 }
 
-export function formatRelativeTime(iso: string | null): string {
+export function formatRelativeTime(
+  iso: string | null,
+  locale = "en-CA",
+  now = new Date(),
+): string {
   if (!iso) return "";
-  const then = new Date(iso).getTime();
+  const date = new Date(iso);
+  const then = date.getTime();
   if (Number.isNaN(then)) return "";
-  const delta = Date.now() - then;
-  const minutes = Math.round(delta / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 14) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const elapsed = now.getTime() - then;
+  const absolute = Math.abs(elapsed);
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+  if (absolute < 60_000) return relative.format(0, "second");
+  if (absolute < 3_600_000) return relative.format(Math.round(-elapsed / 60_000), "minute");
+  if (absolute < 86_400_000) return relative.format(Math.round(-elapsed / 3_600_000), "hour");
+  if (absolute < 14 * 86_400_000) return relative.format(Math.round(-elapsed / 86_400_000), "day");
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(date);
 }
 
 export function platformLabel(platform: string): string {

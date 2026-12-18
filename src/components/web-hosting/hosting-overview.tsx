@@ -22,6 +22,7 @@ import { formatCompactNumber } from "@/components/dashboard/home/format";
 import { SiteMark } from "@/components/web-hosting/web-workspace-ui";
 import {
   daysLeft,
+  daysUntil,
   displayHostingStatus,
   formatDateLabel,
   usageNumber,
@@ -34,7 +35,7 @@ import type {
 } from "@/lib/web-hosting/types";
 import { pricing } from "@/lib/website/pricing";
 import { RECOMMENDED_HOSTING_PLAN, writeSelection } from "@/lib/website/domain-hosting-selection";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 const TABS = ["Overview", "Edit Details", "Resources", "Billing", "Security"];
 
@@ -183,7 +184,8 @@ export function HostingOverview({
   sourceLabel: string;
 }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const locale = useDashboardLocale();
+  const fr = locale === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -491,7 +493,8 @@ export function HostingOverview({
                 const location = usageString(service.usageSummary, ["dataCenter", "region", "location"]);
                 const catalog = catalogKeyForPlan(service.planName);
                 const catalogPlan = catalog ? pricing.hosting.find((plan) => plan.key === catalog) : null;
-                const remaining = daysLeft(service.renewalDate);
+                const remainingDays = daysUntil(service.renewalDate);
+                const remaining = daysLeft(service.renewalDate, locale);
                 const active = service.id === selectedId;
                 return (
                   <tr
@@ -529,7 +532,7 @@ export function HostingOverview({
                       <p className="text-slate-700">{formatDateLabel(service.renewalDate)}</p>
                       <p
                         className={
-                          remaining !== "—" && remaining !== "Expired" && Number.parseInt(remaining, 10) < 60
+                          remainingDays !== null && remainingDays >= 0 && remainingDays < 60
                             ? "text-rose-500"
                             : "text-slate-400"
                         }
@@ -774,7 +777,7 @@ function HostingDrawer({
   children: ReactNode;
 }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const fr = useDashboardLocale() === "fr";
   return (
     <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[640px] flex-col border-l border-slate-200 bg-white shadow-2xl lg:top-[72px]">
       <div className="flex items-center justify-between gap-3 px-5 py-4">

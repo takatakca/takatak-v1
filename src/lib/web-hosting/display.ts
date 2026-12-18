@@ -1,21 +1,43 @@
 import { DOMAIN_STATUS_LABELS, DNS_STATUS_LABELS, HOSTING_STATUS_LABELS, WEB_SOURCE_LABELS } from "./status";
 import type { DomainSummary, HostingServiceSummary, SslCertificateSummary } from "./types";
 
-export function daysLeft(expiresAt: string | null): string {
-  if (!expiresAt) return "—";
-  const expiry = new Date(`${expiresAt}T00:00:00Z`);
-  const diff = Math.round((expiry.getTime() - Date.now()) / 86_400_000);
-  if (Number.isNaN(diff)) return "—";
-  if (diff < 0) return "Expired";
-  return `${diff} days left`;
+function utcCalendarDay(value: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
+  return date.getTime();
 }
 
-export function isExpiringSoon(domain: DomainSummary): boolean {
+export function daysUntil(expiresAt: string | null, now = new Date()): number | null {
+  if (!expiresAt) return null;
+  const expiry = utcCalendarDay(expiresAt);
+  if (expiry === null || Number.isNaN(now.getTime())) return null;
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return Math.round((expiry - today) / 86_400_000);
+}
+
+export function formatCalendarDate(value: string | null, locale = "en-CA"): string {
+  if (!value) return "—";
+  const day = utcCalendarDay(value);
+  if (day === null) return "—";
+  return new Intl.DateTimeFormat(locale, {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).format(new Date(day));
+}
+
+export function daysLeft(expiresAt: string | null, locale = "en-CA", now = new Date()): string {
+  const diff = daysUntil(expiresAt, now);
+  if (diff === null) return "—";
+  if (diff < 0) return locale.startsWith("fr") ? "Expiré" : locale.startsWith("es") ? "Caducado" : "Expired";
+  if (locale.startsWith("fr")) return `${diff} jour${diff === 1 ? "" : "s"} restant${diff === 1 ? "" : "s"}`;
+  if (locale.startsWith("es")) return `${diff} día${diff === 1 ? "" : "s"} restante${diff === 1 ? "" : "s"}`;
+  return `${diff} day${diff === 1 ? "" : "s"} left`;
+}
+
+export function isExpiringSoon(domain: DomainSummary, now = new Date()): boolean {
   if (domain.status === "expiring_soon") return true;
-  if (!domain.expiresAt) return false;
-  const expiry = new Date(`${domain.expiresAt}T00:00:00Z`);
-  const diff = (expiry.getTime() - Date.now()) / 86_400_000;
-  return !Number.isNaN(diff) && diff >= 0 && diff <= 30;
+  const diff = daysUntil(domain.expiresAt, now);
+  return diff !== null && diff >= 0 && diff <= 30;
 }
 
 export function displayDomainStatus(status: string): {
