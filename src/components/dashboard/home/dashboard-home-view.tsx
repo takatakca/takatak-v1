@@ -338,7 +338,7 @@ export function DashboardHomeView({
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-medium text-slate-800">{review.reviewerName}</p>
                         <span className="shrink-0 text-[11px] text-slate-400">
-                          {formatRelativeTime(review.reviewedAt, language === "fr" ? "fr-CA" : language === "es" ? "es-CA" : "en-CA")}
+                          {formatRelativeTime(review.reviewedAt, language === "fr" ? "fr-CA" : "en-CA")}
                         </span>
                       </div>
                       <div className="mt-0.5 flex items-center gap-1">
