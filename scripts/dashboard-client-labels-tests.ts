@@ -32,7 +32,7 @@ import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connect
 import { AI_AGENTS } from "../src/lib/growth/ai-engine";
 import { resolveDashboardRange, unavailableConversionsKpi } from "../src/lib/dashboard/home-data";
 import { formatRelativeTime } from "../src/components/dashboard/home/format";
-import { daysLeft, daysUntil, formatCalendarDate, isExpiringSoon } from "../src/lib/web-hosting/display";
+import { daysLeft, daysUntilCalendarDate, formatCalendarDate, isExpiringSoon } from "../src/lib/web-hosting/display";
 import type { DomainSummary } from "../src/lib/web-hosting/types";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
@@ -540,12 +540,14 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
 
 // Date-only expiries use UTC calendar days, not elapsed 24-hour periods.
 const lateUtcToday = new Date("2026-11-21T23:59:59.000Z");
-assert.equal(daysUntil("2026-11-21", lateUtcToday), 0);
+assert.equal(daysUntilCalendarDate("2026-11-21", lateUtcToday), 0);
 assert.equal(daysLeft("2026-11-21", "en-CA", lateUtcToday), "0 days left");
 assert.equal(daysLeft("2026-11-22", "en-CA", lateUtcToday), "1 day left");
 assert.equal(daysLeft("2026-11-20", "en-CA", lateUtcToday), "Expired");
 assert.equal(daysLeft("2026-11-21", "fr-CA", lateUtcToday), "0 jour restant");
 assert.equal(daysLeft("2026-11-21", "es-CA", lateUtcToday), "0 día restante");
+assert.equal(daysUntil("2026-11-22", "fr-CA", lateUtcToday), "dans 1 jour");
+assert.equal(daysUntil("2026-11-20", "es-CA", lateUtcToday), "hace 1 día");
 const expiryDomain = (expiresAt: string): DomainSummary => ({
   id: "expiry-test", domainName: "example.ca", brandName: null, brandWebsite: null,
   brandCategory: null, brandTimezone: "UTC", brandImageUrl: null, registrar: "test",

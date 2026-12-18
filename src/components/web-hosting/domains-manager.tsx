@@ -37,6 +37,7 @@ import {
   sslForDomain,
   websiteUrl,
   formatCalendarDate,
+  formatDaysRemaining,
 } from "@/lib/web-hosting/display";
 import { SSL_STATUS_LABELS } from "@/lib/web-hosting/status";
 import type { DomainRenewalNotice } from "@/lib/web-hosting/domain-renewal-notices";
@@ -183,7 +184,9 @@ export function DomainsManager({
                 <li key={notice.domainName} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
                   <span className="font-medium">{notice.domainName}</span>
                   <span className="text-slate-700">
-                    {notice.daysRemaining === 0 ? w("Recorded expiry today") : `${notice.daysRemaining} day${notice.daysRemaining === 1 ? "" : "s"} left`}
+                    {notice.daysRemaining === 0
+                      ? locale === "fr" ? "Échéance enregistrée aujourd’hui" : locale === "es" ? "Vencimiento registrado hoy" : w("Recorded expiry today")
+                      : formatDaysRemaining(notice.daysRemaining, locale)}
                     {" · "}{formatExpiry(notice.expiresAt, locale)}
                     {notice.autoRenew ? w(" · Auto-renew recorded as on (confirm with provider)") : ""}
                   </span>

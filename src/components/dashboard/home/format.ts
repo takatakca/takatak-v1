@@ -50,7 +50,7 @@ export function formatRelativeTime(
   if (absolute < 3_600_000) return relative.format(Math.round(-elapsed / 60_000), "minute");
   if (absolute < 86_400_000) return relative.format(Math.round(-elapsed / 3_600_000), "hour");
   if (absolute < 14 * 86_400_000) return relative.format(Math.round(-elapsed / 86_400_000), "day");
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(date);
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(date);
 }
 
 export function platformLabel(platform: string): string {

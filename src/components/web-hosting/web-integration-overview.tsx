@@ -23,6 +23,7 @@ import type { SslCertificateSummary, WebHostingOverviewData } from "@/lib/web-ho
 import { SSL_STATUS_LABELS } from "@/lib/web-hosting/status";
 import {
   daysLeft,
+  formatCalendarDate,
   displayDomainStatus,
   donutKey,
   hostingForDomain,
@@ -279,7 +280,7 @@ export function WebIntegrationOverview({
                           </span>
                         </td>
                         <td className="px-3 py-3 text-xs text-slate-600">
-                          <p>{domain.expiresAt ?? "—"}</p>
+                          <p>{formatCalendarDate(domain.expiresAt, locale)}</p>
                           <p className="text-slate-400">{daysLeft(domain.expiresAt, locale)}</p>
                         </td>
                       </tr>

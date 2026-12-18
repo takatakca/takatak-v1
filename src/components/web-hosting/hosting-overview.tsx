@@ -22,7 +22,7 @@ import { formatCompactNumber } from "@/components/dashboard/home/format";
 import { SiteMark } from "@/components/web-hosting/web-workspace-ui";
 import {
   daysLeft,
-  daysUntil,
+  daysUntilCalendarDate,
   displayHostingStatus,
   formatDateLabel,
   usageNumber,
@@ -493,7 +493,7 @@ export function HostingOverview({
                 const location = usageString(service.usageSummary, ["dataCenter", "region", "location"]);
                 const catalog = catalogKeyForPlan(service.planName);
                 const catalogPlan = catalog ? pricing.hosting.find((plan) => plan.key === catalog) : null;
-                const remainingDays = daysUntil(service.renewalDate);
+                const remainingDays = daysUntilCalendarDate(service.renewalDate);
                 const remaining = daysLeft(service.renewalDate, locale);
                 const active = service.id === selectedId;
                 return (
@@ -529,7 +529,7 @@ export function HostingOverview({
                       <StatusPill className={status.className} label={status.label} />
                     </td>
                     <td className="px-3 py-3 text-xs">
-                      <p className="text-slate-700">{formatDateLabel(service.renewalDate)}</p>
+                      <p className="text-slate-700">{formatDateLabel(service.renewalDate, locale)}</p>
                       <p
                         className={
                           remainingDays !== null && remainingDays >= 0 && remainingDays < 60
@@ -659,7 +659,7 @@ export function HostingOverview({
               <p>
                 <span className="text-xs text-slate-400">{fr ? "Renouvellement" : "Renewal"}</span>
                 <br />
-                {formatDateLabel(selected.renewalDate)}
+                {formatDateLabel(selected.renewalDate, locale)}
               </p>
             </div>
           ) : null}
@@ -675,7 +675,7 @@ export function HostingOverview({
                 <SelectField label={w("Linked Website")} value={selected.primaryDomain ?? "—"} />
                 <SelectField label={w("Server Region")} value={region ?? "—"} />
                 <SelectField label={w("Billing Cycle")} value="Monthly" />
-                <TextField label={w("Renewal Date")} value={formatDateLabel(selected.renewalDate)} />
+                <TextField label={w("Renewal Date")} value={formatDateLabel(selected.renewalDate, locale)} />
                 <div className="grid grid-cols-2 gap-3">
                   <TextField
                     label={w("Storage Limit")}
@@ -719,7 +719,7 @@ export function HostingOverview({
                 <p className="mt-3 text-xs text-slate-500">
                   {fr ? "Prochain renouvellement" : "Next renewal"}
                   <br />
-                  <span className="font-medium text-slate-800">{formatDateLabel(selected.renewalDate)}</span>
+                  <span className="font-medium text-slate-800">{formatDateLabel(selected.renewalDate, locale)}</span>
                 </p>
                 <Link
                   href="/dashboard/billing"
@@ -777,7 +777,8 @@ function HostingDrawer({
   children: ReactNode;
 }) {
   const w = useWord();
-  const fr = useDashboardLocale() === "fr";
+  const locale = useDashboardLocale();
+  const fr = locale === "fr";
   return (
     <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[640px] flex-col border-l border-slate-200 bg-white shadow-2xl lg:top-[72px]">
       <div className="flex items-center justify-between gap-3 px-5 py-4">

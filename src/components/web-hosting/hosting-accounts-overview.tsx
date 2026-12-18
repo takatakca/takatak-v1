@@ -31,7 +31,7 @@ import {
 } from "@/lib/web-hosting/display";
 import type { DomainSummary, HostingServiceSummary } from "@/lib/web-hosting/types";
 import { pricing } from "@/lib/website/pricing";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 const RANGES = ["7D", "30D", "3M", "6M", "1Y"] as const;
 
@@ -75,7 +75,8 @@ export function HostingAccountsOverview({
   sourceLabel: string;
 }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const locale = useDashboardLocale();
+  const fr = locale === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [planFilter, setPlanFilter] = useState("all");
@@ -115,7 +116,7 @@ export function HostingAccountsOverview({
   const dataCenter = usageString(selectedUsage, ["dataCenter", "region", "location"]);
   const autoRenewTracked = selectedUsage != null && typeof selectedUsage.autoRenew === "boolean";
   const autoRenew = selectedUsage?.autoRenew === true;
-  const renewalHint = daysUntil(selected?.renewalDate ?? null);
+  const renewalHint = daysUntil(selected?.renewalDate ?? null, locale);
   const cpu = usageNumber(selectedUsage, ["cpu"]);
   const memory = usageNumber(selectedUsage, ["memory"]);
   const diskPair = usagePair(selectedUsage, ["diskUsed", "storageUsed", "storage"], ["diskTotal", "storageTotal"]);
@@ -355,9 +356,9 @@ export function HostingAccountsOverview({
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${status.className}`}>{w(status.label)}</span>
                       </td>
                       <td className="px-3 py-3 text-xs text-slate-600">
-                        <p>{formatDateLabel(service.renewalDate)}</p>
-                        {daysUntil(service.renewalDate) ? (
-                          <p className="text-slate-400">{daysUntil(service.renewalDate)}</p>
+                        <p>{formatDateLabel(service.renewalDate, locale)}</p>
+                        {daysUntil(service.renewalDate, locale) ? (
+                          <p className="text-slate-400">{daysUntil(service.renewalDate, locale)}</p>
                         ) : null}
                       </td>
                       <td className="px-3 py-3">
@@ -449,12 +450,12 @@ export function HostingAccountsOverview({
                   }
                 />
                 <Detail label={w("Data Center")} value={dataCenter ?? "Not tracked"} />
-                <Detail label={w("Account Created")} value={formatDateLabel(selected.createdAt)} />
+                <Detail label={w("Account Created")} value={formatDateLabel(selected.createdAt, locale)} />
                 <Detail
                   label={w("Renewal Date")}
                   value={
                     selected.renewalDate
-                      ? `${formatDateLabel(selected.renewalDate)}${renewalHint ? ` (${renewalHint})` : ""}`
+                      ? `${formatDateLabel(selected.renewalDate, locale)}${renewalHint ? ` (${renewalHint})` : ""}`
                       : "—"
                   }
                 />
