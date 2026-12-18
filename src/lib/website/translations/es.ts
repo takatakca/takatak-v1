@@ -12,7 +12,7 @@ export const es: Partial<Record<TranslationKey, string>> = {
   "cadence.yearly": "/año",
   "cadence.perLead": "/cliente potencial",
   "cat.onQuote": "Precio a consultar",
-  "cat.planned": "MIMT · desde 0 $",
+  "cat.planned": "MIMT",
   "lang.en": "English",
   "lang.fr": "Français",
   "nav.marketplace": "Mercado de servicios",

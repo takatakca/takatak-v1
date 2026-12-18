@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
 import { ModuleHeader } from "@/components/saas/module-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
@@ -17,7 +16,32 @@ export async function generateMetadata() {
   return { title: say("Services") };
 }
 
-const SERVICES_PURPOSE = "Vos services TAKATAK et leur état, par entreprise · Your TAKATAK services and their status, per business.";
+function ServicesActionScreen({ say }: { say: (text: string) => string }) {
+  return (
+    <div className="space-y-5">
+      <ModuleHeader
+        title={say("Vos services · Your services")}
+        description={say("Les services TAKATAK de votre espace, avec leur état et leur date de renouvellement · The TAKATAK services in your workspace, with their status and renewal date.")}
+      />
+      <Card>
+        <CardBody className="space-y-3 text-sm text-slate-600">
+          <p>{say("Choisissez l’entreprise de cet espace pour voir ses services, ou ajoutez un service dès maintenant. · Choose this workspace’s business to see its services, or add a service now.")}</p>
+          <p className="flex flex-wrap gap-2">
+            <Link href="/dashboard/select-client?next=%2Fdashboard%2Fservices" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+              {say("Choisir mon entreprise · Choose my business")}
+            </Link>
+            <Link href="/pricing" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:border-indigo-300">
+              {say("Voir les forfaits · See the plans")}
+            </Link>
+            <Link href="/dashboard/support?demande=add-service" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:border-indigo-300">
+              {say("Ajouter un service · Add a service")}
+            </Link>
+          </p>
+        </CardBody>
+      </Card>
+    </div>
+  );
+}
 
 /**
  * A client's own TAKATAK services, read from the workspace's real service
@@ -30,7 +54,7 @@ export default async function ServicesPage() {
   if (access.mode === "platform_admin") redirect("/dashboard/admin/services");
   if (access.mode === "selection_required") redirect("/dashboard/select-client?next=%2Fdashboard%2Fservices");
   if (access.mode !== "client_scoped" || !hasEffectivePermission(access, "view_dashboard")) {
-    return <ModulePlaceholder def={{ title: "Services", purpose: SERVICES_PURPOSE, status: "foundation", functions: [] }} />;
+    return <ServicesActionScreen say={say} />;
   }
 
   let services: ClientServiceRow[] | null = null;
@@ -42,7 +66,7 @@ export default async function ServicesPage() {
     console.error("[services] list unavailable");
   }
   if (!services && !unavailable) {
-    return <ModulePlaceholder def={{ title: "Services", purpose: SERVICES_PURPOSE, status: "foundation", functions: [] }} />;
+    return <ServicesActionScreen say={say} />;
   }
 
   return (
@@ -51,7 +75,7 @@ export default async function ServicesPage() {
         title={say("Vos services · Your services")}
         description={say("Les services TAKATAK de votre espace, avec leur état et leur date de renouvellement · The TAKATAK services in your workspace, with their status and renewal date.")}
         actions={
-          <Link href="/dashboard/support" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
+          <Link href="/dashboard/support?demande=add-service" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
             {say("Ajouter un service → · Add a service →")}
           </Link>
         }

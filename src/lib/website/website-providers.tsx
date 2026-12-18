@@ -14,12 +14,14 @@ export function WebsiteProviders({
   email = null,
   catalogRows = [],
   initialLanguage,
+  lockLanguage = false,
   children,
 }: {
   isAuthenticated: boolean;
   email?: string | null;
   catalogRows?: readonly CatalogPriceRow[];
   initialLanguage?: UiLanguage;
+  lockLanguage?: boolean;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -30,7 +32,7 @@ export function WebsiteProviders({
   }, [router]);
 
   return (
-    <LanguageProvider initialLanguage={initialLanguage} replaceHomeAction={replaceHome}>
+    <LanguageProvider initialLanguage={initialLanguage} replaceHomeAction={replaceHome} lockLanguage={lockLanguage}>
       <CatalogPricingProvider rows={catalogRows}>
         <WebsiteAuthProvider isAuthenticated={isAuthenticated} email={email}>
           {children}

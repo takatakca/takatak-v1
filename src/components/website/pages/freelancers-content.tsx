@@ -21,6 +21,7 @@ import { NavyBackdrop } from "@/components/website/premium/ui";
 import { ContactForm } from "@/components/website/support/ContactForm";
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 type Bi = { en: string; fr: string };
 
@@ -150,6 +151,17 @@ export function FreelancersContent() {
           </aside>
         </div>
       </div>
+      <PremiumProofCta
+        eyebrow={{ fr: "Pigistes TAKATAK", en: "TAKATAK freelancers" }}
+        title={{ fr: "De vrais mandats clients, livrés sous la bannière TAKATAK.", en: "Real client briefs, delivered under the TAKATAK banner." }}
+        sub={{ fr: "Design, développement, rédaction, marketing et IA : posez votre candidature et travaillez sur les projets de la place de marché.", en: "Design, development, writing, marketing and AI: apply and work on marketplace projects." }}
+        photo="/photos/studio-design.webp"
+        alt={{ fr: "Une designer au téléphone dans son atelier", en: "A designer on the phone in her studio" }}
+        videoKey="marketing" focus="55% 40%"
+        primary={{ to: "/marketplace", label: { fr: "Voir la place de marché", en: "See the marketplace" } }}
+        secondary={{ to: "/contact", label: { fr: "Nous joindre", en: "Contact us" } }}
+        proof={[{ fr: "Mandats clients réels", en: "Real client briefs" }, { fr: "Équipe à Montréal", en: "Team in Montréal" }]}
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// Maps a TAK-TAK refusal to the AI Studio failure codes. Pure, so it is
+// Maps a TAKATAK refusal to the AI Studio failure codes. Pure, so it is
 // tested without a database or a network.
 import type { StudioCallResult } from "./service";
 
@@ -19,7 +19,7 @@ export function studioFailureFromTakbot(code: string): Extract<StudioCallResult,
   }
 }
 
-/** One prompt for the TAK-TAK relay: the AI Studio rules first, then the task. */
+/** One prompt for the TAKATAK relay: the AI Studio rules first, then the task. */
 export function takbotStudioPrompt(prompt: { system: string; user: string }): string {
   return `${prompt.system}\n\n${prompt.user}`;
 }

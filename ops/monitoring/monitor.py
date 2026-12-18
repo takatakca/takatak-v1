@@ -118,8 +118,24 @@ def open_db(path):
         CREATE TABLE IF NOT EXISTS outbox (
             id INTEGER PRIMARY KEY, host TEXT NOT NULL, at INTEGER NOT NULL,
             event TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS dashboard_sync_receipts (
+            domain_asset_id TEXT PRIMARY KEY NOT NULL,
+            observed_at INTEGER NOT NULL, acknowledged_at INTEGER NOT NULL);
     """)
     return db
+
+
+def record_sync_receipt(db, domain_asset_id, observed_at, acknowledged_at):
+    """Keep the latest snapshot acknowledged by TAKATAK on this worker's private volume."""
+    with db:
+        db.execute("""
+            INSERT INTO dashboard_sync_receipts (domain_asset_id, observed_at, acknowledged_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT (domain_asset_id) DO UPDATE SET
+                observed_at = excluded.observed_at,
+                acknowledged_at = excluded.acknowledged_at
+            WHERE excluded.observed_at > dashboard_sync_receipts.observed_at
+        """, (domain_asset_id, observed_at, acknowledged_at))
 
 
 def record(db, host, at, result, interval=300):
@@ -295,7 +311,15 @@ def run_cycle(db, config, output, probe_fn=probe, dashboard_fn=dashboard_request
         result = probe_fn(site["hostname"], path=site.get("path", "/"))
         record(db, site["hostname"], at, result, config["interval_seconds"])
         if site.get("domain_asset_id"):
-            if not dashboard_fn(site, snapshot_payload(db, site, at, result, config["interval_seconds"])):
+            payload = snapshot_payload(db, site, at, result, config["interval_seconds"])
+            reply = dashboard_fn(site, payload)
+            if reply and reply.get("ok") is True and reply.get("accepted") is True:
+                try:
+                    record_sync_receipt(db, site["domain_asset_id"], at, int(time.time()))
+                except sqlite3.Error:
+                    # Loss of a local receipt must not prevent other checks and queued alerts.
+                    print(json.dumps({"dashboard_sync": "receipt_write_failed"}), flush=True)
+            else:
                 print(json.dumps({"host": site["hostname"], "dashboard_sync": "retry_next_cycle"}), flush=True)
     deliver(db)
     now = dt.datetime.now(UTC)

@@ -93,7 +93,7 @@ export interface Reply {
   links?: ReplyLink[];
 }
 
-/** The six starting points under TAK-TAK's bar in the hero; each one opens the assistant with its question. */
+/** The six starting points under TAKATAK's bar in the hero; each one opens the assistant with its question. */
 export const HERO_CHIPS: readonly { key: string; label: Record<UiLanguage, string>; ask: Record<UiLanguage, string> }[] = [
   {
     key: "domains",
