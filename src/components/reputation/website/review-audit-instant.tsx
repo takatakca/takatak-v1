@@ -9,9 +9,8 @@ import {
   Globe,
   MapPin,
   Phone,
-  Search,
   Star,
-  Zap,
+  X,
 } from "lucide-react";
 
 import { useLanguage } from "@/lib/website/use-language";
@@ -22,6 +21,11 @@ import {
   type LiveAuditPlace,
   type LiveAuditResult,
 } from "@/lib/reputation/review-audit-live";
+
+type Suggestion = {
+  name: string; address: string | null; category: string | null;
+  rating: number | null; reviewCount: number | null; photoUrl: string | null;
+};
 
 type Alternative = {
   name: string;
@@ -75,6 +79,9 @@ export function ReviewAuditInstant() {
   const [state, setState] = useState<State>({ status: "idle" });
   const [company, setCompany] = useState("");
   const [city, setCity] = useState("");
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searching, setSearching] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -88,6 +95,30 @@ export function ReviewAuditInstant() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const q = company.trim();
+    if (q.length < 2 || state.status === "loading") { setSuggestions([]); return; }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      try {
+        const res = await fetch(
+          `/api/public/review-audit?q=${encodeURIComponent(q)}&language=${uiLang}`,
+          { signal: controller.signal },
+        );
+        const data = (await res.json().catch(() => null)) as { suggestions?: Suggestion[] } | null;
+        if (!controller.signal.aborted) {
+          setSuggestions(data?.suggestions ?? []);
+          setShowSuggestions(true);
+        }
+      } catch { /* keep typing */ } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [company, uiLang]);
 
   async function runAudit(name: string, town: string) {
     setState({ status: "loading" });
@@ -138,65 +169,117 @@ export function ReviewAuditInstant() {
     if (company.trim().length >= 2) void runAudit(company.trim(), city.trim());
   }
 
+  const guarantees = [
+    tx({ fr: "Sans risque. Aucun paiement d’avance.", en: "Risk-free. No upfront payment.", es: "Sin riesgo. Sin pago por adelantado." }),
+    tx({ fr: "Payez seulement quand les avis sont retirés.", en: "Pay only when reviews come down.", es: "Pague solo cuando se retiren las reseñas." }),
+    tx({ fr: "10+ nouveaux avis 5 étoiles chaque mois.", en: "10+ new 5-star reviews every month.", es: "10+ reseñas nuevas de 5 estrellas cada mes." }),
+    tx({ fr: "Protégé 24/7, en continu.", en: "Protected 24/7 going forward.", es: "Protección 24/7 en adelante." }),
+  ];
+
   return (
-    <div className="mt-10">
-      <form
-        onSubmit={onSubmit}
-        className="rounded-3xl border border-white/12 bg-white/[0.06] p-4 shadow-[0_30px_80px_-40px_rgba(0,0,0,.8)] backdrop-blur sm:p-5"
-      >
-        <div className="grid gap-3 md:grid-cols-[1.6fr_1fr_auto]">
-          <label className="block">
-            <span className="sr-only">
-              {tx({ fr: "Nom de votre compagnie", en: "Business name", es: "Nombre de su empresa" })}
-            </span>
-            <input
-              value={company}
-              onChange={(event) => setCompany(event.target.value)}
-              required
-              minLength={2}
-              maxLength={160}
-              autoComplete="organization"
-              placeholder={tx({
-                fr: "Nom de votre compagnie — ex. : Café Exemple",
-                en: "Business name, e.g. Example Café",
-                es: "Nombre de su empresa, p. ej. Café Ejemplo",
-              })}
-              className="min-h-14 w-full rounded-2xl border border-white/15 bg-[#060D1F]/80 px-5 text-base font-medium text-white outline-none placeholder:text-[#8FA3BC] focus:border-[#29C3FF] focus:ring-2 focus:ring-[#29C3FF]/40"
-            />
-          </label>
-          <label className="block">
-            <span className="sr-only">{tx({ fr: "Ville", en: "City", es: "Ciudad" })}</span>
-            <input
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              maxLength={80}
-              autoComplete="address-level2"
-              placeholder={tx({
-                fr: "Ville — ex. : Montréal",
-                en: "City, e.g. Montreal",
-                es: "Ciudad, p. ej. Montreal",
-              })}
-              className="min-h-14 w-full rounded-2xl border border-white/15 bg-[#060D1F]/80 px-5 text-base font-medium text-white outline-none placeholder:text-[#8FA3BC] focus:border-[#29C3FF] focus:ring-2 focus:ring-[#29C3FF]/40"
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={state.status === "loading"}
-            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#1565D8] px-7 text-base font-bold text-white shadow-[0_18px_44px_-18px_#1F8BFF] transition hover:bg-[#1F8BFF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29C3FF] disabled:cursor-wait disabled:opacity-70"
-          >
-            <Zap aria-hidden size={19} />
-            {state.status === "loading"
-              ? tx({ fr: "Recherche en direct…", en: "Searching…", es: "Buscando…" })
-              : tx({ fr: "Voir mes résultats", en: "See my results", es: "Ver mis resultados" })}
-          </button>
+    <div className="mx-auto mt-8 w-full max-w-2xl">
+      <h2 className="text-center text-[28px] font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+        {tx({
+          fr: "Voyez quels avis se qualifient en 30 secondes.",
+          en: "See which reviews qualify in 30 seconds.",
+          es: "Vea qué reseñas califican en 30 segundos.",
+        })}
+      </h2>
+
+      <p className="mt-8 text-lg font-extrabold uppercase tracking-[.18em] text-transparent sm:text-xl">
+        <span className="bg-gradient-to-r from-amber-500 via-amber-300 to-yellow-200 bg-clip-text">
+          {tx({ fr: "Nos 4 garanties", en: "Our 4 guarantees", es: "Nuestras 4 garantías" })}
+        </span>
+        <Star aria-hidden size={18} className="mb-3 ml-1 inline fill-amber-400 text-amber-400" />
+      </p>
+      <ul className="mt-4 grid gap-3.5">
+        {guarantees.map((g) => (
+          <li key={g} className="flex items-start gap-3 text-[17px] font-semibold leading-snug text-white sm:text-xl">
+            <CheckCircle2 aria-hidden size={26} className="mt-0.5 shrink-0 text-emerald-400" />
+            {g}
+          </li>
+        ))}
+      </ul>
+
+      <form onSubmit={onSubmit} className="mt-8">
+        <label htmlFor="review-business" className="flex items-center gap-2 text-lg font-bold text-white sm:text-xl">
+          <span aria-hidden className="text-emerald-400">↓</span>
+          {tx({ fr: "Entrez le nom de votre entreprise :", en: "Enter your business name:", es: "Ingrese el nombre de su empresa:" })}
+        </label>
+        <div className="relative mt-3">
+          <input
+            id="review-business"
+            value={company}
+            onChange={(e) => { setCompany(e.target.value); setShowSuggestions(true); }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+            required minLength={2} maxLength={160} autoComplete="off"
+            placeholder={tx({ fr: "Nom de votre entreprise", en: "Your business name", es: "Nombre de su empresa" })}
+            className="min-h-16 w-full rounded-2xl border-2 border-emerald-400/50 bg-[#0A1730] px-5 pr-12 text-lg font-medium text-white shadow-[0_0_0_4px_rgba(52,211,153,.12)] outline-none placeholder:text-[#8FA3BC] focus:border-emerald-400"
+          />
+          {company ? (
+            <button type="button" aria-label="Effacer"
+              onClick={() => { setCompany(""); setSuggestions([]); }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-2 text-white/70 hover:text-white">
+              <X aria-hidden size={20} />
+            </button>
+          ) : null}
+
+          {showSuggestions && company.trim().length >= 2 ? (
+            <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-white/15 bg-[#0A1730] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]">
+              {searching && suggestions.length === 0 ? (
+                <p className="px-5 py-4 text-sm text-[#B8C4D3]">{tx({ fr: "Recherche…", en: "Searching…", es: "Buscando…" })}</p>
+              ) : suggestions.length === 0 ? (
+                <p className="px-5 py-4 text-sm text-[#B8C4D3]">
+                  {tx({ fr: "Aucune fiche trouvée — ajoutez votre ville après le nom.", en: "No listing found — try adding your city after the name.", es: "Sin resultados — agregue su ciudad después del nombre." })}
+                </p>
+              ) : suggestions.map((sug) => (
+                <button key={`${sug.name}-${sug.address ?? ""}`} type="button"
+                  onClick={() => { setCompany(sug.name); setShowSuggestions(false); void runAudit(sug.name, sug.address ?? ""); }}
+                  className="flex w-full items-center gap-4 border-b border-white/10 px-4 py-3.5 text-left transition last:border-0 hover:bg-white/[0.06]">
+                  {sug.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={sug.photoUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" loading="lazy" />
+                  ) : (
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-xl font-extrabold text-emerald-300">
+                      {sug.name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate text-[17px] font-bold text-white">{sug.name}</span>
+                    {sug.category ? <span className="block truncate text-sm font-medium capitalize text-emerald-400">{sug.category}</span> : null}
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-[#B8C4D3]">
+                      {sug.rating !== null ? (
+                        <><Star aria-hidden size={15} className="fill-amber-400 text-amber-400" />
+                        <strong className="text-amber-400">{formatAuditRating(sug.rating, uiLang)}</strong></>
+                      ) : null}
+                      {sug.reviewCount !== null ? <span>· {sug.reviewCount.toLocaleString(uiLang)} {tx({ fr: "avis", en: "reviews", es: "reseñas" })}</span> : null}
+                      {sug.address ? <span className="truncate">· {sug.address}</span> : null}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
-        <p className="mt-3 flex items-center gap-2 px-1 text-xs font-medium text-[#B8C4D3]">
-          <Search aria-hidden size={14} className="text-[#29C3FF]" />
+
+        <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-[#B8C4D3]">
+          <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#8FA3BC] text-[11px]">i</span>
           {tx({
-            fr: "Résultats immédiats à l’écran — aucun courriel, aucun compte, aucune attente.",
-            en: "Instant results on screen. No email or account needed.",
-            es: "Resultados al instante en pantalla. No necesita correo electrónico ni cuenta.",
+            fr: "Vous ne trouvez pas votre entreprise? Ajoutez votre ville après le nom.",
+            en: "Can't find your business? Try adding your city and state after the name.",
+            es: "¿No encuentra su empresa? Agregue su ciudad después del nombre.",
           })}
+        </p>
+
+        <button type="submit" disabled={state.status === "loading"}
+          className="mt-5 flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-400 px-6 text-center text-lg font-extrabold text-[#04150C] shadow-[0_18px_44px_-18px_rgba(52,211,153,.8)] transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-70 sm:text-xl">
+          {state.status === "loading"
+            ? tx({ fr: "Vérification en direct…", en: "Checking live…", es: "Verificando…" })
+            : <>{tx({ fr: "Vérifier quels avis se qualifient", en: "Check which reviews qualify", es: "Verificar qué reseñas califican" })} <ArrowRight aria-hidden size={22} /></>}
+        </button>
+        <p className="mt-3 text-center text-xs font-medium text-[#8FA3BC]">
+          {tx({ fr: "Résultats immédiats — aucun courriel, aucun compte, aucun paiement.", en: "Instant results — no email, no account, no payment.", es: "Resultados al instante — sin correo, cuenta ni pago." })}
         </p>
       </form>
 
@@ -290,6 +373,24 @@ export function ReviewAuditInstant() {
             </div>
 
             <p className="mt-5 text-lg font-semibold text-white">{audit.verdict}</p>
+            {(() => {
+              const neg = state.place.reviews.filter((r) => (r.rating ?? 5) <= 2).length;
+              return (
+                <p className="mt-4 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 px-5 py-4 text-base font-bold text-emerald-200">
+                  {state.place.reviews.length > 0
+                    ? tx({
+                        fr: `${neg} avis récent${neg === 1 ? "" : "s"} à faire vérifier pour retrait contestable — payé seulement après retrait confirmé, Google décide.`,
+                        en: `${neg} recent review${neg === 1 ? "" : "s"} to check for a challengeable removal — pay only after confirmed removal, Google decides.`,
+                        es: `${neg} reseña${neg === 1 ? "" : "s"} reciente${neg === 1 ? "" : "s"} por revisar — solo paga tras la eliminación confirmada, Google decide.`,
+                      })
+                    : tx({
+                        fr: "Vérification détaillée gratuite ci-dessous — payé seulement après retrait confirmé, Google décide.",
+                        en: "Free detailed check below — pay only after confirmed removal, Google decides.",
+                        es: "Revisión detallada gratuita abajo — solo paga tras la eliminación confirmada, Google decide.",
+                      })}
+                </p>
+              );
+            })()}
 
             <p className="mt-6 text-[11px] font-bold uppercase tracking-[.25em] text-white/45">
               {tx({ fr: "Glissez →", en: "Swipe →", es: "Deslice →" })}
