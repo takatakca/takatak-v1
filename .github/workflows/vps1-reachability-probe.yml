@@ -1,0 +1,34 @@
+name: vps1 reachability probe (read-only)
+
+# Read-only network diagnosis of the TAKATAK production host. Runs only on
+# pushes to the agent branch that adds it; opens TCP connections and HEAD
+# requests, sends no credentials and changes nothing.
+on:
+  push:
+    branches: [claude/kind-curie-fm7f1q]
+    paths: [.github/workflows/vps1-reachability-probe.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: DNS
+        run: |
+          for h in takatak.ca www.takatak.ca mimt.ca app.mimt.ca r2nette.ca coolify.takatak.ca; do
+            echo "$h -> $(getent hosts $h | awk '{print $1}' | tr '\n' ' ')"
+          done
+      - name: ICMP and TCP ports on 31.220.96.134
+        run: |
+          ping -c 3 -W 3 31.220.96.134 || echo "ping: no reply"
+          for p in 22 80 443 8000 6001 3000; do
+            if timeout 6 bash -c "</dev/tcp/31.220.96.134/$p" 2>/dev/null; then echo "tcp/$p OPEN"; else echo "tcp/$p closed or filtered"; fi
+          done
+      - name: HTTP(S) answers
+        run: |
+          for u in http://takatak.ca/ https://takatak.ca/api/health https://mimt.ca/ https://coolify.takatak.ca/api/health; do
+            printf "%s " "$u"; curl -sI -m 12 -o /dev/null -w "%{http_code} %{time_total}s\n" "$u" || echo "fail"
+          done
