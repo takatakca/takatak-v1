@@ -33,13 +33,21 @@ DNS/traffic. The work here is safely reviewable without touching production.
 * **Network:** internal container port `3000`; **public domain:**
   `https://takatak.ca`; HTTPS via existing Coolify Traefik
 * **Process:** one web container only; no cron or Redis workers
-* **Health:** Docker HEALTHCHECK `scripts/container-healthcheck.cjs`
-  checks `/api/health/ready` AND asserts database and Supabase are `ok`.
-  A superficial HTTP 200 is insufficient.
-  `/api/health/ready` now returns HTTP **503** whenever either required
-  service is `unavailable` **or** `not_configured`; only both `ok` return
-  HTTP 200. This is a configuration/database readiness gate, not evidence of
-  a delivered Twilio SMS, working Stripe payment, or full two-tenant E2E.
+* **Health:** two separate checks.
+  * **Container liveness (Docker HEALTHCHECK `scripts/container-healthcheck.cjs`):**
+    calls `/api/health/live` and requires HTTP 200 with `alive: true`, even when
+    `HEALTH_DETAILS_ENABLED=true`. It does not
+    depend on the database or Supabase, so a dependency slowdown cannot get the
+    container marked unhealthy and removed from Traefik routing (the cause
+    suspected for the 2026-12-10 outage windows, see
+    `docs/incidents/2026-12-10_takatak-ca_instability.md`).
+  * **Dependency readiness (`/api/health/ready`, for Guardian and external
+    monitors):** returns HTTP **503** whenever either required service is
+    `unavailable` **or** `not_configured`; only both `ok` return HTTP 200. A
+    superficial HTTP 200 on `/api/health` is NOT evidence that the database or
+    Supabase work. This is a configuration/database readiness gate, not evidence
+    of a delivered Twilio SMS, working Stripe payment, or full two-tenant E2E.
+    Monitor this endpoint; do not treat container "healthy" as "ready".
 
 ### Environment variables (values only in Coolify)
 
@@ -183,38 +191,3 @@ chain attestation or a substitute for an authenticated two-tenant smoke test.
 
 The offline regression suite `node --test scripts/ops/live-readiness.test.mjs`
 is exercised in the normal pull-request CI with a fully mocked HTTP layer.
-
-
-## 2026-12-13 — Production recovery and health-check correction (implementation candidate)
-
-### Verified state
-- Current main at the start of this implementation pass: `d807861abd15748d081d37f6f33cae568382ae65`.
-- Main CI and production artifact validation had successful historical runs, but the production deploy request timed out and no Coolify receipt or exact serving SHA was established.
-- The public apex, www and readiness endpoint have repeatedly returned HTTP 503 in the linked production journal. A prior public 503 page does not identify whether the cause is the application process, reverse proxy, container health, PostgreSQL, or host.
-- Public DNS observations recorded in the fleet journal differ by hostname: apex resolves to `31.220.96.134`; `coolify.takatak.ca` was observed resolving to `209.145.49.63`. This is an unresolved infrastructure discrepancy, not proof of the authoritative server or a reason to change DNS.
-
-### Health contract being implemented
-- `GET /api/health/live`: process-only response, HTTP 200, JSON `{ "alive": true }`, `Cache-Control: no-store`; no database, Supabase, auth, or external provider calls.
-- `GET /api/health/ready`: unchanged strict dependency gate. It must continue returning HTTP 503 unless both PostgreSQL and Supabase readiness are explicitly `ok`.
-- Docker HEALTHCHECK: call only `/api/health/live`; never use dependency readiness as container liveness.
-- Guardian and external monitors: continue to call `/api/health/ready`. A healthy container must never be reported as a ready application solely on the basis of liveness.
-
-### Implementation / QA
-- Candidate branch: `fix/healthcheck-liveness-current-main-20261213`, based on the current main SHA above.
-- Reapplies the existing liveness-only candidate from PR #572 onto current main rather than merging the stale branch.
-- Adds a dependency-free liveness route; updates the Docker healthcheck; extends the existing runtime-readiness regression test with subprocess HTTP cases for healthy liveness, process-not-alive, HTTP failure, malformed JSON, and dependency outage; updates the Dockerfile comment.
-- The normal CI already runs `npx tsx scripts/verify-runtime-readiness.ts`; no new hosted secret or provider is required.
-- This is an implementation candidate only until its own branch CI passes. It is not merged, built into a production image, deployed, or LIVE-certified by this note.
-
-### Operator recovery sequence — no blind action
-1. In the authenticated, owner-authorized Coolify session, identify the TAKATAK V1 application resource and the actual VPS it is attached to. Do not infer ownership from DNS alone.
-2. Read the queued/failed deployment history and current resource metadata: source repository, branch, requested commit, active image, container state, health status, exposed internal port, domain binding, proxy/router state, and timestamps. Record names and status only; do not copy secret values.
-3. Inspect redacted application, container, Docker healthcheck, Traefik/proxy, Coolify controller and PostgreSQL logs for the incident window. Determine whether the container is stopped/unhealthy, the upstream target is missing, the proxy cannot reach it, or the database is unavailable. Preserve log timestamps and error classes.
-4. Confirm a recent restorable PostgreSQL backup and the existing immutable release/rollback target before any restart, replacement, migration or deployment. Do not run migrations as part of this recovery.
-5. Reconcile the apex and Coolify-host DNS observations against the actual Coolify resource and host inventory. Do not change DNS until the authoritative host and intended routing are confirmed by the owner.
-6. After owner authorization, use one approved deployment request for the exact CI-verified current-main SHA. Do not retry an ambiguous webhook timeout: inspect Coolify task history first to determine whether it was accepted.
-7. Require the exact full SHA in both `X-TAKATAK-Release` and `X-TAKATAK-Revision`; require `/api/health/ready` HTTP 200 with process/database/Supabase all `ok`; then verify apex and www public routes, FR/EN/ES homepage, login/register, search, lead intake, dashboard, and tenant isolation with authorized test accounts.
-8. Keep scheduler, Auth, social-provider publication, Lab, billing and migration acceptance as separate gates. A recovered homepage is not 100% completion.
-
-### Explicit holds
-No production restart, redeploy, DNS edit, environment change, secret read, database query/write, migration, backup mutation, email, purchase, external send, merge, or workflow rerun is authorized by this implementation candidate. Production promotion remains a separate owner decision.

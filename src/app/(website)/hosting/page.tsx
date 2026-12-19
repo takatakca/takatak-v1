@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CategorySalesPage } from "@/components/website/premium/CategorySalesPage";
 
 export const metadata: Metadata = {
-  title: "Hébergement web · Web hosting",
+  title: "Hébergement web",
   description: "Hébergement géré avec SSL gratuit, sauvegardes quotidiennes, courriel d’entreprise et cPanel, soutenu par une équipe au Canada.",
   alternates: { canonical: "/hosting" },
 };

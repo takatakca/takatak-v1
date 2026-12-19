@@ -23,8 +23,8 @@ export function readAiStudioConfig(env: Record<string, string | undefined> = pro
   const apiKey = (provider === "openai" ? env.OPENAI_API_KEY : env.ANTHROPIC_API_KEY)?.trim() ?? "";
   if (apiKey.length < 20) return { enabled: false, reason: "missing_key" };
 
-  // OpenAI model names change often, so the default is the one TAK-TAK already
-  // runs in production (one maintained source in the TAK-TAK catalog). An
+  // OpenAI model names change often, so the default is the one TAKATAK already
+  // runs in production (one maintained source in the TAKATAK catalog). An
   // explicit AI_STUDIO_OPENAI_MODEL still wins.
   const model =
     provider === "openai"

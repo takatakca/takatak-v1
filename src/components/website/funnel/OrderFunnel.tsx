@@ -97,8 +97,8 @@ const STEP_COPY: Record<StepKey, { name: Bi; title: Bi }> = {
   social: { name: { en: "Social", fr: "Réseaux" }, title: { en: "Post everywhere from one place.", fr: "Publiez partout, d’un seul endroit." } },
   marketing: { name: { en: "Marketing", fr: "Marketing" }, title: { en: "Bring in new customers.", fr: "Attirez de nouveaux clients." } },
   reviews: { name: { en: "Reviews", fr: "Avis" }, title: { en: "Turn customers into reviews.", fr: "Transformez vos clients en avis." } },
-  phone: { name: { en: "Phone", fr: "Téléphone" }, title: { en: "Your business line, from $0.", fr: "Votre ligne d’affaires, dès 0 $." } },
-  credits: { name: { en: "AI credits", fr: "Crédits IA" }, title: { en: "Let TAK-TAK do the busywork.", fr: "Laissez TAK-TAK faire le travail répétitif." } },
+  phone: { name: { en: "Phone", fr: "Téléphone" }, title: { en: "Explore business phone plans.", fr: "Découvrez les forfaits de téléphonie d’affaires." } },
+  credits: { name: { en: "AI credits", fr: "Crédits IA" }, title: { en: "Let TAKATAK do the busywork.", fr: "Laissez TAKATAK faire le travail répétitif." } },
 };
 
 const BUSINESSES: readonly { key: string; label: Bi; noun: Bi; photo: string; focus: string }[] = [
@@ -406,15 +406,15 @@ export function OrderFunnel() {
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#7FD8FF]">{lang === "fr" ? "Propulsée par MIMT" : "Powered by MIMT"}</p>
             <p className="mt-2 text-[15.5px] leading-7 text-white/85">
               {lang === "fr"
-                ? `Un vrai numéro local, un standard, la vidéo et l'IA. MIMT Gratuit à 0 $, Essentiel ${money(lang, MIMT_PLAN_LIST.lock.monthlyCents / 100)}/mois, Affaires ${money(lang, MIMT_PLAN_LIST.business.monthlyCents / 100)} par ligne. Inscription et paiement dans l'app MIMT.`
-                : `A real local number, an attendant, video and AI. MIMT Free at $0, Essential ${money(lang, MIMT_PLAN_LIST.lock.monthlyCents / 100)}/mo, Business ${money(lang, MIMT_PLAN_LIST.business.monthlyCents / 100)} per line. Sign-up and payment in the MIMT app.`}
+                ? `Un vrai numéro local, un standard, la vidéo et l'IA. MIMT Gratuit, Essentiel ${money(lang, MIMT_PLAN_LIST.lock.monthlyCents / 100)}/mois, Affaires ${money(lang, MIMT_PLAN_LIST.business.monthlyCents / 100)} par ligne. Inscription et paiement dans l'app MIMT.`
+                : `A real local number, an attendant, video and AI. MIMT Free, Essential ${money(lang, MIMT_PLAN_LIST.lock.monthlyCents / 100)}/mo, Business ${money(lang, MIMT_PLAN_LIST.business.monthlyCents / 100)} per line. Sign-up and payment in the MIMT app.`}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/" hash="home-phone" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[14.5px] font-semibold text-[#060D1F]">
                 {lang === "fr" ? "Choisir mon numéro" : "Choose my number"} <ArrowRight size={16} aria-hidden />
               </Link>
               <a href={MIMT_LINKS.signup[lang]} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[14.5px] font-semibold text-white ring-1 ring-white/25 hover:bg-white/10">
-                {lang === "fr" ? "Commencer à 0 $" : "Start at $0"}
+                {lang === "fr" ? "Ouvrir mon compte" : "Open my account"}
               </a>
             </div>
           </div>

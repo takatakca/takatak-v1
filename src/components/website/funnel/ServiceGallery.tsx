@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react";
 
 import { FromLine, useCopy } from "@/components/website/premium/ui";
 import { CORE_CATEGORIES, type CoreCategory } from "@/lib/website/core-categories";
 import { homeCopy, homeV2, homeV3 } from "@/lib/website/home-funnel";
 import { SERVICE_MEDIA } from "@/lib/website/home-media";
-import { useHomePlan } from "@/lib/website/home-plan";
 import { Link } from "@/lib/website/nav";
 import { useReducedMotion } from "@/lib/website/use-reduced-motion";
 import { CLIP_KEYS, MediaLoop, PlayBadge } from "./MediaLoop";
@@ -48,9 +47,7 @@ function ServiceModal({ category, onClose: done, origin }: { category: CoreCateg
     closeLatest.current = onClose;
   });
   const { tk, lang } = useCopy();
-  const plan = useHomePlan();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const inPlan = plan.has(category.key);
   const name = tk(`cat.${category.key}.name`);
   const media = SERVICE_MEDIA[category.key];
 
@@ -113,15 +110,6 @@ function ServiceModal({ category, onClose: done, origin }: { category: CoreCateg
             <div className="mt-auto pt-8">
               <FromLine category={category} className="block text-[17px] [&_span]:!text-[var(--hp-ink)]" />
               <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => plan.toggle(category.key)}
-                  aria-pressed={inPlan}
-                  className={`hp-focus inline-flex items-center gap-2 rounded-full px-6 py-3 text-[14.5px] font-semibold ${inPlan ? "hp-ghost" : "hp-cta hp-halo"}`}
-                >
-                  {inPlan ? <Check size={16} aria-hidden /> : <Plus size={16} aria-hidden />}
-                  {inPlan ? homeCopy.services.added[lang] : homeCopy.services.add[lang]}
-                </button>
                 <Link to={category.route} className="hp-ghost hp-focus inline-flex items-center gap-2 rounded-full px-5 py-3 text-[14.5px] font-semibold">
                   {tk("cat.common.explore", { name })} <ArrowRight size={15} aria-hidden />
                 </Link>
@@ -142,7 +130,6 @@ function ServiceModal({ category, onClose: done, origin }: { category: CoreCateg
  */
 export function ServiceGallery() {
   const { tk, lang } = useCopy();
-  const plan = useHomePlan();
   const reduced = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -265,7 +252,6 @@ export function ServiceGallery() {
       >
         {CORE_CATEGORIES.map((c, i) => {
           const on = i === active;
-          const inPlan = plan.has(c.key);
           const name = tk(`cat.${c.key}.name`);
           const media = SERVICE_MEDIA[c.key];
           return (
@@ -315,18 +301,6 @@ export function ServiceGallery() {
 
               <div className="absolute inset-x-0 bottom-0 z-[3] flex h-[84px] items-center justify-between gap-3 px-7 text-white">
                 <FromLine category={c} className="text-[14px] [&_span]:!text-white" />
-                <button
-                  type="button"
-                  onClick={() => plan.toggle(c.key)}
-                  aria-pressed={inPlan}
-                  aria-label={`${inPlan ? homeV3.added[lang] : homeV3.addAll[lang]} · ${name}`}
-                  className={`inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition-all ${
-                    inPlan ? "bg-emerald-500 text-white" : "bg-white text-[#0B0D12] hover:scale-[1.04]"
-                  }`}
-                >
-                  {inPlan ? <Check size={16} strokeWidth={3} aria-hidden /> : <Plus size={16} strokeWidth={2.5} aria-hidden />}
-                  {inPlan ? homeV3.added[lang] : homeV3.addAll[lang]}
-                </button>
               </div>
               <button
                 type="button"
@@ -353,15 +327,6 @@ export function ServiceGallery() {
                 <div className="relative mt-auto">
                   <FromLine category={c} className="block text-[15px] [&_span]:!text-white" />
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => plan.toggle(c.key)}
-                      aria-pressed={inPlan}
-                      className={`inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-[13.5px] font-semibold transition-all ${inPlan ? "bg-emerald-500 text-white" : "bg-white text-[#0B0D12] hover:scale-[1.04]"}`}
-                    >
-                      {inPlan ? <Check size={16} strokeWidth={3} aria-hidden /> : <Plus size={16} strokeWidth={2.5} aria-hidden />}
-                      {inPlan ? homeV3.added[lang] : homeV3.addAll[lang]}
-                    </button>
                     <button
                       type="button"
                       onClick={(e) => setOpen({ c, origin: originOf(e.currentTarget.closest("article")) })}

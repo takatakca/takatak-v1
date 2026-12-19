@@ -10,6 +10,8 @@ import {
 } from "react";
 import {
   Barcode,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Package,
   Plus,
@@ -47,6 +49,7 @@ type Directory = {
   products: Product[];
   movements: Movement[];
 };
+const PAGE_SIZE = 50;
 const money = (value: number) =>
   new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(
     value / 100,
@@ -81,6 +84,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
   const [brand, setBrand] = useState(""),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("all"),
+    [page, setPage] = useState(1),
     [tab, setTab] = useState("products");
   const [editor, setEditor] = useState<Product | "new" | null>(null),
     [stock, setStock] = useState<Product | null>(null),
@@ -153,17 +157,25 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
       setSaving(false);
     }
   }
-  const products =
-    data?.products.filter((p) => !brand || p.businessBrandId === brand) ?? [];
+  const catalogue = data?.products ?? [];
+  const products = brand
+    ? catalogue.filter((p) => p.businessBrandId === brand)
+    : catalogue;
+  const search = query.trim().toLowerCase();
   const found = products.filter(
     (p) =>
-      `${p.name} ${p.sku} ${p.category} ${p.gtin ?? ""}`
-        .toLowerCase()
-        .includes(query.toLowerCase()) &&
+      (!search ||
+        `${p.name} ${p.sku} ${p.category} ${p.gtin ?? ""}`
+          .toLowerCase()
+          .includes(search)) &&
       (filter === "all" ||
         (filter === "low" && p.quantity > 0 && p.quantity <= p.threshold) ||
         (filter === "out" && p.quantity === 0)),
   );
+  const pageCount = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
+  const activePage = Math.min(page, pageCount);
+  const offset = (activePage - 1) * PAGE_SIZE;
+  const visibleProducts = found.slice(offset, offset + PAGE_SIZE);
   function exportCsv() {
     const rows: (string | number)[][] = [
       [
@@ -259,7 +271,10 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
           <select
             className={input}
             value={brand}
-            onChange={(e) => setBrand(e.target.value)}
+            onChange={(e) => {
+              setBrand(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">{fr ? "Toutes les entreprises" : "All businesses"}</option>
             {data?.brands.map((b) => (
@@ -376,20 +391,56 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                     aria-label={w("Search products or scan barcode")}
                     placeholder={w("Search products, SKU or scan barcode…")}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setPage(1);
+                    }}
                   />
                 </label>
                 <select
                   className={input + " sm:!w-auto"}
                   aria-label={w("Stock level")}
                   value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
+                  onChange={(e) => {
+                    setFilter(e.target.value);
+                    setPage(1);
+                  }}
                 >
                   <option value="all">{fr ? "Tous les niveaux de stock" : "All stock levels"}</option>
                   <option value="low">{fr ? "Stock bas" : "Low stock"}</option>
                   <option value="out">{fr ? "Rupture de stock" : "Out of stock"}</option>
                 </select>
               </div>
+              {pageCount > 1 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-4 text-sm text-slate-600">
+                  <span role="status" className="tabular-nums">
+                    {offset + 1}–{offset + visibleProducts.length} / {found.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      className={button}
+                      disabled={activePage === 1}
+                      aria-label={w("Previous page")}
+                      onClick={() => setPage(activePage - 1)}
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <span className="tabular-nums">
+                      {w("Page")} {activePage} / {pageCount}
+                    </span>
+                    <button
+                      type="button"
+                      className={button}
+                      disabled={activePage === pageCount}
+                      aria-label={w("Next page")}
+                      onClick={() => setPage(activePage + 1)}
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-xs uppercase text-slate-500">
@@ -409,7 +460,7 @@ export function InventoryWorkspace({ canManage }: { canManage: boolean }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {found.map((p) => (
+                    {visibleProducts.map((p) => (
                       <tr key={p.id} className="border-t border-slate-100">
                         <td className="min-w-48 px-4 py-4">
                           <div className="flex items-center gap-3">
