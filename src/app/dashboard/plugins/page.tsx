@@ -26,7 +26,9 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
   const fr = await growthReadsFrench(access);
   const filter = await searchParams;
   const all = toPlugins(getConnectorStatuses());
-  const shown = filterPlugins(all, filter, CONNECTOR_CATEGORY_ORDER);
+  // Clients only see plugins they can act on now; staff keep the full catalog.
+  const visible = showSetupDetails ? all : all.filter((p) => p.pluginState !== "planned");
+  const shown = filterPlugins(visible, filter, CONNECTOR_CATEGORY_ORDER);
   const count = (s: string) => all.filter((p) => p.pluginState === s).length;
 
   return (
@@ -36,10 +38,10 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
         title={say("Plugins · Plugins")}
         description={say("Les extensions de TAKATAK : ce qui est actif, ce qu'il reste à brancher et où le gérer. · TAKATAK extensions: what is active, what still needs connecting and where to manage it.")}
       />
-      <section className="grid grid-cols-3 gap-3">
+      <section className={`grid gap-3 ${showSetupDetails ? "grid-cols-3" : "grid-cols-2"}`}>
         <GrowthKpi fr={fr} label={say("Actifs · Active")} value={String(count("active"))} />
         <GrowthKpi fr={fr} label={say("À brancher · Needs setup")} value={String(count("needs_setup"))} />
-        <GrowthKpi fr={fr} label={say("Prévus · Planned")} value={String(count("planned"))} />
+        {showSetupDetails ? <GrowthKpi fr={fr} label={say("À activer · To activate")} value={String(count("planned"))} /> : null}
       </section>
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <label className="text-xs font-medium text-slate-700">
@@ -61,7 +63,7 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
             <option value="">{say("Tous · All")}</option>
             <option value="active">{say("Actifs · Active")}</option>
             <option value="needs_setup">{say("À brancher · Needs setup")}</option>
-            <option value="planned">{say("Prévus · Planned")}</option>
+            {showSetupDetails ? <option value="planned">{say("À activer · To activate")}</option> : null}
           </select>
         </label>
         <button type="submit" className="min-h-10 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
@@ -72,7 +74,7 @@ export default async function PluginsPage({ searchParams }: { searchParams: Prom
         </Link>
       </form>
       <HonestyNote>
-        {growthFr("A plugin is Active only when the platform really provides it (built in, or its server credentials are set). Per-workspace install is not available yet: it needs a database table that the owner must approve.", fr)}
+        {say("Un plugin est Actif seulement quand la plateforme le fournit pour vrai. Branchez vos comptes ou demandez l’activation depuis chaque carte. · A plugin is Active only when the platform really provides it. Connect your accounts or request activation from each card.")}
         {showSetupDetails ? growthFr(" Platform operators can run a real connection test on supported plugins.", fr) : ""}
       </HonestyNote>
       {shown.length === 0 ? (

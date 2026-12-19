@@ -477,7 +477,7 @@ export const servicePages: readonly ServicePage[] = [
     slug: "voip",
     route: "/services/voip",
     eyebrow: bi("Communication", "Communication"),
-    title: bi("Business phone (planned)", "Téléphonie d'affaires (prévue)"),
+    title: bi("Business phone", "Téléphonie d'affaires"),
     tagline: bi(
       "Planned: business numbers, an auto-attendant, extensions, voicemail and call forwarding. Join the waitlist.",
       "Prévu : numéros d'affaires, standard automatique, postes, messagerie vocale et transfert d'appels. Inscrivez-vous à la liste d'attente.",

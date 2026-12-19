@@ -78,6 +78,7 @@ export type Permission =
   | "manage_services"
   | "manage_integrations"
   | "manage_jobs"
+  | "manage_employment"
   | "view_team"
   | "invite_users"
   | "manage_users"
@@ -110,6 +111,7 @@ export const ALL_PERMISSIONS: Permission[] = [
   "manage_services",
   "manage_integrations",
   "manage_jobs",
+  "manage_employment",
   "view_team",
   "invite_users",
   "manage_users",
@@ -152,6 +154,7 @@ export const ROLE_PERMISSIONS: Record<
     "view_dashboard",
     "manage_brands",
     "manage_services",
+    "manage_employment",
     "view_team",
     "invite_users",
     "manage_users",

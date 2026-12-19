@@ -1,3 +1,7 @@
+import { browserDashboardLocale, isDashboardLocale } from "../src/lib/dashboard/ui-language";
+import { NAV_ES } from "../src/lib/dashboard/nav-es";
+import { labText } from "../src/lib/lab/copy";
+import { modelUrl, webUiModels } from "../src/lib/lab/providers";
 // Owner's order (Nov 2026): no prototype in front of a client. These checks
 // keep build-phase labels, dead "Coming soon" buttons and developer notes out
 // of the client dashboard.
@@ -10,6 +14,7 @@ import { MODULE_PLACEHOLDERS, NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } f
 import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src/lib/dashboard/nav-fr";
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
+import { blockedPlanning, planningReadState } from "../src/lib/social/planning/planning-read-state";
 import { AUDIT_CHECK_LABEL_FR, frenchAuditText } from "../src/lib/seo/site-audit-fr";
 import { SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
 import { SEO_TOOL_FR } from "../src/lib/seo/free-tools-fr";
@@ -25,6 +30,10 @@ import { GROWTH_MODULES } from "../src/lib/growth/modules";
 import { ALL_IN_BUNDLE, GROWTH_STAGES, SERVICE_PLANS } from "../src/lib/growth/plans";
 import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connectors";
 import { AI_AGENTS } from "../src/lib/growth/ai-engine";
+import { resolveDashboardRange, unavailableConversionsKpi } from "../src/lib/dashboard/home-data";
+import { formatChangePct, formatChangePoints, formatCompactNumber, formatRelativeTime } from "../src/components/dashboard/home/format";
+import { daysLeft, daysUntil, daysUntilCalendarDate, formatCalendarDate, isExpiringSoon } from "../src/lib/web-hosting/display";
+import type { DomainSummary } from "../src/lib/web-hosting/types";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
 for (const label of ["Foundation", "Future phase", "Coming soon", "Phase 6/7", "Phase 12", "Internal demo", "Mock data", "No automation"]) {
@@ -123,6 +132,42 @@ assert.equal(navLabel("Monthly Reports", "fr"), "Rapports mensuels");
 assert.equal(navLabel("Monthly Reports", "en"), "Monthly Reports");
 assert.equal(asDashboardLanguage("fr"), "fr");
 assert.equal(asDashboardLanguage("de"), "en");
+for (const label of Object.keys(NAV_FR)) assert.ok(NAV_ES[label], `Spanish name missing for "${label}"`);
+assert.equal(navLabel("Monthly Reports", "es"), "Informes mensuales");
+assert.equal(labText.es.open, "Abrir en otra pestaña");
+// The Lab lists only the current user's visible models, with one target per
+// model. "openai" may just be the transport for an unrelated provider.
+const labProviders = ["openai", "anthropic", "groq", "zai"].map((key) => ({
+  key, name: key, state: "unavailable" as const,
+}));
+const labModels = webUiModels({ data: [
+  { id: "gpt-5-mini", name: "Mini", owned_by: "openai" },
+  { id: "gpt-5-mini" }, { id: "openai/second" },
+  { id: "claude-example", owned_by: "openai" },
+  { id: "groq/llama", owned_by: "openai" },
+  { id: "z.ai/example" }, { id: "gpt-oss-120b", owned_by: "openai" },
+  { id: "gpt-hidden", info: { meta: { hidden: true } } },
+  { id: "disabled", is_active: false }, { id: "x&q=send" }, { id: "a,b" }, null,
+] }, labProviders);
+assert.deepEqual(labModels?.map((m) => m.provider), ["openai", "openai", "anthropic", "groq", "zai", "other"]);
+assert.equal(webUiModels({ error: "denied" }, labProviders), null);
+// Catalogue rejection must discard any previous visible list, while an obsolete
+// request cannot mutate the current session after cleanup.
+const labWorkspaceSource = readFileSync(join(ROOT, "src/components/lab/lab-workspace.tsx"), "utf8");
+const labCatalogueCatch = labWorkspaceSource.match(/\}\)\.catch\(\(\) => \{([\s\S]*?)\}\)\.finally\(\(\) => clearTimeout\(timeout\)\);/)?.[1];
+assert.ok(labCatalogueCatch, "Lab catalogue failure handler exists");
+assert.match(labCatalogueCatch, /if \(active\)\s*\{[\s\S]*setModels\(\[\]\);[\s\S]*setStatus\("session"\);/, "failed catalogue request clears stale models");
+assert.match(labWorkspaceSource, /return \(\) => \{ active = false; clearTimeout\(timeout\); abort\.abort\(\); \};/, "obsolete requests cannot change a newer session");
+
+assert.equal(modelUrl("https://lab.takatak.ca", "groq/llama"), "https://lab.takatak.ca/?model=groq%2Fllama");
+assert.equal(isDashboardLocale("es"), true);
+assert.equal(isDashboardLocale("de"), false);
+assert.equal(browserDashboardLocale("de, es-MX;q=0.9, fr;q=0.7"), "es");
+assert.equal(browserDashboardLocale("es;q=0, fr-CA;q=0.9"), "fr");
+assert.equal(browserDashboardLocale(null), "en");
+assert.equal(browserDashboardLocale("it", "fr"), "fr");
+assert.ok(ACCOUNT_LANGUAGES.includes("es"));
+
 assert.ok((ACCOUNT_LANGUAGES as readonly string[]).includes("fr"), "French is offered in Account settings");
 assert.match(readFileSync(join(ROOT, "src/components/account/account-settings-view.tsx"), "utf8"), /<option value="fr">Français<\/option>/);
 // The dashboard home and its quick actions follow the account language too.
@@ -142,9 +187,9 @@ assert.match(readFileSync(join(ROOT, "src/lib/social/social-data.ts"), "utf8"), 
 assert.equal([...homeData.matchAll(/prisma\.socialAnalyticsDaily\.(?:aggregate|findMany)\(\{\s*where: \{ \.\.\.socialWhere,/g)].length, 3);
 // Seed report templates ("… Foundation") stay in the local demo.
 assert.match(readFileSync(join(ROOT, "src/lib/reports/reporting-data.ts"), "utf8"), /scope\.allowMockFallback \? all : all\.filter\(\(t\) => !isSeedTemplate\(t\)\)/);
-// One-click FR / EN switch: only "en" or "fr", only the caller's own profile.
+// One-click FR / EN switch: only supported locales, only the caller's own profile.
 const switchAction = readFileSync(join(ROOT, "src/app/dashboard/language-actions.ts"), "utf8");
-assert.match(switchAction, /if \(raw !== "en" && raw !== "fr"\) return;/);
+assert.match(switchAction, /if \(!isDashboardLocale\(raw\)\) return;/);
 assert.match(switchAction, /where: \{ id: profileDetails\.id \}/, "the switch changes the caller's own profile only");
 assert.match(readFileSync(join(ROOT, "src/components/layout/dashboard-topbar.tsx"), "utf8"), /<LanguageSwitch \/>/);
 assert.equal(homeText("Total Reach", "en"), "Total Reach");
@@ -172,16 +217,31 @@ for (const mode of ["platform_admin", "client_scoped"]) {
 }
 assert.match(readFileSync(join(ROOT, "src/lib/admin/admin-data.ts"), "utf8"), /function dbGateOrUnavailable\(\): AdminGate \{\n  if \(!getPrisma\(\)\) return \{ kind: "unavailable"/);
 assert.match(readFileSync(join(ROOT, "src/lib/db/dashboard-data.ts"), "utf8"), /integrations\.length \|\| !scope\.allowMockFallback/);
-// The Social inbox shows the workspace's own imported Google reviews (read only),
-// never another workspace's, and its bulk actions really mark threads.
+// The Social inbox shows only Google reviews explicitly mapped to the selected brand.
 const inboxData = readFileSync(join(ROOT, "src/lib/social/inbox/inbox-data.ts"), "utf8");
-assert.match(inboxData, /externalReview\.findMany\(\{\s*where: \{ clientId \}/);
-assert.match(inboxData, /googleReviewThreads\(access\.activeClientId\)/);
+assert.match(inboxData, /businessBrandId, active: true/);
+assert.match(inboxData, /reviewProfileId: \{ in: profileIds \}/);
+assert.match(inboxData, /source: "google", locationId: \{ in: locationIds \}/);
+assert.match(inboxData, /state: "unavailable"/);
+assert.match(readFileSync(join(ROOT, "src/app/dashboard/social/inbox/page.tsx"), "utf8"), /getSocialInboxData\(access, brand\)/);
 {
   const inboxView = readFileSync(join(ROOT, "src/components/social/inbox/social-inbox-view.tsx"), "utf8");
+  assert.match(inboxView, /data.state !== "ready"/, "unresolved and unavailable inbox states are not rendered as empty");
+  assert.match(inboxView, /data.mappingRequired/, "missing brand mapping is explicit");
   assert.match(inboxView, /markResolved\(ids\)/, "mark all as resolved works");
   assert.match(inboxView, /markRead\(ids\)/, "mark all as read works");
   assert.doesNotMatch(inboxView, /not available yet|pas encore offert/i);
+}
+{
+  const service = readFileSync(join(ROOT, "src/lib/integrations/google-business/service.ts"), "utf8");
+  assert.match(service, /businessBrandId: restriction === null \? \{ not: null \} : \{ in: \[\.\.\.restriction\] \}/);
+  assert.match(service, /locationId: \{ in: visibleReviewLocationIds \?\? \[\] \}/);
+  assert.match(service, /isBrandAllowed\(input\.restriction, target\.businessBrandId\)/);
+  const action = readFileSync(join(ROOT, "src/app/dashboard/growth/reviews/actions.ts"), "utf8");
+  assert.match(action, /loadBrandRestriction\(access\)/);
+  const panel = readFileSync(join(ROOT, "src/components/reputation/google-business-panel.tsx"), "utf8");
+  assert.match(panel, /assignGoogleBusinessLocationReviewProfileAction/);
+  assert.match(panel, /Unassigned — hidden from brand inboxes/);
 }
 assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "utf8"), /listClientServices\(access\.activeClientId\)/);
 
@@ -202,10 +262,53 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   assert.match(planningView, /heatFromScore\(data\.bestTimes\.scores/);
 }
 
+
+// Planning read state: no empty calendar, zero usage, or write/export controls
+// when the active authorized brand or its data cannot be established.
+{
+  const states = [
+    [false, null, [], "unavailable"],
+    [false, "A", ["A"], "unavailable"],
+    [true, null, [], "brand_unresolved"],
+    [true, "A", [], "brand_unresolved"],
+    [true, null, ["A"], "selection_required"],
+    [true, "B", ["A"], "selection_required"],
+    [true, "B", ["A", "C"], "selection_required"],
+    [true, "A", ["A"], "ready"],
+    [true, "B", ["A", "B"], "ready"],
+    [true, "A", ["B", "A"], "ready"],
+    [true, null, ["A", "B"], "selection_required"],
+    [false, "B", ["A", "B"], "unavailable"],
+  ] as const;
+  for (const [database, active, allowed, expected] of states) {
+    assert.equal(planningReadState(database, active, [...allowed]), expected);
+  }
+  for (const state of ["unavailable", "selection_required", "brand_unresolved"] as const) {
+    assert.deepEqual(blockedPlanning(state), {
+      state, posts: [], connectedPlatforms: [], postsUsedThisMonth: null,
+      monthlyPostAllowance: null, bestTimes: null,
+    });
+  }
+  const loader = readFileSync(join(ROOT, "src/lib/social/planning/planning-data.ts"), "utf8");
+  const calendar = readFileSync(join(ROOT, "src/app/dashboard/social/calendar/page.tsx"), "utf8");
+  const view = readFileSync(join(ROOT, "src/components/social/planning/social-planning-view.tsx"), "utf8");
+  assert.match(calendar, /getSocialPlanningData\(access, brand\)/);
+  assert.match(calendar, /requireWorkspacePermission\(\s*"view_social"/);
+  assert.match(loader, /if \(state !== "ready"\) return blockedPlanning\(state\)/);
+  assert.ok(loader.indexOf('if (state !== "ready")') < loader.indexOf("Promise.all("));
+  assert.equal([...loader.matchAll(/clientId: access\.activeClientId,\s*businessBrandId: active\.id,/g)].length, 2);
+  assert.match(loader, /return blockedPlanning\("unavailable"\)/);
+  assert.doesNotMatch(loader, /postsUsedThisMonth: 0|emptyPlanning/);
+  assert.ok(view.indexOf('if (data.state !== "ready")') < view.indexOf("return <ReadySocialPlanningView"));
+  assert.match(view, /onClick=\{\(\) => router\.refresh\(\)\}/);
+  console.log("planning read state: 15/15 fixtures and source guards passed");
+}
+
 // Growth plans: draft prices and the developer note are never shown to a client.
 {
   const pricing = readFileSync(join(ROOT, "src/app/dashboard/growth/pricing/page.tsx"), "utf8");
-  assert.match(pricing, /if \(!exempt && !checkoutEnabled && access\.mode !== "platform_admin" && active\.length === 0\) \{\s*return \(\s*<ModulePlaceholder/);
+  assert.doesNotMatch(pricing, /ModulePlaceholder/, "pricing renders the real catalog with an activation request, never a placeholder");
+  assert.match(pricing, /demande=growth-plan/, "each plan carries a prefilled activation request when checkout is closed");
   assert.match(pricing, /const showPrices = checkoutEnabled \|\| access\.mode === "platform_admin"/);
   assert.doesNotMatch(pricing, /During the pilot|Prices are draft values|Prix provisoires/);
 }
@@ -449,6 +552,80 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.doesNotMatch(readFileSync(path, "utf8"), /export const metadata\s*=\s*\{[^}]*title:/, `${relative(ROOT, path)}: fixed tab title`);
   }
 }
+
+// Metric labels are localized and zero baselines are not assigned a false percentage.
+assert.equal(formatChangePct(1, 0, "fr-CA")?.label, "Nouveau", "zero baseline is not presented as a false 100% increase");
+assert.equal(formatChangePct(0, 0, "en-CA")?.label, "0%");
+assert.equal(
+  formatChangePct(1.5, 1, "fr-CA")?.label,
+  new Intl.NumberFormat("fr-CA", { style: "percent", maximumFractionDigits: 0 }).format(0.5),
+);
+assert.equal(
+  formatCompactNumber(1500, "fr-CA"),
+  new Intl.NumberFormat("fr-CA", { notation: "compact", maximumFractionDigits: 1 }).format(1500),
+);
+assert.equal(
+  formatChangePoints(4.2, 3.7, "fr-CA")?.label,
+  new Intl.NumberFormat("fr-CA", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(0.5),
+);
+
+// Date-only expiries use UTC calendar days, not elapsed 24-hour periods.
+const lateUtcToday = new Date("2026-11-21T23:59:59.000Z");
+assert.equal(daysUntilCalendarDate("2026-11-21", lateUtcToday), 0);
+assert.equal(daysLeft("2026-11-21", "en-CA", lateUtcToday), "0 days left");
+assert.equal(daysLeft("2026-11-22", "en-CA", lateUtcToday), "1 day left");
+assert.equal(daysLeft("2026-11-20", "en-CA", lateUtcToday), "Expired");
+assert.equal(daysLeft("2026-11-21", "fr-CA", lateUtcToday), "0 jours restants");
+assert.equal(daysLeft("2026-11-21", "es-CA", lateUtcToday), "0 días restantes");
+assert.equal(daysUntil("2026-11-22", "fr-CA", lateUtcToday), "dans 1 jour");
+assert.equal(daysUntil("2026-11-20", "es-CA", lateUtcToday), "hace 1 día");
+const expiryDomain = (expiresAt: string): DomainSummary => ({
+  id: "expiry-test", domainName: "example.ca", brandName: null, brandWebsite: null,
+  brandCategory: null, brandTimezone: "UTC", brandImageUrl: null, registrar: "test",
+  status: "tracked", dnsStatus: "valid", sslStatus: "valid", autoRenew: false,
+  expiresAt, createdAt: null,
+});
+assert.equal(isExpiringSoon(expiryDomain("2026-11-21"), lateUtcToday), true);
+assert.equal(formatCalendarDate("2026-12-17", "en-CA").includes("17"), true);
+assert.equal(formatCalendarDate("2026-12-17", "fr-CA").includes("17"), true);
+assert.equal(formatCalendarDate("2026-12-17", "fr-CA").includes("16"), false);
+assert.equal(
+  formatRelativeTime("2026-12-17T11:57:00.000Z", "fr-CA", new Date("2026-12-17T12:00:00.000Z")).includes("3"),
+  true,
+  "relative time uses the requested locale",
+);
+
+// Core dashboard data integrity: impossible calendar dates are rejected and
+// intent/internal lead statuses are never presented as confirmed conversions.
+assert.deepEqual(
+  resolveDashboardRange("2026-02-31", "2026-03-10"),
+  { from: "2026-02-08", to: "2026-03-10" },
+  "an impossible date falls back to the 30-day window",
+);
+assert.deepEqual(
+  resolveDashboardRange("2024-02-29", "2024-03-01"),
+  { from: "2024-02-29", to: "2024-03-01" },
+  "a valid leap day is preserved",
+);
+assert.deepEqual(
+  resolveDashboardRange("2026-03-10", "2026-03-09"),
+  { from: "2026-02-07", to: "2026-03-09" },
+  "a reversed range falls back to the default window",
+);
+const unavailableConversions = unavailableConversionsKpi();
+assert.equal(unavailableConversions.value, null);
+assert.equal(unavailableConversions.previous, null);
+assert.equal(unavailableConversions.available, false);
+assert.equal(unavailableConversions.href, "/dashboard/leads/inbox");
+assert.equal(
+  unavailableConversions.hint,
+  "Confirmed conversions are unavailable until a server-confirmed receipt is connected.",
+);
+assert.equal(
+  HOME_FR[unavailableConversions.hint],
+  "Les conversions confirmées seront affichées lorsqu’un reçu de conversion validé par le serveur sera branché.",
+  "conversion availability copy is translated into French",
+);
 
 console.log(
   `dashboard client labels: ok (${clientPages.length} client screens and ${sharedComponents.length} shared components scanned, ${STAFF_ONLY_ROUTES.size} staff-only)`,

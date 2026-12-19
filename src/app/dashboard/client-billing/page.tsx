@@ -21,56 +21,56 @@ import {
 import { listClientIssuedInvoices } from "@/lib/billing/client-invoicing/invoice-service";
 import { formatMinor, type ClientInvoiceStatus } from "@/lib/billing/client-invoices/invoice-view";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 const STATE_COPY: Record<ClientConnectState, { badge: string; tone: "success" | "warning" | "danger" | "muted"; text: string; action: string | null }> = {
   not_connected: {
-    badge: "Non connecté",
+    badge: "Non connecté · Not connected",
     tone: "muted",
-    text: "Connectez votre propre compte Stripe. Vous pourrez ensuite facturer vos clients depuis TAKATAK et être payé directement dans votre compte bancaire.",
-    action: "Connecter mon compte Stripe",
+    text: "Connectez votre propre compte Stripe. Vous pourrez ensuite facturer vos clients depuis TAKATAK et être payé directement dans votre compte bancaire. · Connect your own Stripe account. You can then bill your customers from TAKATAK and be paid directly into your bank account.",
+    action: "Connecter mon compte Stripe · Connect my Stripe account",
   },
   onboarding: {
-    badge: "Configuration à terminer",
+    badge: "Configuration à terminer · Setup to finish",
     tone: "warning",
-    text: "Stripe a besoin de quelques informations sur votre entreprise avant d’accepter des paiements.",
-    action: "Terminer la configuration",
+    text: "Stripe a besoin de quelques informations sur votre entreprise avant d’accepter des paiements. · Stripe needs a few details about your business before accepting payments.",
+    action: "Terminer la configuration · Finish setup",
   },
   restricted: {
-    badge: "Informations demandées",
+    badge: "Informations demandées · Information requested",
     tone: "danger",
-    text: "Stripe a reçu votre dossier mais demande encore des informations avant d’activer les paiements.",
-    action: "Compléter mon dossier Stripe",
+    text: "Stripe a reçu votre dossier mais demande encore des informations avant d’activer les paiements. · Stripe received your file but still needs information before activating payments.",
+    action: "Compléter mon dossier Stripe · Complete my Stripe file",
   },
   active: {
-    badge: "Actif",
+    badge: "Actif · Active",
     tone: "success",
-    text: "Votre compte Stripe est prêt. Les paiements de vos clients sont versés directement dans votre compte bancaire.",
+    text: "Votre compte Stripe est prêt. Les paiements de vos clients sont versés directement dans votre compte bancaire. · Your Stripe account is ready. Your customers’ payments go directly into your bank account.",
     action: null,
   },
 };
 
 // Partial on purpose: statuses added to the shared view later fall back to "muted".
 const INVOICE_STATUS: Partial<Record<ClientInvoiceStatus, { label: string; tone: "success" | "warning" | "danger" | "muted" }>> = {
-  paid: { label: "Payée", tone: "success" },
-  open: { label: "Envoyée", tone: "warning" },
-  overdue: { label: "En retard", tone: "danger" },
-  void: { label: "Annulée", tone: "muted" },
-  uncollectible: { label: "Irrécouvrable", tone: "muted" },
+  paid: { label: "Payée · Paid", tone: "success" },
+  open: { label: "Envoyée · Sent", tone: "warning" },
+  overdue: { label: "En retard · Overdue", tone: "danger" },
+  void: { label: "Annulée · Void", tone: "muted" },
+  uncollectible: { label: "Irrécouvrable · Uncollectible", tone: "muted" },
 };
 
 const FILTERS: Array<{ key: ClientInvoiceFilter; label: string }> = [
-  { key: "all", label: "Toutes" },
-  { key: "unpaid", label: "À encaisser" },
-  { key: "overdue", label: "En retard" },
-  { key: "paid", label: "Payées" },
+  { key: "all", label: "Toutes · All" },
+  { key: "unpaid", label: "À encaisser · To collect" },
+  { key: "overdue", label: "En retard · Overdue" },
+  { key: "paid", label: "Payées · Paid" },
 ];
 
-function day(value: string | null): string {
+function day(value: string | null, locale: string): string {
   return value
-    ? new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(new Date(value))
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "America/Toronto" }).format(new Date(value))
     : "—";
 }
 
@@ -79,7 +79,8 @@ export default async function ClientBillingPage({
 }: {
   searchParams: Promise<{ connect?: string | string[]; filtre?: string | string[] }>;
 }) {
-  const say = await accountSay();
+  const [say, language] = await Promise.all([accountSay(), getAccountLanguage()]);
+  const locale = language === "fr" ? "fr-CA" : "en-CA";
   const access = await requireWorkspacePermission("manage_settings", "/dashboard/client-billing");
   const { connect, filtre } = await searchParams;
   const filter = parseClientInvoiceFilter(filtre);
@@ -111,9 +112,15 @@ export default async function ClientBillingPage({
       </div>
 
       {!status.enabled ? (
-        <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-          {say("La facturation de vos clients arrive bientôt sur TAKATAK. · Billing your customers is coming soon to TAKATAK.")}
-        </p>
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+          <span>{say("Activez la facturation de vos clients pour votre espace : l’équipe branche votre Stripe Connect avec vous. · Activate billing your customers for your workspace: the team connects your Stripe Connect with you.")}</span>
+          <Link
+            href="/dashboard/support?demande=client-billing-activation"
+            className="inline-flex min-h-10 items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            {say("Demander l’activation · Request activation")} →
+          </Link>
+        </div>
       ) : null}
 
       {syncFailed ? (
@@ -126,7 +133,7 @@ export default async function ClientBillingPage({
         <CardHeader title={say("Compte Stripe · Stripe account")} subtitle={say("Votre compte, vos clients, vos paiements. · Your account, your customers, your payments.")} />
         <CardBody className="space-y-4">
           <div className="flex items-center gap-3">
-            <Badge tone={copy.tone}>{copy.badge}</Badge>
+            <Badge tone={copy.tone}>{say(copy.badge)}</Badge>
             {status.flags?.country ? (
               <span className="text-xs text-slate-500">
                 {status.flags.country}
@@ -135,8 +142,8 @@ export default async function ClientBillingPage({
               </span>
             ) : null}
           </div>
-          <p className="max-w-2xl text-sm leading-6 text-slate-600">{copy.text}</p>
-          {status.enabled && copy.action ? <ClientConnectButton label={copy.action} /> : null}
+          <p className="max-w-2xl text-sm leading-6 text-slate-600">{say(copy.text)}</p>
+          {status.enabled && copy.action ? <ClientConnectButton label={say(copy.action)} /> : null}
           {status.state === "active" ? (
             <a
               href="https://dashboard.stripe.com/"
@@ -154,19 +161,21 @@ export default async function ClientBillingPage({
         <section aria-label={say("Résumé · Summary")} className="grid gap-4 sm:grid-cols-3">
           <SummaryTile
             label={say("À encaisser · To collect")}
-            value={formatMinor(summary.outstandingMinor, summary.currency)}
-            detail={`${summary.outstandingCount} facture${summary.outstandingCount > 1 ? "s" : ""} ouverte${summary.outstandingCount > 1 ? "s" : ""}`}
+            value={formatMinor(summary.outstandingMinor, summary.currency, locale)}
+            detail={say(`${summary.outstandingCount} facture${summary.outstandingCount > 1 ? "s" : ""} ouverte${summary.outstandingCount > 1 ? "s" : ""} · ${summary.outstandingCount} open invoice${summary.outstandingCount > 1 ? "s" : ""}`)}
           />
           <SummaryTile
             label={say("En retard · Overdue")}
-            value={formatMinor(summary.overdueMinor, summary.currency)}
-            detail={summary.overdueCount > 0 ? `${summary.overdueCount} facture${summary.overdueCount > 1 ? "s" : ""} à relancer` : say("Aucune facture en retard · No overdue invoice")}
+            value={formatMinor(summary.overdueMinor, summary.currency, locale)}
+            detail={summary.overdueCount > 0
+              ? say(`${summary.overdueCount} facture${summary.overdueCount > 1 ? "s" : ""} à relancer · ${summary.overdueCount} invoice${summary.overdueCount > 1 ? "s" : ""} to follow up`)
+              : say("Aucune facture en retard · No overdue invoice")}
             tone={summary.overdueCount > 0 ? "danger" : "muted"}
           />
           <SummaryTile
             label={say("Payé (30 derniers jours) · Paid (last 30 days)")}
-            value={formatMinor(summary.paidLast30DaysMinor, summary.currency)}
-            detail={`${summary.paidLast30DaysCount} paiement${summary.paidLast30DaysCount > 1 ? "s" : ""}`}
+            value={formatMinor(summary.paidLast30DaysMinor, summary.currency, locale)}
+            detail={say(`${summary.paidLast30DaysCount} paiement${summary.paidLast30DaysCount > 1 ? "s" : ""} · ${summary.paidLast30DaysCount} payment${summary.paidLast30DaysCount > 1 ? "s" : ""}`)}
           />
           {summary.otherCurrencyCount > 0 ? (
             <p className="text-xs text-slate-500 sm:col-span-3">
@@ -199,7 +208,7 @@ export default async function ClientBillingPage({
                       aria-current={filter === item.key ? "page" : undefined}
                       className={`rounded-full px-3 py-1 text-xs font-medium ${filter === item.key ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
                     >
-                      {item.label}
+                      {say(item.label)}
                     </Link>
                   ))}
                 </nav>
@@ -227,17 +236,17 @@ export default async function ClientBillingPage({
                     {shown.map((invoice) => (
                       <tr key={invoice.id}>
                         <td className="px-5 py-3 font-medium text-slate-900">{invoice.number ?? say("Facture · Invoice")}</td>
-                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.issuedAt)}</td>
-                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.dueAt)}</td>
+                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.issuedAt, locale)}</td>
+                        <td className="whitespace-nowrap px-5 py-3 text-slate-600">{day(invoice.dueAt, locale)}</td>
                         <td className="whitespace-nowrap px-5 py-3 text-right font-medium text-slate-900">
-                          {formatMinor(invoice.totalMinor, invoice.currency)}
+                          {formatMinor(invoice.totalMinor, invoice.currency, locale)}
                         </td>
                         <td className="whitespace-nowrap px-5 py-3 text-right text-slate-600">
-                          {canActOnClientInvoice(invoice.status) ? formatMinor(invoice.amountDueMinor, invoice.currency) : "—"}
+                          {canActOnClientInvoice(invoice.status) ? formatMinor(invoice.amountDueMinor, invoice.currency, locale) : "—"}
                         </td>
                         <td className="px-5 py-3">
                           <Badge tone={INVOICE_STATUS[invoice.status]?.tone ?? "muted"}>
-                            {INVOICE_STATUS[invoice.status]?.label ?? invoice.status}
+                            {say(INVOICE_STATUS[invoice.status]?.label ?? invoice.status)}
                           </Badge>
                         </td>
                         <td className="whitespace-nowrap px-5 py-3 text-right">

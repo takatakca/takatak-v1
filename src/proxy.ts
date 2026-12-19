@@ -23,7 +23,7 @@ import {
 import { isProductionAppRuntime, originFromRequest } from "@/lib/config/app-origin";
 import { readDashboardSupportRequestUrl } from "@/lib/dashboard/support-request";
 import { httpsRedirectTarget } from "@/lib/security/https-redirect";
-import { HOME_LANGUAGE_HEADER, LANGUAGE_COOKIE, serverLanguage } from "@/lib/website/home-seo";
+import { HOME_LANGUAGE_HEADER, LANGUAGE_COOKIE, serverUiLanguage } from "@/lib/website/home-seo";
 import {
   AUTH_IDENTITY_COOKIE,
   AUTH_VERIFIED_AT_COOKIE,
@@ -72,14 +72,13 @@ function trustedRequestHeaders(
   const headers = new Headers(request.headers);
   // Presentation only; always overwrite incoming values, never trust a client header.
   headers.delete(HOME_LANGUAGE_HEADER);
-  // The site is served in its language before JavaScript runs (owner's
-  // decision, 2026-11-30: French first): ?lang= in the address, else the
-  // language the visitor chose before (cookie), else French.
   if (writesSiteLanguage(request.nextUrl.pathname)) {
-    headers.set(
-      HOME_LANGUAGE_HEADER,
-      serverLanguage(request.nextUrl.searchParams.get("lang"), request.cookies.get(LANGUAGE_COOKIE)?.value),
+    const locale = serverUiLanguage(
+      request.nextUrl.searchParams.get("lang"),
+      request.cookies.get(LANGUAGE_COOKIE)?.value,
+      request.headers.get("accept-language"),
     );
+    headers.set(HOME_LANGUAGE_HEADER, locale);
   }
   applyTrustedAuthRequestHeaders(headers, {
     status: input.status,
@@ -132,6 +131,20 @@ export default async function proxy(request: NextRequest) {
     production: isProductionAppRuntime(),
   });
   if (secureUrl) return NextResponse.redirect(secureUrl, 308);
+
+  // dashboard.takatak.ca is the dashboard door, not the homepage
+  // (owner approval 2026-12-15). Anonymous visitors then hit the
+  // existing /dashboard guard and land on /login?next=%2Fdashboard.
+  const host = request.headers.get("host")?.split(":")[0]?.toLowerCase();
+  if (
+    (host === "dashboard.takatak.ca" || host === "www.dashboard.takatak.ca") &&
+    request.nextUrl.pathname === "/"
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "";
+    return NextResponse.redirect(url, 307);
+  }
 
   const env = getSupabaseEnv();
   if (!env) return passthroughWithoutClientIdentity(request);

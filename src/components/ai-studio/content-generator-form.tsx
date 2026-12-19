@@ -34,10 +34,10 @@ export function ContentGeneratorForm({
   goalLabel?: string;
   goalPlaceholder?: string;
   contextPlaceholder?: string;
-  /** Credits one draft costs on the TAK-TAK engines; null when no credits are used. */
+  /** Credits one draft costs on the TAKATAK engines; null when no credits are used. */
   creditsPerDraft?: number | null;
   initialBalance?: number | null;
-  /** Free TAK-TAK trial credits this workspace can still claim, or null. */
+  /** Free TAKATAK trial credits this workspace can still claim, or null. */
   trialCredits?: number | null;
 }) {
   const w = useWord();

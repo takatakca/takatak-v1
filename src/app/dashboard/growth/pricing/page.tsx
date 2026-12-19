@@ -1,5 +1,5 @@
+import Link from "next/link";
 import { GrowthHeader, HonestyNote } from "@/components/growth/growth-header";
-import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
 import { bi, growthFr } from "@/lib/growth/growth-fr";
 import { growthReadsFrench } from "@/lib/growth/language";
 import { isBillingExemptWorkspace } from "@/lib/billing/billing-exemption-policy";
@@ -20,7 +20,16 @@ export const dynamic = "force-dynamic";
 
 function PlanAction({ planKey, active, canBuy }: { planKey: string; active: string[]; canBuy: boolean }) {
   if (active.includes(planKey)) return <Badge tone="success"><AccountText text="Actif · Active" /></Badge>;
-  if (!canBuy) return null;
+  if (!canBuy) {
+    return (
+      <Link
+        href="/dashboard/support?demande=growth-plan"
+        className="inline-flex min-h-10 items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+      >
+        <AccountText text="Demander l’activation · Request activation" />
+      </Link>
+    );
+  }
   return (
     <form action={subscribePlanAction}>
       <input type="hidden" name="planKey" value={planKey} />
@@ -33,8 +42,8 @@ const BILLING_NOTICES: Record<string, { ok: boolean; text: string }> = {
   success: { ok: true, text: "Abonnement commencé. Il paraît comme actif ici dès que Stripe le confirme. · Subscription started. It shows as active here as soon as Stripe confirms it." },
   canceled: { ok: false, text: "Paiement annulé. Aucun montant n’a été prélevé. · Checkout was canceled. No charge was made." },
   error: { ok: false, text: "Le paiement n’a pas pu commencer. Réessayez. · Checkout could not start. Please try again." },
-  unavailable: { ok: false, text: "L’abonnement en ligne n’est pas encore offert pour ce compte. · Online subscription is not available for this account yet." },
-  no_customer: { ok: false, text: "Il n’y a pas encore de compte de facturation. Abonnez-vous d’abord à un forfait. · There is no billing account yet. Subscribe to a plan first." },
+  unavailable: { ok: false, text: "Demandez l’activation de votre forfait à l’équipe TAKATAK depuis cette page. · Request activation of your plan from the TAKATAK team on this page." },
+  no_customer: { ok: false, text: "Activez d’abord un forfait pour ouvrir votre compte de facturation. · Activate a plan first to open your billing account." },
 };
 
 export default async function GrowthPricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
@@ -63,21 +72,9 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
 
   // Draft prices are never shown to a client (owner's orders, Nov 2026: no
   // prototype in front of a client, no invented prices). Until the owner
-  // confirms them and turns online checkout on, clients without a plan get the
-  // team instead; TAKATAK staff keep the full page.
-  if (!exempt && !checkoutEnabled && access.mode !== "platform_admin" && active.length === 0) {
-    return (
-      <ModulePlaceholder
-        def={{
-          title: say("Forfaits et prix · Plans & pricing"),
-          purpose:
-            say("Les forfaits Growth de TAKATAK : l’équipe vous propose celui qui convient à votre entreprise · TAKATAK Growth plans: the team suggests the one that fits your business."),
-          status: "foundation",
-          functions: [],
-        }}
-      />
-    );
-  }
+  // confirms them and turns online checkout on, the real plan catalog below
+  // renders without prices and every plan carries a prefilled activation
+  // request; TAKATAK staff keep prices and checkout.
 
   const separateTotal = SERVICE_PLANS.reduce((sum, p) => sum + p.monthlyCad, 0);
 
@@ -86,7 +83,7 @@ export default async function GrowthPricingPage({ searchParams }: { searchParams
       <GrowthHeader
         fr={fr}
         title={say("Forfaits et prix · Plans & Pricing")}
-        description={say("TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything.")}
+        description={say("TAKATAK regroupe tout : chaque outil ci-dessous remplace un abonnement séparé, et le forfait tout-en-un couvre l’ensemble. · TAKATAK is the one-stop shop: each tool below replaces a separate subscription, and the bundle covers everything.")}
         badges={exempt ? [{ label: say("Interne, non facturé · Internal, billing exempt"), tone: "success" }] : canBuy ? [{ label: say("Paiement en ligne · Online checkout"), tone: "success" }] : []}
         actions={
           canManageBilling && active.length ? (
