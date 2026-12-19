@@ -647,6 +647,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:social-publishing-db
 
+      - name: Social Inbox brand isolation against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-inbox-db
+
       - name: Homepage promo codes (FIRST10 once per account, seasonal dates) against the ephemeral database
         env:
           NODE_ENV: development
