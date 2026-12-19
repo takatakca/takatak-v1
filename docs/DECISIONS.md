@@ -1,5 +1,7 @@
 # TAKATAK V1 — Decisions
 
+2026-12-13 UTC — Read inventory within a repeatable snapshot in batches of 1,000, with deterministic ordering. Display 50 results per page while retaining full search, totals and exports. The API response still scales with catalogue size. Upmind lookup remains read-only and never creates a customer. No change to access rules, billing plans or phone login. Signed Codex.
+
 ## Technical constraints
 Preserve independent products, tenant boundaries, private credentials, historical notes and concurrent work. Resolve merge conflicts by understanding both changes; never replace newer source with an obsolete branch. No force pushes, blind migrations or invented integration status. Tests and actual served SHA are separate evidence.
 

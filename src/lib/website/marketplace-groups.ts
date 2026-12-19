@@ -1,10 +1,8 @@
 /** Marketplace browse groups powering the header category rail.
  *  Each group resolves to REAL packages in the local catalog, either by
  *  category slug or by explicit package id. No dead destinations. */
-import {
-  MARKETPLACE_PACKAGES,
-  type MarketplacePackageDetail,
-} from "@/lib/website/marketplace-packages";
+import { MARKETPLACE_PACKAGES } from "./marketplace-catalog";
+import { toMarketplaceCard } from "./marketplace-cards";
 
 export interface MarketplaceGroup {
   slug: string;
@@ -25,8 +23,8 @@ export const MARKETPLACE_GROUPS: MarketplaceGroup[] = [
     blurb: { en: "Featured by TAKATAK — popular starting points.", fr: "Choisis par TAKATAK — points de départ populaires." },
     categories: [],
     packageIds: [
-      "website-starter", "logo-design", "menu-design", "local-seo-setup",
-      "social-content-pack", "lead-funnel", "automation-setup", "brand-identity-kit",
+      "website-starter", "logo-design", "menu-design",
+      "social-content-pack", "automation-setup", "brand-identity-kit",
     ],
     serviceTo: "/services",
   },
@@ -63,7 +61,7 @@ export const MARKETPLACE_GROUPS: MarketplaceGroup[] = [
     label: { en: "Video & Animation", fr: "Vidéo et animation" },
     blurb: { en: "Short-form video, reels and animated ad creative.", fr: "Vidéo courte, reels et créatifs animés." },
     categories: [],
-    packageIds: ["reels-video-plan", "social-content-pack", "monthly-posting", "digital-ad-banner"],
+    packageIds: ["social-content-pack"],
     serviceTo: "/services/social-media",
   },
   {
@@ -71,10 +69,7 @@ export const MARKETPLACE_GROUPS: MarketplaceGroup[] = [
     label: { en: "Business", fr: "Affaires" },
     blurb: { en: "Phone systems, admin support and business workflows.", fr: "Téléphonie, soutien administratif et processus d'affaires." },
     categories: [],
-    packageIds: [
-      "voip-business-phone", "voip-call-routing", "voip-sms-voice-workflow",
-      "crm-lead-routing", "workflow-automation", "data-entry",
-    ],
+    packageIds: ["data-entry"],
     serviceTo: "/services/voip",
   },
   {
@@ -104,16 +99,29 @@ export function getMarketplaceGroup(slug: string): MarketplaceGroup | undefined 
   return MARKETPLACE_GROUPS.find((g) => g.slug === slug);
 }
 
-/** Resolve the real packages behind a group, curated order first. */
-export function groupPackages(slug: string): MarketplacePackageDetail[] {
+/** Curated first, then matching categories in catalog order. Never add a filtered-out package. */
+export function selectGroupPackages<T extends { id: string; category: string }>(
+  group: MarketplaceGroup,
+  candidates: readonly T[],
+): T[] {
+  const byId = new Map(candidates.map((item) => [item.id, item]));
+  const selected = new Map<string, T>();
+  for (const id of group.packageIds ?? []) {
+    const item = byId.get(id);
+    if (item) selected.set(id, item);
+  }
+  for (const item of candidates) {
+    if (group.categories.includes(item.category)) selected.set(item.id, item);
+  }
+  return [...selected.values()];
+}
+
+/** The preview links use slug, whereas /marketplace/gigs/[id] resolves only real catalog IDs. */
+export function groupPackages(slug: string) {
   const group = getMarketplaceGroup(slug);
   if (!group) return [];
-  const byId = group.packageIds
-    ? group.packageIds
-        .map((id) => MARKETPLACE_PACKAGES.find((p) => p.id === id))
-        .filter((p): p is MarketplacePackageDetail => Boolean(p))
-    : [];
-  const byCategory = MARKETPLACE_PACKAGES.filter((p) => group.categories.includes(p.category));
-  const seen = new Set<string>();
-  return [...byId, ...byCategory].filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
+  return selectGroupPackages(group, MARKETPLACE_PACKAGES).map((pkg) => ({
+    ...toMarketplaceCard(pkg),
+    slug: pkg.id,
+  }));
 }

@@ -79,10 +79,13 @@ function daysAgo(days: number, now = new Date()): Date {
 
 /** True once the SmartLinks tables exist (the migration has been applied). */
 export async function smartLinksActivated(): Promise<boolean> {
-  const prisma = getPrisma();
-  if (!prisma) return false;
+  const prisma = db();
   try {
-    await prisma.socialSmartLink.findFirst({ select: { id: true } });
+    await Promise.all([
+      prisma.socialSmartLink.findFirst({ select: { id: true } }),
+      prisma.socialSmartLinkButton.findFirst({ select: { id: true } }),
+      prisma.socialSmartLinkDailyStat.findFirst({ select: { id: true } }),
+    ]);
     return true;
   } catch (error) {
     if (missingTable(error)) return false;

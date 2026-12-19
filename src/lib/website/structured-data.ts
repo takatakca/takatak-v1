@@ -2,10 +2,11 @@
 // already published on the site (name, domain, support email) are included.
 
 import { brand } from "./brand";
-import { HOME_SEO, type HomeLanguage } from "./home-seo";
+import { HOME_PATHS, HOME_SEO, type HomeSeoLanguage } from "./home-seo";
 
-export function websiteStructuredData(origin: string, lang: HomeLanguage = "fr"): string {
+export function websiteStructuredData(origin: string, lang: HomeSeoLanguage = "fr"): string {
   const base = origin.replace(/\/+$/, "");
+  const url = base + HOME_PATHS[lang];
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -27,11 +28,11 @@ export function websiteStructuredData(origin: string, lang: HomeLanguage = "fr")
       },
       {
         "@type": "WebPage",
-        "@id": `${base}/${lang === "en" ? "?lang=en" : ""}#webpage`,
-        url: `${base}/${lang === "en" ? "?lang=en" : ""}`,
+        "@id": `${url}#webpage`,
+        url,
         name: HOME_SEO[lang].title,
         description: HOME_SEO[lang].description,
-        inLanguage: lang === "fr" ? "fr-CA" : "en-CA",
+        inLanguage: `${lang}-CA`,
         isPartOf: { "@id": `${base}/#website` },
         about: { "@id": `${base}/#organization` },
       },
@@ -40,7 +41,7 @@ export function websiteStructuredData(origin: string, lang: HomeLanguage = "fr")
         "@id": `${base}/#website`,
         name: brand.brandName,
         url: base,
-        inLanguage: ["en-CA", "fr-CA"],
+        inLanguage: Object.keys(HOME_PATHS).map((language) => `${language}-CA`),
         publisher: { "@id": `${base}/#organization` },
         potentialAction: {
           "@type": "SearchAction",

@@ -21,9 +21,11 @@ import {
 const key1lv = "1lv-abcdefghijklmnopqrstuvwxyz0123456789";
 const keyOn2go = "on2go-abcdefghijklmnopqrstuvwxyz01234567";
 const keyFoodhub = "foodhub-abcdefghijklmnopqrstuvwxyz012345";
+const keyBmbd = "bmbd-abcdefghijklmnopqrstuvwxyz0123456789";
 process.env.TAKATAK_1LV_API_KEY = key1lv;
 process.env.TAKATAK_ON2GO_API_KEY = keyOn2go;
 process.env.TAKATAK_FOODHUB_API_KEY = keyFoodhub;
+process.env.TAKATAK_BMBD_API_KEY = keyBmbd;
 
 const bearer = (key: string) => new Headers({ authorization: `Bearer ${key}` });
 
@@ -44,6 +46,8 @@ assert.equal(verifyMasterApiRequest(new Headers(), all).valid, false);
 assert.equal(verifyMasterApiRequest(bearer(keyOn2go), MASTER_API_ROUTE_SCOPES.resolveMerchant).valid, false);
 assert.equal(verifyMasterApiRequest(bearer(keyOn2go), MASTER_API_ROUTE_SCOPES.merchantEntitlements).valid, false);
 assert.deepEqual(verifyMasterApiRequest(bearer(keyFoodhub), MASTER_API_ROUTE_SCOPES.merchantEntitlements), { valid: true, scope: "foodhub" });
+assert.deepEqual(verifyMasterApiRequest(bearer(keyBmbd), MASTER_API_ROUTE_SCOPES.merchantEntitlements), { valid: true, scope: "bmbd" });
+assert.equal(verifyMasterApiRequest(bearer(keyBmbd), MASTER_API_ROUTE_SCOPES.resolveMerchant).valid, false);
 
 // A missing or short key means "not configured" for that scope, never a weak key.
 process.env.TAKATAK_ON2GO_API_KEY = "short";
@@ -58,9 +62,12 @@ assert.deepEqual(sourceForScope(" ON2GO ", "on2go"), { ok: true, source: "on2go"
 assert.equal(sourceForScope("1lv", "on2go").ok, false);
 assert.equal(sourceForScope("on2go", "1lv").ok, false);
 assert.equal(sourceForScope(undefined, "foodhub").ok, false);
+assert.deepEqual(sourceForScope("bmbd", "bmbd"), { ok: true, source: "bmbd" });
+assert.equal(sourceForScope("foodhub", "bmbd").ok, false);
 assert.equal(isMasterApiScope("foodhub"), true);
+assert.equal(isMasterApiScope("bmbd"), true);
 assert.equal(isMasterApiScope("academy"), false);
-assert.deepEqual(Object.values(MASTER_API_SCOPE_ENV), ["TAKATAK_1LV_API_KEY", "TAKATAK_ON2GO_API_KEY", "TAKATAK_FOODHUB_API_KEY"]);
+assert.deepEqual(Object.values(MASTER_API_SCOPE_ENV), ["TAKATAK_1LV_API_KEY", "TAKATAK_ON2GO_API_KEY", "TAKATAK_FOODHUB_API_KEY", "TAKATAK_BMBD_API_KEY"]);
 
 // The 1LV surface did not move: every 1LV-only route still calls the default authorizer.
 for (const file of [

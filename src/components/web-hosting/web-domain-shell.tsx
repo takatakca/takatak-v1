@@ -24,7 +24,9 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { APP_NAME, APP_NAME_BADGE } from "@/lib/dashboard/dashboard-config";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
+import { LanguageSwitch } from "@/components/layout/language-switch";
+import { navLabel } from "@/lib/dashboard/nav-fr";
 
 export const WEB_DOMAIN_NAV: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Overview", href: "/dashboard/web-hosting", icon: LayoutDashboard },
@@ -76,7 +78,10 @@ function BrandMark() {
 
 export function WebDomainShell({ children }: { children: ReactNode }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const locale = useDashboardLocale();
+  const sectionTitle = locale === "es" ? "Web y dominios" : w("Web et domaine · Web & Domain");
+  const backLabel = locale === "es" ? "Volver a la integración web" : w("Retour à l’intégration Web · Back to Web Integration");
+  const itemLabel = (label: string) => locale === "es" ? navLabel(label, locale) : w(label);
   const pathname = usePathname();
 
   return (
@@ -97,12 +102,12 @@ export function WebDomainShell({ children }: { children: ReactNode }) {
             className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2.5 text-[13px] font-medium text-white/80 hover:bg-white/10"
           >
             <ArrowLeft className="h-4 w-4" />
-            {fr ? "Retour à l’intégration Web" : "Back to Web Integration"}
+            {backLabel}
           </Link>
         </div>
         <nav className="flex-1 overflow-y-auto px-3 py-2">
           <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
-            {fr ? "Web et domaine" : "Web & Domain"}
+            {sectionTitle}
           </p>
           <div className="space-y-0.5">
             {WEB_DOMAIN_NAV.map((item) => {
@@ -120,34 +125,37 @@ export function WebDomainShell({ children }: { children: ReactNode }) {
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{w(item.label)}</span>
+                  <span className="truncate">{itemLabel(item.label)}</span>
                 </Link>
               );
             })}
           </div>
         </nav>
       </aside>
-      <div className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-        <Link
-          href="/dashboard/web-hosting"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {fr ? "Retour à l’intégration Web" : "Back to Web Integration"}
-        </Link>
-        <p className="mt-2 text-sm font-semibold text-slate-900">{fr ? "Web et domaine" : "Web & Domain"}</p>
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-1 text-sm">
+      <header className="border-b border-slate-200 bg-white px-4 py-3 lg:ml-[260px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
+          <Link
+            href="/dashboard/web-hosting"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 lg:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {backLabel}
+          </Link>
+          <LanguageSwitch />
+        </div>
+        <p className="mt-2 text-sm font-semibold text-slate-900 lg:hidden">{sectionTitle}</p>
+        <div className="mt-2 flex gap-2 overflow-x-auto pb-1 text-sm lg:hidden">
           {WEB_DOMAIN_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-slate-600"
             >
-              {w(item.label)}
+              {itemLabel(item.label)}
             </Link>
           ))}
         </div>
-      </div>
+      </header>
       <div className="lg:pl-[260px]">
         <main className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>

@@ -140,14 +140,14 @@ export function PricingTabs() {
         </div>
 
         <div id="home-pricing-panel" role="tabpanel" aria-labelledby={`home-pricing-tab-${tab}`} key={tab}>
-        <ul className={`mt-12 grid gap-4 sm:grid-cols-2 ${cards.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        <ul className={`-mx-4 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 ${cards.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {cards.map((card, i) => {
             const dark = card.featured;
             const btn = `inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-[14px] font-semibold transition-all ${
               dark ? "hp-cta hp-halo" : "hp-btn"
             }`;
             return (
-              <Rise as="li" key={card.key} delay={i * 90} className="hp-build">
+              <Rise as="li" key={card.key} delay={i * 90} className={`hp-build w-[82%] shrink-0 snap-center sm:w-auto ${card.featured ? "scale-[1.03] sm:scale-100" : "scale-[0.97] sm:scale-100"}`}>
                 <div
                   className={`hp-glow relative flex h-full flex-col rounded-[26px] p-7 transition-all duration-500 hover:-translate-y-1 ${
                     dark

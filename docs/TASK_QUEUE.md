@@ -1,5 +1,7 @@
 # FINALISATION executable queue — 2026-12-06
 
+2026-12-13 UTC — After CI, compare the release header on /api/health/ready with merged main. Confirm the private dashboard, existing billing account and filters in an authorized session. No code by email, sign-out, payment or production data migration. Signed Codex.
+
 **Refresh — 2026-12-07 (Taktak):** main is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this queue was written). Gate 1 below is superseded for the deploy path: production served `75a033bd` through the exact-SHA workflow after its build finished (PR #537 commit note), so the two Coolify production secrets are no longer the recorded deploy blocker. Gates 2–6 remain as recorded.
 
 

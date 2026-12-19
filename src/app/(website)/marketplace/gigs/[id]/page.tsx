@@ -39,12 +39,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: (() => {
-      const fr = packageTitle(pkg, "fr");
-      return fr === pkg.title
-        ? `${pkg.title} — Place de marché · Marketplace`
-        : `${fr} · ${pkg.title} — Place de marché · Marketplace`;
-    })(),
+    title: `${packageTitle(pkg, "fr")} — Place de marché`,
     description: catalogText(pkg.description, "fr"),
     alternates: { canonical: `/marketplace/gigs/${pkg.id}` },
   };

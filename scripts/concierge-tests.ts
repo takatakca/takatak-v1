@@ -1,10 +1,18 @@
 import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import { HERO_CHIPS, normalize, respond, suggest, understand } from "../src/lib/website/concierge";
 import { FICHE_ORDER, answer, emptyFiche, fichePayload, question } from "../src/lib/website/sales-fiche";
 import { resolveIntent } from "../src/lib/website/service-intent";
 import { MARKETPLACE_PACKAGES } from "../src/lib/website/marketplace-packages";
-import { MARKETPLACE_PACKAGES as REAL_PACKAGES, searchMarketplacePackages } from "../src/lib/website/marketplace-catalog";
+import {
+  MARKETPLACE_CATEGORIES, MARKETPLACE_PACKAGES as REAL_PACKAGES, getMarketplacePackage,
+  searchMarketplacePackages, shortestDelivery, startingPriceCents,
+} from "../src/lib/website/marketplace-catalog";
+import { MARKETPLACE_GROUPS, groupPackages, selectGroupPackages } from "../src/lib/website/marketplace-groups";
+import { resolveMarketplaceSearch } from "../src/lib/website/marketplace-search";
+import { MarketplaceSearchView } from "../src/components/website/marketplace/MarketplaceSearchView";
 import { PUBLIC_SERVICE_FR, PUBLIC_SERVICES } from "../src/lib/website/public-services";
 import { PACKAGE_TITLE_FR, formatCad, startingPrice } from "../src/lib/website/marketplace-i18n";
 import { CATALOG_TEXT_FR, catalogText } from "../src/lib/website/marketplace-catalog-fr";
@@ -114,6 +122,81 @@ assert.deepEqual(ids("publicité facebook"), ["meta-ads"]);
 assert.ok(ids("carte d’affaires").includes("business-card-design"));
 assert.ok(ids("logo design").includes("logo-design"), "English still works");
 assert.deepEqual(ids("zzz"), []);
+// Each group has its own ordered results and all preview destinations resolve to matching detail pages.
+const expectedGroups: Record<string, string[]> = {
+  trending: ["website-starter", "logo-design", "menu-design", "social-content-pack", "automation-setup", "brand-identity-kit"],
+  "graphics-design": ["logo-design", "brand-identity-kit", "business-card-design", "menu-design", "flyer-design"],
+  "programming-tech": [
+    "website-starter", "website-restaurant", "landing-page", "booking-website",
+    "website-redesign", "mobile-app-prototype", "automation-setup", "ecommerce-store",
+  ],
+  "digital-marketing": [
+    "online-ads-setup", "google-ads-campaign", "meta-ads", "tiktok-ads", "retargeting-campaign", "advertising-audit",
+    "social-content-pack", "monthly-social-posting", "reels-shorts-plan", "social-strategy", "local-seo",
+  ],
+  "writing-translation": ["content-writing"],
+  "video-animation": ["social-content-pack"],
+  business: ["data-entry"],
+  "ai-services": ["automation-setup", "ai-assistant"],
+  "local-visibility": ["local-seo"],
+  "data-admin": ["data-entry"],
+};
+const resultIds = (params: Record<string, string | string[]>) =>
+  resolveMarketplaceSearch(params, []).results.map((p) => p.id);
+assert.deepEqual(MARKETPLACE_GROUPS.map((g) => g.slug), Object.keys(expectedGroups));
+for (const { slug, packageIds } of MARKETPLACE_GROUPS) {
+  const expected = expectedGroups[slug];
+  assert.deepEqual(resultIds({ group: slug }), expected, slug);
+  assert.ok(packageIds?.every((id) => getMarketplacePackage(id)) ?? true, slug);
+  const previews = groupPackages(slug).slice(0, 6);
+  assert.deepEqual(previews.map((pkg) => pkg.slug), expected.slice(0, 6));
+  for (const item of previews) assert.equal(getMarketplacePackage(item.slug)?.title, item.title);
+  for (const category of MARKETPLACE_CATEGORIES) {
+    assert.deepEqual(resultIds({ group: slug, category: category.slug }),
+      expected.filter((id) => getMarketplacePackage(id)?.category === category.slug));
+  }
+}
+for (const { slug } of MARKETPLACE_CATEGORIES) {
+  assert.deepEqual(resultIds({ category: slug }), REAL_PACKAGES.filter((p) => p.category === slug).map((p) => p.id));
+}
+const overlap = { ...MARKETPLACE_GROUPS[0], packageIds: ["landing-page", "missing", "landing-page"], categories: ["website_design"] };
+assert.deepEqual(selectGroupPackages(overlap, REAL_PACKAGES).map((p) => p.id),
+  ["landing-page", "website-starter", "website-restaurant", "booking-website", "website-redesign"]);
+assert.deepEqual(resultIds({ group: "  " }), ids(""));
+assert.deepEqual(resultIds({ group: [" data-admin ", "trending"] }), ["data-entry"]);
+assert.deepEqual(resultIds({ group: "unknown" }), []);
+assert.deepEqual(resultIds({ group: "data-admin", q: "logo" }), []);
+assert.deepEqual(resultIds({ group: "digital-marketing", q: "publicité facebook" }), ["meta-ads"]);
+assert.deepEqual(resultIds({ group: "trending", q: "logo design" }), ["logo-design", "brand-identity-kit"]);
+assert.deepEqual(resultIds({ group: "programming-tech", sort: "unknown" }), expectedGroups["programming-tech"]);
+
+// Price sorting must use the same catalog overrides as the package page and leave recommended order intact.
+const override = [{ planCode: "marketplace.ecommerce-store.Basic", unitAmountMinor: 100, currency: "CAD" }];
+for (const sort of ["price_asc", "price_desc", "delivery"]) {
+  const { results } = resolveMarketplaceSearch({ group: "programming-tech", sort }, override);
+  assert.deepEqual(results.map((p) => p.id).sort(), [...expectedGroups["programming-tech"]].sort());
+  const values = results.map(sort === "delivery" ? shortestDelivery : startingPriceCents);
+  assert.deepEqual(values, [...values].sort((a, b) => sort === "price_desc" ? b - a : a - b));
+  if (sort === "price_asc") assert.equal(results[0].id, "ecommerce-store");
+}
+assert.deepEqual(resultIds({ group: "programming-tech" }), expectedGroups["programming-tech"]);
+
+// The GET form retains a valid group. Removing it keeps the other filters, even on an empty result.
+const renderSearch = (group: string) => renderToStaticMarkup(createElement(MarketplaceSearchView, {
+  ...resolveMarketplaceSearch({ q: "logo design", category: "logo_design", sort: "price_asc", group }, []),
+  categories: MARKETPLACE_CATEGORIES,
+}));
+const grouped = renderSearch("data-admin");
+assert.match(grouped, /Data &amp; Administration/);
+assert.match(grouped, /<input type="hidden" name="group" value="data-admin"/);
+assert.match(grouped, /href="\/marketplace\/search\?q=logo\+design&amp;category=logo_design&amp;sort=price_asc">Remove group/);
+assert.doesNotMatch(renderSearch(""), /name="group"|Remove group/);
+const invalid = renderSearch("unknown");
+assert.match(invalid, /Unknown group/);
+assert.match(invalid, /Remove group/);
+assert.doesNotMatch(invalid, /name="group"/);
+console.log("Marketplace groups: ordered results, preview links, category intersections, pricing, sorting and GET form OK");
+
 // /search: every public service has French, and the page follows the site language.
 for (const service of PUBLIC_SERVICES) assert.ok(PUBLIC_SERVICE_FR[service.slug], `French missing for service ${service.slug}`);
 const searchView = readFileSync("src/components/website/search/site-search-view.tsx", "utf8");
@@ -126,9 +209,11 @@ assert.ok(startingPrice({ tiers: [{ priceCents: 50000 }, { priceCents: 24900 }] 
 // The homepage and /seo say "15 free tools work today": keep the copy true.
 assert.equal(SEO_FREE_TOOLS.filter((t) => t.mode !== "provider").length, 15, "update the '15 outils gratuits' copy (SuiteBento, SeoProductPage)");
 
-// The six hero chips under TAK-TAK's bar: each one gets a real answer in both languages, never "tell me what you want".
+// The six hero chips under TAKATAK's bar: each one gets a real answer in both languages, never "tell me what you want".
 assert.equal(HERO_CHIPS.length, 6);
 for (const chip of HERO_CHIPS) {
+  assert.ok(chip.label.es.trim() && chip.ask.es.trim(), "each action has Spanish copy");
+  assert.notEqual(chip.label.es, chip.label.en, chip.key);
   for (const l of ["fr", "en"] as const) {
     const r = respond(chip.ask[l], false);
     assert.ok(!r.actions.includes("ask_goal"), `chip ${chip.key} (${l}) has no answer`);

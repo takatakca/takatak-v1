@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { getApplicationOrigin } from "@/lib/config/app-origin";
 
 export const metadata = {
-  title: "Terms of Service — TAKATAK Dashboard",
+  metadataBase: new URL(getApplicationOrigin()),
+  alternates: { canonical: "/terms" },
+  title: "Conditions d’utilisation — TAKATAK",
   description:
     "Terms governing access to the TAKATAK User Official Dashboard.",
   robots: {

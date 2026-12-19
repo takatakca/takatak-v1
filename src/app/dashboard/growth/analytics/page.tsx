@@ -22,7 +22,7 @@ const UNIFIED_METRICS = [
   { name: "Trafic du site · Website traffic", detail: "Visiteurs, sessions et pages les plus vues · Visitors, sessions and top pages", source: "GA4" },
   { name: "Sources de trafic · Traffic sources", detail: "Recherche, réseaux sociaux, annonces, accès direct et référents · Search, social, ads, direct, referral", source: "GA4" },
   { name: "Recherche naturelle · Organic search", detail: "Requêtes, impressions, clics et position moyenne · Queries, impressions, clicks, average position", source: "Search Console" },
-  { name: "Conversions", detail: "Appels, formulaires, réservations et achats · Calls, forms, bookings and purchases", source: "GA4 + Meta CAPI" },
+  { name: "Conversions", detail: "Clics téléphone/courriel/WhatsApp et tentatives de formulaire; les prospects, réservations et achats confirmés exigent un événement de succès · Phone/email/WhatsApp clicks and form-submit attempts; confirmed leads, bookings and purchases require a success event", source: "TAKATAK Analytics (première partie); GA4 key events et Meta CAPI non intégrés · TAKATAK Analytics (first-party); GA4 key events and Meta CAPI not integrated" },
   { name: "Performance payante · Paid performance", detail: "Dépenses, CPC, coût par prospect et rendement sur chaque réseau · Spend, CPC, CPL and ROAS", source: "Connecteurs publicitaires · Ads connectors" },
   { name: "Croissance sociale · Social growth", detail: "Abonnés, portée et engagement · Followers, reach and engagement", source: "Module Social" },
   { name: "Réputation · Reputation", detail: "Note moyenne, rythme des avis et taux de réponse · Average rating, review velocity, response rate", source: "Connecteurs d’avis · Reviews connectors" },
@@ -59,7 +59,7 @@ export default async function GrowthAnalyticsPage({ searchParams }: { searchPara
       <GrowthHeader fr={fr}
         title={bi("Statistiques · Analytics", fr)}
         description={say("TAKATAK Analytics (sans témoins, vos propres données) avec les annonces, la recherche, les réseaux, les avis et les prospects dans un seul tableau · Cookie-free first-party analytics plus ads, search, social, reviews and leads in one scoreboard.")}
-        badges={[{ label: bi("TAKATAK Analytics en marche · TAKATAK Analytics live", fr), tone: "success" }]}
+        badges={[{ label: bi("TAKATAK Analytics intégré · TAKATAK Analytics built in", fr), tone: "muted" }]}
       />
 
       {summary ? (
