@@ -22,6 +22,7 @@ import { formatCompactNumber } from "@/components/dashboard/home/format";
 import { SiteMark } from "@/components/web-hosting/web-workspace-ui";
 import {
   daysLeft,
+  daysUntilCalendarDate,
   displayHostingStatus,
   formatDateLabel,
   usageNumber,
@@ -34,7 +35,7 @@ import type {
 } from "@/lib/web-hosting/types";
 import { pricing } from "@/lib/website/pricing";
 import { RECOMMENDED_HOSTING_PLAN, writeSelection } from "@/lib/website/domain-hosting-selection";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 const TABS = ["Overview", "Edit Details", "Resources", "Billing", "Security"];
 
@@ -183,7 +184,8 @@ export function HostingOverview({
   sourceLabel: string;
 }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const locale = useDashboardLocale();
+  const fr = locale === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -284,14 +286,14 @@ export function HostingOverview({
   }[] = [
     {
       label: w("Active Hosting Plans"),
-      value: formatCompactNumber(activePlans),
+      value: formatCompactNumber(activePlans, locale),
       color: "#8b5cf6",
       icon: Server,
       iconClass: "bg-violet-100 text-violet-600",
     },
     {
       label: w("Hosted Websites"),
-      value: formatCompactNumber(hostedWebsites),
+      value: formatCompactNumber(hostedWebsites, locale),
       color: "#22c55e",
       icon: Globe,
       iconClass: "bg-emerald-100 text-emerald-600",
@@ -305,7 +307,7 @@ export function HostingOverview({
     },
     {
       label: w("Storage Usage"),
-      value: storage ? `${formatCompactNumber(storage.used)} / ${formatCompactNumber(storage.total)}` : "—",
+      value: storage ? `${formatCompactNumber(storage.used, locale)} / ${formatCompactNumber(storage.total, locale)}` : "—",
       color: "#f97316",
       icon: HardDrive,
       iconClass: "bg-orange-100 text-orange-500",
@@ -491,7 +493,8 @@ export function HostingOverview({
                 const location = usageString(service.usageSummary, ["dataCenter", "region", "location"]);
                 const catalog = catalogKeyForPlan(service.planName);
                 const catalogPlan = catalog ? pricing.hosting.find((plan) => plan.key === catalog) : null;
-                const remaining = daysLeft(service.renewalDate);
+                const remainingDays = daysUntilCalendarDate(service.renewalDate);
+                const remaining = daysLeft(service.renewalDate, locale);
                 const active = service.id === selectedId;
                 return (
                   <tr
@@ -526,10 +529,10 @@ export function HostingOverview({
                       <StatusPill className={status.className} label={status.label} />
                     </td>
                     <td className="px-3 py-3 text-xs">
-                      <p className="text-slate-700">{formatDateLabel(service.renewalDate)}</p>
+                      <p className="text-slate-700">{formatDateLabel(service.renewalDate, locale)}</p>
                       <p
                         className={
-                          remaining !== "—" && remaining !== "Expired" && Number.parseInt(remaining, 10) < 60
+                          remainingDays !== null && remainingDays >= 0 && remainingDays < 60
                             ? "text-rose-500"
                             : "text-slate-400"
                         }
@@ -656,7 +659,7 @@ export function HostingOverview({
               <p>
                 <span className="text-xs text-slate-400">{fr ? "Renouvellement" : "Renewal"}</span>
                 <br />
-                {formatDateLabel(selected.renewalDate)}
+                {formatDateLabel(selected.renewalDate, locale)}
               </p>
             </div>
           ) : null}
@@ -672,15 +675,15 @@ export function HostingOverview({
                 <SelectField label={w("Linked Website")} value={selected.primaryDomain ?? "—"} />
                 <SelectField label={w("Server Region")} value={region ?? "—"} />
                 <SelectField label={w("Billing Cycle")} value="Monthly" />
-                <TextField label={w("Renewal Date")} value={formatDateLabel(selected.renewalDate)} />
+                <TextField label={w("Renewal Date")} value={formatDateLabel(selected.renewalDate, locale)} />
                 <div className="grid grid-cols-2 gap-3">
                   <TextField
                     label={w("Storage Limit")}
-                    value={diskPair ? `${formatCompactNumber(diskPair.total)}` : "—"}
+                    value={diskPair ? `${formatCompactNumber(diskPair.total, locale)}` : "—"}
                   />
                   <TextField
                     label={w("Bandwidth Limit")}
-                    value={bandwidthPair ? `${formatCompactNumber(bandwidthPair.total)}` : "—"}
+                    value={bandwidthPair ? `${formatCompactNumber(bandwidthPair.total, locale)}` : "—"}
                   />
                 </div>
                 <div className="divide-y divide-slate-100">
@@ -716,7 +719,7 @@ export function HostingOverview({
                 <p className="mt-3 text-xs text-slate-500">
                   {fr ? "Prochain renouvellement" : "Next renewal"}
                   <br />
-                  <span className="font-medium text-slate-800">{formatDateLabel(selected.renewalDate)}</span>
+                  <span className="font-medium text-slate-800">{formatDateLabel(selected.renewalDate, locale)}</span>
                 </p>
                 <Link
                   href="/dashboard/billing"
@@ -774,7 +777,8 @@ function HostingDrawer({
   children: ReactNode;
 }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const locale = useDashboardLocale();
+  const fr = locale === "fr";
   return (
     <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[640px] flex-col border-l border-slate-200 bg-white shadow-2xl lg:top-[72px]">
       <div className="flex items-center justify-between gap-3 px-5 py-4">

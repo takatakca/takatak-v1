@@ -196,3 +196,32 @@ While disabled:
 - Prices on the website are still the static values in `src/lib/website/pricing.ts` and the marketplace catalog.
 - Checkout orders are leads, not invoices. Turning an accepted order into a Facturations draft is a later step.
 - `promotions.ts` still calls the stub `api-client.ts`; promo codes are not backed by the server yet.
+
+## Review audit (`/audit`, pre-signup)
+
+- Public French page `/audit`, linked first in the hero of the review section
+  (`/reviews`) before the workspace/signup CTA. No account, no payment.
+- Survey: business, contact name, email (required, the report goes there),
+  phone, Google profile link and/or negative-review links (Google hosts only),
+  current rating, negative-review count, eligibility categories (fake/no
+  visit, wrong business, conflict of interest, spam/off-topic,
+  hate/harassment/personal data, extortion, legitimate experience, unknown),
+  details, consent, honeypot.
+- `kind: "review_audit"` on the same intake: high-priority Lead in the agency
+  workspace with the full survey in the message, `metadata.audit`, a follow-up
+  planned +24h for the dashboard/CRM, workspace notification
+  "New review audit request" (no contact details), and the internal email
+  alert when `WEBSITE_LEADS_NOTIFY_EMAIL` is set.
+- The visitor is emailed the actual report immediately
+  (`src/lib/website-leads/review-audit.ts`): what they sent, category-by-
+  category what can be worked on vs what probably stays, no removal guarantee
+  (Google decides), pay only after a confirmed removal, then the proper
+  review-generation solution (real customers, link/QR, tracked replies, never
+  fake or incentivized reviews). The API answer carries `reportEmail`
+  (`sent` / `already_sent` for a collapsed duplicate / `not_configured` /
+  `failed`) so the form never claims an email that did not leave.
+- Checks: `npm run qa:website-leads` covers validation (business/email/consent
+  required, Google-host links only, rating/count bounds, category whitelist),
+  the lead + follow-up + notification, and the report wording.
+
+Signed: Taktak

@@ -10,7 +10,7 @@ export function isNativeAgent(key: string): key is NativeAgentKey {
   return (NATIVE_AGENT_KEYS as Set<string>).has(key);
 }
 
-/** TAK-TAK mode used for each agent. */
+/** TAKATAK mode used for each agent. */
 export function nativeMode(agentKey: NativeAgentKey): "chat" | "write" | "research" {
   if (agentKey === "chat_concierge") return "chat";
   // ads_optimizer bills the published "Ad copy set" action through the write mode.

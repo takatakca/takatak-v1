@@ -40,6 +40,7 @@ import { Link } from "@/lib/website/nav";
 import { cadenceKeys } from "@/lib/website/pricing";
 import type { FlowKind, ServicePackage, ServicePage } from "@/lib/website/service-pages";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 /** One icon per step, by the kind of work the service does. */
 const STEP_ICONS: Record<FlowKind, readonly LucideIcon[]> = {
@@ -76,6 +77,18 @@ function Section({ id, title, sub, tinted = false, children }: { id: string; tit
     </section>
   );
 }
+
+/** Existing marketplace visuals per service slug (public/marketplace/visuals). */
+const SERVICE_VISUAL: Record<string, string> = {
+  "logo-branding": "/marketplace/visuals/branding.jpg",
+  "mobile-apps": "/marketplace/visuals/mobile.jpg",
+  "menu-flyer-design": "/marketplace/visuals/menu.jpg",
+  "lead-generation": "/marketplace/visuals/leads.jpg",
+  automation: "/marketplace/visuals/automation.jpg",
+  "ai-business-tools": "/marketplace/visuals/ai.jpg",
+  "data-admin": "/marketplace/visuals/data.jpg",
+  marketplace: "/marketplace/visuals/website.jpg",
+};
 
 /** A service page for the services that have no category sales page: navy, layered, prices in the visitor's language. */
 export function ServiceProductPage({ page }: { page: ServicePage }) {
@@ -143,7 +156,7 @@ export function ServiceProductPage({ page }: { page: ServicePage }) {
       {/* What it does, then the steps */}
       <Section id="svc-what" title={t("service.whatItDoes")} sub={tx(page.intro)} tinted>
         <h3 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-white/55">{t("service.howItWorks")}</h3>
-        <ol className="relative mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="tk-swipe-rail relative mt-5">
           <span aria-hidden className="pointer-events-none absolute left-8 right-8 top-[42px] hidden h-px bg-[linear-gradient(90deg,transparent,rgb(41_195_255/0.45),transparent)] lg:block" />
           {page.steps.slice(0, 4).map((s, i) => {
             const Icon = icons[i] ?? Check;
@@ -167,7 +180,7 @@ export function ServiceProductPage({ page }: { page: ServicePage }) {
       {/* Packages, from the price list */}
       {page.packages.length > 0 && (
         <Section id="svc-packages" title={t("service.packages")}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="tk-swipe-rail">
             {page.packages.map((p, i) => (
               <Reveal key={p.key} delay={i * 70} className="tk-glass tk-lift flex flex-col rounded-2xl p-6">
                 <p className="text-[15px] font-semibold text-white/85">{tx(p.name)}</p>
@@ -201,6 +214,15 @@ export function ServiceProductPage({ page }: { page: ServicePage }) {
           </div>
         </Section>
       )}
+
+      {/* Refonte 2026-12-15 : visuel existant pleine largeur avant le CTA. */}
+      <div className="pb-4 pt-6">
+        <PremiumMediaBand
+          photo={SERVICE_VISUAL[page.slug] ?? "/photos/studio-design.webp"}
+          alt={tx(page.title)}
+          chip={tx(page.eyebrow)}
+        />
+      </div>
 
       {/* Closing call to action */}
       <section className="px-4 pb-20 pt-6">

@@ -350,8 +350,8 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
                   : "No Google location is assigned to this brand's review page yet. A workspace owner or admin can map it under Growth › Reviews › Connections."
                 : data.threads.length === 0
                   ? fr
-                    ? "Aucune conversation pour l’instant. Les avis Google de votre fiche paraissent ici dès qu’ils sont importés ; les messages privés et commentaires des autres réseaux suivront avec leur synchronisation."
-                    : "No conversations yet. Google reviews from your profile appear here once imported; private messages and comments from other networks will follow with their sync."
+                    ? "Aucun avis Google Business Profile importé pour l’instant."
+                    : "No Google Business Profile reviews have been imported yet."
                   : fr
                     ? "Aucune conversation ne correspond à ces filtres."
                     : "No conversations match those filters."}

@@ -1,5 +1,5 @@
 // takatak.ca → dashboard, against a real database (ephemeral CI Postgres or
-// local): what TAK-TAK's assistant sends from the homepage goes through the
+// local): what TAKATAK's assistant sends from the homepage goes through the
 // real public intake route and shows up in the Lead Inbox of the TAKATAK
 // agency workspace, and nowhere else. Synthetic data only; refuses
 // non-loopback databases. No network, no email (no alert address is set).

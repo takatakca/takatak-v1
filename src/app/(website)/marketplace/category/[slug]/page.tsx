@@ -38,12 +38,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: (() => {
-      const fr = categoryName(category.slug, category.name, "fr");
-      return fr === category.name
-        ? `${category.name} — Place de marché · Marketplace`
-        : `${fr} · ${category.name} — Place de marché · Marketplace`;
-    })(),
+    title: `${categoryName(category.slug, category.name, "fr")} — Place de marché`,
     description: `Parcourez les forfaits ${categoryName(category.slug, category.name, "fr").toLowerCase()} de la place de marché TAKATAK : prix affichés, livraison et révisions incluses.`,
     alternates: { canonical: `/marketplace/category/${category.slug}` },
   };

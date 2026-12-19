@@ -23,25 +23,22 @@ function defaultRange(): { from: string; to: string } {
   return { from: isoDate(from), to: isoDate(to) };
 }
 
-function formatRangeLabel(from: string, to: string): string {
-  const fromDate = new Date(`${from}T00:00:00`);
-  const toDate = new Date(`${to}T00:00:00`);
-  const sameYear = fromDate.getFullYear() === toDate.getFullYear();
-  const fromLabel = fromDate.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: sameYear ? undefined : "numeric",
-  });
-  const toLabel = toDate.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  return `${fromLabel} - ${toLabel}`;
+function formatRangeLabel(from: string, to: string, locale: string): string {
+  const fromDate = new Date(`${from}T00:00:00.000Z`);
+  const toDate = new Date(`${to}T00:00:00.000Z`);
+  if (
+    Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime()) ||
+    fromDate.toISOString().slice(0, 10) !== from ||
+    toDate.toISOString().slice(0, 10) !== to || fromDate > toDate
+  ) return "—";
+  return new Intl.DateTimeFormat(locale, {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).formatRange(fromDate, toDate);
 }
 
 function DateRangePicker() {
   const w = useWord();
+  const locale = useDashboardLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -52,6 +49,8 @@ function DateRangePicker() {
   const [draftFrom, setDraftFrom] = useState(from);
   const [draftTo, setDraftTo] = useState(to);
   const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setDraftFrom(from);
@@ -66,7 +65,11 @@ function DateRangePicker() {
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
     document.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
@@ -76,30 +79,47 @@ function DateRangePicker() {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
+
   function applyRange() {
     const params = new URLSearchParams(searchParams.toString());
     params.set("from", draftFrom);
     params.set("to", draftTo);
     router.push(`${pathname}?${params.toString()}`);
     setOpen(false);
+    window.requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
   }
 
   return (
     <div ref={panelRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-controls="dashboard-date-range-dialog"
         onClick={() => setOpen((current) => !current)}
         className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
       >
         <CalendarRange className="h-4 w-4 text-slate-400" aria-hidden="true" />
-        <span className="hidden sm:inline">{formatRangeLabel(from, to)}</span>
+        <span className="hidden sm:inline">{formatRangeLabel(from, to, locale)}</span>
         <span className="sm:hidden">{w("Dates")}</span>
       </button>
       {open ? (
-        <div className="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{w("Date range")}</p>
+        <div
+          ref={dialogRef}
+          id="dashboard-date-range-dialog"
+          role="dialog"
+          aria-labelledby="dashboard-date-range-title"
+          className="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-4 shadow-xl"
+        >
+          <p id="dashboard-date-range-title" className="text-xs font-semibold uppercase tracking-wide text-slate-500">{w("Date range")}</p>
           <div className="mt-3 grid gap-3">
             <label className="block text-xs font-medium text-slate-600">
               {w("From")}
@@ -199,8 +219,8 @@ export function DashboardTopbar({
           href="/dashboard/notifications"
           aria-label={
             unreadNotificationCount
-              ? `${unreadNotificationCount} unread notifications`
-              : w("Notifications")
+              ? `${new Intl.NumberFormat(language).format(unreadNotificationCount)} ${language === "fr" ? "notifications non lues" : language === "es" ? "notificaciones sin leer" : "unread notifications"}`
+              : language === "es" ? "Notificaciones" : w("Notifications")
           }
           className="relative rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
         >

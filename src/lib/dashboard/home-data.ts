@@ -89,7 +89,7 @@ function isoDate(value: Date): string {
 function parseDay(value: string | undefined, fallback: Date): Date {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback;
   const parsed = new Date(`${value}T00:00:00.000Z`);
-  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+  return Number.isNaN(parsed.getTime()) || isoDate(parsed) !== value ? fallback : parsed;
 }
 
 export function resolveDashboardRange(fromParam?: string, toParam?: string): DashboardHomeRange {
@@ -125,6 +125,16 @@ function emptyKpi(label: string, hint: string): DashboardKpiMetric {
   return { label, value: null, previous: null, series: [], hint, available: false };
 }
 
+export function unavailableConversionsKpi(): DashboardKpiMetric & { href: string } {
+  return {
+    ...emptyKpi(
+      "Conversions",
+      "Confirmed conversions are unavailable until a server-confirmed receipt is connected.",
+    ),
+    href: "/dashboard/leads/inbox",
+  };
+}
+
 function viewerName(options: {
   displayName: string | null;
   firstName: string | null;
@@ -142,7 +152,7 @@ const EMPTY: Omit<DashboardHomeData, "source" | "sourceLabel" | "range" | "welco
     reach: emptyKpi("Total Reach", "Social reach is unavailable until analytics sync."),
     engagement: emptyKpi("Engagement", "Engagement is unavailable until analytics sync."),
     websiteTraffic: emptyKpi("Website Traffic", "Website analytics is not connected."),
-    conversions: emptyKpi("Conversions", "No conversion records in this range."),
+    conversions: unavailableConversionsKpi(),
     avgRating: {
       ...emptyKpi("Avg. Rating", "No reviews yet."),
       reviewCount: 0,
@@ -315,9 +325,6 @@ export async function getDashboardHomeData(options: {
       socialAccounts,
       adAccounts,
       adCurrent,
-      adClicksPrevious,
-      wonLeadsCurrent,
-      wonLeadsPrevious,
       reviewsAgg,
       reviews,
       listings,
@@ -355,17 +362,7 @@ export async function getDashboardHomeData(options: {
       }),
       prisma.socialAdAnalyticsDaily.aggregate({
         where: { ...where, date: dateWhere(range) },
-        _sum: { clicks: true, impressions: true },
-      }),
-      prisma.socialAdAnalyticsDaily.aggregate({
-        where: { ...where, date: dateWhere(prev) },
-        _sum: { clicks: true },
-      }),
-      prisma.lead.count({
-        where: { ...where, status: "won_internal", createdAt: dateWhere(range) },
-      }),
-      prisma.lead.count({
-        where: { ...where, status: "won_internal", createdAt: dateWhere(prev) },
+        _sum: { impressions: true },
       }),
       prisma.listingReview.aggregate({
         where: { ...listingWhere, rating: { not: null } },
@@ -418,10 +415,6 @@ export async function getDashboardHomeData(options: {
     const hasSocialAnalytics = dailySocial.length > 0;
     const reachValue = currentSocial._sum.reach ?? 0;
     const engagementValue = currentSocial._sum.engagement ?? 0;
-    const adClicks = adCurrent._sum.clicks ?? 0;
-    const conversionsAvailable = adClicks > 0 || wonLeadsCurrent > 0;
-    const conversionValue = adClicks > 0 ? adClicks : wonLeadsCurrent;
-    const conversionPrevious = adClicks > 0 ? (adClicksPrevious._sum.clicks ?? 0) : wonLeadsPrevious;
     const reviewCount = reviewsAgg._count._all;
     const avgRating = reviewsAgg._avg.rating;
 
@@ -519,19 +512,7 @@ export async function getDashboardHomeData(options: {
           available: hasSocialAnalytics,
         },
         websiteTraffic,
-        conversions: {
-          label: "Conversions",
-          href: adClicks > 0 ? "/dashboard/advertising" : "/dashboard/leads/inbox",
-          value: conversionsAvailable ? conversionValue : null,
-          previous: conversionsAvailable ? conversionPrevious : null,
-          series: [],
-          hint: adClicks > 0
-            ? "Ad clicks in this range."
-            : wonLeadsCurrent > 0
-              ? "Won leads in this range."
-              : "No conversion records in this range.",
-          available: conversionsAvailable,
-        },
+        conversions: unavailableConversionsKpi(),
         avgRating: {
           label: "Avg. Rating",
           value: avgRating,

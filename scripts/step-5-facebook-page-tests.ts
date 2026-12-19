@@ -2988,6 +2988,8 @@ async function main() {
         });
       }
       for (const client of fixtureIds.clientIds) {
+        // Page selection queues sync jobs; jobs are not removed with the client.
+        await prisma.job.deleteMany({ where: { clientId: client } });
         await prisma.clientMembership.deleteMany({
           where: { clientId: client },
         });

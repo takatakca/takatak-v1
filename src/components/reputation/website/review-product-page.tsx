@@ -38,6 +38,7 @@ const COPY = {
     intro:
       "Listen across your locations. Give your team one place to review feedback, prepare thoughtful replies and follow every request.",
     cta: "Open my review workspace",
+    auditCta: "Free audit of my Google reviews — no account",
     explore: "Explore the experience",
     promise: "Your reputation deserves more than another disconnected tool.",
     pillars: [
@@ -149,6 +150,7 @@ const COPY = {
     intro:
       "Écoutez vos clients, dans chaque établissement. Offrez à votre équipe un espace pour traiter les avis, préparer des réponses et suivre chaque demande.",
     cta: "Ouvrir mon espace d’avis",
+    auditCta: "Audit gratuit de mes avis Google — sans compte",
     explore: "Découvrir l’expérience",
     promise:
       "Votre réputation mérite mieux qu’un outil de plus à gérer séparément.",
@@ -331,10 +333,19 @@ export function ReviewProductPage() {
               <p className="max-w-lg text-base leading-7 text-[#B8C4D3]">
                 {copy.intro}
               </p>
-              <Link to={DASHBOARD} className={`${primary} mt-6`}>
-                {copy.cta}
-                <ArrowUpRight aria-hidden size={17} />
-              </Link>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <Link to="/audit" className={primary}>
+                  {copy.auditCta}
+                  <ArrowRight aria-hidden size={17} />
+                </Link>
+                <Link
+                  to={DASHBOARD}
+                  className={`inline-flex items-center gap-2 rounded text-sm font-semibold text-[#29C3FF] ${focus}`}
+                >
+                  {copy.cta}
+                  <ArrowUpRight aria-hidden size={17} />
+                </Link>
+              </div>
             </div>
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">

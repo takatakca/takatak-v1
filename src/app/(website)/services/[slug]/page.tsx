@@ -24,14 +24,12 @@ export async function generateMetadata({
   const service = getServicePage(slug);
 
   if (!service) {
-    return { title: "Service not found" };
+    return { title: "Service introuvable" };
   }
 
   return {
-    title:
-      service.title.fr === service.title.en
-        ? service.title.en
-        : `${service.title.fr} · ${service.title.en}`,
+    // Titre français seul (refonte 2026-12-15) : jamais de FR · EN mélangé.
+    title: service.title.fr,
     // French first (owner, 2026-11-30): the page is served in French.
     description: service.tagline.fr,
     alternates: { canonical: `/services/${service.slug}` },

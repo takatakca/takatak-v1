@@ -36,7 +36,9 @@ export function SiteHeader() {
   const lastY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => {
+    let scrollFrame: number | null = null;
+
+    const updateScrollState = () => {
       const y = window.scrollY;
       // Two thresholds, so the 8px compact nav cannot bounce on the line.
       setScrolled((was) => (was ? y > 4 : y > 24));
@@ -46,9 +48,21 @@ export function SiteHeader() {
       else if (delta < -6) setTucked(false);
       if (Math.abs(delta) > 6 || y < 160) lastY.current = y;
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (scrollFrame !== null) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = null;
+        updateScrollState();
+      });
+    };
+
+    updateScrollState();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+    };
   }, []);
 
   const closeMenu = () => {
