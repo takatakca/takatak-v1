@@ -7,6 +7,7 @@ import { PROMO_CODE, PROMO_PERCENT } from "@/lib/website/promotions";
 import { Link } from "@/lib/website/nav";
 import type { Campaign } from "./Campaign";
 import { DealAlert } from "./NewsletterSignup";
+import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 const COPY = {
   title: { fr: "Offres du moment", en: "Current offers" },
@@ -90,6 +91,17 @@ export function DealsBoard({ campaigns }: { campaigns: Campaign[] }) {
           </div>
         ) : null}
       </div>
+      <PremiumProofCta
+        eyebrow={{ fr: "Offres TAKATAK", en: "TAKATAK offers" }}
+        title={{ fr: "Seulement les offres qui existent vraiment.", en: "Only the offers that really exist." }}
+        sub={{ fr: "Le rabais est calculé par nos serveurs à la commande, avec sa date de fin affichée. Aucun prix barré inventé.", en: "The discount is calculated by our servers when you order, with its end date shown. No invented crossed-out prices." }}
+        photo="/photos/commerce-cafe.webp"
+        alt={{ fr: "Derrière le comptoir d’un café", en: "Behind a café counter" }}
+        videoKey="website" focus="45% 50%"
+        primary={{ to: "/pricing", label: { fr: "Voir les tarifs", en: "See pricing" } }}
+        secondary={{ to: "/infolettre", label: { fr: "Recevoir les offres", en: "Get the offers" } }}
+        proof={[{ fr: "Rabais calculé à la commande", en: "Discount calculated at checkout" }, { fr: "Date de fin affichée", en: "End date shown" }]}
+      />
     </section>
   );
 }

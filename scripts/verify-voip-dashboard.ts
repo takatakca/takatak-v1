@@ -94,12 +94,13 @@ for (const title of [
 ]) {
   assert.ok(page.includes(`title: "${title}"`), `missing section ${title}`);
 }
-assert.ok(page.includes("No data until MIMT is connected"));
-pass("all six sections render the honest empty state");
+assert.ok(page.includes('"/dashboard/support?demande=voip-activation"'), "empty sections carry a prefilled activation request");
+assert.ok(page.includes("Activate business phone"));
+pass("all six sections render a real activation action until MIMT is connected");
 
 assert.ok(page.includes("getVoipConnectionStatus()"));
 assert.ok(page.includes('href="/services/voip"') && page.includes("See business phone plans"));
-assert.ok(page.includes("Talk to sales") && page.includes("SUPPORT_EMAIL"));
+assert.ok(page.includes("Talk to sales") && page.includes("SALES_HREF"));
 // Owner's order (Nov 2026): no dead "Coming soon" buttons and no build-phase badge in front of clients.
 assert.doesNotMatch(page, /Coming soon|"Planned"|>Foundation</);
 assert.doesNotMatch(page, /<button|onClick|"use client"|getPrisma|fetch\(/);

@@ -172,6 +172,7 @@ const audits: string[] = [];
 let sourceRow: { id: string; name: string } | null = null;
 let n = 0;
 let locks = 0;
+let onLock: (() => void) | undefined;
 const tx = {
   leadSource: {
     findFirst: async () => sourceRow,
@@ -179,7 +180,7 @@ const tx = {
   },
   lead: {
     findFirst: async ({ where }: { where: { email?: string; id?: string; leadSource?: { name: string } } }) =>
-      rows.find((r) => (where.email ? r.email === where.email : r.id === where.id) && (!where.leadSource || sourceRow?.name === where.leadSource.name)) ?? null,
+      rows.find((r) => (!where.email || r.email === where.email) && (!where.id || r.id === where.id) && (!where.leadSource || sourceRow?.name === where.leadSource.name)) ?? null,
     count: async () => rows.length,
     create: async ({ data }: { data: Omit<Row, "id" | "createdAt"> }) => {
       const row = { ...data, id: `00000000-0000-4000-8000-00000000000${++n}`, createdAt: new Date() } as Row;
@@ -193,7 +194,7 @@ const tx = {
     },
   },
   auditLog: { create: async ({ data }: { data: { action: string } }) => void audits.push(data.action) },
-  $executeRaw: async () => { locks += 1; return 0; },
+  $executeRaw: async () => { locks += 1; const callback = onLock; onLock = undefined; callback?.(); return 0; },
 };
 const db = { $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx) } as unknown as NewsletterDb;
 const clientId = env.WEBSITE_LEADS_CLIENT_ID;
@@ -237,6 +238,20 @@ async function storeTests() {
   });
   assert.equal(duplicateMore.sendConfirmation, false);
 
+  // Simulate a newer signup winning the lock just before an old link obtains it.
+  // The link must read that committed state, not its pre-lock view.
+  const beforeLock = rows[0].metadata;
+  const newer = new Date(t2.getTime() + 90_000);
+  const oldState = readState(beforeLock)!;
+  onLock = () => {
+    rows[0].metadata = { newsletter: withConsent(oldState, proof(newer.toISOString()), ["offers", "news"]) };
+  };
+  const locksBefore = locks;
+  assert.equal(await applyLink(db, { clientId, id: first.id, action: "confirm", stamp: more.stamp, now: new Date(t2.getTime() + 100_000) }), "expired_link");
+  assert.equal(locks, locksBefore + 1, "link action obtains the signup lock");
+  assert.equal(maySend(readState(rows[0].metadata), "news"), false);
+  // Restore the fixture to verify the original happy-path proof and audit.
+  rows[0].metadata = beforeLock;
   assert.equal(await applyLink(db, { clientId, id: first.id, action: "confirm", stamp: more.stamp, now: new Date(t2.getTime() + 120_000) }), "confirmed");
   assert.deepEqual(readState(rows[0].metadata)?.topics, ["offers", "tips"]);
   assert.deepEqual(readState(rows[0].metadata)?.pendingTopics, []);

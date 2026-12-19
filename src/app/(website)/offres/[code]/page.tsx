@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   if (!campaign) return { title: "Offer", robots: { index: false } };
   const name = campaign.title?.en ?? campaign.code;
   return {
-    title: `${name} — ${campaign.percentOff}% off`,
+    title: `${name} — ${campaign.percentOff} % de rabais`,
     description: `${campaign.percentOff}% off TAKATAK services with code ${campaign.code}, until ${campaign.endsAt.slice(0, 10)}.`,
     robots: { index: false, follow: true },
   };

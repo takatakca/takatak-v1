@@ -154,8 +154,14 @@ export async function applyLink(
 ): Promise<SubscriptionStatus | "expired_link" | null> {
   const now = input.now ?? new Date();
   return db.$transaction(async (tx) => {
+    const scope = { id: input.id, clientId: input.clientId, leadSource: { name: NEWSLETTER_SOURCE_NAME } };
+    const candidate = await tx.lead.findFirst({ where: scope, select: { email: true } });
+    if (!candidate?.email) return null;
+    // Serialize link actions with signup and with one another. Re-read only after
+    // acquiring the same lock so the link cannot act on a stale consent snapshot.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`newsletter:${input.clientId}:${candidate.email}`}))`;
     const lead = await tx.lead.findFirst({
-      where: { id: input.id, clientId: input.clientId, leadSource: { name: NEWSLETTER_SOURCE_NAME } },
+      where: { ...scope, email: candidate.email },
       select: { id: true, metadata: true },
     });
     const prev = lead ? readState(lead.metadata) : null;

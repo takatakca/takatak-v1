@@ -13,7 +13,13 @@ This implements inventory inside the existing Next.js application. It uses the e
 5. Focus search and scan with a keyboard-emulating USB/Bluetooth scanner. Enable Code 39 on the scanner for internal SKU labels. UPC scans match the equivalent stored leading-zero EAN-13.
 6. Use **Label** to open a printable barcode and **Export CSV** for the selected business catalog.
 
-The module supports products beyond honey. Quantities are whole packaged units, not fractional recipe ingredients or weight-based stock. Price is CAD only. Catalogs are limited to 5,000 displayed products per workspace; exceeding that limit fails explicitly rather than producing incomplete totals or exports. The activity tab shows the latest 100 movements workspace-wide, then filters that window by business. It is not a complete movement-history export.
+The module supports products beyond honey. Quantities are whole packaged units and prices are in CAD. The activity tab shows the latest 100 movements workspace-wide, then filters that window by business.
+
+### Large catalogs
+
+The dashboard displays 50 matching products per page. Search and stock filters apply across all pages. Totals and CSV exports cover every product in the selected business, or the whole workspace when all businesses are selected.
+
+The API reads batches of 1,000 products within a single repeatable-read transaction, ordered by creation time and ID. It returns a complete catalog in one response for the inventory and label screens. Response size and browser memory usage still scale with catalog size. The loopback PostgreSQL test checks 5,001 products, including 5,000 that share a creation time.
 
 ## Permissions and tenant boundaries
 

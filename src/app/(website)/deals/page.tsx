@@ -8,7 +8,7 @@ import { HomeThemeRoot } from "@/lib/website/home-theme";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Offres du moment · Current offers",
+  title: "Offres du moment",
   description:
     "Les offres TAKATAK qui existent vraiment aujourd'hui : 10 % sur votre premier service et les promotions saisonnières en cours. The TAKATAK offers live today.",
   alternates: { canonical: "/deals" },

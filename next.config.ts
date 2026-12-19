@@ -72,13 +72,25 @@ const nextConfig: NextConfig = {
       { source: "/services/domains", destination: "/domain", permanent: true },
       { source: "/services/hosting", destination: "/hosting", permanent: true },
     ];
+    // Signature courriel matt@takatak.ca (Matt, 2026-12-16) : les 4 liens de la
+    // signature pointaient vers des pages génériques ou mortes (/offres = 404).
+    // Ces redirects permanents réparent aussi les signatures déjà envoyées.
+    const signatureEmailLinks = [
+      { source: "/offres", destination: "/services/social-media", permanent: true },
+      { source: "/forfaits", destination: "/pricing", permanent: true },
+      { source: "/tarifs", destination: "/pricing", permanent: true },
+      { source: "/hebergement", destination: "/hosting", permanent: true },
+      { source: "/domaine", destination: "/domain", permanent: true },
+      { source: "/domaines", destination: "/domain", permanent: true },
+      { source: "/reseaux-sociaux", destination: "/services/social-media", permanent: true },
+    ];
     const reviewHost = ["dashboard", "login", "register", "signup", "auth", "oauth"].map((route) => ({
       source: `/${route}/:path*`,
       has: [{ type: "host" as const, value: "review\\.takatak\\.ca" }],
       destination: `https://takatak.ca/${route}/:path*`,
       permanent: false,
     }));
-    return [...duplicateServicePages, ...reviewHost];
+    return [...duplicateServicePages, ...signatureEmailLinks, ...reviewHost];
   },
   async headers() {
     const privateNoStore = [
