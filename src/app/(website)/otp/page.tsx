@@ -5,7 +5,7 @@ import { LocalText } from "@/components/auth/local-text";
 import { OtpForm } from "@/components/auth/otp-form";
 
 export const metadata = {
-  title: "Entrez votre code · Enter your code",
+  title: "Entrez votre code",
   robots: { index: false, follow: false },
 };
 

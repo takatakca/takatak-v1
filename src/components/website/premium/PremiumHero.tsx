@@ -4,8 +4,8 @@ import { HeroChat } from "@/components/website/funnel/HeroChat";
 import { NavyBackdrop } from "./ui";
 
 // Owner (Nov 20 2026): no marketing text on the left. The top of the homepage
-// is TAK-TAK, a full chat workspace across the whole width of the screen.
-/** Homepage hero: TAK-TAK, the TAKATAK assistant, as a full chat workspace. */
+// is TAKATAK, a full chat workspace across the whole width of the screen.
+/** Homepage hero: TAKATAK, the TAKATAK assistant, as a full chat workspace. */
 export function PremiumHero() {
   return (
     <section aria-labelledby="home-hero-title" className="relative overflow-x-clip">

@@ -62,6 +62,10 @@ Snapshots, subscription references and checkout reservations live under separate
 
 Only a current provider-confirmed active subscription with a paid invoice for the exact expected price grants entitlement; the success URL never unlocks service. Subscription events re-read Stripe's current state and guard against out-of-order state changes. Cancellation and past-due states block worker authorization. Cancellation at period end keeps service until the paid-through date. Existing shared customer IDs keep invoices in TAKATAK's invoice center, and the monitoring subscription button opens the existing Stripe customer portal.
 
+To verify a signed snapshot on the independent worker, open its existing `monitor.sqlite3` read-only. For the approved asset, bind its UUID to `SELECT observed_at, acknowledged_at FROM dashboard_sync_receipts WHERE domain_asset_id = ?`. These are Unix timestamps in seconds. The worker retains one row per asset when TAKATAK returns HTTP 200 with both `ok: true` and `accepted: true` for a signed snapshot. A retry of the same or an older observation preserves the last receipt. The receipt contains no signing key or signature. A volume upgraded from an earlier worker starts with this table empty.
+
+Compare `observed_at` with `monitoringSnapshot.observedAt` for that same asset in the authorized TAKATAK workspace. The API may acknowledge a duplicate or older observation while retaining a newer one. If the dashboard has already advanced, compare the next cycle on both sides. Keep asset IDs and observations private. This check does not verify payment or alert delivery.
+
 The dashboard explicitly shows awaiting-check/stale states and observed-check percentages. It never fabricates uptime. The public page and billing buttons show preparation status while enrollment is disabled. Service does not become operational merely because its page is deployed.
 
 ## Validation evidence

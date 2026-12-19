@@ -85,11 +85,17 @@ export default async function AudiencesPage() {
           action={<Link href="/dashboard/advertising" className="text-xs font-medium text-indigo-600 hover:text-indigo-800">TAKATAK ADS →</Link>}
         />
         <CardBody className="grid gap-2 sm:grid-cols-2">
-          {GEO.map((g) => (
+          {GEO.filter((g) => g.live || showSetupDetails).map((g) => (
             <div key={g.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-800">{say(g.name)}</p>
-                <Badge tone={g.live ? "success" : "muted"}>{g.live ? say("En marche · Live") : say("Prévu · Planned")}</Badge>
+                {g.live ? (
+                  <Badge tone="success">{say("En marche · Live")}</Badge>
+                ) : (
+                  <Link href="/dashboard/support?demande=audiences-activation" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                    {say("Demander l’activation · Request activation")} →
+                  </Link>
+                )}
               </div>
               <p className="mt-0.5 text-xs text-slate-500">{say(g.detail)}</p>
             </div>

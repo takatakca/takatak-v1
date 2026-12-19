@@ -213,6 +213,9 @@ jobs:
       - name: Mobile header does not flicker while scrolling
         run: npm run qa:header-scroll
 
+      - name: Mobile dialog, skip-link and interaction accessibility safeguards
+        run: npm run qa:a11y-mobile
+
       - name: Sign-in pages in the visitor's language
         run: npm run qa:auth-language
 
@@ -308,6 +311,9 @@ jobs:
       - name: Connector probes and Lab origin
         run: npm run qa:connector-probes
 
+      - name: TAK-TAK relay contracts, including Perplexity Agent API
+        run: npm run qa:takbot
+
       - name: AI provider keys safeguards
         run: npm run qa:ai-provider-keys
 
@@ -359,7 +365,37 @@ jobs:
         run: supabase --version
 
       - name: Start ephemeral local Supabase
-        run: supabase start
+        run: |
+          # Inbucket POP3 is not consumed by the tests. Avoid collisions with
+          # a host listener without disabling Inbucket or touching other containers.
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import socket
+          import tomllib
+
+          path = pathlib.Path("supabase/config.toml")
+          config = path.read_text()
+          parsed = tomllib.loads(config)
+          original = parsed["inbucket"]["pop3_port"]
+          reserved = set(map(int, re.findall(r"(?m)^\s*\w*port\s*=\s*(\d+)\s*$", config)))
+          for _ in range(10):
+              with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                  probe.bind(("0.0.0.0", 0))
+                  port = probe.getsockname()[1]
+                  if port not in reserved:
+                      break
+          else:
+              raise RuntimeError("Could not allocate an unused POP3 port")
+          updated, count = re.subn(
+              rf"(?m)^pop3_port = {original}$", f"pop3_port = {port}", config
+          )
+          if count != 1 or tomllib.loads(updated)["inbucket"]["pop3_port"] != port:
+              raise RuntimeError("Could not safely allocate the Inbucket POP3 port")
+          path.write_text(updated)
+          print(f"CI Inbucket POP3: {original} -> {port}")
+          PY
+          supabase start
 
       - name: Export ephemeral Supabase env
         run: |
@@ -517,16 +553,16 @@ jobs:
           npm run qa:tenant-isolation 2>&1 | tee /tmp/qa-tenant.log
           status=${PIPESTATUS[0]}
           set -euo pipefail
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=qa:tenant-isolation::$(grep -E 'FAIL |crashed|Error' /tmp/qa-tenant.log | tail -n 40 | tr '\n' ' | ')"
+            exit "$status"
+          fi
 
       - name: Customer-intelligence integrity audit (ephemeral DB, READ ONLY)
         env:
           AUDIT_TARGET: ephemeral
           CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ env.DATABASE_URL }}
         run: npm run qa:customer-integrity
-          if [ "$status" -ne 0 ]; then
-            echo "::error title=qa:tenant-isolation::$(grep -E 'FAIL |crashed|Error' /tmp/qa-tenant.log | tail -n 40 | tr '\n' ' | ')"
-            exit "$status"
-          fi
 
       - name: Inventory isolation and concurrent stock adjustments on ephemeral DB
         env:
@@ -617,6 +653,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:social-publishing-db
 
+      - name: Social Inbox brand isolation against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-inbox-db
+
       - name: Homepage promo codes (FIRST10 once per account, seasonal dates) against the ephemeral database
         env:
           NODE_ENV: development
@@ -641,6 +682,11 @@ jobs:
           npm run qa:social-step5-identity
           npm run qa:social-step6-reauth
           npm run qa:brand-selector
+
+      - name: Facebook Page analytics sync, backfill and worker recovery against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-step6-sync
 
       - name: Threads linked to Facebook starts a stored Threads authorization (ephemeral DB)
         env:

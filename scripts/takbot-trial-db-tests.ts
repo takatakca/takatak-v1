@@ -1,4 +1,4 @@
-// TAK-TAK trial on the homepage, against a real database (ephemeral CI
+// TAKATAK trial on the homepage, against a real database (ephemeral CI
 // Postgres or local): a signed-in visitor's workspace gets its trial credits
 // once ever, and the sign-up shows in the TAKATAK agency's Lead Inbox.
 // Synthetic data only; refuses non-loopback databases. No AI call is made
@@ -74,7 +74,7 @@ async function main() {
   await prisma.leadSource.deleteMany({ where: { clientId: agency.id } });
   await prisma.client.deleteMany({ where: { id: { in: [agency.id, visitor.id] } } }).catch(() => undefined);
   await prisma.$disconnect();
-  console.log("TAK-TAK trial DB tests: OK");
+  console.log("TAKATAK trial DB tests: OK");
 }
 
 main().catch(async (error) => {
