@@ -7,7 +7,6 @@ import {
   Check,
   Eye,
   MoreVertical,
-  Filter,
   Mail,
   MessageCircleWarning,
   Plus,
@@ -24,23 +23,11 @@ import {
 } from "@/components/social/navigation/social-platform-icon";
 import { withSocialPreview } from "@/components/social/preview/social-preview-query";
 import type {
-  InboxKind,
   InboxPageData,
   InboxThread,
 } from "@/lib/social/inbox/inbox-types";
 
-const INBOX_PLATFORMS: SocialPlatformKey[] = [
-  "facebook",
-  "instagram",
-  "google_business",
-  "youtube",
-];
-
-const KIND_PLATFORMS: Record<InboxKind, SocialPlatformKey[]> = {
-  private: ["facebook", "instagram"],
-  comment: ["facebook", "instagram", "youtube"],
-  review: ["google_business"],
-};
+const INBOX_PLATFORMS: SocialPlatformKey[] = ["google_business"];
 
 function isPlatformKey(value: string): value is SocialPlatformKey {
   return INBOX_PLATFORMS.includes(value as SocialPlatformKey);
@@ -98,8 +85,6 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
     "unresolved",
   );
   const [platformFilter, setPlatformFilter] = useState<string>("all");
-  const [kindFilter, setKindFilter] = useState<InboxKind | "all">("all");
-  const [filterOpen, setFilterOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkNotice, setBulkNotice] = useState<string | null>(null);
@@ -167,9 +152,6 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
       ) {
         return false;
       }
-      if (kindFilter !== "all" && thread.kind !== kindFilter) {
-        return false;
-      }
       if (searchReady) {
         const haystack =
           `${thread.senderName} ${thread.body} ${thread.preview}`.toLowerCase();
@@ -179,24 +161,10 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
       }
       return true;
     });
-  }, [threads, kindFilter, platformFilter, query, tab]);
+  }, [threads, platformFilter, query, tab]);
 
   const selected =
     rows.find((thread) => thread.id === selectedId) ?? null;
-
-  if (data.state !== "ready") {
-    const message = data.state === "selection_required"
-      ? fr ? "Choisissez une marque autorisée pour consulter sa boîte de réception." : "Choose an authorized brand to view its inbox."
-      : data.state === "brand_unresolved"
-        ? fr ? "Aucune marque autorisée n’a pu être déterminée. Vérifiez votre sélection." : "No authorized brand could be resolved. Check your selection."
-        : fr ? "Les avis de cette marque sont temporairement indisponibles. Réessayez plus tard." : "This brand's reviews are temporarily unavailable. Try again later.";
-    return (
-      <section className="m-6 rounded-xl border border-slate-200 bg-white p-6" role="status">
-        <h2 className="text-lg font-semibold text-slate-900">{fr ? "Boîte de réception indisponible" : "Inbox unavailable"}</h2>
-        <p className="mt-2 text-sm text-slate-600">{message}</p>
-      </section>
-    );
-  }
 
   return (
     <div className="flex h-[calc(100vh-66px)] min-h-[520px] bg-white">
@@ -262,63 +230,11 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
               className="h-10 w-full rounded-full border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#4b8bf5] focus:ring-2 focus:ring-[#4b8bf5]/20"
             />
           </label>
-          <div className="relative">
-            <button
-              type="button"
-              aria-label={fr ? "Filtrer par type" : "Filter by type"}
-              aria-expanded={filterOpen}
-              onClick={() => setFilterOpen((open) => !open)}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 transition ${
-                filterOpen || kindFilter !== "all"
-                  ? "bg-slate-100"
-                  : "bg-white hover:bg-slate-50"
-              }`}
-            >
-              <Filter className="h-4 w-4 text-slate-600" />
-            </button>
-            {filterOpen ? (
-              <div className="absolute right-0 z-30 mt-2 w-[240px] rounded-xl bg-white p-2 shadow-[0_8px_28px_rgba(15,23,42,0.16)]">
-                {(
-                  [
-                    ["private", fr ? "Messages privés" : "Private messages"],
-                    ["comment", fr ? "Commentaires" : "Comments"],
-                    ["review", fr ? "Avis" : "Reviews"],
-                  ] as const
-                ).map(([kind, label]) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    onClick={() => {
-                      setKindFilter((current) =>
-                        current === kind ? "all" : kind,
-                      );
-                      setFilterOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50 ${
-                      kindFilter === kind ? "bg-slate-50" : ""
-                    }`}
-                  >
-                    {w(label)}
-                    <span className="flex items-center gap-1">
-                      {KIND_PLATFORMS[kind].map((platform) => (
-                        <span
-                          key={platform}
-                          className={
-                            connected.has(platform) ? "" : "opacity-35"
-                          }
-                        >
-                          <SocialPlatformIcon
-                            platform={platform}
-                            className="h-3.5 w-3.5"
-                          />
-                        </span>
-                      ))}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
+        </div>
+        <div className="mx-4 mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">
+          {fr
+            ? "Cette boîte affiche actuellement les avis Google Business Profile importés. Les messages privés et commentaires Facebook/Instagram ainsi que les commentaires YouTube ne sont pas encore synchronisés."
+            : "This inbox currently shows imported Google Business Profile reviews only. Facebook/Instagram DMs and comments, and YouTube comments, are not yet synced."}
         </div>
 
         <div className="mt-3 flex items-end justify-between border-b border-slate-200 px-4">
@@ -356,7 +272,6 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
               aria-label={fr ? "Actions de la boîte" : "Inbox actions"}
               aria-expanded={bulkOpen}
               onClick={() => {
-                setFilterOpen(false);
                 setBulkOpen((open) => !open);
               }}
               className={`flex h-8 w-8 items-center justify-center rounded-md transition ${bulkOpen ? "bg-slate-100" : "hover:bg-slate-50"}`}
@@ -415,17 +330,13 @@ export function SocialInboxView({ data }: { data: InboxPageData }) {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {rows.length === 0 ? (
             <p className="px-5 py-10 text-center text-sm text-slate-500">
-              {data.mappingRequired
+              {data.threads.length === 0
                 ? fr
-                  ? "Aucun emplacement Google n’est associé à une page d’avis de cette marque. Un propriétaire ou administrateur peut faire l’association dans Croissance › Avis › Connexions."
-                  : "No Google location is assigned to this brand's review page yet. A workspace owner or admin can map it under Growth › Reviews › Connections."
-                : data.threads.length === 0
-                  ? fr
-                    ? "Aucune conversation pour l’instant. Les avis Google de votre fiche paraissent ici dès qu’ils sont importés ; les messages privés et commentaires des autres réseaux suivront avec leur synchronisation."
-                    : "No conversations yet. Google reviews from your profile appear here once imported; private messages and comments from other networks will follow with their sync."
-                  : fr
-                    ? "Aucune conversation ne correspond à ces filtres."
-                    : "No conversations match those filters."}
+                  ? "Aucun avis Google Business Profile importé pour l’instant."
+                  : "No Google Business Profile reviews have been imported yet."
+                : fr
+                  ? "Aucune conversation ne correspond à ces filtres."
+                  : "No conversations match those filters."}
             </p>
           ) : (
             <ul>
