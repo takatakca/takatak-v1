@@ -1,3 +1,4 @@
+import { HOME_ES } from "./home-es";
 import { NAV_ES } from "./nav-es";
 import type { DashboardLocale } from "./ui-language";
 
@@ -106,6 +107,28 @@ export function asDashboardLanguage(value: unknown): DashboardLanguage {
 
 /** French for the dashboard home and its quick actions, keyed by the English text. */
 export const HOME_FR: Record<string, string> = {
+  "Key metrics": "Indicateurs clés",
+  "Ad clicks": "Clics publicitaires",
+  "Won leads": "Prospects gagnés",
+  "See all integrations": "Voir les intégrations",
+  "View full report": "Voir le rapport complet",
+  "View all posts": "Voir les publications",
+  "See all reviews": "Voir les avis",
+  "No page views recorded for this period.": "Aucune page vue pendant cette période.",
+  "No posts published in this period.": "Aucune publication pendant cette période.",
+  "No reviews in this period.": "Aucun avis pendant cette période.",
+  "Ad impressions": "Impressions publicitaires",
+  "Rated reviews": "Avis avec une note",
+  "Social reach": "Portée sociale",
+  "Untitled post": "Publication sans titre",
+  Reviewer: "Auteur",
+  review: "avis",
+  reviews: "avis",
+  "Date range": "Période",
+  Dates: "Dates",
+  From: "Du",
+  To: "Au",
+  Apply: "Appliquer",
   // Section names read by screen readers
   Overview: "Vue d’ensemble",
   Details: "Détails",
@@ -170,7 +193,8 @@ export const HOME_FR: Record<string, string> = {
   "Not connected": "Pas branché",
 };
 
-/** The home text in the account's language (English when no French text exists). */
-export function homeText(text: string, language: DashboardLanguage): string {
+/** The home text in the account's language. */
+export function homeText(text: string, language: DashboardLocale): string {
+  if (language === "es") return HOME_ES[text] ?? text;
   return language === "fr" ? (HOME_FR[text] ?? text) : text;
 }
