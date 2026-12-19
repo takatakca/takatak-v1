@@ -91,10 +91,10 @@ const DEMO: Record<CategoryKey, Demo> = {
   ai: {
     scene: "ai",
     address: { fr: "takatak.ca/takbot", en: "takatak.ca/takbot" },
-    tab: { fr: "TAK-TAK", en: "TAK-TAK" },
+    tab: { fr: "TAKATAK", en: "TAKATAK" },
     steps: [
-      { fr: "Vous demandez un texte à TAK-TAK.", en: "You ask TAK-TAK for a text." },
-      { fr: "TAK-TAK l'écrit dans votre ton.", en: "TAK-TAK writes it in your tone." },
+      { fr: "Vous demandez un texte à TAKATAK.", en: "You ask TAKATAK for a text." },
+      { fr: "TAKATAK l'écrit dans votre ton.", en: "TAKATAK writes it in your tone." },
       { fr: "Texte prêt à publier.", en: "Post ready to publish." },
     ],
   },

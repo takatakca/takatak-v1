@@ -82,6 +82,8 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+      - name: KnowledgeAI selected #195 workspace issuer checks
+        run: npm run qa:knowledgeai-workspace-issuer
 
       - name: Workspace billing exemption isolation
         run: npm run qa:billing-exemption
@@ -211,6 +213,9 @@ jobs:
       - name: Mobile header does not flicker while scrolling
         run: npm run qa:header-scroll
 
+      - name: Mobile dialog, skip-link and interaction accessibility safeguards
+        run: npm run qa:a11y-mobile
+
       - name: Sign-in pages in the visitor's language
         run: npm run qa:auth-language
 
@@ -305,6 +310,9 @@ jobs:
 
       - name: Connector probes and Lab origin
         run: npm run qa:connector-probes
+
+      - name: TAK-TAK relay contracts, including Perplexity Agent API
+        run: npm run qa:takbot
 
       - name: AI provider keys safeguards
         run: npm run qa:ai-provider-keys

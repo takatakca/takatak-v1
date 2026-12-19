@@ -11,8 +11,7 @@ export type HomeSectionId = "services" | "plan" | "takbot" | "team" | "phone" | 
 
 export const HOME_SECTIONS: readonly { id: HomeSectionId; label: Bi }[] = [
   { id: "services", label: { en: "Services", fr: "Services" } },
-  { id: "plan", label: { en: "Build my plan", fr: "Mon forfait" } },
-  { id: "takbot", label: { en: "TAK-TAK AI", fr: "TAK-TAK IA" } },
+  { id: "takbot", label: { en: "TAKATAK AI", fr: "TAKATAK IA" } },
   { id: "phone", label: { en: "Phone", fr: "Téléphonie" } },
   { id: "pricing", label: { en: "Pricing", fr: "Tarifs" } },
   { id: "faq", label: { en: "FAQ", fr: "FAQ" } },
@@ -30,11 +29,9 @@ export const homeCopy = {
     kicker: { en: "01 · Services", fr: "01 · Services" },
     title: { en: "Everything your business runs on, in one place.", fr: "Tout ce qui fait tourner votre entreprise, au même endroit." },
     subtitle: {
-      en: "Swipe through the ten services. Add the ones you need to your plan; the price updates as you go.",
-      fr: "Faites défiler les dix services. Ajoutez ceux qu’il vous faut à votre forfait : le prix se met à jour en direct.",
+      en: "Swipe through the ten services.",
+      fr: "Faites défiler les dix services.",
     },
-    add: { en: "Add to my plan", fr: "Ajouter au forfait" },
-    added: { en: "In my plan", fr: "Dans mon forfait" },
     prev: { en: "Previous service", fr: "Service précédent" },
     next: { en: "Next service", fr: "Service suivant" },
     pause: { en: "Pause the slideshow", fr: "Mettre en pause" },
@@ -80,13 +77,13 @@ export const homeCopy = {
     clear: { en: "Clear my plan", fr: "Vider mon forfait" },
   },
   takbot: {
-    kicker: { en: "03 · TAK-TAK", fr: "03 · TAK-TAK" },
+    kicker: { en: "03 · TAKATAK", fr: "03 · TAKATAK" },
     title: { en: "One master bot. Every AI engine behind it.", fr: "Un bot maître. Tous les moteurs d’IA derrière lui." },
     subtitle: {
-      en: "Ask TAK-TAK once. It picks the right engine for the job, or you choose it yourself. Pay with credits, only for what you use.",
-      fr: "Demandez une fois à TAK-TAK. Il choisit le bon moteur pour la tâche, ou c’est vous qui choisissez. Payez en crédits, seulement ce que vous utilisez.",
+      en: "Ask TAKATAK once. It picks the right engine for the job, or you choose it yourself. Pay with credits, only for what you use.",
+      fr: "Demandez une fois à TAKATAK. Il choisit le bon moteur pour la tâche, ou c’est vous qui choisissez. Payez en crédits, seulement ce que vous utilisez.",
     },
-    cta: { en: "Open TAK-TAK", fr: "Ouvrir TAK-TAK" },
+    cta: { en: "Open TAKATAK", fr: "Ouvrir TAKATAK" },
     credits: { en: "See credit packs", fr: "Voir les crédits" },
     relay: { en: "Relays to", fr: "Relaie vers" },
   },
@@ -269,8 +266,8 @@ export const HOME_FAQ: readonly { q: Bi; a: Bi }[] = [
   {
     q: { en: "What are AI credits?", fr: "Que sont les crédits IA ?" },
     a: {
-      en: "TAK-TAK and the AI tools run on credits. Each action has a fixed cost, shown before you run it. If an engine fails, the credits come back automatically.",
-      fr: "TAK-TAK et les outils d’IA fonctionnent avec des crédits. Chaque action a un coût fixe, affiché avant de la lancer. Si un moteur échoue, les crédits reviennent automatiquement.",
+      en: "TAKATAK and the AI tools run on credits. Each action has a fixed cost, shown before you run it. If an engine fails, the credits come back automatically.",
+      fr: "TAKATAK et les outils d’IA fonctionnent avec des crédits. Chaque action a un coût fixe, affiché avant de la lancer. Si un moteur échoue, les crédits reviennent automatiquement.",
     },
   },
   {
@@ -303,7 +300,7 @@ export const homeV2 = {
     },
     proof: [
       { value: "10", label: { en: "services, one account", fr: "services, un seul compte" } },
-      { value: String(AI_PROVIDERS.length), label: { en: "AI engines behind TAK-TAK", fr: "moteurs d’IA derrière TAK-TAK" } },
+      { value: String(AI_PROVIDERS.length), label: { en: "AI engines behind TAKATAK", fr: "moteurs d’IA derrière TAKATAK" } },
       { value: "9", label: { en: "social networks connected", fr: "réseaux sociaux branchés" } },
       { value: "FR · EN", label: { en: "team in Montréal", fr: "équipe à Montréal" } },
     ],
@@ -328,7 +325,7 @@ export const homeV2 = {
     custom: { en: "Custom", fr: "Sur mesure" },
   },
   takbot: {
-    eyebrow: { en: "TAK-TAK · in your TAKATAK account", fr: "TAK-TAK · dans votre compte TAKATAK" },
+    eyebrow: { en: "TAKATAK · in your TAKATAK account", fr: "TAKATAK · dans votre compte TAKATAK" },
     lead: { en: "Your AI tools, in your account.", fr: "Vos outils d’IA, dans votre compte." },
     rest: { en: "Paid with credits, not subscriptions.", fr: "Payés en crédits, pas en abonnements." },
     body: {
@@ -341,8 +338,8 @@ export const homeV2 = {
     perCredit: { en: "per credit", fr: "le crédit" },
     best: { en: "Best price per credit", fr: "Meilleur prix au crédit" },
     buy: { en: "Buy", fr: "Acheter" },
-    tabs: { takbot: { en: "TAK-TAK", fr: "TAK-TAK" }, dashboard: { en: "Dashboard", fr: "Tableau de bord" } },
-    open: { takbot: { en: "Open TAK-TAK", fr: "Ouvrir TAK-TAK" }, dashboard: { en: "Sign in to your dashboard", fr: "Ouvrir mon tableau de bord" } },
+    tabs: { takbot: { en: "TAKATAK", fr: "TAKATAK" }, dashboard: { en: "Dashboard", fr: "Tableau de bord" } },
+    open: { takbot: { en: "Open TAKATAK", fr: "Ouvrir TAKATAK" }, dashboard: { en: "Sign in to your dashboard", fr: "Ouvrir mon tableau de bord" } },
     real: { en: "Real recordings of the TAKATAK app, not mock-ups.", fr: "Vraies captures de l’application TAKATAK, pas des maquettes." },
     url: { takbot: "takatak.ca/takbot", dashboard: "takatak.ca/dashboard" },
   },
@@ -373,7 +370,7 @@ export const homeV3 = {
       { key: "hosting", icon: "hosting", to: "/hosting", label: { en: "Host my site", fr: "Héberger mon site" } },
       { key: "customers", icon: "customers", to: "/services/marketing", label: { en: "Get more customers", fr: "Avoir plus de clients" } },
       { key: "reviews", icon: "reviews", to: "/services/reviews", label: { en: "Grow my Google reviews", fr: "Plus d’avis Google" } },
-      { key: "takbot", icon: "takbot", to: "/takbot", label: { en: "Ask TAK-TAK", fr: "Demander à TAK-TAK" } },
+      { key: "takbot", icon: "takbot", to: "/takbot", label: { en: "Ask TAKATAK", fr: "Demander à TAKATAK" } },
     ],
   },
   stories: [
@@ -420,11 +417,9 @@ export const homeV3 = {
       more: { en: "See marketing", fr: "Voir le marketing" },
     },
   ],
-  addAll: { en: "Add to my plan", fr: "Ajouter à mon forfait" },
-  added: { en: "In my plan", fr: "Dans mon forfait" },
   gallery: {
     lead: { en: "All services.", fr: "Tous les services." },
-    rest: { en: "Add them to your plan in one click.", fr: "Ajoutez-les à votre forfait en un clic." },
+    rest: { en: "", fr: "" },
   },
   final: {
     title: { en: "Start today.", fr: "Commencez aujourd’hui." },

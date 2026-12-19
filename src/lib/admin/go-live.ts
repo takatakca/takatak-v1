@@ -60,7 +60,7 @@ export function goLiveChecklist(env: Env, facts: GoLiveFacts): GoLiveItem[] {
       title: "Requests from the website reach you",
       status: leads ? "done" : "todo",
       now: leads
-        ? "On: contact, project, order, transfer, hosting and TAK-TAK requests are recorded in your leads inbox."
+        ? "On: contact, project, order, transfer, hosting and TAKATAK requests are recorded in your leads inbox."
         : "Off: every request from the website is refused (visitors are offered an email instead).",
       howTo: "In Coolify, set WEBSITE_LEADS_ENABLED to true and WEBSITE_LEADS_CLIENT_ID to the TAKATAK workspace ID (in the Drive note), then redeploy.",
       settings: ["WEBSITE_LEADS_ENABLED", "WEBSITE_LEADS_CLIENT_ID"],
@@ -123,7 +123,7 @@ export function goLiveChecklist(env: Env, facts: GoLiveFacts): GoLiveItem[] {
       area: "ai",
       title: "AI engine keys",
       status: facts.connectedEngines >= facts.totalEngines ? "done" : facts.connectedEngines > 0 ? "partial" : "todo",
-      now: `${facts.connectedEngines} of ${facts.totalEngines} TAK-TAK engines have a key.`,
+      now: `${facts.connectedEngines} of ${facts.totalEngines} TAKATAK engines have a key.`,
       howTo: "Add the missing keys on Admin → AI provider keys (each key is tested there).",
       settings: [],
       who: "owner",
@@ -152,15 +152,15 @@ export function goLiveChecklist(env: Env, facts: GoLiveFacts): GoLiveItem[] {
       id: "ai_studio",
       area: "ai",
       title: "AI Studio writes drafts for clients",
-      // The TAK-TAK engines write the drafts (billed in AI credits) when no
+      // The TAKATAK engines write the drafts (billed in AI credits) when no
       // AI Studio provider key is switched on.
       status: studio.enabled || facts.connectedEngines > 0 ? "done" : "todo",
       now: studio.enabled
         ? `On (${studio.provider}, no credits used).`
         : facts.connectedEngines > 0
-          ? "On through the TAK-TAK engines: clients pay AI credits per draft."
+          ? "On through the TAKATAK engines: clients pay AI credits per draft."
           : "Off: no engine is connected, so clients see the team page instead of the generator.",
-      howTo: "Nothing to do while a TAK-TAK engine is connected. Optional: AI_STUDIO_GENERATION_ENABLED=true runs drafts on the OpenAI key with no credits used.",
+      howTo: "Nothing to do while a TAKATAK engine is connected. Optional: AI_STUDIO_GENERATION_ENABLED=true runs drafts on the OpenAI key with no credits used.",
       settings: ["AI_STUDIO_GENERATION_ENABLED"],
       who: "owner",
     },

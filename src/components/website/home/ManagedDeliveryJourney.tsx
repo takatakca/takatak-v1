@@ -69,7 +69,7 @@ function Timeline({ active }: { active: boolean }) {
           className="pointer-events-none absolute left-0 top-9 hidden h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent transition-all duration-700 lg:block"
           style={{ width: `${(reached / STEPS.length) * 100}%` }}
         />
-        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="tk-swipe-rail">
           {STEPS.map((s, i) => (
             <li key={s.n} className="h-full">
               <JourneyStep

@@ -1,7 +1,7 @@
 "use client";
 
 import { useWord } from "@/components/dashboard/use-word";
-import { Eye, EyeOff, Gem, Loader2 } from "lucide-react";
+import { Gem, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
@@ -297,6 +297,7 @@ function AccountPanel({
       }
 
       await fetch("/auth/signout", { method: "POST", credentials: "same-origin" });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload after sign-out clears client state on purpose
       window.location.href = "/login";
     } catch {
       setConfirmDelete(false);

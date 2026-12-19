@@ -51,6 +51,7 @@ const STATIC_PAGES: Record<string, string> = {
   "/foodhub": "foodhub/page.tsx",
   "/seo": "seo/page.tsx",
   "/transfert": "transfert/page.tsx",
+  "/audit": "audit/page.tsx",
 };
 const DYNAMIC_PAGES: Record<string, string> = {
   "/services/${service.slug}": "services/[slug]/page.tsx",
@@ -325,7 +326,7 @@ check("search results show French descriptions, like the pages (French first)", 
   ] as const) {
     assert.ok(page(file).includes(words), `${file}: French description`);
   }
-  assert.match(readFileSync("src/lib/takbot/copy.ts", "utf8"), /description: "TAK-TAK, le bot IA maître de TAKATAK/);
+  assert.match(readFileSync("src/lib/takbot/copy.ts", "utf8"), /description: "TAKATAK, le bot IA maître de TAKATAK/);
 });
 
 check("French and English content render correctly before JavaScript runs", () => {
