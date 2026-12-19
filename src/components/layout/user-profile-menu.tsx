@@ -18,6 +18,11 @@ import type { SessionSnapshot } from "@/lib/auth/session-snapshot";
 import { ROLE_LABELS } from "@/lib/security/roles";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
+const ROLE_LABELS_FR: Record<keyof typeof ROLE_LABELS, string> = {
+  owner: "Propriétaire", admin: "Administrateur", manager: "Gestionnaire",
+  editor: "Éditeur", staff: "Personnel", viewer: "Lecteur",
+};
+
 function getInitials(session: SessionSnapshot): string {
   const firstInitial =
     session.firstName?.trim().charAt(0) ?? "";
@@ -116,14 +121,14 @@ export function UserProfileMenu({
     composedName ||
     session.activeClientName ||
     session.email ||
-    "User";
+    (fr ? "Utilisateur" : "User");
 
   const roleLabel = session.role
-    ? ROLE_LABELS[session.role]
+    ? fr ? ROLE_LABELS_FR[session.role] : ROLE_LABELS[session.role]
     : session.platformRole === "owner"
-      ? "Owner"
+      ? fr ? "Propriétaire de la plateforme" : "Platform Owner"
       : session.platformRole === "admin"
-        ? "Admin"
+        ? fr ? "Administrateur de la plateforme" : "Platform Admin"
         : null;
 
   const initials = getInitials(session);
