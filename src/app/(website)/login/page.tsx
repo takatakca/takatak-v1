@@ -7,7 +7,7 @@ import { isSupabaseConfigured } from "@/lib/auth/env";
 import { authSwitchHref } from "@/lib/security/safe-redirect";
 
 export const metadata = {
-  title: "Connexion · Sign in",
+  title: "Connexion",
   robots: { index: false, follow: false },
 };
 
@@ -57,7 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           <LocalText fr="Nouveau chez TAKATAK ?" en="New to TAKATAK?" />{" "}
-          <Link to={registerHref} className="text-primary">
+          <Link to={registerHref} className="text-primary underline underline-offset-2">
             <LocalText fr="Créer un compte" en="Create an account" />
           </Link>
         </p>

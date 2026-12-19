@@ -11,6 +11,7 @@ import type { PrismaClient } from "@prisma/client";
 
 import { triggerLowRatingResponder } from "@/lib/ai-agents/service";
 import { getPrisma } from "@/lib/db/prisma";
+import { isBrandAllowed, type BrandRestriction } from "@/lib/security/brand-access-policy";
 
 import {
   connectionAad,
@@ -461,7 +462,16 @@ export async function disconnectGoogleBusiness(clientId: string, fetchImpl: Fetc
 export interface GoogleBusinessSnapshot {
   configured: boolean;
   connection: { status: string; lastSyncAt: Date | null; lastError: string | null } | null;
-  locations: Array<{ id: string; title: string; address: string | null; syncEnabled: boolean; reviewCount: number }>;
+  reviewProfiles: Array<{ id: string; name: string; businessBrandId: string; businessBrandName: string }>;
+  locations: Array<{
+    id: string;
+    title: string;
+    address: string | null;
+    syncEnabled: boolean;
+    reviewCount: number;
+    reviewProfileId: string | null;
+    reviewProfileName: string | null;
+  }>;
   reviews: Array<{
     id: string;
     locationTitle: string;
@@ -475,23 +485,95 @@ export interface GoogleBusinessSnapshot {
   stats: { total: number; averageRating: number | null; unanswered: number };
 }
 
-export async function getGoogleBusinessSnapshot(clientId: string): Promise<GoogleBusinessSnapshot> {
+/** Assign a Google location to a brand-linked review profile. The expected
+ * current mapping is checked so a stale form cannot move another brand's data. */
+export async function assignGoogleBusinessLocationReviewProfile(input: {
+  clientId: string;
+  locationId: string;
+  reviewProfileId: string | null;
+  restriction: BrandRestriction;
+}): Promise<boolean> {
   const prisma = requirePrisma();
-  const [connection, locations, reviews, agg, unanswered, runs] = await Promise.all([
+  const location = await prisma.googleBusinessLocation.findFirst({
+    where: { id: input.locationId, clientId: input.clientId },
+    select: { reviewProfileId: true },
+  });
+  if (!location) return false;
+  if (input.restriction !== null && !location.reviewProfileId) return false;
+
+  if (input.restriction !== null && location.reviewProfileId) {
+    const current = await prisma.reviewProfile.findFirst({
+      where: { id: location.reviewProfileId, clientId: input.clientId },
+      select: { businessBrandId: true },
+    });
+    if (!current?.businessBrandId || !isBrandAllowed(input.restriction, current.businessBrandId)) return false;
+  }
+
+  if (input.reviewProfileId) {
+    const target = await prisma.reviewProfile.findFirst({
+      where: { id: input.reviewProfileId, clientId: input.clientId, active: true, businessBrandId: { not: null } },
+      select: { businessBrandId: true },
+    });
+    if (!target?.businessBrandId || !isBrandAllowed(input.restriction, target.businessBrandId)) return false;
+  }
+
+  const updated = await prisma.googleBusinessLocation.updateMany({
+    where: { id: input.locationId, clientId: input.clientId, reviewProfileId: location.reviewProfileId },
+    data: { reviewProfileId: input.reviewProfileId },
+  });
+  return updated.count === 1;
+}
+
+export async function getGoogleBusinessSnapshot(
+  clientId: string,
+  restriction: BrandRestriction = null,
+): Promise<GoogleBusinessSnapshot> {
+  const prisma = requirePrisma();
+  const reviewProfiles = await prisma.reviewProfile.findMany({
+    where: {
+      clientId,
+      active: true,
+      businessBrandId: restriction === null ? { not: null } : { in: [...restriction] },
+    },
+    select: {
+      id: true,
+      name: true,
+      businessBrandId: true,
+      businessBrand: { select: { name: true } },
+    },
+    orderBy: { name: "asc" },
+  });
+  const profileIds = reviewProfiles.map((profile) => profile.id);
+  const locations = await prisma.googleBusinessLocation.findMany({
+    where: restriction === null
+      ? { clientId }
+      : { clientId, reviewProfileId: { in: profileIds } },
+    orderBy: { title: "asc" },
+    select: {
+      id: true,
+      title: true,
+      address: true,
+      syncEnabled: true,
+      reviewProfileId: true,
+      _count: { select: { reviews: true } },
+    },
+  });
+  const visibleReviewLocationIds = restriction === null ? undefined : locations.map((location) => location.id);
+  const reviewWhere = {
+    clientId,
+    source: "google",
+    ...(restriction === null ? {} : { locationId: { in: visibleReviewLocationIds ?? [] } }),
+  };
+  const [connection, reviews, agg, unanswered, runs] = await Promise.all([
     prisma.googleBusinessConnection.findUnique({ where: { clientId }, select: { status: true, lastSyncAt: true, lastError: true } }),
-    prisma.googleBusinessLocation.findMany({
-      where: { clientId },
-      orderBy: { title: "asc" },
-      select: { id: true, title: true, address: true, syncEnabled: true, _count: { select: { reviews: true } } },
-    }),
     prisma.externalReview.findMany({
-      where: { clientId },
+      where: reviewWhere,
       orderBy: { externalCreateAt: "desc" },
       take: 50,
       select: { id: true, reviewerName: true, rating: true, comment: true, externalCreateAt: true, replyComment: true, location: { select: { title: true } } },
     }),
-    prisma.externalReview.aggregate({ where: { clientId }, _avg: { rating: true }, _count: { _all: true } }),
-    prisma.externalReview.count({ where: { clientId, replyComment: null } }),
+    prisma.externalReview.aggregate({ where: reviewWhere, _avg: { rating: true }, _count: { _all: true } }),
+    prisma.externalReview.count({ where: { ...reviewWhere, replyComment: null } }),
     prisma.aiAgentRun.findMany({
       where: { clientId, agentKey: "review_responder", status: { in: ["awaiting_approval", "approved", "executing", "completed"] } },
       orderBy: { createdAt: "desc" },
@@ -499,6 +581,7 @@ export async function getGoogleBusinessSnapshot(clientId: string): Promise<Googl
       select: { status: true, input: true, output: true },
     }),
   ]);
+  const profileById = new Map(reviewProfiles.map((profile) => [profile.id, profile]));
   const drafts = new Map<string, { status: string; text: string }>();
   for (const run of runs) {
     const input = (run.input ?? {}) as Record<string, unknown>;
@@ -510,16 +593,30 @@ export async function getGoogleBusinessSnapshot(clientId: string): Promise<Googl
   return {
     configured: googleBusinessConfigured(),
     connection,
-    locations: locations.map((l) => ({ id: l.id, title: l.title, address: l.address, syncEnabled: l.syncEnabled, reviewCount: l._count.reviews })),
-    reviews: reviews.map((r) => ({
-      id: r.id,
-      locationTitle: r.location.title,
-      reviewerName: r.reviewerName,
-      rating: r.rating,
-      comment: r.comment,
-      createdAt: r.externalCreateAt,
-      replyComment: r.replyComment,
-      aiDraft: drafts.get(r.id) ?? null,
+    reviewProfiles: reviewProfiles.flatMap((profile) => profile.businessBrandId && profile.businessBrand
+      ? [{ id: profile.id, name: profile.name, businessBrandId: profile.businessBrandId, businessBrandName: profile.businessBrand.name }]
+      : []),
+    locations: locations.map((location) => {
+      const profile = location.reviewProfileId ? profileById.get(location.reviewProfileId) : null;
+      return {
+        id: location.id,
+        title: location.title,
+        address: location.address,
+        syncEnabled: location.syncEnabled,
+        reviewCount: restriction !== null && !profile ? 0 : location._count.reviews,
+        reviewProfileId: profile?.id ?? null,
+        reviewProfileName: profile ? (profile.name + " · " + (profile.businessBrand?.name ?? "")).trim() : null,
+      };
+    }),
+    reviews: reviews.map((review) => ({
+      id: review.id,
+      locationTitle: review.location.title,
+      reviewerName: review.reviewerName,
+      rating: review.rating,
+      comment: review.comment,
+      createdAt: review.externalCreateAt,
+      replyComment: review.replyComment,
+      aiDraft: drafts.get(review.id) ?? null,
     })),
     stats: {
       total: agg._count._all,

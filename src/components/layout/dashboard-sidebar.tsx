@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Lock, X } from "lucide-react";
+import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 import { APP_NAME, APP_NAME_BADGE, NAV_SECTIONS, STAFF_ONLY_ROUTES } from "@/lib/dashboard/dashboard-config";
 import type { NavItem } from "@/lib/dashboard/types";
 import type { SessionSnapshot } from "@/lib/auth/session-snapshot";
 import { MODULE_ACCESS } from "@/lib/security/roles";
 import { navLabel } from "@/lib/dashboard/nav-fr";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 function collectHrefs(items: NavItem[]): string[] {
   return items.flatMap((item) => [item.href, ...(item.children ? collectHrefs(item.children) : [])]);
@@ -43,7 +44,7 @@ function NavRow({
   nested?: boolean;
 }) {
   const Icon = item.icon;
-  const language = useDashboardLanguage();
+  const language = useDashboardLocale();
   const label = navLabel(item.label, language);
   const children = item.children ?? [];
   const hasChildren = children.length > 0 || item.hasDropdown;
@@ -132,7 +133,7 @@ function NavRow({
           <button
             type="button"
             aria-expanded={open}
-            aria-label={language === "fr" ? (open ? `Replier ${label}` : `Déplier ${label}`) : open ? `Collapse ${label}` : `Expand ${label}`}
+            aria-label={language === "es" ? (open ? `Contraer ${label}` : `Expandir ${label}`) : language === "fr" ? (open ? `Replier ${label}` : `Déplier ${label}`) : open ? `Collapse ${label}` : `Expand ${label}`}
             onClick={() => setOpen((current) => !current)}
             className="px-2 py-2 text-white/45 hover:text-white"
           >
@@ -161,7 +162,7 @@ function NavRow({
 
 function NavLinks({ session, onNavigate }: { session: SessionSnapshot; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const language = useDashboardLanguage();
+  const language = useDashboardLocale();
   const allHrefs = collectHrefs(NAV_SECTIONS.flatMap((section) => section.items));
 
   return (
@@ -240,22 +241,26 @@ export function MobileSidebar({
   session: SessionSnapshot;
 }) {
   const w = useWord();
-  if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
-      <button type="button" data-no-pending aria-label={w("Close menu")} className="absolute inset-0 bg-slate-900/60" onClick={onClose} />
-      <div className="absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-xl">
-        <SidebarFrame session={session} onNavigate={onClose} />
-        <button
-          type="button"
-          data-no-pending
-          onClick={onClose}
-          aria-label={w("Close sidebar")}
-          className="absolute right-3 top-4 rounded-md p-1.5 text-white/70 hover:bg-white/10"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-    </div>
+    <AccessibleDialog
+      open={open}
+      onClose={onClose}
+      ariaLabel={w("Menu · Menu")}
+      overlayClassName="fixed inset-0 z-40 lg:hidden"
+      backdropClassName="absolute inset-0 bg-slate-900/60"
+      panelClassName="absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-xl"
+    >
+      <SidebarFrame session={session} onNavigate={onClose} />
+      <button
+        type="button"
+        data-no-pending
+        data-dialog-initial-focus
+        onClick={onClose}
+        aria-label={w("Close sidebar")}
+        className="absolute right-3 top-4 rounded-md p-1.5 text-white/70 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <X className="h-5 w-5" />
+      </button>
+    </AccessibleDialog>
   );
 }

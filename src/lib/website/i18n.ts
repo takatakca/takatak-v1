@@ -36,24 +36,13 @@ export function isLanguage(value: unknown): value is Language {
 
 export function detectLanguage(): Language {
   if (typeof window === "undefined") return "fr";
-  // A link that says which language to open (?lang=fr or ?lang=en) wins, and is remembered for the next pages.
-  try {
-    const fromUrl = new URL(window.location.href).searchParams.get("lang");
-    if (isLanguage(fromUrl)) {
-      storeLanguage(fromUrl);
-      return fromUrl;
-    }
-  } catch {
-    /* malformed URL: fall through */
+  const choice = detectUiLanguage();
+  if (choice) {
+    storeLanguage(choice);
+    return contentLanguage(choice);
   }
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isLanguage(stored)) return stored;
-  } catch {
-    /* storage may be unavailable */
-  }
-  // French first (owner's decision, 2026-11-30): English only when asked for.
-  return "fr";
+  const pageLanguage = document.documentElement.lang;
+  return isUiLanguage(pageLanguage) ? contentLanguage(pageLanguage) : "fr";
 }
 
 export function storeLanguage(lang: UiLanguage): void {

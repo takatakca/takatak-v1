@@ -184,8 +184,8 @@ function SpacePane({ pane }: { pane: Exclude<Pane, TryMode | "image" | "voice" |
           <p className="mt-3 text-[15px] font-semibold text-white">{tx({ fr: "Glissez un menu, une photo, un logo ou un PDF", en: "Drop a menu, a photo, a logo or a PDF" })}</p>
           <p className="mt-1.5 max-w-sm text-[13px] leading-5 text-white/55">
             {tx({
-              fr: "TAK-TAK s’en servira comme contexte pour écrire, chercher et créer. Les fichiers restent dans votre espace.",
-              en: "TAK-TAK will use them as context to write, research and create. Files stay in your workspace.",
+              fr: "TAKATAK s’en servira comme contexte pour écrire, chercher et créer. Les fichiers restent dans votre espace.",
+              en: "TAKATAK will use them as context to write, research and create. Files stay in your workspace.",
             })}
           </p>
           <span className="mt-4"><Tag>{tx({ fr: "Bientôt", en: "Soon" })}</Tag></span>
@@ -218,7 +218,7 @@ function SpacePane({ pane }: { pane: Exclude<Pane, TryMode | "image" | "voice" |
   if (pane === "plugins") {
     return (
       <div className="p-4 sm:p-5">
-        <p className="text-[13px] text-white/60">{tx({ fr: "TAK-TAK travaillera directement dans vos applications TAKATAK, toujours avec votre accord.", en: "TAK-TAK will work right inside your TAKATAK apps, always with your approval." })}</p>
+        <p className="text-[13px] text-white/60">{tx({ fr: "TAKATAK travaillera directement dans vos applications TAKATAK, toujours avec votre accord.", en: "TAKATAK will work right inside your TAKATAK apps, always with your approval." })}</p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {PLUGINS.map((p) => (
             <li key={p.name} className="flex items-start gap-3 rounded-xl bg-white/[0.04] p-3 ring-1 ring-white/10">
@@ -296,7 +296,7 @@ function SpacePane({ pane }: { pane: Exclude<Pane, TryMode | "image" | "voice" |
 }
 
 /**
- * TAK-TAK as a creative AI studio: a side menu (create · your space) around
+ * TAKATAK as a creative AI studio: a side menu (create · your space) around
  * the live bot. Chat, Write and Research switch the live bot; Image, Voice and
  * Video show their studio canvas; Files, Connectors, Plugins, Skills and
  * Agents (AIOS) show what lives in your workspace, each with its real state.
@@ -337,7 +337,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="overflow-hidden rounded-[22px] bg-[#070D1A] shadow-[0_50px_120px_-40px_rgb(0_0_0/0.9)] ring-1 ring-white/10 md:grid md:grid-cols-[196px_minmax(0,1fr)]">
-      <nav aria-label={tx({ fr: "Studio TAK-TAK", en: "TAK-TAK studio" })} className="border-b border-white/10 bg-white/[0.02] p-2.5 md:border-b-0 md:border-r">
+      <nav aria-label={tx({ fr: "Studio TAKATAK", en: "TAKATAK studio" })} className="border-b border-white/10 bg-white/[0.02] p-2.5 md:border-b-0 md:border-r">
         <p className="hidden items-center gap-2 px-2 pb-3 pt-1 text-[12px] font-bold uppercase tracking-[0.16em] text-white/45 md:flex">
           <Sparkles size={13} className="text-[#29C3FF]" aria-hidden /> Studio
         </p>

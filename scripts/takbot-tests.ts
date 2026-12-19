@@ -71,7 +71,7 @@ async function main() {
 
   // Ollama Cloud: an OpenAI-compatible open-model engine, offered to every workspace once its key is saved.
   const ollama = takbotEngine("ollama")!;
-  assert.ok(ollama, "Ollama Cloud is a TAK-TAK engine");
+  assert.ok(ollama, "Ollama Cloud is a TAKATAK engine");
   assert.equal(ollama.relay, "openai_compat");
   assert.equal(ollama.endpoint, "https://ollama.com/v1/chat/completions");
   assert.ok(ollama.modes.includes("chat") && ollama.modes.includes("write"));
@@ -106,7 +106,7 @@ async function main() {
   };
   for (const [key, url] of Object.entries(COMPAT_2026_11)) {
     const engine = takbotEngine(key);
-    assert.ok(engine, `${key} is a TAK-TAK engine`);
+    assert.ok(engine, `${key} is a TAKATAK engine`);
     assert.equal(engine!.relay, "openai_compat", `${key} relays inline`);
     assert.equal(engine!.endpoint, url, `${key} endpoint`);
     assert.ok(engine!.defaultModel, `${key} has a default model`);
@@ -134,7 +134,7 @@ async function main() {
   // Perplexity answers only on its Agent API (Responses format) since Sonar left /chat/completions.
   {
     const perplexity = takbotEngine("perplexity");
-    assert.ok(perplexity, "perplexity is a TAK-TAK engine");
+    assert.ok(perplexity, "perplexity is a TAKATAK engine");
     assert.equal(perplexity!.relay, "responses");
     assert.equal(perplexity!.endpoint, "https://api.perplexity.ai/v1/responses");
     assert.equal(perplexity!.defaultModel, "perplexity/sonar");
@@ -182,7 +182,7 @@ async function main() {
     const named = routeTakbotRequest({ mode: "chat", engine: "openai", connected: usable });
     assert.deepEqual(named, { ok: false, code: "no_engine_connected" }, "a paused engine cannot be picked by name");
   }
-  // Media providers are key slots only: never offered as TAK-TAK chat engines.
+  // Media providers are key slots only: never offered as TAKATAK chat engines.
   for (const key of ["luma", "bfl", "ideogram", "deepgram", "assemblyai", "mureka"]) assert.equal(takbotEngine(key), null, `${key} is not a chat engine`);
 
   console.log("takbot tests: OK");

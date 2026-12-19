@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SEO_CATEGORIES, SEO_FREE_TOOLS } from "@/lib/seo/free-tools-catalog";
 import { SEO_CATEGORY_FR, SEO_TOOL_FR } from "@/lib/seo/free-tools-fr";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 const COPY = {
   eyebrow: { fr: "GROUPE TAKATAK · SEO et visibilité IA", en: "GROUPE TAKATAK · SEO & AI Visibility" },
@@ -87,6 +88,16 @@ export function FreeToolsBoard() {
           <div className="rounded-2xl border border-blue-200 bg-blue-50 p-6 text-sm leading-7 text-blue-950">{COPY.honest[lang]}</div>
         </div>
       </section>
+      <PremiumProofCta
+        eyebrow={{ fr: "SEO TAKATAK", en: "TAKATAK SEO" }}
+        title={{ fr: "Vous voulez qu’on s’en occupe au complet?", en: "Want us to handle it end to end?" }}
+        sub={{ fr: "Audit, fiche Google, carte locale et contenu : le service SEO TAKATAK, avec des prix affichés.", en: "Audit, Google profile, local map and content: the TAKATAK SEO service, with prices shown." }}
+        photo="/media/product/shot-seo.webp"
+        alt={{ fr: "Aperçu SEO TAKATAK", en: "TAKATAK SEO preview" }}
+        primary={{ to: "/seo", label: { fr: "Voir le service SEO", en: "See the SEO service" } }}
+        secondary={{ to: "/audit", label: { fr: "Audit d’avis Google", en: "Google review audit" } }}
+        proof={[{ fr: "Aucun chiffre inventé", en: "No invented numbers" }, { fr: "Prix affichés", en: "Prices shown" }]}
+      />
     </main>
   );
 }

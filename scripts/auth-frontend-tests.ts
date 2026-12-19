@@ -24,6 +24,70 @@ function assert(name: string, ok: boolean, detail = "") {
   console.error(`  FAIL ${name}${detail ? ` ${detail}` : ""}`);
 }
 
+function verifySafeNextPathInputs() {
+  console.log("[auth-frontend] same-origin next-path sanitizer");
+  const origin = "https://takatak.ca";
+  const fallback = "/dashboard";
+  const safeCases: Array<[string, string, string]> = [
+    ["root-relative destination", "/dashboard", "/dashboard"],
+    ["nested destination with a local query", "/dashboard/support?tab=billing", "/dashboard/support?tab=billing"],
+    ["encoded path separator remains local", "/dashboard%2Fsupport", "/dashboard/support"],
+    ["double-encoded separators remain same-origin", "/%252F%252Fevil.example", "/%2F%2Fevil.example"],
+  ];
+
+  for (const [name, raw, expected] of safeCases) {
+    const sanitized = sanitizeNextPath(raw);
+    const resolved = new URL(sanitized, origin);
+    assert(name, sanitized === expected && resolved.origin === origin);
+  }
+
+  const hostileCases: Array<[string, string]> = [
+    ["absolute HTTPS URL", "https://evil.example/path"],
+    ["absolute HTTP URL", "http://evil.example/path"],
+    ["protocol-relative URL", "//evil.example/path"],
+    ["triple-slash URL", "///evil.example/path"],
+    ["scheme-relative path", "/https://evil.example/path"],
+    ["encoded protocol-relative URL", "/%2F%2Fevil.example/path"],
+    ["backslash authority", "/\\\\evil.example/path"],
+    ["encoded backslash authority", "/%5C%5Cevil.example/path"],
+    ["encoded CRLF header injection", "/%0D%0ALocation%3A%20https%3A%2F%2Fevil.example"],
+    ["encoded NUL", "/%00admin"],
+    ["malformed percent escape", "/dashboard%2"],
+    ["whitespace-prefixed path", " /dashboard"],
+    ["non-root-relative path", "dashboard"],
+    ["JavaScript URL", "javascript:alert(1)"],
+    ["data URL", "data:text/html,hello"],
+    ["query-embedded external scheme", "/dashboard?return=https%3A%2F%2Fevil.example"],
+  ];
+
+  for (const [name, raw] of hostileCases) {
+    const sanitized = sanitizeNextPath(raw);
+    const resolved = new URL(sanitized, origin);
+    assert(name, sanitized === fallback && resolved.origin === origin);
+  }
+
+  const maliciousLogin = new URL(authSwitchHref("/login", "//evil.example/path"), origin);
+  assert(
+    "login switch drops an external next destination",
+    maliciousLogin.origin === origin &&
+      maliciousLogin.pathname === "/login" &&
+      !maliciousLogin.searchParams.has("next"),
+  );
+
+  const maliciousRegister = new URL(authSwitchHref("/register", "https://evil.example/path"), origin);
+  assert(
+    "registration switch drops an absolute external next destination",
+    maliciousRegister.origin === origin &&
+      maliciousRegister.pathname === "/register" &&
+      !maliciousRegister.searchParams.has("next"),
+  );
+
+  assert(
+    "custom local fallback is retained for an invalid destination",
+    sanitizeNextPath("//evil.example", "/oauth/consent") === "/oauth/consent",
+  );
+}
+
 async function verifySupportReturnPaths() {
   console.log("[auth-frontend] support request context after sign-in");
   const origin = "https://takatak.ca";
@@ -76,6 +140,7 @@ async function verifySupportReturnPaths() {
 }
 
 async function main() {
+  verifySafeNextPathInputs();
   await verifySupportReturnPaths();
   console.log("[auth-frontend] phone OTP error messages");
   assert("Nigeria local with chosen country", normalizePhone("070 1234 5678", "NG") === "+2347012345678");

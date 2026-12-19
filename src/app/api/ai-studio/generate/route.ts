@@ -33,7 +33,7 @@ const REFUSALS: Record<Extract<GenerationOutcome, { ok: false }>["reason"], { st
 /**
  * Generates one draft in AI Studio for the active workspace. Never publishes.
  * A provider key set for AI Studio runs it at no credit cost; otherwise the
- * TAK-TAK engines write it and the workspace pays the TAK-TAK "write" price
+ * TAKATAK engines write it and the workspace pays the TAKATAK "write" price
  * in AI credits (refunded when the engine fails).
  */
 export async function POST(request: NextRequest) {

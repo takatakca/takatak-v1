@@ -1,4 +1,5 @@
 export type PlanningPublication = {
+  platform: string;
   state: "sending" | "confirmed" | "failed" | "uncertain" | "needs_reconnect" | null;
   remotePostId: string | null;
   permalinkUrl: string | null;
@@ -17,7 +18,10 @@ export type PlanningPost = {
   publication: PlanningPublication | null;
 };
 
-export type PlanningPageData = {
+export type PlanningBlockedState = "selection_required" | "brand_unresolved" | "unavailable";
+
+export type PlanningReadyData = {
+  state: "ready";
   posts: PlanningPost[];
   connectedPlatforms: string[];
   postsUsedThisMonth: number;
@@ -25,6 +29,17 @@ export type PlanningPageData = {
   /** Best posting times from the brand's own measured posts, or null when there is not enough data. */
   bestTimes?: BestTimes | null;
 };
+
+export type PlanningBlockedData = {
+  state: PlanningBlockedState;
+  posts: [];
+  connectedPlatforms: [];
+  postsUsedThisMonth: null;
+  monthlyPostAllowance: null;
+  bestTimes: null;
+};
+
+export type PlanningPageData = PlanningReadyData | PlanningBlockedData;
 
 /** 7 × 24 scores (Sunday first, hour 0–23) from 0 to 1, from real engagement. */
 export type BestTimes = { scores: number[][]; sample: number; timeZone: string };
@@ -69,24 +84,46 @@ export function bestTimeScores(
   return { scores: averages.map((row) => row.map((value) => Math.round((value / max) * 100) / 100)), sample, timeZone: safeZone };
 }
 
+/** A status flag alone is not a provider receipt. Keep ambiguous records out of
+ * the verified group and never offer a blind retry for them. */
+export function planningPublicationEvidence(post: PlanningPost): "verified" | "unverified" | "none" {
+  const receipt = post.publication;
+  if (post.status !== "published" && receipt?.state !== "confirmed") return "none";
+  if (
+    post.status === "published" &&
+    receipt?.state === "confirmed" &&
+    receipt.platform === post.platform &&
+    Boolean(receipt.remotePostId?.trim()) &&
+    Boolean(receipt.confirmedAt && Number.isFinite(Date.parse(receipt.confirmedAt)))
+  ) return "verified";
+  return "unverified";
+}
+
 export type PlanningGroups = {
   /** Scheduled for later, in time order. */
   upcoming: PlanningPost[];
   /** Failed, waiting for reconnection, or awaiting verification. */
   attention: PlanningPost[];
-  /** Confirmed with a provider post id, newest first. */
+  /** Confirmed with a matching provider receipt, newest first. */
   published: PlanningPost[];
+  /** Historical or inconsistent published state without complete matching proof. */
+  unverified: PlanningPost[];
   /** Scheduled time already passed but not published and not failed (queued or publishing). */
   inProgress: PlanningPost[];
 };
 
 /** Pure grouping for the Scheduled & published view. */
 export function groupPlanningPosts(posts: PlanningPost[], now: Date): PlanningGroups {
-  const groups: PlanningGroups = { upcoming: [], attention: [], published: [], inProgress: [] };
+  const groups: PlanningGroups = { upcoming: [], attention: [], published: [], unverified: [], inProgress: [] };
   for (const post of posts) {
     const state = post.publication?.state ?? null;
-    if (post.status === "published" || state === "confirmed") {
+    const evidence = planningPublicationEvidence(post);
+    if (evidence === "verified") {
       groups.published.push(post);
+      continue;
+    }
+    if (evidence === "unverified") {
+      groups.unverified.push(post);
       continue;
     }
     if (post.status === "failed" || state === "failed" || state === "needs_reconnect" || state === "uncertain") {
@@ -99,6 +136,6 @@ export function groupPlanningPosts(posts: PlanningPost[], now: Date): PlanningGr
     }
   }
   groups.upcoming.sort((a, b) => Date.parse(a.scheduledAt ?? "") - Date.parse(b.scheduledAt ?? ""));
-  groups.published.sort((a, b) => Date.parse(b.publishedAt ?? b.publication?.confirmedAt ?? "") - Date.parse(a.publishedAt ?? a.publication?.confirmedAt ?? ""));
+  groups.published.sort((a, b) => Date.parse(b.publication?.confirmedAt ?? "") - Date.parse(a.publication?.confirmedAt ?? ""));
   return groups;
 }

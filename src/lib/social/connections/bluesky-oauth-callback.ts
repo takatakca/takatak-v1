@@ -10,7 +10,6 @@ import { runSocialDbTransaction } from "@/lib/social/connections/social-db-trans
 import { logSocialOAuthEvent } from "@/lib/social/connections/social-oauth-log";
 import { createBlueskyOAuthClient } from "@/lib/social/providers/bluesky-oauth-client";
 import {
-  hashOAuthState,
   verifyOAuthStateHash,
 } from "@/lib/social/security/social-crypto";
 

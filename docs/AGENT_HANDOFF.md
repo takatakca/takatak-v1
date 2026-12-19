@@ -1,5 +1,14 @@
 # 2026-12-06 — Taktak finalization handoff
 
+Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.
+2026-12-13 UTC — Based on 9ab5e0c, retaining the dashboard tool links in #589. Check the inventory, dashboard-labels and Upmind config suites. A synthetic Chromium and PostgreSQL 16 run covered a catalogue of 5,001 rows, full CSV, cross-workspace isolation and navigation. No schema change. Keep existing customer links intact. Signed Codex.
+
+12 December 2026, 19:54 EST. Follow #557 for the Lab. On 34218e6c both public readiness endpoints returned 200, while the Lab root, health and model list returned the Coolify 503. Check the existing Open WebUI resource and its domain, upstream health and logs before any restart. Preserve its data. Verify the chosen model in the frame and in a new tab with two authorized workspaces. The dashboard fallback uses the existing credit and permission checks. No shared Lab credential, release workflow or schema change. Signed Taktak / Codex Work.
+
+11 December, 23:41 EST. Public readiness 200 on main d8df45db. Lab /health still returned 503. Check #565 for the compact public menu, the Spanish homepage and the language chosen at first render. The scheduler has resumed per #522. Confirm the missing historical slots with the host logs. Matt controls release.
+
+11 December 2026, 00:51 EST. PR #565 extends the saved language switch to Social and Web & Domain. PR #551 holds the workspace plugin registry. Follow #522 for sustained production readiness and independent scheduler reservations. The apex answered 200 on main a6b859b, while Lab /health returned Coolify 503. Coordinator authorization, a protected restore and migration-history reconciliation remain prerequisites for their respective releases. The authenticated two-tenant and Lab SSO checks are outstanding.
+
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
 
 

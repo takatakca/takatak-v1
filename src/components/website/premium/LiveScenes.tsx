@@ -392,7 +392,7 @@ export function LiveScreen({ scene, step, business, lang }: { scene: Scene; step
             <Bot size={14} aria-hidden />
           </span>
           <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200">
-            <p className="text-[10.5px] font-semibold uppercase tracking-wide text-[#1565D8]">TAK-TAK</p>
+            <p className="text-[10.5px] font-semibold uppercase tracking-wide text-[#1565D8]">TAKATAK</p>
             {step < 2 ? (
               <span className="mt-1.5 flex gap-1" aria-hidden>
                 {[0, 1, 2].map((i) => (
