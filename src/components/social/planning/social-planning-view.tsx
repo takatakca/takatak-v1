@@ -31,7 +31,9 @@ import { PUBLICATION_STATE_LABELS } from "@/lib/social/publishing/publication-mo
 import { POST_STATUS_LABELS } from "@/lib/social/status";
 import {
   groupPlanningPosts,
+  planningPublicationEvidence,
   type PlanningPageData,
+  type PlanningReadyData,
   type PlanningPost,
 } from "@/lib/social/planning/planning-types";
 
@@ -45,8 +47,11 @@ const POST_STATUS_LABELS_FR: Record<string, string> = {
   blocked_by_plan: "Bloquée par le forfait",
 };
 
-function postStatusLabel(status: string, fr: boolean): string {
-  return (fr ? POST_STATUS_LABELS_FR[status] : POST_STATUS_LABELS[status]) ?? status;
+function postStatusLabel(post: PlanningPost, fr: boolean): string {
+  const evidence = planningPublicationEvidence(post);
+  if (evidence === "verified") return fr ? "Publiée (vérifiée)" : "Published (verified)";
+  if (evidence === "unverified") return fr ? "Publication à vérifier" : "Publication needs verification";
+  return (fr ? POST_STATUS_LABELS_FR[post.status] : POST_STATUS_LABELS[post.status]) ?? post.status;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
@@ -210,6 +215,39 @@ export function SocialPlanningView({
 }) {
   const fr = useDashboardLanguage() === "fr";
   const router = useRouter();
+  if (data.state !== "ready") {
+    const title = data.state === "selection_required"
+      ? fr ? "Sélectionnez une marque" : "Select a brand"
+      : fr ? "Planification indisponible" : "Planning unavailable";
+    const description = data.state === "selection_required"
+      ? fr ? "Choisissez une marque autorisée dans le sélecteur pour afficher son calendrier." : "Choose an authorized brand in the selector to view its calendar."
+      : data.state === "brand_unresolved"
+        ? fr ? "Aucune marque accessible n’a pu être déterminée. Vérifiez votre sélection ou réessayez." : "No accessible brand could be resolved. Check your selection or try again."
+        : fr ? "Les données de planification ne peuvent pas être chargées. Réessayez plus tard." : "Planning data could not be loaded. Try again later.";
+    return (
+      <section className="m-6 rounded-xl border border-slate-200 bg-white p-6" role="status">
+        <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+        <p className="mt-2 text-sm text-slate-600">{description}</p>
+        <button type="button" onClick={() => router.refresh()} className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">
+          {fr ? "Actualiser" : "Refresh"}
+        </button>
+      </section>
+    );
+  }
+  return <ReadySocialPlanningView data={data} canCreate={canCreate} canPublish={canPublish} />;
+}
+
+function ReadySocialPlanningView({
+  data,
+  canCreate,
+  canPublish,
+}: {
+  data: PlanningReadyData;
+  canCreate: boolean;
+  canPublish: boolean;
+}) {
+  const fr = useDashboardLanguage() === "fr";
+  const router = useRouter();
   const searchParams = useSearchParams();
   const billingHref = withSocialPreview(SOCIAL_BILLING_HREF, searchParams);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -315,7 +353,7 @@ export function SocialPlanningView({
     const escape = (value: string) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
     const header = fr ? ["Réseau", "Date", "État", "Texte"] : ["Network", "Date", "Status", "Caption"];
     const lines = [header.join(",")].concat(
-      rows.map((post) => [post.platform, post.scheduledAt ?? "", postStatusLabel(post.status, fr), post.caption ?? ""].map((v) => escape(String(v))).join(",")),
+      rows.map((post) => [post.platform, post.scheduledAt ?? "", postStatusLabel(post, fr), post.caption ?? ""].map((v) => escape(String(v))).join(",")),
     );
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -820,8 +858,12 @@ export function SocialPlanningView({
 
 function chipMarker(post: PlanningPost, fr: boolean): { symbol: string; className: string; title: string } | null {
   const state = post.publication?.state ?? null;
-  if (post.status === "published" || state === "confirmed") {
+  const evidence = planningPublicationEvidence(post);
+  if (evidence === "verified") {
     return { symbol: "✓", className: "text-emerald-600", title: fr ? "Publiée (vérifiée)" : "Published (verified)" };
+  }
+  if (evidence === "unverified") {
+    return { symbol: "?", className: "text-amber-600", title: fr ? "Publication à vérifier" : "Publication needs verification" };
   }
   if (post.status === "failed" || state === "failed" || state === "needs_reconnect") {
     return { symbol: "!", className: "text-rose-600", title: fr ? "Échec de la publication" : "Publication failed" };
@@ -888,7 +930,7 @@ function PlanningList({
               {post.caption || (fr ? "Publication sans titre" : "Untitled post")}
             </p>
             <span className="shrink-0 text-xs text-slate-400">
-              {postStatusLabel(post.status, fr)}
+              {postStatusLabel(post, fr)}
             </span>
             <span className="shrink-0 text-xs text-slate-400">
               {post.scheduledAt
@@ -929,7 +971,7 @@ function ScheduledPublishedPanel({
   const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const groups = groupPlanningPosts(posts, now);
-  const total = groups.upcoming.length + groups.attention.length + groups.published.length + groups.inProgress.length;
+  const total = groups.upcoming.length + groups.attention.length + groups.published.length + groups.unverified.length + groups.inProgress.length;
   if (total === 0) {
     return (
       <EmptyPanel
@@ -955,7 +997,8 @@ function ScheduledPublishedPanel({
       posts: groups.inProgress,
     },
     { key: "upcoming", title: fr ? "À venir" : "Upcoming", hint: fr ? "Publications planifiées, les plus proches d’abord." : "Scheduled posts, earliest first.", posts: groups.upcoming },
-    { key: "published", title: fr ? "Publiées" : "Published", hint: fr ? "Vérifiées auprès du réseau." : "Verified with the provider's post id.", posts: groups.published },
+    { key: "unverified", title: fr ? "À vérifier" : "Needs verification", hint: fr ? "Statut historique ou incohérent : reçu incomplet. Ne republiez pas sans vérification." : "Historical or inconsistent status: incomplete receipt. Do not republish without verification.", posts: groups.unverified },
+    { key: "published", title: fr ? "Publiées (vérifiées)" : "Published (verified)", hint: fr ? "Reçu enregistré avec identifiant et date de confirmation du réseau." : "Recorded receipt with provider post ID and confirmation time.", posts: groups.published },
   ];
   return (
     <div className="space-y-6 bg-white px-1 py-3">
@@ -972,6 +1015,7 @@ function ScheduledPublishedPanel({
               {section.posts.map((post) => {
                 const platform = asPlatform(post.platform);
                 const state = post.publication?.state ?? null;
+                const evidence = planningPublicationEvidence(post);
                 return (
                   <li key={post.id} className="px-2 py-3">
                     <div className="flex items-start gap-3">
@@ -983,15 +1027,15 @@ function ScheduledPublishedPanel({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-[#1d1d1f]">{post.caption || (fr ? "Publication sans titre" : "Untitled post")}</p>
                         <p className="mt-0.5 text-xs text-slate-400">
-                          {postStatusLabel(post.status, fr)}
+                          {postStatusLabel(post, fr)}
                           {" · "}
-                          {post.status === "published" && post.publishedAt
-                            ? `${fr ? "Publiée le" : "Published"} ${formatWhen(post.publishedAt, fr)}`
+                          {evidence === "verified"
+                            ? `${fr ? "Confirmée le" : "Confirmed"} ${formatWhen(post.publication?.confirmedAt ?? null, fr)}`
                             : formatWhen(post.scheduledAt, fr)}
                           {state && state !== "confirmed" ? ` · ${PUBLICATION_STATE_LABELS[state][fr ? "fr" : "en"]}` : ""}
                           {post.publication?.errorMessage ? ` — ${post.publication.errorMessage}` : ""}
                         </p>
-                        {post.publication?.permalinkUrl ? (
+                        {evidence === "verified" && post.publication?.permalinkUrl ? (
                           <a
                             href={post.publication.permalinkUrl}
                             target="_blank"
@@ -1001,7 +1045,7 @@ function ScheduledPublishedPanel({
                             {fr ? "Ouvrir sur" : "Open on"} {platform ?? post.platform}
                           </a>
                         ) : null}
-                        {canPublish && section.key !== "published" ? (
+                        {canPublish && evidence === "none" && section.key !== "published" ? (
                           <PublicationActions
                             postId={post.id}
                             postStatus={post.status}

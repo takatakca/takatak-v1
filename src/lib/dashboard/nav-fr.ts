@@ -143,6 +143,7 @@ export const HOME_FR: Record<string, string> = {
   "Ad clicks in this range.": "Clics sur les annonces pendant cette période.",
   "Won leads in this range.": "Prospects gagnés pendant cette période.",
   "No conversion records in this range.": "Aucune conversion enregistrée pendant cette période.",
+  "Confirmed conversions are unavailable until a server-confirmed receipt is connected.": "Les conversions confirmées seront affichées lorsqu’un reçu de conversion validé par le serveur sera branché.",
   "No reviews yet.": "Aucun avis pour l’instant.",
   "Live workspace records for the selected date range.": "Données réelles de l’espace pour la période choisie.",
   "Data is temporarily unavailable.": "Les données sont temporairement indisponibles.",

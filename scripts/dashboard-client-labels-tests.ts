@@ -14,6 +14,7 @@ import { MODULE_PLACEHOLDERS, NAV_SECTIONS, QUICK_ACTIONS, STAFF_ONLY_ROUTES } f
 import { asDashboardLanguage, HOME_FR, homeText, NAV_FR, navLabel } from "../src/lib/dashboard/nav-fr";
 import { ACCOUNT_LANGUAGES } from "../src/lib/account/account-settings-validation";
 import { bestTimeScores } from "../src/lib/social/planning/planning-types";
+import { blockedPlanning, planningReadState } from "../src/lib/social/planning/planning-read-state";
 import { AUDIT_CHECK_LABEL_FR, frenchAuditText } from "../src/lib/seo/site-audit-fr";
 import { SEO_FREE_TOOLS } from "../src/lib/seo/free-tools-catalog";
 import { SEO_TOOL_FR } from "../src/lib/seo/free-tools-fr";
@@ -29,6 +30,7 @@ import { GROWTH_MODULES } from "../src/lib/growth/modules";
 import { ALL_IN_BUNDLE, GROWTH_STAGES, SERVICE_PLANS } from "../src/lib/growth/plans";
 import { CONNECTORS, CONNECTOR_CATEGORY_LABELS } from "../src/lib/growth/connectors";
 import { AI_AGENTS } from "../src/lib/growth/ai-engine";
+import { resolveDashboardRange, unavailableConversionsKpi } from "../src/lib/dashboard/home-data";
 
 // 1. Build-phase labels are recognised; real statuses are kept.
 for (const label of ["Foundation", "Future phase", "Coming soon", "Phase 6/7", "Phase 12", "Internal demo", "Mock data", "No automation"]) {
@@ -146,6 +148,14 @@ const labModels = webUiModels({ data: [
 ] }, labProviders);
 assert.deepEqual(labModels?.map((m) => m.provider), ["openai", "openai", "anthropic", "groq", "zai", "other"]);
 assert.equal(webUiModels({ error: "denied" }, labProviders), null);
+// Catalogue rejection must discard any previous visible list, while an obsolete
+// request cannot mutate the current session after cleanup.
+const labWorkspaceSource = readFileSync(join(ROOT, "src/components/lab/lab-workspace.tsx"), "utf8");
+const labCatalogueCatch = labWorkspaceSource.match(/\}\)\.catch\(\(\) => \{([\s\S]*?)\}\)\.finally\(\(\) => clearTimeout\(timeout\)\);/)?.[1];
+assert.ok(labCatalogueCatch, "Lab catalogue failure handler exists");
+assert.match(labCatalogueCatch, /if \(active\)\s*\{[\s\S]*setModels\(\[\]\);[\s\S]*setStatus\("session"\);/, "failed catalogue request clears stale models");
+assert.match(labWorkspaceSource, /return \(\) => \{ active = false; clearTimeout\(timeout\); abort\.abort\(\); \};/, "obsolete requests cannot change a newer session");
+
 assert.equal(modelUrl("https://lab.takatak.ca", "groq/llama"), "https://lab.takatak.ca/?model=groq%2Fllama");
 assert.equal(isDashboardLocale("es"), true);
 assert.equal(isDashboardLocale("de"), false);
@@ -232,6 +242,48 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
   const planningView = readFileSync(join(ROOT, "src/components/social/planning/social-planning-view.tsx"), "utf8");
   assert.doesNotMatch(planningView, /not available yet/i, "every planning control works");
   assert.match(planningView, /heatFromScore\(data\.bestTimes\.scores/);
+}
+
+
+// Planning read state: no empty calendar, zero usage, or write/export controls
+// when the active authorized brand or its data cannot be established.
+{
+  const states = [
+    [false, null, [], "unavailable"],
+    [false, "A", ["A"], "unavailable"],
+    [true, null, [], "brand_unresolved"],
+    [true, "A", [], "brand_unresolved"],
+    [true, null, ["A"], "selection_required"],
+    [true, "B", ["A"], "selection_required"],
+    [true, "B", ["A", "C"], "selection_required"],
+    [true, "A", ["A"], "ready"],
+    [true, "B", ["A", "B"], "ready"],
+    [true, "A", ["B", "A"], "ready"],
+    [true, null, ["A", "B"], "selection_required"],
+    [false, "B", ["A", "B"], "unavailable"],
+  ] as const;
+  for (const [database, active, allowed, expected] of states) {
+    assert.equal(planningReadState(database, active, [...allowed]), expected);
+  }
+  for (const state of ["unavailable", "selection_required", "brand_unresolved"] as const) {
+    assert.deepEqual(blockedPlanning(state), {
+      state, posts: [], connectedPlatforms: [], postsUsedThisMonth: null,
+      monthlyPostAllowance: null, bestTimes: null,
+    });
+  }
+  const loader = readFileSync(join(ROOT, "src/lib/social/planning/planning-data.ts"), "utf8");
+  const calendar = readFileSync(join(ROOT, "src/app/dashboard/social/calendar/page.tsx"), "utf8");
+  const view = readFileSync(join(ROOT, "src/components/social/planning/social-planning-view.tsx"), "utf8");
+  assert.match(calendar, /getSocialPlanningData\(access, brand\)/);
+  assert.match(calendar, /requireWorkspacePermission\(\s*"view_social"/);
+  assert.match(loader, /if \(state !== "ready"\) return blockedPlanning\(state\)/);
+  assert.ok(loader.indexOf('if (state !== "ready")') < loader.indexOf("Promise.all("));
+  assert.equal([...loader.matchAll(/clientId: access\.activeClientId,\s*businessBrandId: active\.id,/g)].length, 2);
+  assert.match(loader, /return blockedPlanning\("unavailable"\)/);
+  assert.doesNotMatch(loader, /postsUsedThisMonth: 0|emptyPlanning/);
+  assert.ok(view.indexOf('if (data.state !== "ready")') < view.indexOf("return <ReadySocialPlanningView"));
+  assert.match(view, /onClick=\{\(\) => router\.refresh\(\)\}/);
+  console.log("planning read state: 15/15 fixtures and source guards passed");
 }
 
 // Growth plans: draft prices and the developer note are never shown to a client.
@@ -482,6 +534,38 @@ assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "ut
     assert.doesNotMatch(readFileSync(path, "utf8"), /export const metadata\s*=\s*\{[^}]*title:/, `${relative(ROOT, path)}: fixed tab title`);
   }
 }
+
+// Core dashboard data integrity: impossible calendar dates are rejected and
+// intent/internal lead statuses are never presented as confirmed conversions.
+assert.deepEqual(
+  resolveDashboardRange("2026-02-31", "2026-03-10"),
+  { from: "2026-02-08", to: "2026-03-10" },
+  "an impossible date falls back to the 30-day window",
+);
+assert.deepEqual(
+  resolveDashboardRange("2024-02-29", "2024-03-01"),
+  { from: "2024-02-29", to: "2024-03-01" },
+  "a valid leap day is preserved",
+);
+assert.deepEqual(
+  resolveDashboardRange("2026-03-10", "2026-03-09"),
+  { from: "2026-02-07", to: "2026-03-09" },
+  "a reversed range falls back to the default window",
+);
+const unavailableConversions = unavailableConversionsKpi();
+assert.equal(unavailableConversions.value, null);
+assert.equal(unavailableConversions.previous, null);
+assert.equal(unavailableConversions.available, false);
+assert.equal(unavailableConversions.href, "/dashboard/leads/inbox");
+assert.equal(
+  unavailableConversions.hint,
+  "Confirmed conversions are unavailable until a server-confirmed receipt is connected.",
+);
+assert.equal(
+  HOME_FR[unavailableConversions.hint],
+  "Les conversions confirmées seront affichées lorsqu’un reçu de conversion validé par le serveur sera branché.",
+  "conversion availability copy is translated into French",
+);
 
 console.log(
   `dashboard client labels: ok (${clientPages.length} client screens and ${sharedComponents.length} shared components scanned, ${STAFF_ONLY_ROUTES.size} staff-only)`,

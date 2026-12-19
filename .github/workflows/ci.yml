@@ -213,6 +213,9 @@ jobs:
       - name: Mobile header does not flicker while scrolling
         run: npm run qa:header-scroll
 
+      - name: Mobile dialog, skip-link and interaction accessibility safeguards
+        run: npm run qa:a11y-mobile
+
       - name: Sign-in pages in the visitor's language
         run: npm run qa:auth-language
 
@@ -307,6 +310,9 @@ jobs:
 
       - name: Connector probes and Lab origin
         run: npm run qa:connector-probes
+
+      - name: TAK-TAK relay contracts, including Perplexity Agent API
+        run: npm run qa:takbot
 
       - name: AI provider keys safeguards
         run: npm run qa:ai-provider-keys
@@ -635,6 +641,11 @@ jobs:
           npm run qa:social-step5-identity
           npm run qa:social-step6-reauth
           npm run qa:brand-selector
+
+      - name: Facebook Page analytics sync, backfill and worker recovery against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-step6-sync
 
       - name: Threads linked to Facebook starts a stored Threads authorization (ephemeral DB)
         env:
