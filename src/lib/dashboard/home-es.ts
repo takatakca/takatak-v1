@@ -72,6 +72,7 @@ export const HOME_ES: Record<string, string> = {
   Reviewer: "Autor",
   review: "reseña",
   reviews: "reseñas",
+  "Confirmed conversions are unavailable until a server-confirmed receipt is connected.": "Las conversiones confirmadas no están disponibles hasta que se conecte un comprobante de conversión validado por el servidor.",
   "Date range": "Periodo",
   Dates: "Fechas",
   From: "Desde",

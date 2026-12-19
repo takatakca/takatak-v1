@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { DomainSearchDialog } from "@/components/website/premium/DomainSearchDialog";
 import { money } from "@/components/website/premium/ui";
-import type { CategoryKey } from "@/lib/website/core-categories";
 import { homeV3 } from "@/lib/website/home-funnel";
-import { useHomePlan } from "@/lib/website/home-plan";
 import { Link } from "@/lib/website/nav";
 import { pricing } from "@/lib/website/pricing";
 import { useLanguage } from "@/lib/website/use-language";
@@ -112,13 +110,13 @@ function StoryMedia({ story, lang }: { story: (typeof homeV3.stories)[number]; l
 /** Three photo stories: real people running real businesses, each tied to services you can add. */
 export function PhotoStories() {
   const { lang } = useLanguage();
-  const plan = useHomePlan();
   return (
     <div className="hp-bg hp-live py-8 sm:py-12">
+      <h2 id="home-services-title" className="sr-only">
+        Services
+      </h2>
       <div className="mx-auto grid max-w-7xl gap-16 px-4 sm:gap-24">
         {homeV3.stories.map((s, i) => {
-          const keys = s.keys as readonly CategoryKey[];
-          const all = keys.every((k) => plan.has(k));
           const reverse = i % 2 === 1;
           return (
             <article key={s.key} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
@@ -162,15 +160,6 @@ export function PhotoStories() {
                   </a>
                 )}
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    aria-pressed={all}
-                    onClick={() => plan.set(all ? plan.keys.filter((k) => !keys.includes(k)) : Array.from(new Set([...plan.keys, ...keys])))}
-                    className={`hp-focus inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold ${all ? "hp-ghost" : "hp-cta hp-halo"}`}
-                  >
-                    {all ? <Check size={16} aria-hidden /> : <Plus size={16} aria-hidden />}
-                    {all ? homeV3.added[lang] : homeV3.addAll[lang]}
-                  </button>
                   <Link to={s.route} className="hp-ink hp-focus inline-flex items-center gap-1.5 rounded-full px-3 py-3.5 text-[15px] font-semibold underline-offset-4 hover:underline">
                     {s.more[lang]} <ArrowRight size={15} aria-hidden />
                   </Link>

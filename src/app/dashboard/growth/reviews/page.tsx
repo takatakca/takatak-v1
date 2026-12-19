@@ -41,6 +41,7 @@ import {
 } from "@/lib/reputation/service";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { accountSay } from "@/lib/dashboard/account-language";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,8 @@ export default async function ReputationPage({
   > | null = null;
   let unavailable = false;
   let googleUnavailable = false;
-  if (scoped) {
+  if (scoped && access.mode === "client_scoped") {
+    const brandRestriction = await loadBrandRestriction(access);
     const [
       approvalResult,
       reputationResult,
@@ -93,7 +95,7 @@ export default async function ReputationPage({
     ] = await Promise.allSettled([
       getReviewApprovals(access.activeClientId),
       getReputationSnapshot(access.activeClientId),
-      getGoogleBusinessSnapshot(access.activeClientId),
+      getGoogleBusinessSnapshot(access.activeClientId, brandRestriction),
       getReviewCockpit(access.activeClientId),
       getQmapsReviewConnections(access.activeClientId),
       canManage

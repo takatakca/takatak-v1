@@ -52,7 +52,7 @@ function iso(value: unknown): string | null {
   return null;
 }
 /**
- * TAK-TAK refusals returned BEFORE any credit debit (routing, key, balance,
+ * TAKATAK refusals returned BEFORE any credit debit (routing, key, balance,
  * project lookup). Nothing was billed, so they must not block the production.
  * Relay failures after a debit (timeout, network, provider_error, empty,
  * rate_limited, auth, unsupported) are refunded by the engine but the refund

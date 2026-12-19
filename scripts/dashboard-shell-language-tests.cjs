@@ -99,7 +99,9 @@ for (const invalid of ["2026-02-30", "2026-05-20", "invalid"]) {
   assert.deepEqual(resolveDashboardRange(invalid, period.to), period);
 }
 assert.deepEqual(resolveDashboardRange(period.to, period.to), { from: period.to, to: period.to });
-assert.equal(formatChangePct(42, 0), null);
+assert.equal(formatChangePct(42, 0)?.label, "New");
+assert.equal(formatChangePct(42, 0, "fr-CA")?.label, "Nouveau");
+assert.equal(formatChangePct(42, 0, "es")?.label, "Nuevo");
 assert.equal(formatChangePct(42, null), null);
 for (const key of Object.keys(HOME_FR)) assert.ok(HOME_ES[key], "Missing ES home text for " + key);
 
@@ -113,7 +115,7 @@ const home = {
     reach: { ...metric, label: "Total Reach" },
     engagement: { ...metric, label: "Engagement" },
     websiteTraffic: { ...metric, label: "Website Traffic", value: null, available: false, hint: "Website analytics is not connected." },
-    conversions: { ...metric, label: "Ad clicks", href: "/dashboard/advertising" },
+    conversions: { ...metric, label: "Conversions", href: "/dashboard/leads/inbox", value: null, available: false, hint: "Confirmed conversions are unavailable until a server-confirmed receipt is connected." },
     avgRating: { ...metric, label: "Avg. Rating", value: null, reviewCount: 0, hint: "No reviews yet." },
   },
   integrations: [{
@@ -131,9 +133,10 @@ for (const language of Object.keys(choices)) {
   const root = render(home);
   assert.ok(root.text.includes(homeText("Welcome back", language)));
   assert.ok(root.text.includes(homeText("Quick Actions", language)));
+  assert.ok(root.text.includes(homeText(home.kpis.conversions.hint, language)));
   assert.ok(root.text.includes(homeText("No posts published in this period.", language)));
   const links = root.querySelectorAll("a");
-  for (const route of ["social/analytics", "social/posts", "growth/analytics", "advertising", "growth/reviews"]) {
+  for (const route of ["social/analytics", "social/posts", "growth/analytics", "leads/inbox", "growth/reviews"]) {
     assert.ok(links.some(link => link.getAttribute("href") === "/dashboard/" + route), route);
   }
   assert.ok(root.querySelector('[title="Pinterest"]'));

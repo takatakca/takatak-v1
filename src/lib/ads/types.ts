@@ -23,7 +23,7 @@ export type AdsPlanEntitlements = {
   planCode: AdsPlanCode;
   planName: string;
   features: readonly AdsFeature[];
-  launchState: "foundation" | "pilot";
+  launchState: "foundation" | "pilot" | "live";
 };
 
 export type AdsSubscriptionAccess = "paid" | "blocked";

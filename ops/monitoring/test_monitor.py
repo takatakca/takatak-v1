@@ -8,7 +8,7 @@ from pathlib import Path
 import smtplib
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import monitor
 
@@ -160,6 +160,44 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(snapshot["domainAssetId"], site["domain_asset_id"])
         self.assertEqual(snapshot["ok"], True)
         self.assertEqual(snapshot["months"][1]["checks"], 1)
+        receipt = self.db.execute("SELECT domain_asset_id, observed_at FROM dashboard_sync_receipts").fetchone()
+        self.assertEqual(receipt, (site["domain_asset_id"], snapshot["observedAt"]))
+
+    def test_snapshot_requires_explicit_acceptance_before_recording_a_receipt(self):
+        site = {"hostname": "example.com", "domain_asset_id": "a1111111-1111-4111-8111-111111111111"}
+        config = {**CONFIG, "sites": [site]}
+        for reply in (None, {"ok": True}, {"ok": True, "accepted": False},
+                      {"ok": True, "accepted": 1}, {"ok": False, "accepted": True}):
+            with self.subTest(reply=reply):
+                dashboard = Mock(side_effect=[{"ok": True, "enabled": True}, reply])
+                monitor.run_cycle(self.db, config, self.root / "reports", Mock(return_value=GOOD), dashboard)
+                self.assertEqual(self.db.execute("SELECT COUNT(*) FROM dashboard_sync_receipts").fetchone(), (0,))
+
+    def test_latest_sync_receipt_per_domain_survives_reopen_and_retries(self):
+        first = "a1111111-1111-4111-8111-111111111111"
+        second = "b2222222-2222-4222-8222-222222222222"
+        monitor.record_sync_receipt(self.db, first, 1000, 1010)
+        monitor.record_sync_receipt(self.db, second, 1300, 1310)
+        monitor.record_sync_receipt(self.db, first, 1600, 1610)
+        reopened = monitor.open_db(self.root / "monitor.sqlite3")
+        self.addCleanup(reopened.close)
+        monitor.record_sync_receipt(reopened, first, 1600, 1620)
+        monitor.record_sync_receipt(reopened, first, 1000, 1630)
+        rows = reopened.execute(
+            "SELECT domain_asset_id, observed_at, acknowledged_at FROM dashboard_sync_receipts ORDER BY domain_asset_id"
+        ).fetchall()
+        self.assertEqual(rows, [(first, 1600, 1610), (second, 1300, 1310)])
+
+    def test_local_receipt_write_failure_preserves_observations_and_reporting(self):
+        site = {"hostname": "example.com", "domain_asset_id": "a1111111-1111-4111-8111-111111111111"}
+        dashboard = Mock(side_effect=[{"ok": True, "enabled": True}, {"ok": True, "accepted": True}])
+        with patch.object(monitor, "record_sync_receipt", side_effect=monitor.sqlite3.OperationalError("busy")):
+            with patch("builtins.print") as output:
+                monitor.run_cycle(self.db, {**CONFIG, "sites": [site]}, self.root / "reports", Mock(return_value=GOOD), dashboard)
+        output.assert_any_call(json.dumps({"dashboard_sync": "receipt_write_failed"}), flush=True)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM samples").fetchone(), (1,))
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM dashboard_sync_receipts").fetchone(), (0,))
+        self.assertTrue((self.root / "reports" / "daily-fr.md").is_file())
 
     def test_sync_is_signed_with_per_domain_secret_and_fixed_https_destination(self):
         conn = Mock()

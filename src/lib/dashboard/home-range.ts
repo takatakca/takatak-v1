@@ -28,5 +28,9 @@ export function formatRangeLabel(range: DashboardHomeRange, language: DashboardL
   const date = new Intl.DateTimeFormat(language, {
     month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
   });
-  return date.formatRange(new Date(range.from), new Date(range.to));
+  const from = new Date(`${range.from}T00:00:00.000Z`);
+  const to = new Date(`${range.to}T00:00:00.000Z`);
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) ||
+      from.toISOString().slice(0, 10) !== range.from || to.toISOString().slice(0, 10) !== range.to || from > to) return "—";
+  return date.formatRange(from, to);
 }

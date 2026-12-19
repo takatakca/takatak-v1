@@ -68,6 +68,7 @@ function KpiCard({
   series,
   color,
   hint,
+  locale,
 }: {
   href: string;
   title: string;
@@ -76,14 +77,15 @@ function KpiCard({
   series: number[];
   color: string;
   hint?: string;
+  locale: string;
 }) {
-  const change = formatChangePct(value, previous);
+  const change = formatChangePct(value, previous, locale);
   return (
     <Link href={href} prefetch={false} className="min-w-0 rounded-2xl bg-white p-4 ring-[#1565D8] transition hover:ring-1 focus-visible:ring-2 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
       <p className="text-sm text-slate-500">{title}</p>
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <p className="text-2xl font-semibold tracking-tight text-slate-900">
-          {formatCompactNumber(value)}
+          {formatCompactNumber(value, locale)}
         </p>
         {change ? <MovementBadge tone={change.tone} label={change.label} /> : null}
       </div>
@@ -142,12 +144,14 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
     advertising: "Ad impressions",
     reviews: "Rated reviews",
   };
-  const ratingChange = formatChangePoints(data.kpis.avgRating.value, data.kpis.avgRating.previous);
+  const locale = language === "fr" ? "fr-CA" : language === "es" ? "es" : "en-CA";
+  const ratingChange = formatChangePoints(data.kpis.avgRating.value, data.kpis.avgRating.previous, locale);
 
   return (
     <>
       <section aria-label={t("Key metrics")} className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         <KpiCard
+          locale={locale}
           href="/dashboard/social/analytics"
           title={t(data.kpis.reach.label)}
           value={data.kpis.reach.value}
@@ -157,6 +161,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
           hint={!data.kpis.reach.available ? t(data.kpis.reach.hint) : undefined}
         />
         <KpiCard
+          locale={locale}
           href="/dashboard/social/posts"
           title={t(data.kpis.engagement.label)}
           value={data.kpis.engagement.value}
@@ -166,6 +171,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
           hint={!data.kpis.engagement.available ? t(data.kpis.engagement.hint) : undefined}
         />
         <KpiCard
+          locale={locale}
           href="/dashboard/growth/analytics"
           title={t(data.kpis.websiteTraffic.label)}
           value={data.kpis.websiteTraffic.value}
@@ -175,6 +181,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
           hint={!data.kpis.websiteTraffic.available ? t(data.kpis.websiteTraffic.hint) : undefined}
         />
         <KpiCard
+          locale={locale}
           href={data.kpis.conversions.href ?? "/dashboard/leads/inbox"}
           title={t(data.kpis.conversions.label)}
           value={data.kpis.conversions.value}
@@ -189,7 +196,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
           <div className="mt-1 flex items-center gap-2">
             <p className="text-2xl font-semibold tracking-tight text-slate-900">
               {data.kpis.avgRating.value != null
-                ? data.kpis.avgRating.value.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+                ? data.kpis.avgRating.value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
                 : "—"}
             </p>
             {ratingChange ? (
@@ -198,7 +205,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
           </div>
           <p className="mt-6 text-[11px] text-slate-500">
             {data.kpis.avgRating.reviewCount
-              ? `(${formatCompactNumber(data.kpis.avgRating.reviewCount)} ${t(data.kpis.avgRating.reviewCount === 1 ? "review" : "reviews")})`
+              ? `(${formatCompactNumber(data.kpis.avgRating.reviewCount, locale)} ${t(data.kpis.avgRating.reviewCount === 1 ? "review" : "reviews")})`
               : t(data.kpis.avgRating.hint)}
           </p>
         </Link>
@@ -257,7 +264,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
                       {t(performanceLabels[slice.key] ?? slice.label)}
                     </span>
                     <span className="font-semibold tabular-nums text-slate-900">
-                      {formatCompactNumber(data.source === "database" && slice.available !== false ? slice.value : null)}
+                      {formatCompactNumber(data.source === "database" && slice.available !== false ? slice.value : null, locale)}
                     </span>
                   </Link>
                 </li>
@@ -285,7 +292,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
                 {data.topPages.map((page) => (
                   <tr key={page.path} className="border-t border-slate-100">
                     <td className="pl-4 pr-1 py-3 font-medium text-slate-800">{page.path}</td>
-                    <td className="px-2 py-3 text-slate-600">{formatCompactNumber(page.pageviews)}</td>
+                    <td className="px-2 py-3 text-slate-600">{formatCompactNumber(page.pageviews, locale)}</td>
                     <td className="pl-1 pr-4 py-3 text-right text-slate-500">
                       {page.changePct == null ? "—" : `${page.changePct > 0 ? "+" : ""}${page.changePct}%`}
                     </td>
@@ -316,7 +323,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
                   <LinkedPlatformIcon platform={post.platform} />
                   <p className="min-w-0 flex-1 wrap-anywhere text-sm text-slate-700">{post.caption === "Untitled post" ? t(post.caption) : post.caption}</p>
                   <span className="shrink-0 text-sm font-medium text-slate-900">
-                    {post.engagement == null ? "—" : formatCompactNumber(post.engagement)}
+                    {post.engagement == null ? "—" : formatCompactNumber(post.engagement, locale)}
                   </span>
                 </li>
               ))}
@@ -355,7 +362,7 @@ function HomeMetrics({ data, language }: { data: DashboardHomeData; language: Da
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-medium text-slate-800">{review.reviewerName === "Reviewer" ? t(review.reviewerName) : review.reviewerName}</p>
                         <span className="shrink-0 text-[11px] text-slate-500">
-                          {formatRelativeTime(review.reviewedAt, language)}
+                          {formatRelativeTime(review.reviewedAt, locale)}
                         </span>
                       </div>
                       <div className="mt-0.5 flex items-center gap-1">

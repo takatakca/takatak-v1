@@ -27,6 +27,8 @@ function DateRangePicker() {
   const [draftFrom, setDraftFrom] = useState(from);
   const [draftTo, setDraftTo] = useState(to);
   const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const valid = Boolean(draftFrom && draftTo && draftFrom <= draftTo);
   const label = formatRangeLabel({ from, to }, language);
 
@@ -43,7 +45,11 @@ function DateRangePicker() {
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
     document.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
@@ -53,6 +59,14 @@ function DateRangePicker() {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
+
   function applyRange() {
     if (!valid) return;
     const params = new URLSearchParams(searchParams.toString());
@@ -60,14 +74,17 @@ function DateRangePicker() {
     params.set("to", draftTo);
     router.push(`${pathname}?${params.toString()}`);
     setOpen(false);
+    window.requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
   }
 
   return (
     <div ref={panelRef} className="md:relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-controls="dashboard-date-range-dialog"
         aria-label={`${w("Date range")} ${label}`}
         onClick={() => {
           setDraftFrom(from);
@@ -81,8 +98,14 @@ function DateRangePicker() {
         <span className="xl:hidden">{w("Dates")}</span>
       </button>
       {open ? (
-        <div role="dialog" aria-label={w("Date range")} className="absolute left-4 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] md:left-auto md:right-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{w("Date range")}</p>
+        <div
+          ref={dialogRef}
+          id="dashboard-date-range-dialog"
+          role="dialog"
+          aria-labelledby="dashboard-date-range-title"
+          className="absolute left-4 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] md:left-auto md:right-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xl"
+        >
+          <p id="dashboard-date-range-title" className="text-xs font-semibold uppercase tracking-wide text-slate-500">{w("Date range")}</p>
           <div className="mt-3 grid gap-3">
             <label className="block text-xs font-medium text-slate-600">
               {w("From")}
@@ -183,8 +206,8 @@ export function DashboardTopbar({
           href="/dashboard/notifications"
           aria-label={
             unreadNotificationCount
-              ? `${unreadNotificationCount} unread notifications`
-              : w("Notifications")
+              ? `${new Intl.NumberFormat(language).format(unreadNotificationCount)} ${language === "fr" ? "notifications non lues" : language === "es" ? "notificaciones sin leer" : "unread notifications"}`
+              : language === "es" ? "Notificaciones" : w("Notifications")
           }
           className="relative rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
         >

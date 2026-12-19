@@ -106,6 +106,16 @@ function emptyKpi(label: string, hint: string): DashboardKpiMetric {
   return { label, value: null, previous: null, series: [], hint, available: false };
 }
 
+export function unavailableConversionsKpi(): DashboardKpiMetric & { href: string } {
+  return {
+    ...emptyKpi(
+      "Conversions",
+      "Confirmed conversions are unavailable until a server-confirmed receipt is connected.",
+    ),
+    href: "/dashboard/leads/inbox",
+  };
+}
+
 function viewerName(options: {
   displayName: string | null;
   firstName: string | null;
@@ -123,7 +133,7 @@ const EMPTY: Omit<DashboardHomeData, "source" | "sourceLabel" | "range" | "welco
     reach: emptyKpi("Total Reach", "Social reach is unavailable until analytics sync."),
     engagement: emptyKpi("Engagement", "Engagement is unavailable until analytics sync."),
     websiteTraffic: emptyKpi("Website Traffic", "Website analytics is not connected."),
-    conversions: emptyKpi("Conversions", "No conversion records in this range."),
+    conversions: unavailableConversionsKpi(),
     avgRating: {
       ...emptyKpi("Avg. Rating", "No reviews yet."),
       reviewCount: 0,
@@ -300,9 +310,6 @@ export async function getDashboardHomeData(options: {
       socialAccounts,
       adAccounts,
       adCurrent,
-      adClicksPrevious,
-      wonLeadsCurrent,
-      wonLeadsPrevious,
       reviewsAgg,
       reviews,
       listings,
@@ -340,17 +347,7 @@ export async function getDashboardHomeData(options: {
       }),
       prisma.socialAdAnalyticsDaily.aggregate({
         where: { ...socialWhere, date: dateWhere(range) },
-        _sum: { clicks: true, impressions: true },
-      }),
-      prisma.socialAdAnalyticsDaily.aggregate({
-        where: { ...socialWhere, date: dateWhere(prev) },
-        _sum: { clicks: true },
-      }),
-      prisma.lead.count({
-        where: { ...where, status: "won_internal", createdAt: dateWhere(range) },
-      }),
-      prisma.lead.count({
-        where: { ...where, status: "won_internal", createdAt: dateWhere(prev) },
+        _sum: { impressions: true },
       }),
       prisma.listingReview.aggregate({
         where: { ...reviewsWhere, rating: { not: null } },
@@ -413,11 +410,6 @@ export async function getDashboardHomeData(options: {
     const hasSocialAnalytics = dailySocial.length > 0;
     const reachValue = currentSocial._sum.reach ?? 0;
     const engagementValue = currentSocial._sum.engagement ?? 0;
-    const adClicks = adCurrent._sum.clicks ?? 0;
-    // Keep the existing click / won-lead priority, but name and compare like units.
-    const showClicks = adClicks > 0 || (wonLeadsCurrent === 0 && adCurrent._sum.clicks != null);
-    const conversionValue = showClicks ? adClicks : wonLeadsCurrent;
-    const conversionPrevious = showClicks ? adClicksPrevious._sum.clicks : wonLeadsPrevious;
     const reviewCount = reviewsAgg._count._all;
     const avgRating = reviewsAgg._avg.rating;
 
@@ -515,15 +507,7 @@ export async function getDashboardHomeData(options: {
           available: hasSocialAnalytics,
         },
         websiteTraffic,
-        conversions: {
-          label: showClicks ? "Ad clicks" : "Won leads",
-          href: showClicks ? "/dashboard/advertising" : "/dashboard/leads/inbox",
-          value: conversionValue,
-          previous: conversionPrevious,
-          series: [],
-          hint: showClicks ? "Ad clicks in this range." : "Won leads in this range.",
-          available: true,
-        },
+        conversions: unavailableConversionsKpi(),
         avgRating: {
           label: "Avg. Rating",
           value: avgRating,
