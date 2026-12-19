@@ -214,16 +214,31 @@ for (const mode of ["platform_admin", "client_scoped"]) {
 }
 assert.match(readFileSync(join(ROOT, "src/lib/admin/admin-data.ts"), "utf8"), /function dbGateOrUnavailable\(\): AdminGate \{\n  if \(!getPrisma\(\)\) return \{ kind: "unavailable"/);
 assert.match(readFileSync(join(ROOT, "src/lib/db/dashboard-data.ts"), "utf8"), /integrations\.length \|\| !scope\.allowMockFallback/);
-// The Social inbox shows the workspace's own imported Google reviews (read only),
-// never another workspace's, and its bulk actions really mark threads.
+// The Social inbox shows only Google reviews explicitly mapped to the selected brand.
 const inboxData = readFileSync(join(ROOT, "src/lib/social/inbox/inbox-data.ts"), "utf8");
-assert.match(inboxData, /externalReview\.findMany\(\{\s*where: \{ clientId \}/);
-assert.match(inboxData, /googleReviewThreads\(access\.activeClientId\)/);
+assert.match(inboxData, /businessBrandId, active: true/);
+assert.match(inboxData, /reviewProfileId: \{ in: profileIds \}/);
+assert.match(inboxData, /source: "google", locationId: \{ in: locationIds \}/);
+assert.match(inboxData, /state: "unavailable"/);
+assert.match(readFileSync(join(ROOT, "src/app/dashboard/social/inbox/page.tsx"), "utf8"), /getSocialInboxData\(access, brand\)/);
 {
   const inboxView = readFileSync(join(ROOT, "src/components/social/inbox/social-inbox-view.tsx"), "utf8");
+  assert.match(inboxView, /data.state !== "ready"/, "unresolved and unavailable inbox states are not rendered as empty");
+  assert.match(inboxView, /data.mappingRequired/, "missing brand mapping is explicit");
   assert.match(inboxView, /markResolved\(ids\)/, "mark all as resolved works");
   assert.match(inboxView, /markRead\(ids\)/, "mark all as read works");
   assert.doesNotMatch(inboxView, /not available yet|pas encore offert/i);
+}
+{
+  const service = readFileSync(join(ROOT, "src/lib/integrations/google-business/service.ts"), "utf8");
+  assert.match(service, /businessBrandId: restriction === null \? \{ not: null \} : \{ in: \[\.\.\.restriction\] \}/);
+  assert.match(service, /locationId: \{ in: visibleReviewLocationIds \?\? \[\] \}/);
+  assert.match(service, /isBrandAllowed\(input\.restriction, target\.businessBrandId\)/);
+  const action = readFileSync(join(ROOT, "src/app/dashboard/growth/reviews/actions.ts"), "utf8");
+  assert.match(action, /loadBrandRestriction\(access\)/);
+  const panel = readFileSync(join(ROOT, "src/components/reputation/google-business-panel.tsx"), "utf8");
+  assert.match(panel, /assignGoogleBusinessLocationReviewProfileAction/);
+  assert.match(panel, /Unassigned — hidden from brand inboxes/);
 }
 assert.match(readFileSync(join(ROOT, "src/app/dashboard/services/page.tsx"), "utf8"), /listClientServices\(access\.activeClientId\)/);
 
