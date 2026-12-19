@@ -8,6 +8,8 @@ import {
   type ProductInput,
   type MovementInput,
 } from "@/lib/inventory/validation";
+const PRODUCT_BATCH_SIZE = 1000;
+
 function database() {
   const db = getPrisma();
   if (!db)
@@ -26,19 +28,22 @@ export async function inventoryDirectory(clientId: string) {
         select: { id: true, name: true },
         orderBy: { name: "asc" },
       });
-      // Do not silently truncate a workspace's stock counts or export.
-      const count = await tx.inventoryProduct.count({ where: { clientId } });
-      if (count > 5000)
-        throw new ServiceError(
-          "unavailable",
-          "This workspace exceeds the 5,000-product pilot limit. Contact support before adding more products.",
-        );
-      const products = await tx.inventoryProduct.findMany({
-        omit: { labelConfig: true },
-        where: { clientId },
-        orderBy: { createdAt: "asc" },
-        take: 5000,
-      });
+      // Keep the complete catalogue in one snapshot for totals, CSV and labels.
+      // Imports can give thousands of rows the same creation time.
+      const readBatch = (after?: string) =>
+        tx.inventoryProduct.findMany({
+          omit: { labelConfig: true },
+          where: { clientId },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          ...(after ? { cursor: { id: after }, skip: 1 } : {}),
+          take: PRODUCT_BATCH_SIZE,
+        });
+      let batch = await readBatch();
+      const products = [...batch];
+      while (batch.length === PRODUCT_BATCH_SIZE) {
+        batch = await readBatch(batch[batch.length - 1].id);
+        products.push(...batch);
+      }
       const movements = await tx.inventoryMovement.findMany({
         where: { clientId },
         include: { product: { select: { name: true, sku: true } } },

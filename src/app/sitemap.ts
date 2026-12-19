@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/deals",
     "/pricing",
     "/takbot",
+    "/audit",
     "/infolettre",
     "/free-tools",
     "/services",

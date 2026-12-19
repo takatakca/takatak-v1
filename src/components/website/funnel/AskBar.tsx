@@ -63,9 +63,9 @@ export const C = {
   askAgent: { en: "Ask the assistant: “{q}”", fr: "Demander à l’assistant : « {q} »" },
   add: { en: "Add", fr: "Ajouter", es: "Añadir" },
   added: { en: "Added", fr: "Ajouté", es: "Añadido" },
-  agent: { en: "TAK-TAK", fr: "TAK-TAK" },
+  agent: { en: "TAKATAK", fr: "TAKATAK" },
   agentRole: { en: "TAKATAK sales assistant", fr: "Assistant ventes TAKATAK", es: "Asistente de ventas de TAKATAK" },
-  askTakbot: { en: "Ask TAK-TAK (AI)", fr: "Demander à TAK-TAK (IA)", es: "Preguntar a TAK-TAK (IA)" },
+  askTakbot: { en: "Ask TAKATAK (AI)", fr: "Demander à TAKATAK (IA)", es: "Preguntar a TAKATAK (IA)" },
   agentNote: { en: "Guided answers from our catalog · a person can take over", fr: "Réponses guidées par notre catalogue · une personne peut prendre le relais" },
   hello: {
     en: "Hi! Tell me about your business or what you want to do, and I’ll put together the right services with real prices.",
@@ -104,7 +104,7 @@ export const C = {
     en: "Hi! I’m TAK\u2011TAK. Tell me what you want to do and I’ll show you the right services, with real prices.",
     fr: "Bonjour ! Moi, c’est TAK\u2011TAK. Dites-moi ce que vous voulez faire et je vous montre les bons services, avec les vrais prix.",
   },
-  typing: { en: "TAK-TAK is typing", fr: "TAK-TAK écrit", es: "TAK-TAK está escribiendo" },
+  typing: { en: "TAKATAK is typing", fr: "TAKATAK écrit", es: "TAKATAK está escribiendo" },
   starts: { en: "Where to start", fr: "Par où commencer", es: "Por dónde empezar" },
 } as const;
 
@@ -215,7 +215,7 @@ export interface Msg {
 }
 
 /**
- * One TAK-TAK conversation: catalog-grounded replies, the request form the
+ * One TAKATAK conversation: catalog-grounded replies, the request form the
  * assistant fills from the chat, and the send. Shared by the side sheet and
  * the full-screen homepage chat.
  */
@@ -326,7 +326,7 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
   const endRef = useRef<HTMLDivElement>(null);
   const dict = useDictation(lang, setDraft);
   const [speak, setSpeak] = useState(voice);
-  // The live TAK-TAK is on the homepage only.
+  // The live TAKATAK is on the homepage only.
   const [hasTakbot] = useState(() => typeof document !== "undefined" && Boolean(document.getElementById(sectionId("takbot"))));
   const toTakbot = (q: string) => {
     onClose();
@@ -391,7 +391,7 @@ export function Concierge({ first, onClose, voice = false }: { first: string; on
       <aside className="hp-bg hp-sheet3d relative flex h-full w-full max-w-[460px] flex-col shadow-[-30px_0_80px_-30px_rgb(0_0_0/0.5)]">
         <header className="hp-line flex items-center gap-3 border-b px-5 py-4">
           <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[#060D1F] ring-1 ring-[var(--hp-line)]">
-            <RobotMascot headOnly size={32} wave={false} title="TAK-TAK" />
+            <RobotMascot headOnly size={32} wave={false} title="TAKATAK" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="hp-ink block text-[15.5px] font-semibold">{C.agent[lang]}</span>

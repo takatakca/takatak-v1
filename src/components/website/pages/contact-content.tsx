@@ -8,6 +8,7 @@ import { CONTACT_TOPICS, type ContactTopic } from "@/lib/website/contact-topics"
 import { SUPPORT_EMAIL } from "@/lib/website/live-chat-config";
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 type Bi = { en: string; fr: string };
 
@@ -120,6 +121,8 @@ export function ContactContent({ initialTopic = null }: { initialTopic?: string 
           ))}
         </aside>
       </div>
+      <PremiumMediaBand photo="/photos/pro-bureau.webp" alt="Une professionnelle au téléphone devant son portable" videoKey="hosting" focus="70% 50%" chip="Une personne vous répond, en français ou en anglais" />
+      <div className="pb-10" />
     </div>
   );
 }

@@ -20,16 +20,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getSessionUser } from "@/lib/auth/supabase-server";
-import { SUPPORT_EMAIL } from "@/lib/website/live-chat-config";
 import { probeMimtOverview } from "@/lib/voip/mimt-client";
 import { getVoipConnectionStatus } from "@/lib/voip/voip-status";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
-const EMPTY_STATE = "No data until MIMT is connected";
-
-const SECTIONS: { title: string; subtitle: string; icon: LucideIcon; planned?: boolean }[] = [
+const SECTIONS: { title: string; subtitle: string; icon: LucideIcon }[] = [
   {
     title: "Phone numbers",
     subtitle: "Business numbers assigned to this workspace by MIMT.",
@@ -54,7 +51,6 @@ const SECTIONS: { title: string; subtitle: string; icon: LucideIcon; planned?: b
     title: "Business hours / auto-attendant",
     subtitle: "Opening hours and the menu callers hear.",
     icon: Clock,
-    planned: true,
   },
   {
     title: "Usage",
@@ -69,8 +65,7 @@ const OWNER_STEPS = [
   "The TAKATAK team links your MIMT service to this workspace. Your numbers, calls and voicemail then show up here.",
 ];
 
-const SALES_HREF =
-  "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Business phone (VoIP)");
+const SALES_HREF = "/dashboard/support?demande=voip-activation";
 
 export default async function VoipOverviewPage() {
   const say = await accountSay();
@@ -128,11 +123,7 @@ export default async function VoipOverviewPage() {
           const Icon = s.icon;
           return (
             <Card key={s.title}>
-              <CardHeader
-                title={say(s.title)}
-                subtitle={say(s.subtitle)}
-                action={<Badge tone="muted">{say("Aucune donnée · No data")}</Badge>}
-              />
+              <CardHeader title={say(s.title)} subtitle={say(s.subtitle)} />
               <CardBody className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-400 ring-1 ring-inset ring-slate-200">
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -144,7 +135,9 @@ export default async function VoipOverviewPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">{say(EMPTY_STATE)}.</p>
+                  <Button href={SALES_HREF} variant="secondary">
+                    {say("Activer le téléphone d’affaires · Activate business phone")}
+                  </Button>
                 )}
               </CardBody>
             </Card>

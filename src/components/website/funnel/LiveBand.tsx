@@ -14,9 +14,11 @@ export function LiveBand() {
     <div className="relative overflow-hidden bg-[#050B1A] text-white">
       <div aria-hidden className="hp-tech-grid opacity-60" />
       <div className="relative">
-        <ConnectorWall />
+        <div className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:block lg:snap-none lg:overflow-visible">
+          <div className="w-[92%] shrink-0 snap-center lg:w-auto"><ConnectorWall /></div>
+          <div className="w-[92%] shrink-0 snap-center lg:w-auto"><OfferRail /></div>
+        </div>
         <ScrollScenes />
-        <OfferRail />
       </div>
     </div>
   );

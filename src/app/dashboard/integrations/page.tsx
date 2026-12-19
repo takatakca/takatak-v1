@@ -1,29 +1,20 @@
 import { redirect } from "next/navigation";
 
-import { ModulePlaceholder } from "@/components/dashboard/module-placeholder";
 import { getServerAccessContext } from "@/lib/security/access-context";
-import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Integrations. Platform staff open the real integrations screen; a client
- * workspace goes to its live connectors list (Growth › Connectors). Nobody
- * sees sample records.
+ * Integrations. Platform staff open the real integrations screen; every
+ * other workspace goes to its live connectors list (Growth › Connectors),
+ * where each card connects the client's own account or opens a prefilled
+ * activation request. Nobody sees sample records or a placeholder.
  */
 export default async function IntegrationsPage() {
-  const say = await accountSay();
   const { access } = await getServerAccessContext();
   if (access.mode === "platform_admin") redirect("/dashboard/admin/integrations");
-  if (access.mode === "client_scoped") redirect("/dashboard/growth/connectors");
-  return (
-    <ModulePlaceholder
-      def={{
-        title: say("Intégrations · Integrations"),
-        purpose: say("Les connexions entre votre compte et vos outils · Connections between your account and outside tools."),
-        status: "foundation",
-        functions: [],
-      }}
-    />
-  );
+  if (access.mode === "selection_required") {
+    redirect("/dashboard/select-client?next=%2Fdashboard%2Fgrowth%2Fconnectors");
+  }
+  redirect("/dashboard/growth/connectors");
 }

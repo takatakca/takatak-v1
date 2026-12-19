@@ -222,8 +222,8 @@ export const ADMIN_FR: Record<string, string> = {
   "AI Studio generation is on, but no valid model is set.": "La génération AI Studio est allumée, mais aucun modèle valide n’est réglé.",
   "AI Studio generation names an unknown provider.": "La génération AI Studio nomme un fournisseur inconnu.",
   "Off.": "Éteint.",
-  "TAK-TAK free trial": "Essai gratuit TAK-TAK",
-  "Off: new visitors cannot try TAK-TAK for free.": "Éteint : les nouveaux visiteurs ne peuvent pas essayer TAK-TAK gratuitement.",
+  "TAKATAK free trial": "Essai gratuit TAKATAK",
+  "Off: new visitors cannot try TAKATAK for free.": "Éteint : les nouveaux visiteurs ne peuvent pas essayer TAKATAK gratuitement.",
   "Selling AI credits (card checkout)": "Vente de crédits IA (paiement par carte)",
   "On: clients can buy credit packs by card.": "Allumé : les clients peuvent acheter des forfaits de crédits par carte.",
   "Off: clients cannot buy AI credits; only credits you grant can be used.":
@@ -246,8 +246,8 @@ export const ADMIN_FR: Record<string, string> = {
 
   // Go-live checklist (lib/admin/go-live.ts)
   "Requests from the website reach you": "Les demandes du site vous parviennent",
-  "On: contact, project, order, transfer, hosting and TAK-TAK requests are recorded in your leads inbox.":
-    "Allumé : les demandes de contact, de projet, de commande, de transfert, d’hébergement et de TAK-TAK sont inscrites dans votre boîte des prospects.",
+  "On: contact, project, order, transfer, hosting and TAKATAK requests are recorded in your leads inbox.":
+    "Allumé : les demandes de contact, de projet, de commande, de transfert, d’hébergement et de TAKATAK sont inscrites dans votre boîte des prospects.",
   "Off: every request from the website is refused (visitors are offered an email instead).":
     "Éteint : toutes les demandes du site sont refusées (on propose plutôt un courriel aux visiteurs).",
   "In Coolify, set WEBSITE_LEADS_ENABLED to true and WEBSITE_LEADS_CLIENT_ID to the TAKATAK workspace ID (in the Drive note), then redeploy.":
@@ -290,12 +290,12 @@ export const ADMIN_FR: Record<string, string> = {
   "Set GROWTH_TOKEN_ENCRYPTION_KEY_V1 to 32 random bytes in Base64 (generate once, keep it safe, never change it).":
     "Mettez dans GROWTH_TOKEN_ENCRYPTION_KEY_V1 32 octets au hasard en Base64 (générez-la une fois, gardez-la en sûreté, ne la changez jamais).",
   "AI Studio writes drafts for clients": "AI Studio rédige des brouillons pour les clients",
-  "On through the TAK-TAK engines: clients pay AI credits per draft.":
-    "Allumé grâce aux moteurs TAK-TAK : les clients paient des crédits IA par brouillon.",
+  "On through the TAKATAK engines: clients pay AI credits per draft.":
+    "Allumé grâce aux moteurs TAKATAK : les clients paient des crédits IA par brouillon.",
   "Off: no engine is connected, so clients see the team page instead of the generator.":
     "Éteint : aucun moteur n’est branché, donc les clients voient la page de l’équipe au lieu du générateur.",
-  "Nothing to do while a TAK-TAK engine is connected. Optional: AI_STUDIO_GENERATION_ENABLED=true runs drafts on the OpenAI key with no credits used.":
-    "Rien à faire tant qu’un moteur TAK-TAK est branché. Facultatif : AI_STUDIO_GENERATION_ENABLED=true rédige les brouillons avec la clé OpenAI, sans utiliser de crédits.",
+  "Nothing to do while a TAKATAK engine is connected. Optional: AI_STUDIO_GENERATION_ENABLED=true runs drafts on the OpenAI key with no credits used.":
+    "Rien à faire tant qu’un moteur TAKATAK est branché. Facultatif : AI_STUDIO_GENERATION_ENABLED=true rédige les brouillons avec la clé OpenAI, sans utiliser de crédits.",
   "Autopilot agents can run": "Les agents autopilote peuvent tourner",
   "Chat Concierge and Social Autopilot run on the connected engines every 15 minutes.":
     "Chat Concierge et Social Autopilot tournent sur les moteurs branchés toutes les 15 minutes.",
@@ -358,12 +358,12 @@ const ADMIN_FR_PATTERNS: Array<[RegExp, (match: RegExpMatchArray) => string]> = 
   ],
   [/^An API key is (\d+) to (\d+) characters\.$/, (m) => `Une clé API compte de ${m[1]} à ${m[2]} caractères.`],
   [/^(\d+) run\(s\) processed\. (.*)$/, (m) => `${m[1]} passage(s) traité(s). ${m[2]}`],
-  [/^(\d+) of (\d+) TAK-TAK engines have a key\.$/, (m) => `${m[1]} des ${m[2]} moteurs TAK-TAK ont une clé.`],
+  [/^(\d+) of (\d+) TAKATAK engines have a key\.$/, (m) => `${m[1]} des ${m[2]} moteurs TAKATAK ont une clé.`],
   [/^On \((.+), no credits used\)\.$/, (m) => `Allumé (${m[1]}, sans utiliser de crédits).`],
   [
-    /^On through the TAK-TAK engines \((.+) first\): (\d+) AI credits per draft, refunded on failure\. Setting AI_STUDIO_GENERATION_ENABLED runs it on a provider key without credits instead\.$/,
+    /^On through the TAKATAK engines \((.+) first\): (\d+) AI credits per draft, refunded on failure\. Setting AI_STUDIO_GENERATION_ENABLED runs it on a provider key without credits instead\.$/,
     (m) =>
-      `Allumé grâce aux moteurs TAK-TAK (${m[1]} d’abord) : ${m[2]} crédits IA par brouillon, remboursés en cas d’échec. Régler AI_STUDIO_GENERATION_ENABLED le fait plutôt tourner sur une clé de fournisseur, sans crédits.`,
+      `Allumé grâce aux moteurs TAKATAK (${m[1]} d’abord) : ${m[2]} crédits IA par brouillon, remboursés en cas d’échec. Régler AI_STUDIO_GENERATION_ENABLED le fait plutôt tourner sur une clé de fournisseur, sans crédits.`,
   ],
   [/^On: (.+) · (.+) · up to (\d+) drafts per workspace per day\.$/, (m) => `Allumé : ${m[1]} · ${m[2]} · jusqu’à ${m[3]} brouillons par espace par jour.`],
   [
