@@ -365,7 +365,37 @@ jobs:
         run: supabase --version
 
       - name: Start ephemeral local Supabase
-        run: supabase start
+        run: |
+          # Inbucket POP3 is not consumed by the tests. Avoid collisions with
+          # a host listener without disabling Inbucket or touching other containers.
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import socket
+          import tomllib
+
+          path = pathlib.Path("supabase/config.toml")
+          config = path.read_text()
+          parsed = tomllib.loads(config)
+          original = parsed["inbucket"]["pop3_port"]
+          reserved = set(map(int, re.findall(r"(?m)^\s*\w*port\s*=\s*(\d+)\s*$", config)))
+          for _ in range(10):
+              with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                  probe.bind(("0.0.0.0", 0))
+                  port = probe.getsockname()[1]
+                  if port not in reserved:
+                      break
+          else:
+              raise RuntimeError("Could not allocate an unused POP3 port")
+          updated, count = re.subn(
+              rf"(?m)^pop3_port = {original}$", f"pop3_port = {port}", config
+          )
+          if count != 1 or tomllib.loads(updated)["inbucket"]["pop3_port"] != port:
+              raise RuntimeError("Could not safely allocate the Inbucket POP3 port")
+          path.write_text(updated)
+          print(f"CI Inbucket POP3: {original} -> {port}")
+          PY
+          supabase start
 
       - name: Export ephemeral Supabase env
         run: |
