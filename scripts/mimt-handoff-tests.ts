@@ -3,11 +3,11 @@ import { createPublicKey, generateKeyPairSync, verify } from "node:crypto";
 
 import {
   announceMimtActivation,
-  getMergedMimtJwks,
   mimtHandoffJwk,
   readMimtHandoffConfig,
   signMimtHandoffToken,
 } from "../src/lib/integrations/mimt/handoff";
+import { getMergedMimtJwks } from "../src/lib/integrations/mimt/merged-jwks";
 
 let checks = 0;
 const ok = (fn: () => void) => { fn(); checks += 1; };
