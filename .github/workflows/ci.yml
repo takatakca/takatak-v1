@@ -561,6 +561,12 @@ jobs:
             exit "$status"
           fi
 
+      - name: Customer-intelligence integrity audit (ephemeral DB, READ ONLY)
+        env:
+          AUDIT_TARGET: ephemeral
+          CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: npm run qa:customer-integrity
+
       - name: Inventory isolation and concurrent stock adjustments on ephemeral DB
         env:
           NODE_ENV: development

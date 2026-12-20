@@ -231,7 +231,8 @@
     "qa:workspace-files": "tsx scripts/workspace-files-policy-tests.ts && tsx --require ./scripts/register-server-only.cjs scripts/workspace-files-db-tests.ts",
     "qa:analytics-experiments": "tsx --require ./scripts/register-server-only.cjs scripts/analytics-experiment-policy-tests.ts",
     "qa:analytics-experiments": "tsx --require ./scripts/register-server-only.cjs scripts/analytics-experiment-policy-tests.ts",
-    "qa:emploidirect-bridge": "tsx scripts/emploidirect-bridge-tests.ts"
+    "qa:emploidirect-bridge": "tsx scripts/emploidirect-bridge-tests.ts",
+    "qa:customer-integrity": "node scripts/audit-customer-intelligence-readonly.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.1",
