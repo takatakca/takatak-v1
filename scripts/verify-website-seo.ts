@@ -1,7 +1,7 @@
 // Public website SEO and HTTPS checks (TK-015, TK-016). Pure, no network.
 // Run: npm run qa:website-seo
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 import { httpsRedirectTarget } from "../src/lib/security/https-redirect";
 import { websiteStructuredData } from "../src/lib/website/structured-data";
@@ -15,6 +15,7 @@ import { getApplicationOrigin } from "../src/lib/config/app-origin";
 import { metadata as privacy } from "../src/app/privacy/page";
 import { metadata as terms } from "../src/app/terms/page";
 import sitemap from "../src/app/sitemap";
+import { SpanishHomePage, SPANISH_HOME_INTERNAL_LINKS } from "../src/components/website/SpanishHomePage";
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -27,32 +28,66 @@ const WEBSITE = "src/app/(website)";
 const LEGAL_PAGES = { "/privacy": privacy, "/terms": terms };
 const HOME_ROUTES = { fr: "/", en: "/?lang=en", es: "/?lang=es" } as const;
 
-// Indexable pages listed in src/app/sitemap.ts, mapped to their page file.
-const STATIC_PAGES: Record<string, string> = {
-  "/": "page.tsx",
-  "/marketplace": "marketplace/page.tsx",
-  "/marketplace/search": "marketplace/search/page.tsx",
-  "/marketplace/post-project": "marketplace/post-project/page.tsx",
-  "/domain": "domain/page.tsx",
-  "/hosting": "hosting/page.tsx",
-  "/monitoring": "monitoring/page.tsx",
-  "/deals": "deals/page.tsx",
-  "/pricing": "pricing/page.tsx",
-  "/free-tools": "free-tools/page.tsx",
-  "/services": "services/page.tsx",
-  "/privacy-manager": "privacy-manager/page.tsx",
-  "/search": "search/page.tsx",
-  "/takbot": "takbot/page.tsx",
-  "/infolettre": "infolettre/page.tsx",
-  "/about": "about/page.tsx",
-  "/contact": "contact/page.tsx",
-  "/freelancers": "freelancers/page.tsx",
-  "/clover": "clover/page.tsx",
-  "/foodhub": "foodhub/page.tsx",
-  "/seo": "seo/page.tsx",
-  "/transfert": "transfert/page.tsx",
-  "/audit": "audit/page.tsx",
-};
+type RouteDisposition = "index" | "noindex" | "redirect" | "conditional" | "canonical-external";
+
+const WEBSITE_ROUTE_REGISTRY: ReadonlyArray<{ route: string; file: string; disposition: RouteDisposition }> = [
+  { route: "/", file: "page.tsx", disposition: "index" },
+  { route: "/about", file: "about/page.tsx", disposition: "index" },
+  { route: "/audit", file: "audit/page.tsx", disposition: "index" },
+  { route: "/blog/[host]", file: "blog/[host]/page.tsx", disposition: "noindex" },
+  { route: "/blog", file: "blog/page.tsx", disposition: "noindex" },
+  { route: "/checkout", file: "checkout/page.tsx", disposition: "noindex" },
+  { route: "/clover", file: "clover/page.tsx", disposition: "index" },
+  { route: "/commander", file: "commander/page.tsx", disposition: "noindex" },
+  { route: "/contact", file: "contact/page.tsx", disposition: "index" },
+  { route: "/deals", file: "deals/page.tsx", disposition: "index" },
+  { route: "/domain", file: "domain/page.tsx", disposition: "index" },
+  { route: "/ecosystem", file: "ecosystem/page.tsx", disposition: "conditional" },
+  { route: "/foodhub", file: "foodhub/page.tsx", disposition: "index" },
+  { route: "/free-tools", file: "free-tools/page.tsx", disposition: "index" },
+  { route: "/freelancers", file: "freelancers/page.tsx", disposition: "index" },
+  { route: "/hosting", file: "hosting/page.tsx", disposition: "index" },
+  { route: "/infolettre/confirmer", file: "infolettre/confirmer/page.tsx", disposition: "noindex" },
+  { route: "/infolettre/desabonnement", file: "infolettre/desabonnement/page.tsx", disposition: "noindex" },
+  { route: "/infolettre", file: "infolettre/page.tsx", disposition: "index" },
+  { route: "/login", file: "login/page.tsx", disposition: "noindex" },
+  { route: "/marketplace/category/[slug]", file: "marketplace/category/[slug]/page.tsx", disposition: "index" },
+  { route: "/marketplace/gigs/[id]", file: "marketplace/gigs/[id]/page.tsx", disposition: "index" },
+  { route: "/marketplace", file: "marketplace/page.tsx", disposition: "index" },
+  { route: "/marketplace/post-project", file: "marketplace/post-project/page.tsx", disposition: "index" },
+  { route: "/marketplace/search", file: "marketplace/search/page.tsx", disposition: "noindex" },
+  { route: "/monitoring", file: "monitoring/page.tsx", disposition: "index" },
+  { route: "/offres/[code]", file: "offres/[code]/page.tsx", disposition: "noindex" },
+  { route: "/otp", file: "otp/page.tsx", disposition: "noindex" },
+  { route: "/pricing", file: "pricing/page.tsx", disposition: "index" },
+  { route: "/privacy-manager", file: "privacy-manager/page.tsx", disposition: "index" },
+  { route: "/register", file: "register/page.tsx", disposition: "noindex" },
+  { route: "/register/verify", file: "register/verify/page.tsx", disposition: "redirect" },
+  { route: "/reviews", file: "reviews/page.tsx", disposition: "canonical-external" },
+  { route: "/search", file: "search/page.tsx", disposition: "noindex" },
+  { route: "/seo", file: "seo/page.tsx", disposition: "index" },
+  { route: "/services/[slug]", file: "services/[slug]/page.tsx", disposition: "index" },
+  { route: "/services", file: "services/page.tsx", disposition: "index" },
+  { route: "/signup", file: "signup/page.tsx", disposition: "redirect" },
+  { route: "/support", file: "support/page.tsx", disposition: "redirect" },
+  { route: "/takbot", file: "takbot/page.tsx", disposition: "index" },
+  { route: "/transfert", file: "transfert/page.tsx", disposition: "index" },
+];
+
+function websitePageFiles(dir = WEBSITE, prefix = ""): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) return websitePageFiles(`${dir}/${entry.name}`, relative);
+    return entry.isFile() && entry.name === "page.tsx" ? [relative] : [];
+  });
+}
+
+// Indexable static pages are derived from the exhaustive website route registry.
+const STATIC_PAGES: Record<string, string> = Object.fromEntries(
+  WEBSITE_ROUTE_REGISTRY
+    .filter((entry) => entry.disposition === "index" && !entry.route.includes("["))
+    .map((entry) => [entry.route, entry.file]),
+);
 const DYNAMIC_PAGES: Record<string, string> = {
   "/services/${service.slug}": "services/[slug]/page.tsx",
   "/marketplace/category/${category.slug}": "marketplace/category/[slug]/page.tsx",
@@ -111,6 +146,38 @@ check("proxy applies the HTTPS redirect first, with a permanent 308", () => {
   assert.match(proxy, /NextResponse\.redirect\(secureUrl, 308\)/);
 });
 
+check("all website page routes have an explicit indexing disposition", () => {
+  const actualFiles = websitePageFiles().sort();
+  const registeredFiles = WEBSITE_ROUTE_REGISTRY.map((entry) => entry.file).sort();
+  assert.equal(new Set(registeredFiles).size, registeredFiles.length, "registry files are unique");
+  assert.deepEqual(registeredFiles, actualFiles, "every (website) page.tsx is classified exactly once");
+
+  const sitemapPaths = new Set(sitemap().map((entry) => new URL(entry.url).pathname));
+  for (const entry of WEBSITE_ROUTE_REGISTRY) {
+    const source = readFileSync(`${WEBSITE}/${entry.file}`, "utf8");
+    if (entry.disposition === "noindex") {
+      assert.match(source, /robots\s*:\s*\{[\s\S]{0,180}?index\s*:\s*false/, `${entry.route} explicitly noindex`);
+      if (!entry.route.includes("[")) assert.equal(sitemapPaths.has(entry.route), false, `${entry.route} stays out of sitemap`);
+    } else if (entry.disposition === "redirect") {
+      assert.match(source, /\bredirect\(/, `${entry.route} is an explicit redirect`);
+      assert.equal(sitemapPaths.has(entry.route), false, `${entry.route} redirect stays out of sitemap`);
+    } else if (entry.disposition === "canonical-external") {
+      assert.match(source, /canonical:\s*"https:\/\/review\.takatak\.ca\//);
+      assert.equal(sitemapPaths.has(entry.route), false, `${entry.route} external canonical stays out of sitemap`);
+    } else if (entry.disposition === "conditional") {
+      assert.match(source, /robots:\s*hasOwnedBrands \? undefined : \{ index: false, follow: true \}/);
+      assert.equal(sitemapPaths.has(entry.route), false, `${entry.route} remains out until registry activation`);
+    }
+  }
+
+  const blogHost = readFileSync(`${WEBSITE}/blog/[host]/page.tsx`, "utf8");
+  assert.match(blogHost, /if \(!blog\) notFound\(\);/, "missing blog hosts return a real 404");
+  assert.equal(STATIC_PAGES["/blog"], undefined, "empty blog landing page stays noindex until real posts exist");
+  assert.equal(sitemapPaths.has("/blog"), false, "empty blog landing page stays out of sitemap");
+  assert.equal(STATIC_PAGES["/search"], undefined);
+  assert.equal(STATIC_PAGES["/marketplace/search"], undefined);
+});
+
 check("homepage title fits search results (≤ 65 characters)", () => {
   for (const copy of Object.values(HOME_SEO)) {
     assert.ok(copy.title.length >= 50 && copy.title.length <= 65, `${copy.title.length} characters`);
@@ -159,6 +226,9 @@ check("the sitemap includes every canonical page exactly once, with reciprocal h
   ].map((path) => new URL(path, origin).href);
   const entries = sitemap();
   assert.deepEqual(entries.map((entry) => new URL(entry.url).href).sort(), expected.sort());
+  const sitemapSource = readFileSync("src/app/sitemap.ts", "utf8");
+  assert.doesNotMatch(sitemapSource, /new Date\(/, "sitemap must not claim the build time as content modification time");
+  assert.ok(entries.every((entry) => entry.lastModified === undefined), "omit lastModified until a real content timestamp exists");
   const homes = entries.filter((entry) => new URL(entry.url).pathname === "/");
   assert.equal(homes.length, 3);
   for (const entry of homes) {
@@ -250,6 +320,30 @@ check("language URLs have reciprocal alternates, canonical and localized sharing
   }
 });
 
+check("Spanish homepage renders real visible Spanish copy with same-origin internal navigation", () => {
+  const homeSource = readFileSync(`${WEBSITE}/page.tsx`, "utf8");
+  assert.match(homeSource, /lang === "es"/);
+  assert.match(homeSource, /<SpanishHomePage \/>/);
+
+  const markup = renderToStaticMarkup(createElement(SpanishHomePage));
+  assert.match(markup, /data-home-language="es"/);
+  assert.match(markup, /Todo lo que su negocio necesita para crecer en línea\./);
+  assert.match(markup, /Arme su plan a su ritmo\./);
+  assert.match(markup, /Herramientas de IA dentro de su cuenta\./);
+  assert.match(markup, /Preguntas frecuentes\./);
+  assert.equal(markup.includes("TAK-TAK"), false, "legacy TAK-TAK branding leaked into the Spanish homepage");
+  assert.match(markup, /TAKATAK/);
+  for (const englishFallback of ["Build your plan", "Start today", "Frequently asked questions", "Your whole business"]) {
+    assert.equal(markup.includes(englishFallback), false, `English fallback leaked into Spanish homepage: ${englishFallback}`);
+  }
+  for (const href of SPANISH_HOME_INTERNAL_LINKS) {
+    assert.ok(href.startsWith("/") && !href.startsWith("//"), `same-origin relative link: ${href}`);
+    assert.ok(markup.includes(`href="${href}"`), `Spanish homepage renders ${href}`);
+  }
+  assert.match(markup, /href="\/\?lang=en"/);
+  assert.match(markup, /<a(?=[^>]*href="\/\?lang=es")(?=[^>]*aria-current="page")[^>]*>Español<\/a>/);
+});
+
 check("SEO follows the proxy's language while bilingual components keep their English fallback", () => {
   assert.equal(homeSeoLanguage("es", "fr"), "es");
   assert.equal(homeSeoLanguage(["es", "fr"], "en"), "es");
@@ -327,6 +421,15 @@ check("search results show French descriptions, like the pages (French first)", 
     assert.ok(page(file).includes(words), `${file}: French description`);
   }
   assert.match(readFileSync("src/lib/takbot/copy.ts", "utf8"), /description: "TAKATAK, le bot IA maître de TAKATAK/);
+});
+
+check("video clip modal moves, traps and restores keyboard focus", () => {
+  const source = readFileSync("src/components/website/funnel/MediaLoop.tsx", "utf8");
+  assert.match(source, /const previous = document\.activeElement instanceof HTMLElement/);
+  assert.match(source, /closeButtonRef\.current\?\.focus\(\)/, "initial focus goes to the close control");
+  assert.match(source, /e\.key !== "Tab"/, "Tab is trapped inside the modal");
+  assert.match(source, /dialog\.querySelectorAll<HTMLElement>\(focusableSelector\)/);
+  assert.match(source, /previous\?\.focus\(\)/, "focus returns to the opener on close");
 });
 
 check("French and English content render correctly before JavaScript runs", () => {

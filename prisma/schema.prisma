@@ -1542,7 +1542,7 @@ model Campaign {
 
 /// Internal TAKATAK post draft/approval/scheduling record.
 /// Status machine: draft → pending_approval → approved → scheduled →
-/// published/failed. Publishing is NOT implemented until Metricool (Phase 6).
+/// published/failed. Native publishing adapters persist durable receipts per platform.
 model SocialPost {
   id              String         @id @default(uuid()) @db.Uuid
   clientId        String         @db.Uuid
