@@ -393,8 +393,8 @@ jobs:
 
       - name: Start ephemeral local Supabase
         run: |
-          # Inbucket POP3 is not consumed by the tests. Avoid collisions with
-          # a host listener without disabling Inbucket or touching other containers.
+          # Avoid host port collisions for PostgreSQL and Inbucket POP3.
+          # supabase status supplies the database URL for the selected port.
           python3 - <<'PY'
           import pathlib
           import re
@@ -404,23 +404,23 @@ jobs:
           path = pathlib.Path("supabase/config.toml")
           config = path.read_text()
           parsed = tomllib.loads(config)
-          original = parsed["inbucket"]["pop3_port"]
           reserved = set(map(int, re.findall(r"(?m)^\s*\w*port\s*=\s*(\d+)\s*$", config)))
-          for _ in range(10):
-              with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-                  probe.bind(("0.0.0.0", 0))
-                  port = probe.getsockname()[1]
-                  if port not in reserved:
-                      break
-          else:
-              raise RuntimeError("Could not allocate an unused POP3 port")
-          updated, count = re.subn(
-              rf"(?m)^pop3_port = {original}$", f"pop3_port = {port}", config
-          )
-          if count != 1 or tomllib.loads(updated)["inbucket"]["pop3_port"] != port:
-              raise RuntimeError("Could not safely allocate the Inbucket POP3 port")
-          path.write_text(updated)
-          print(f"CI Inbucket POP3: {original} -> {port}")
+          for section, option in (("db", "port"), ("inbucket", "pop3_port")):
+              original = parsed[section][option]
+              for _ in range(10):
+                  with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                      probe.bind(("0.0.0.0", 0))
+                      port = probe.getsockname()[1]
+                      if port not in reserved:
+                          break
+              else:
+                  raise RuntimeError(f"Could not allocate an unused port for {section}.{option}")
+              config, count = re.subn(rf"(?m)^{option} = {original}$", f"{option} = {port}", config)
+              if count != 1 or tomllib.loads(config)[section][option] != port:
+                  raise RuntimeError(f"Could not safely allocate the port for {section}.{option}")
+              reserved.add(port)
+              print(f"CI local {section}.{option}: {original} -> {port}")
+          path.write_text(config)
           PY
           supabase start
 
