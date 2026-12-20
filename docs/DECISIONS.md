@@ -1,5 +1,7 @@
 # TAKATAK V1 — Decisions
 
+2026-12-13 UTC — Read inventory within a repeatable snapshot in batches of 1,000, with deterministic ordering. Display 50 results per page while retaining full search, totals and exports. The API response still scales with catalogue size. Upmind lookup remains read-only and never creates a customer. No change to access rules, billing plans or phone login. Signed Codex.
+
 ## Technical constraints
 Preserve independent products, tenant boundaries, private credentials, historical notes and concurrent work. Resolve merge conflicts by understanding both changes; never replace newer source with an obsolete branch. No force pushes, blind migrations or invented integration status. Tests and actual served SHA are separate evidence.
 
@@ -64,3 +66,11 @@ A passing V1 full CI allows the feature PR to be marked ready for designated-coo
 - Snapshot listing and download require a current `client_scoped` workspace with `view_dashboard` + `view_reports`, verify the site belongs to that workspace, issue a short-lived V1-signed JWT from the trusted access context, refuse redirects, and return private/no-store files. CSV is accepted only as `text/csv` and bounded during stream reading (2,000,000 bytes). No browser JWT/key, no client-supplied tenant ID, no re-crawl, no write or relabel of provenance.
 - The V1 branch `feat/seotakatak-snapshot-csv-bridge-20261214` is for review only. Main stays owner/coordinator controlled; no merge/deploy follows from a passing CI.
 - Backend endpoints remain on SEO draft PR #15. Optional history migration 0006 and `SEO_AUDIT_HISTORY_ENABLED` must not be activated until database-owner review, backup/restore proof and explicit retention approval.
+
+## 2026-12-05 — TAKATAK workspace file storage boundary
+
+- Preserve the legacy client-level `public.workspace_files` table unchanged. The brand library uses separate `workspace_file_folders` and `workspace_brand_files` tables with composite client+brand foreign keys, so a folder or file cannot cross workspace or brand boundaries.
+- Store objects in the dedicated private `workspace-files` bucket (configurable only through server-side `WORKSPACE_FILES_BUCKET`, default `workspace-files`). Do not reuse website-lead attachments or expose a public bucket. Browser clients never receive Storage admin credentials or direct metadata/table permissions; uploads and 60-second signed downloads go through permission-checked server routes.
+- Record uploader profile, SHA-256 and audit events. Preserve original objects; no delete/move/AI transformation in the initial library.
+- Current upload checks are allowlisted MIME/signature checks plus a small known-malware signature screen, not full antivirus. Do not claim AV-grade protection until a scanner/quarantine workflow is deployed.
+- AI File Organizer may later classify this library only after verifying the owner-identified TAKATAK Knowledge/Ollama endpoint, authentication, data locality, cost controls and tenant boundaries, and after explicit client consent. Classification is additive metadata and must not overwrite or move originals.

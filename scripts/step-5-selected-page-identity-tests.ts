@@ -843,6 +843,8 @@ async function main() {
 
     if (clientId) {
       try {
+        // Page selection queues sync jobs; jobs are not removed with the client.
+        await prisma.job.deleteMany({ where: { clientId } });
         await prisma.client.delete({ where: { id: clientId } });
       } catch {
         // best-effort cleanup

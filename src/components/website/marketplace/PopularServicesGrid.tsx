@@ -8,6 +8,7 @@ import { pickCards, type MarketplaceCard } from "@/lib/website/marketplace-cards
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
 import { ServiceThumbnail } from "./ServiceThumbnail";
+import { SwipeRail } from "./SwipeRail";
 
 /** One real package per kind of work (ids of marketplace-catalog.ts); prices and delivery times come from the catalog. */
 const PICKS = [
@@ -27,18 +28,20 @@ const PICKS = [
 
 const COPY = {
   managed: { fr: "Géré par TAKATAK", en: "Managed by TAKATAK" },
+  reserve: { fr: "Réserver", en: "Reserve" },
+  rail: { fr: "Services populaires, cartes côte à côte", en: "Popular services, cards side by side" },
 } as const;
 
 export function PopularServicesGrid({ cards }: { cards: MarketplaceCard[] }) {
   const { lang } = useLanguage();
   const packages = pickCards(cards, PICKS);
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <SwipeRail label={COPY.rail}>
       {packages.map((p) => (
         <Link
           key={p.id}
           to={`/marketplace/gigs/${p.id}`}
-          className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-[var(--shadow-card)]"
+          className="group relative flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-[var(--shadow-card)]"
         >
           <span
             aria-hidden
@@ -62,12 +65,15 @@ export function PopularServicesGrid({ cards }: { cards: MarketplaceCard[] }) {
               <Clock size={12} aria-hidden />
               {fastestDelivery(p, lang)}
             </div>
-            <div className="mt-auto flex items-center justify-end border-t border-border pt-3">
+            <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
               <div className="text-base font-bold text-foreground">{startingPrice(p, lang)}</div>
+              <span className="inline-flex shrink-0 items-center rounded-full bg-primary px-3.5 py-1.5 text-[13px] font-semibold text-primary-foreground transition-opacity group-hover:opacity-90">
+                {COPY.reserve[lang]}
+              </span>
             </div>
           </div>
         </Link>
       ))}
-    </div>
+    </SwipeRail>
   );
 }

@@ -25,7 +25,7 @@ export interface WebsiteRequestInput {
   phone: string | null;
   company: string | null;
   message: string | null;
-  language: "en" | "fr";
+  language: "en" | "fr" | "es";
   sourcePage: string | null;
   domain: { fqdn: string; tld: string } | null;
   project: {
@@ -144,7 +144,9 @@ export function validateWebsiteRequest(raw: unknown): WebsiteRequestValidation {
   const phone = text(raw.phone, 40, errors, "phone");
   if (phone && !PHONE_RE.test(phone)) errors.phone = "invalid";
 
-  const language = raw.language === "fr" ? "fr" : "en";
+  const language = kind === "review_audit"
+    ? raw.language === "en" || raw.language === "es" ? raw.language : "fr"
+    : raw.language === "fr" ? "fr" : "en";
 
   let sourcePage = text(raw.sourcePage, 200, errors, "sourcePage");
   if (sourcePage && (!sourcePage.startsWith("/") || sourcePage.startsWith("//"))) {

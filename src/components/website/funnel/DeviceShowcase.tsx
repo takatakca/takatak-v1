@@ -7,7 +7,6 @@ import { useReducedMotion } from "@/lib/website/use-reduced-motion";
 import { Eyebrow, Rise, Section, TwoTone, useSeen } from "./primitives";
 
 type Lang = "fr" | "en";
-type Bi = Record<Lang, string>;
 
 const T = {
   eyebrow: { fr: "Un seul tableau de bord", en: "One dashboard" },

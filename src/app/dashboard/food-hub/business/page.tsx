@@ -50,7 +50,7 @@ export default function BusinessPage() {
                 <td><strong>{l.name}</strong></td>
                 <td className="small">{l.address}{l.city ? `, ${l.city}` : ''}</td>
                 <td><span className={`badge ${l.active ? 'badge-green' : 'badge-red'}`}>{l.active ? 'active' : 'inactive'}</span></td>
-                <td><button className="btn-sm btn-light" onClick={() => { setErr(''); setLoc({ code: l.code, name: l.name, address: l.address, city: l.city ?? '', postalCode: (l as any).postalCode ?? '', active: l.active, isNew: false }); }}>{fr ? "Modifier" : "Edit"}</button></td>
+                <td><button className="btn-sm btn-light" onClick={() => { setErr(''); setLoc({ code: l.code, name: l.name, address: l.address, city: l.city ?? '', postalCode: l.postalCode ?? '', active: l.active, isNew: false }); }}>{fr ? "Modifier" : "Edit"}</button></td>
               </tr>
             ))}
           </tbody>

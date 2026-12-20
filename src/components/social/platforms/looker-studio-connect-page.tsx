@@ -103,7 +103,6 @@ export function LookerStudioConnectPage({
   hasSocialHistory,
   connectedLabel = null,
   owner = null,
-  reportUrl = null,
   choices = [],
 }: {
   activeBrandId: string | null;

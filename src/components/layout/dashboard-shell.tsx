@@ -67,6 +67,12 @@ function DashboardShellFrame({
 
   return (
     <div className="min-h-screen bg-[#f4f5f7]">
+      <a
+        href="#main-content"
+        className="sr-only z-[200] rounded-md bg-white px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#1565D8]"
+      >
+        {fr ? "Aller au contenu" : "Skip to content"}
+      </a>
       <DesktopSidebar session={session} />
 
       <MobileSidebar
@@ -92,7 +98,7 @@ function DashboardShellFrame({
           </div>
         ) : null}
 
-        <main className="dashboard-main mx-auto w-full max-w-[1280px] min-[1800px]:max-w-[1560px] px-4 py-6 sm:px-6 lg:px-8">
+        <main id="main-content" tabIndex={-1} className="dashboard-main mx-auto w-full max-w-[1280px] min-[1800px]:max-w-[1560px] px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

@@ -47,7 +47,7 @@ export const MIMT_PLAN_LIST: Record<MimtPlanCode, MimtPlan> = {
     name: { fr: "Gratuit", en: "Free" },
     monthlyCents: 0,
     perLine: false,
-    pitch: { fr: "Ouvrez votre compte MIMT à 0 $ et commencez tout de suite.", en: "Open your MIMT account at $0 and start right away." },
+    pitch: { fr: "Ouvrez votre compte MIMT et commencez tout de suite.", en: "Open your MIMT account and start right away." },
     caps: [],
     features: [F.noNumber, F.browser, F.addLater],
   },
@@ -90,7 +90,7 @@ export const MIMT_PLAN_LIST: Record<MimtPlanCode, MimtPlan> = {
   },
 };
 
-/** The three offers to start with: $0, a work number, the company system. */
+/** The three offers to start with: a free app-to-app plan, a work number, and the company system. */
 export const MIMT_START_PLANS: readonly MimtPlan[] = [MIMT_PLAN_LIST.free, MIMT_PLAN_LIST.lock, MIMT_PLAN_LIST.business];
 /** Shown on one line under the three offers. */
 export const MIMT_MORE_PLANS: readonly MimtPlan[] = [MIMT_PLAN_LIST.premium, MIMT_PLAN_LIST.business_pro];
