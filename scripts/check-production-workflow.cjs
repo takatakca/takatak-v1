@@ -64,6 +64,20 @@ try {
   history([other, { ...own, status: "queued" }], 0, "request_needed=false\ndeployment_uuid=current\npreflight_reason=follow-existing\n");
   history([other, { ...own, status: "finished" }], 0, "request_needed=false\ndeployment_uuid=current\npreflight_reason=reuse-success\n");
   for (const status of ["queued", "in_progress", "unknown"]) history([other, { ...other, status }], 1);
+  const request = scripts.find((block) => block.includes("coolify-deploy-response.json"));
+  const beforePost = request?.split('response_file="$RUNNER_TEMP/coolify-deploy-response.json"')[0];
+  if (!beforePost?.includes("git ls-remote --exit-code origin refs/heads/main")) {
+    throw new Error("The Coolify POST must recheck main after preflight.");
+  }
+  const fakeGit = path.join(temporary, "git");
+  fs.writeFileSync(fakeGit, '#!/bin/sh\n[ "$GIT_FAILURE" = 0 ] || exit 2\nprintf "%s\\trefs/heads/main\\n" "$MAIN_TIP"\n', { mode: 0o700 });
+  for (const [tip, failure, status] of [[expected, "0", 0], ["b".repeat(40), "0", 1], ["bad", "0", 1], [expected, "1", 2]]) {
+    const result = spawnSync(bash, ["--noprofile", "--norc", "-c", beforePost], {
+      encoding: "utf8",
+      env: { ...process.env, PATH: temporary + path.delimiter + process.env.PATH, MAIN_TIP: tip, GIT_FAILURE: failure, EXPECTED_SHA: expected },
+    });
+    if (result.status !== status) throw new Error("Coolify POST freshness fixture failed: " + result.stderr + result.stdout);
+  }
   checkReceipt("Receipt commit mismatch", own, 12);
   checkReceipt("Receipt commit mismatch", { ...own, status: "in_progress" }, 10);
   checkReceipt("Receipt commit mismatch", { ...own, status: "finished" }, 0);

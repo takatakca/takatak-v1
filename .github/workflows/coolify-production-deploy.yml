@@ -183,6 +183,14 @@ jobs:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
+          # Artifact validation and Coolify history can finish after main advances.
+          # Recheck before sending a new webhook request.
+          current_main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ ! "$current_main" =~ ^[0-9a-f]{40}$ || "$current_main" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Main changed after deployment preflight; refusing the Coolify POST."
+            exit 1
+          fi
+
           response_file="$RUNNER_TEMP/coolify-deploy-response.json"
           request_epoch="$(date -u +%s)"
           set +e
