@@ -1,3 +1,5 @@
+2026-12-20 17:18 UTC | Codex | PR #676 | base e6586d84 | Les deux empreintes SQL et la garde de reçu sont intactes. | Audit en lecture seule après CI; la restauration protégée reste à prouver. Signé Codex.
+2026-12-20 16:39 UTC | Codex | codex/approve-workspace-r2f-migrations | brouillon de livraison | Épingler les empreintes des migrations fichiers #519 et R2F #544 sans appliquer de changement. | Reçu signé de sauvegarde et restauration isolée, CI exacte, audit puis application par le workflow existant. Signé Codex.
 2026-12-20 16:58 UTC | Codex | codex/takatak-ready-541-595-610 | Validation commune sur main | Intégrer les têtes vérifiées des PR #541, #595 et #610. | CI exacte, puis publication et preuve en ligne. Signé Codex.
 2026-12-20 16:43 UTC | Codex | PR #610 | Réconciliée sur main | Conserver les pages Audit et Support, le titre du paiement et les plateformes existantes. | Vérifier la CI, puis le SHA servi, l’accueil espagnol et le sitemap public. Signé Codex.
 2026-12-20 16:39 UTC | Codex | PR #595 | base main | Refuser plusieurs entrées Prisma terminées et conserver la garde EMPLOIDIRECT. | CI exacte et audit existant du registre. Signé Codex.

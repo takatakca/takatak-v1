@@ -8,6 +8,9 @@ import { restoredMigrations, verifyRestoredHistory } from "./restored-production
 import {
   canonicalSql,
   normalizeHistoricalVehicleAuthority,
+  reviewedWorkspaceAndPrivacyMigrations,
+  requireWorkspaceAndPrivacyRestoreReceipt,
+  verifyWorkspaceAndPrivacyMigrationSources,
 } from "./production-migration-normalization.mjs";
 
 const currentAuthority = `
@@ -73,4 +76,28 @@ try {
   rmSync(scratch, { recursive: true, force: true });
 }
 
+const workspaceAndPrivacy = ["20261201233500_workspace_files", "20261208010000_r2f_privacy_rights"];
+assert.deepEqual(Object.keys(reviewedWorkspaceAndPrivacyMigrations), workspaceAndPrivacy);
+const readMigration = (name) => readFileSync(join(root, name, "migration.sql"));
+verifyWorkspaceAndPrivacyMigrationSources(readMigration);
+for (const modified of workspaceAndPrivacy) {
+  assert.throws(
+    () => verifyWorkspaceAndPrivacyMigrationSources((name) => (
+      name === modified ? Buffer.concat([readMigration(name), Buffer.from("\n-- changed\n")]) : readMigration(name)
+    )),
+    /differs from the reviewed SQL/,
+  );
+  assert.throws(() => requireWorkspaceAndPrivacyRestoreReceipt([modified], ""), /signed backup and isolated restore receipt/);
+  assert.throws(
+    () => requireWorkspaceAndPrivacyRestoreReceipt([modified], "https://github.com/takatakca/another-repo/issues/675#issuecomment-1"),
+    /signed backup and isolated restore receipt/,
+  );
+}
+requireWorkspaceAndPrivacyRestoreReceipt(workspaceAndPrivacy, "https://github.com/takatakca/takatak-v1/issues/675#issuecomment-1");
+requireWorkspaceAndPrivacyRestoreReceipt(["20261212141500_emploidirect_manage_employment"], "");
+const reconcile = readFileSync(new URL("./reconcile-production-migrations.mjs", import.meta.url), "utf8");
+const receiptCheck = reconcile.indexOf("    requireWorkspaceAndPrivacyRestoreReceipt(");
+const auditExit = reconcile.indexOf('if (mode === "audit") {');
+assert.ok(auditExit >= 0 && receiptCheck > auditExit);
+assert.ok(receiptCheck < reconcile.indexOf('    runPrisma(["resolve", "--applied", migration]'));
 console.log("verify-production-migration-normalization: all checks passed");
