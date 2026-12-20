@@ -5,9 +5,10 @@ import {
   loadClientSocialEntitlementContext,
 } from "@/lib/billing/social/entitlement-gates";
 import { getPrisma } from "@/lib/db/prisma";
-import { resolveBrandSessionContext } from "@/lib/security/brand-context";
+import type { BrandSessionContext } from "@/lib/security/brand-context";
 import type { ClientScopedAccess } from "@/lib/security/workspace-guard";
 import { bestTimeScores, type PlanningPageData } from "@/lib/social/planning/planning-types";
+import { blockedPlanning, planningReadState } from "@/lib/social/planning/planning-read-state";
 import { readPublicationReceipt } from "@/lib/social/publishing/publication-model";
 
 export type {
@@ -15,32 +16,20 @@ export type {
   PlanningPost,
 } from "@/lib/social/planning/planning-types";
 
-function emptyPlanning(
-  connectedPlatforms: string[],
-): PlanningPageData {
-  return {
-    posts: [],
-    connectedPlatforms,
-    postsUsedThisMonth: 0,
-    monthlyPostAllowance: null,
-  };
-}
-
 export async function getSocialPlanningData(
   access: ClientScopedAccess,
-  requestedBrandId: string | null = null,
+  brand: BrandSessionContext,
 ): Promise<PlanningPageData> {
-  const brand = await resolveBrandSessionContext(access, requestedBrandId);
-  const active =
-    brand.availableBrands.find(
-      (item) => item.id === brand.activeBrandId,
-    ) ?? null;
-  const connectedPlatforms = active?.connectedPlatforms ?? [];
-
   const prisma = getPrisma();
-  if (!prisma || !brand.activeBrandId) {
-    return emptyPlanning(connectedPlatforms);
-  }
+  const state = planningReadState(
+    Boolean(prisma),
+    brand.activeBrandId,
+    brand.availableBrands.map((item) => item.id),
+  );
+  if (state !== "ready") return blockedPlanning(state);
+  const active = brand.availableBrands.find((item) => item.id === brand.activeBrandId);
+  if (!prisma || !active) return blockedPlanning("unavailable");
+  const connectedPlatforms = active.connectedPlatforms;
 
   try {
     const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000);
@@ -50,7 +39,7 @@ export async function getSocialPlanningData(
       prisma.socialPost.findMany({
         where: {
           clientId: access.activeClientId,
-          businessBrandId: brand.activeBrandId,
+          businessBrandId: active.id,
         },
         select: {
           id: true,
@@ -72,7 +61,7 @@ export async function getSocialPlanningData(
       prisma.socialContentItem.findMany({
         where: {
           clientId: access.activeClientId,
-          businessBrandId: brand.activeBrandId,
+          businessBrandId: active.id,
           publishedAt: { gte: since },
           engagement: { not: null },
         },
@@ -84,6 +73,7 @@ export async function getSocialPlanningData(
     ]);
 
     return {
+      state: "ready",
       connectedPlatforms,
       postsUsedThisMonth,
       monthlyPostAllowance: entitlements.monthlyPostAllowance,
@@ -116,6 +106,6 @@ export async function getSocialPlanningData(
       "[planning-data] Query failed:",
       error instanceof Error ? error.message : "Unknown error",
     );
-    return emptyPlanning(connectedPlatforms);
+    return blockedPlanning("unavailable");
   }
 }

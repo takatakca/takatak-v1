@@ -11,12 +11,11 @@ import {
   isPublishablePlatform,
   publishedPostLabel,
   type PublicationBlockReason,
-  type PublicationPlatform,
   type PublicationState,
 } from "@/lib/social/publishing/publication-model";
 
 export type PublicationSummary = {
-  platform: PublicationPlatform | null;
+  platform?: string | null;
   state: PublicationState | null;
   remotePostId: string | null;
   permalinkUrl: string | null;

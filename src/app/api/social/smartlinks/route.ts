@@ -6,6 +6,7 @@ import { requireWorkspaceApiPermission } from "@/lib/security/workspace-api";
 import { hasValidWriteOrigin } from "@/lib/security/write-request";
 import { validateSmartLinkInput } from "@/lib/social/smartlinks/policy";
 import { createSmartLink, listSmartLinks } from "@/lib/social/smartlinks/store";
+import { smartLinkScopeMatches } from "@/lib/social/smartlinks/read-state";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,12 +14,14 @@ export const dynamic = "force-dynamic";
 // SmartLinks of the active brand. Reading needs view_social; creating needs
 // manage_social_accounts. Every row is scoped to the workspace and the brand.
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const gate = await requireWorkspaceApiPermission("view_social");
     if (!gate.ok) return gate.response;
     const brand = await resolveBrandSessionContextFromRequest(gate.access);
-    if (!brand.activeBrandId) return jsonResponse({ ok: true, smartLinks: [] }, 200);
+    if (!brand.activeBrandId || !smartLinkScopeMatches(request.headers, gate.access.activeClientId, brand.activeBrandId)) {
+      return jsonResponse({ ok: false, code: "scope_changed", message: "The workspace or brand changed. Refresh before continuing." }, 409);
+    }
     const smartLinks = await listSmartLinks({ clientId: gate.access.activeClientId, businessBrandId: brand.activeBrandId });
     return jsonResponse({ ok: true, smartLinks }, 200);
   } catch (error) {
@@ -34,7 +37,9 @@ export async function POST(request: NextRequest) {
     const gate = await requireWorkspaceApiPermission("manage_social_accounts");
     if (!gate.ok) return gate.response;
     const brand = await resolveBrandSessionContextFromRequest(gate.access);
-    if (!brand.activeBrandId) return jsonResponse({ ok: false, message: "Choose a brand first." }, 400);
+    if (!brand.activeBrandId || !smartLinkScopeMatches(request.headers, gate.access.activeClientId, brand.activeBrandId)) {
+      return jsonResponse({ ok: false, code: "scope_changed", message: "The workspace or brand changed. Refresh before continuing." }, 409);
+    }
     const body = await request.json().catch(() => null);
     const validation = validateSmartLinkInput(body);
     if (!validation.ok) {

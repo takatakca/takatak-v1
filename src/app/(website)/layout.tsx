@@ -48,7 +48,8 @@ export const metadata: Metadata = {
   publisher: "TAKATAK",
 
   other: {
-    "takatak-site-verification": "Uiqdl66eHgBENWGITqm8nInBumnb1n2b"
+    "takatak-site-verification": "Uiqdl66eHgBENWGITqm8nInBumnb1n2b",
+    "facebook-domain-verification": "k0ljn63sckxxmi9vxlf7umsnc4gcfk",
   },
 
   metadataBase: new URL(getApplicationOrigin()),
@@ -95,6 +96,12 @@ export default async function WebsiteLayout({
         email={session.email}
         catalogRows={catalogRows}
       >
+        <a
+          href="#main-content"
+          className="sr-only z-[200] rounded-md bg-white px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+        >
+          Aller au contenu / Skip to content
+        </a>
         <PromoTopBar />
         <SiteShell>{children}</SiteShell>
         <AnimatedPromoInvite />

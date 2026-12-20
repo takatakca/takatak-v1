@@ -33,6 +33,9 @@ export const metadata: Metadata = {
   description: "La plateforme officielle de TAKATAK.",
   applicationName: "TAKATAK",
   appleWebApp: { capable: true, title: "TAKATAK", statusBarStyle: "black" },
+  other: {
+    "facebook-domain-verification": "k0ljn63sckxxmi9vxlf7umsnc4gcfk",
+  },
 };
 
 // Installable app (PWA): browser bar and phone status bar in the TAKATAK navy.

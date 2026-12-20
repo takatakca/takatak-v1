@@ -29,11 +29,9 @@ export const homeCopy = {
     kicker: { en: "01 · Services", fr: "01 · Services" },
     title: { en: "Everything your business runs on, in one place.", fr: "Tout ce qui fait tourner votre entreprise, au même endroit." },
     subtitle: {
-      en: "Swipe through the ten services. Add the ones you need to your plan; the price updates as you go.",
-      fr: "Faites défiler les dix services. Ajoutez ceux qu’il vous faut à votre forfait : le prix se met à jour en direct.",
+      en: "Swipe through the ten services.",
+      fr: "Faites défiler les dix services.",
     },
-    add: { en: "Add to my plan", fr: "Ajouter au forfait" },
-    added: { en: "In my plan", fr: "Dans mon forfait" },
     prev: { en: "Previous service", fr: "Service précédent" },
     next: { en: "Next service", fr: "Service suivant" },
     pause: { en: "Pause the slideshow", fr: "Mettre en pause" },
@@ -419,11 +417,9 @@ export const homeV3 = {
       more: { en: "See marketing", fr: "Voir le marketing" },
     },
   ],
-  addAll: { en: "Add to my plan", fr: "Ajouter à mon forfait" },
-  added: { en: "In my plan", fr: "Dans mon forfait" },
   gallery: {
     lead: { en: "All services.", fr: "Tous les services." },
-    rest: { en: "Add them to your plan in one click.", fr: "Ajoutez-les à votre forfait en un clic." },
+    rest: { en: "", fr: "" },
   },
   final: {
     title: { en: "Start today.", fr: "Commencez aujourd’hui." },

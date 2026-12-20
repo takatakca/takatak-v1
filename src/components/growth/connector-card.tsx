@@ -10,8 +10,41 @@ const STATE_LABEL: Record<ConnectorState, string> = {
   built_in: "Intégré · Built in",
   configured_untested: "Clé posée · Key set",
   not_configured: "Non branché · Not connected",
-  planned: "Prévu · Planned",
+  planned: "À activer · To activate",
 };
+
+/**
+ * Every card carries a real client action: the screen that connects the
+ * client's own account (social OAuth, Stripe Connect, analytics linking),
+ * or a prefilled activation request naming the connector. Never a dead card.
+ */
+const CLIENT_ACTION: Record<string, { href: string; label: string }> = {
+  takatak_social: { href: "/dashboard/social?connections=open", label: "Brancher mes comptes · Connect my accounts" },
+  google_ads: { href: "/dashboard/social?connections=open", label: "Brancher mon compte · Connect my account" },
+  meta_ads: { href: "/dashboard/social?connections=open", label: "Brancher mon compte · Connect my account" },
+  tiktok_ads: { href: "/dashboard/social?connections=open", label: "Brancher mon compte · Connect my account" },
+  google_business_profile: { href: "/dashboard/social?connections=open", label: "Brancher ma fiche · Connect my listing" },
+  facebook_reviews: { href: "/dashboard/social?connections=open", label: "Brancher mon compte · Connect my account" },
+  messenger: { href: "/dashboard/social?connections=open", label: "Brancher mon compte · Connect my account" },
+  stripe: { href: "/dashboard/client-billing", label: "Connecter mon Stripe · Connect my Stripe" },
+  ga4: { href: "/dashboard/growth/analytics", label: "Lier ma propriété · Link my property" },
+  search_console: { href: "/dashboard/growth/analytics", label: "Lier mon site · Link my site" },
+  meta_pixel: { href: "/dashboard/growth/audiences", label: "Ouvrir les publics · Open audiences" },
+  gtm: { href: "/dashboard/growth/audiences", label: "Ouvrir les publics · Open audiences" },
+};
+
+function clientAction(connector: ConnectorStatus): { href: string; label: string } {
+  const direct = CLIENT_ACTION[connector.key];
+  if (direct) return direct;
+  // managedIn screens that only bounce a client back here are not an action.
+  if (connector.managedIn && connector.managedIn !== "/dashboard/integrations") {
+    return { href: connector.managedIn, label: "Ouvrir · Open" };
+  }
+  return {
+    href: `/dashboard/support?demande=connector-${connector.key}`,
+    label: "Demander l’activation · Request activation",
+  };
+}
 
 const STATE_TONE: Record<ConnectorState, "success" | "accent" | "warning" | "muted"> = {
   built_in: "success",
@@ -49,11 +82,17 @@ export function ConnectorCard({
         </p>
       ) : null}
       <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium">
-        {connector.managedIn ? (
-          <Link href={connector.managedIn} className="inline-flex min-h-10 items-center text-indigo-600 hover:text-indigo-800">
-            {pair("Ouvrir · Open")} →
-          </Link>
-        ) : null}
+        {(() => {
+          const action = clientAction(connector);
+          return (
+            <Link
+              href={action.href}
+              className="inline-flex min-h-10 items-center rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white hover:bg-indigo-700"
+            >
+              {pair(action.label)} →
+            </Link>
+          );
+        })()}
         {showSetupDetails && connector.state === "configured_untested" && TESTABLE.has(connector.key) ? (
           <ConnectorTestButton connectorKey={connector.key} fr={fr} />
         ) : null}

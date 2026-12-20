@@ -22,13 +22,12 @@ export default async function ConnectorsPage() {
       <GrowthHeader
         fr={fr}
         title={say("Connecteurs · Connectors")}
-        description={say("Every outside platform TAKATAK plugs into: domains, social, analytics, ads, reviews, listings, messaging, SEO, leads and payments.")}
+        description={say("Chaque plateforme externe que TAKATAK branche : domaines, réseaux sociaux, statistiques, publicités, avis, fiches, messagerie, SEO, prospects et paiements. Branchez vos comptes depuis chaque carte. · Every outside platform TAKATAK plugs into: domains, social, analytics, ads, reviews, listings, messaging, SEO, leads and payments. Connect your accounts from each card.")}
       />
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <GrowthKpi fr={fr} label={say("Built in")} value={String(count("built_in"))} />
-        <GrowthKpi fr={fr} label={say("Credentials set")} value={String(count("configured_untested"))} hint={say("Untested until a real API call succeeds")} />
-        <GrowthKpi fr={fr} label={say("Not connected")} value={String(count("not_configured"))} />
-        <GrowthKpi fr={fr} label={say("Planned")} value={String(count("planned"))} />
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <GrowthKpi fr={fr} label={say("Intégrés · Built in")} value={String(count("built_in"))} />
+        <GrowthKpi fr={fr} label={say("Clés posées · Credentials set")} value={String(count("configured_untested"))} hint={say("À confirmer par un appel réel · Untested until a real API call succeeds")} />
+        <GrowthKpi fr={fr} label={say("À brancher · To connect")} value={String(count("not_configured") + count("planned"))} />
       </section>
       <HonestyNote>
         {growthFr("Status is based on server credentials only. No connector is ever labelled “connected” until a real, documented API call succeeds.", fr)}

@@ -6,7 +6,7 @@ import { getWebsiteSession } from "@/lib/website/website-session";
 import { getUpmindSessionCustomer } from "@/lib/web-hosting/upmind-session-customer";
 
 export const metadata: Metadata = {
-  title: "Checkout — TAKATAK",
+  title: "Paiement — TAKATAK",
   robots: { index: false, follow: true },
 };
 

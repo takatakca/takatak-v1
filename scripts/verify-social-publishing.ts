@@ -89,7 +89,7 @@ import { accountPublishReady, chooseHandoffAccount } from "../src/lib/ai/handoff
 import { textDraftDeliveryReadiness } from "../src/lib/social/publishing/publication-model";
 import { studioDeliveryAccounts } from "../src/lib/studio/delivery";
 import { assessTokenHealth, describeConnectionCapabilities } from "../src/lib/social/connections/capability-profile";
-import { groupPlanningPosts } from "../src/lib/social/planning/planning-types";
+import { groupPlanningPosts, planningPublicationEvidence, type PlanningPost, type PlanningPublication } from "../src/lib/social/planning/planning-types";
 import {
   isSocialPublicationJobMetadata,
   publicationContentHash,
@@ -1579,29 +1579,48 @@ const blueskyDeps = (db: PublicationDb, transport: BlueskyPublishTransport, rest
   });
 
   await check("Scheduled & published grouping sorts and classifies posts honestly", () => {
-    const post = (overrides: Record<string, unknown>) => ({
-      id: String(overrides.id ?? "p"), platform: "facebook", caption: "x", status: "scheduled", scheduledAt: null, publishedAt: null, approvalStatus: "approved", publication: null, ...overrides,
+    const post = (overrides: Partial<PlanningPost>): PlanningPost => ({
+      id: "p", platform: "facebook", caption: "x", status: "scheduled", scheduledAt: null, publishedAt: null, approvalStatus: "approved", publication: null, ...overrides,
     });
     const later = new Date(NOW.getTime() + 3_600_000).toISOString();
     const sooner = new Date(NOW.getTime() + 600_000).toISOString();
     const past = new Date(NOW.getTime() - 600_000).toISOString();
-    const groups = groupPlanningPosts(
-      [
-        post({ id: "late", scheduledAt: later }),
-        post({ id: "soon", scheduledAt: sooner }),
-        post({ id: "due", scheduledAt: past }),
-        post({ id: "pub-old", status: "published", publishedAt: past }),
-        post({ id: "pub-new", status: "published", publishedAt: sooner, publication: { state: "confirmed", remotePostId: "1_2", permalinkUrl: "https://facebook.com/2", errorMessage: null, confirmedAt: sooner } }),
-        post({ id: "broken", status: "failed", publication: { state: "needs_reconnect", remotePostId: null, permalinkUrl: null, errorMessage: "Reconnect", confirmedAt: null } }),
-        post({ id: "unsure", scheduledAt: past, publication: { state: "uncertain", remotePostId: null, permalinkUrl: null, errorMessage: null, confirmedAt: null } }),
-        post({ id: "draft", status: "draft" }),
-      ] as never,
-      NOW,
-    );
+    const receipt = (overrides: Partial<PlanningPublication> = {}): PlanningPublication => ({
+      platform: "facebook", state: "confirmed", remotePostId: "1_2", permalinkUrl: "https://facebook.com/2", errorMessage: null, confirmedAt: sooner, ...overrides,
+    });
+    const groups = groupPlanningPosts([
+      post({ id: "late", scheduledAt: later }),
+      post({ id: "soon", scheduledAt: sooner }),
+      post({ id: "due", scheduledAt: past }),
+      post({ id: "pub-legacy", status: "published", publishedAt: past }),
+      post({ id: "pub-old", status: "published", publishedAt: later, publication: receipt({ confirmedAt: past }) }),
+      post({ id: "pub-new", status: "published", publishedAt: past, publication: receipt() }),
+      post({ id: "no-id", status: "published", publication: receipt({ remotePostId: null }) }),
+      post({ id: "blank-id", status: "published", publication: receipt({ remotePostId: "  " }) }),
+      post({ id: "no-date", status: "published", publication: receipt({ confirmedAt: null }) }),
+      post({ id: "bad-date", status: "published", publication: receipt({ confirmedAt: "invalid" }) }),
+      post({ id: "wrong-platform", status: "published", publication: receipt({ platform: "instagram" }) }),
+      post({ id: "contradictory", status: "scheduled", scheduledAt: past, publication: receipt() }),
+      post({ id: "failed-confirmed", status: "failed", publication: receipt() }),
+      post({ id: "published-failed", status: "published", publication: receipt({ state: "failed" }) }),
+      post({ id: "broken", status: "failed", publication: receipt({ state: "needs_reconnect", remotePostId: null, confirmedAt: null }) }),
+      post({ id: "unsure", scheduledAt: past, publication: receipt({ state: "uncertain", remotePostId: null, confirmedAt: null }) }),
+      post({ id: "draft", status: "draft" }),
+    ], NOW);
     assert.deepEqual(groups.upcoming.map((p) => p.id), ["soon", "late"]);
     assert.deepEqual(groups.inProgress.map((p) => p.id), ["due"]);
     assert.deepEqual(groups.attention.map((p) => p.id), ["broken", "unsure"]);
     assert.deepEqual(groups.published.map((p) => p.id), ["pub-new", "pub-old"]);
+    assert.deepEqual(groups.unverified.map((p) => p.id), ["pub-legacy", "no-id", "blank-id", "no-date", "bad-date", "wrong-platform", "contradictory", "failed-confirmed", "published-failed"]);
+    assert.ok(groups.published.every((p) => planningPublicationEvidence(p) === "verified"));
+    assert.ok(groups.unverified.every((p) => planningPublicationEvidence(p) === "unverified"));
+    assert.equal(planningPublicationEvidence(post({ status: "draft" })), "none");
+    const view = readFileSync("src/components/social/planning/social-planning-view.tsx", "utf8");
+    const loader = readFileSync("src/lib/social/planning/planning-data.ts", "utf8");
+    assert.match(loader, /platform: receipt\.platform,/);
+    assert.match(view, /canPublish && evidence === "none"/);
+    assert.match(view, /evidence === "verified" && post\.publication\?\.permalinkUrl/);
+    assert.match(view, /postStatusLabel\(post, fr\)/);
   });
 
   await check("source guards: no migration, no token in logs, cron and worker wired", () => {

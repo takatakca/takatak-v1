@@ -33,6 +33,7 @@ type RouteDisposition = "index" | "noindex" | "redirect" | "conditional" | "cano
 const WEBSITE_ROUTE_REGISTRY: ReadonlyArray<{ route: string; file: string; disposition: RouteDisposition }> = [
   { route: "/", file: "page.tsx", disposition: "index" },
   { route: "/about", file: "about/page.tsx", disposition: "index" },
+  { route: "/audit", file: "audit/page.tsx", disposition: "index" },
   { route: "/blog/[host]", file: "blog/[host]/page.tsx", disposition: "noindex" },
   { route: "/blog", file: "blog/page.tsx", disposition: "noindex" },
   { route: "/checkout", file: "checkout/page.tsx", disposition: "noindex" },
@@ -68,6 +69,7 @@ const WEBSITE_ROUTE_REGISTRY: ReadonlyArray<{ route: string; file: string; dispo
   { route: "/services/[slug]", file: "services/[slug]/page.tsx", disposition: "index" },
   { route: "/services", file: "services/page.tsx", disposition: "index" },
   { route: "/signup", file: "signup/page.tsx", disposition: "redirect" },
+  { route: "/support", file: "support/page.tsx", disposition: "redirect" },
   { route: "/takbot", file: "takbot/page.tsx", disposition: "index" },
   { route: "/transfert", file: "transfert/page.tsx", disposition: "index" },
 ];
@@ -144,11 +146,10 @@ check("proxy applies the HTTPS redirect first, with a permanent 308", () => {
   assert.match(proxy, /NextResponse\.redirect\(secureUrl, 308\)/);
 });
 
-check("all 39 website page routes have an explicit indexing disposition", () => {
+check("all website page routes have an explicit indexing disposition", () => {
   const actualFiles = websitePageFiles().sort();
   const registeredFiles = WEBSITE_ROUTE_REGISTRY.map((entry) => entry.file).sort();
-  assert.equal(WEBSITE_ROUTE_REGISTRY.length, 39);
-  assert.equal(new Set(registeredFiles).size, 39, "registry files are unique");
+  assert.equal(new Set(registeredFiles).size, registeredFiles.length, "registry files are unique");
   assert.deepEqual(registeredFiles, actualFiles, "every (website) page.tsx is classified exactly once");
 
   const sitemapPaths = new Set(sitemap().map((entry) => new URL(entry.url).pathname));

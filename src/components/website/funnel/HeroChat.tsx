@@ -61,8 +61,6 @@ const H = {
   online: { fr: "En ligne · français et anglais", en: "Online · French and English", es: "En línea · francés e inglés" },
   newChat: { fr: "Nouvelle conversation", en: "New conversation", es: "Nueva conversación" },
   services: { fr: "Services", en: "Services", es: "Servicios" },
-  plan: { fr: "Votre sélection", en: "Your selection", es: "Su selección" },
-  planEmpty: { fr: "Ajoutez des services pendant la conversation.", en: "Add services during the conversation.", es: "Añada servicios durante la conversación." },
   offer: { fr: "{p} % sur votre premier service", en: "{p}% off your first service", es: "{p} % de descuento en su primer servicio" },
   offerCode: { fr: "Code {code} · appliqué au paiement", en: "Code {code} · applied at checkout", es: "Código {code} · Se aplica al pagar" },
   placeholder: { fr: "Écrivez à TAKATAK…", en: "Message TAKATAK…", es: "Escriba en francés o inglés…" },
@@ -168,18 +166,6 @@ function Rail({ lang, tk, onAsk, onNew }: { lang: Lang; tk: (key: string) => str
           })}
         </ul>
 
-        <p className="mt-5 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">{H.plan[uiLang]}</p>
-        {plan.keys.length === 0 ? (
-          <p className="px-2 text-[12.5px] leading-5 text-white/45">{H.planEmpty[uiLang]}</p>
-        ) : (
-          <ul className="grid gap-1 px-2">
-            {plan.keys.map((k) => (
-              <li key={k} className="flex items-center gap-2 text-[13px] text-white/85">
-                <Check size={13} className="shrink-0 text-[var(--tk-cyan)]" aria-hidden /> <span className="truncate">{uiLang === "es" ? servicesEs[k] : tk(`cat.${k}.name`)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
       </nav>
 
       <div className="grid gap-2 border-t border-white/10 p-3">

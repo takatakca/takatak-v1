@@ -6,7 +6,7 @@ import { MARKETPLACE_CATEGORIES } from "@/lib/website/marketplace-catalog";
 import { resolveMarketplaceSearch } from "@/lib/website/marketplace-search";
 
 export const metadata: Metadata = {
-  title: "Recherche · Search marketplace",
+  title: "Recherche — place de marché",
   alternates: { canonical: "/marketplace/search" },
   robots: { index: false, follow: true },
 };

@@ -15,6 +15,7 @@ import { PhotoStories } from "@/components/website/funnel/Stories";
 import { TakbotSection } from "@/components/website/funnel/TakbotSection";
 import { UpsellToast } from "@/components/website/funnel/UpsellToast";
 import { PremiumHero } from "@/components/website/premium/PremiumHero";
+import { CorporateTrustBand } from "@/components/website/premium/CorporateTrustBand";
 import { SpanishHomePage } from "@/components/website/SpanishHomePage";
 import { GlowPointer } from "@/components/website/funnel/primitives";
 import { HOME_LANGUAGE_HEADER, homeMetadata, homeSeoLanguage } from "@/lib/website/home-seo";
@@ -70,6 +71,7 @@ export default async function HomePage(props: HomeProps) {
           <div id="core" className="relative" style={{ scrollMarginTop: "var(--tk-header-h, 64px)" }}>
             <HomeSectionNav />
             <LiveBand />
+            <CorporateTrustBand />
             <section id="home-services" aria-labelledby="home-services-title" style={{ scrollMarginTop: "calc(var(--tk-header-h, 64px) + 56px)" }}>
               <PhotoStories />
             </section>

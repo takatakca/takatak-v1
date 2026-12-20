@@ -33,15 +33,21 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children, initialLanguage, replaceHomeAction }: {
+export function LanguageProvider({ children, initialLanguage, replaceHomeAction, lockLanguage = false }: {
   children: ReactNode;
   initialLanguage?: UiLanguage;
   replaceHomeAction?: (href: string) => void;
+  /** Inside the dashboard the account language wins: no stored website choice overrides it. */
+  lockLanguage?: boolean;
 }) {
   const [uiLang, setUiLang] = useState<UiLanguage>(initialLanguage ?? "fr");
   const lang = contentLanguage(uiLang);
 
   useEffect(() => {
+    if (lockLanguage) {
+      setUiLang(initialLanguage ?? "fr");
+      return;
+    }
     // Older visitors may have a stored choice from before the cookie existed.
     const saved = detectUiLanguage();
     setUiLang(saved ?? initialLanguage ?? "fr");
@@ -51,13 +57,14 @@ export function LanguageProvider({ children, initialLanguage, replaceHomeAction 
         replaceHomeAction?.(window.location.href);
       }
     }
-  }, [initialLanguage, replaceHomeAction]);
+  }, [initialLanguage, replaceHomeAction, lockLanguage]);
 
   useEffect(() => {
     if (typeof document !== "undefined") document.documentElement.lang = uiLang;
   }, [uiLang]);
 
   const setLang = useCallback((next: UiLanguage) => {
+    if (lockLanguage) return;
     setUiLang(next);
     storeLanguage(next);
     const url = new URL(window.location.href);
@@ -69,7 +76,7 @@ export function LanguageProvider({ children, initialLanguage, replaceHomeAction 
       if (url.pathname === "/" && replaceHomeAction) replaceHomeAction(url.href);
       else window.history.replaceState(null, "", url);
     }
-  }, [replaceHomeAction]);
+  }, [replaceHomeAction, lockLanguage]);
 
   const value = useMemo<LanguageContextValue>(
     () => ({

@@ -7,7 +7,7 @@ import { hasOwnedBrands } from "@/lib/website/owned-brands";
 import { useLanguage } from "@/lib/website/use-language";
 
 type Bi = { en: string; fr: string; es?: string };
-type FooterLink = { to: string; label: Bi; params?: Record<string, string> };
+type FooterLink = { to: string; label: Bi; params?: Record<string, string>; hash?: string };
 
 const cols: { title: Bi; links: FooterLink[] }[] = [
   {
@@ -24,7 +24,7 @@ const cols: { title: Bi; links: FooterLink[] }[] = [
   {
     title: { en: "For Clients", fr: "Pour les clients", es: "Para clientes" },
     links: [
-      { to: "/marketplace", label: { en: "How TAKATAK works", fr: "Comment fonctionne TAKATAK", es: "Cómo funciona TAKATAK" } },
+      { to: "/marketplace", hash: "comment-ca-fonctionne", label: { en: "How TAKATAK works", fr: "Comment fonctionne TAKATAK", es: "Cómo funciona TAKATAK" } },
       { to: "/marketplace/post-project", label: { en: "Post a project", fr: "Décrire un projet", es: "Publicar un proyecto" } },
       { to: "/dashboard", label: { en: "Manage projects", fr: "Gérer mes projets", es: "Gestionar proyectos" } },
       { to: "/contact", label: { en: "Support", fr: "Soutien", es: "Soporte" } },
@@ -100,7 +100,7 @@ export function SiteFooter() {
               <h2 className="text-sm font-semibold mb-4">{tx(col.title)}</h2>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {col.links.map((link) => {
-                  const linkProps = link.params ? { to: link.to, params: link.params as never } : { to: link.to };
+                  const linkProps = { to: link.to, ...(link.params ? { params: link.params as never } : {}), ...(link.hash ? { hash: link.hash } : {}) };
                   return (
                     <li key={`${col.title.en}-${link.label.en}`}>
                       {link.to.startsWith("mailto:") ? (

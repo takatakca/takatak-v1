@@ -14,6 +14,8 @@ import {
   type CoreCategory,
 } from "@/lib/website/core-categories";
 import { Link } from "@/lib/website/nav";
+import { SERVICE_MEDIA } from "@/lib/website/home-media";
+import { PremiumMediaBand, PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 import { pricing } from "@/lib/website/pricing";
 import { useHeaderHeight } from "./CategoryNavigator";
 import { CategoryVisual } from "./CategoryVisual";
@@ -22,6 +24,7 @@ import { FloatCard } from "./mockups";
 import { ScaledMock } from "./ScaledMock";
 import { ServiceLiveDemo } from "./ServiceLiveDemo";
 import { CategoryPricing } from "./CategoryPricing";
+import { MimtPremiumHero } from "./MimtPremiumHero";
 import {
   AvailabilityBadge,
   CategoryIcon,
@@ -67,6 +70,7 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
   const name = tk(`cat.${k}.name`);
   const vars = faqVars(k, lang);
   const ctaProps = { onDomainSearch: openDomain, page: category.route };
+  const media = SERVICE_MEDIA[k];
   useHeaderHeight();
 
   return (
@@ -123,6 +127,9 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
             </div>
           </div>
           <div className="lg:col-span-7">
+            {k === "voip" ? (
+              <MimtPremiumHero lang={lang} />
+            ) : (
             <CategoryVisual
               category={category}
               idBase={`cat-${k}`}
@@ -139,6 +146,7 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
                 </div>
               }
             />
+            )}
           </div>
         </div>
       </section>
@@ -166,6 +174,11 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
         </ul>
       </nav>
 
+      {/* Refonte 2026-12-15 : photo/vidéo existante pleine largeur, chip produit. */}
+      <div className="pb-4 pt-10 sm:pt-14">
+        <PremiumMediaBand photo={media.photo} alt={media.alt[lang]} videoKey={media.video} focus={media.focus} zoom={media.zoom} chip={media.chip[lang]} />
+      </div>
+
       {/* 2. See it live: the service plays in a laptop, step by step */}
       <Section id="live" title={tk("cat.page.live")} subtitle={tk("cat.page.liveSub")}>
         <ServiceLiveDemo categoryKey={k} />
@@ -173,21 +186,25 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
 
       {/* 3. What's included */}
       <Section id="included" title={tk("cat.page.included")} subtitle={tk("cat.page.includedSub")}>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="tk-swipe-hint" aria-hidden>{lang === "fr" ? "Glissez" : "Swipe"}</p>
+        <ul className="tk-swipe-rail" aria-label={tk("cat.page.included")}>
           {category.included.map((item, i) => {
             const Icon = item.icon;
             return (
               <Reveal as="li" key={i} delay={(i % 3) * 80}>
-                <div className="tk-glass tk-lift relative h-full rounded-2xl p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <span aria-hidden className="tk-accent-soft tk-accent-text grid h-11 w-11 place-items-center rounded-xl">
+                <article className="tk-glass tk-lift tk-ad-card relative h-full rounded-[22px]">
+                  <div className="tk-ad-media">
+                    <Image src={media.photo} alt="" fill sizes="(min-width:1024px) 400px, 82vw" className="object-cover" style={{ objectPosition: `${20 + (i % 4) * 20}% ${30 + (i % 3) * 20}%` }} />
+                    <span aria-hidden className="tk-accent-soft tk-accent-text absolute left-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-xl backdrop-blur">
                       <Icon size={20} />
                     </span>
-                    {item.soon && <SoonTag />}
+                    {item.soon && <span className="absolute right-4 top-4 z-10"><SoonTag /></span>}
                   </div>
-                  <h3 className="mt-5 text-lg font-bold text-white">{tk(`cat.${k}.inc${i + 1}.t`)}</h3>
-                  <p className="mt-2 text-[15px] leading-6 text-white/65">{tk(`cat.${k}.inc${i + 1}.d`)}</p>
-                </div>
+                  <div className="tk-ad-body">
+                    <h3 className="text-xl font-extrabold tracking-[-0.02em] text-white">{tk(`cat.${k}.inc${i + 1}.t`)}</h3>
+                    <p className="mt-2 text-[15px] leading-6 text-white/68">{tk(`cat.${k}.inc${i + 1}.d`)}</p>
+                  </div>
+                </article>
               </Reveal>
             );
           })}
@@ -196,10 +213,10 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
 
       {/* 4. How it works */}
       <Section id="how" title={tk("cat.page.how")} subtitle={tk("cat.page.howSub")} tinted>
-        <ol className="relative grid gap-4 md:grid-cols-4">
-          <span aria-hidden className="absolute left-0 right-0 top-[27px] hidden h-px bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--tk-accent)_60%,transparent),transparent)] md:block" />
+        <p className="tk-swipe-hint" aria-hidden>{lang === "fr" ? "Glissez" : "Swipe"}</p>
+        <ol className="tk-swipe-rail relative">
           {Array.from({ length: category.steps }, (_, i) => (
-            <Reveal as="li" key={i} delay={i * 90} className="relative">
+            <Reveal as="li" key={i} delay={i * 90} className="tk-glass relative rounded-[22px] p-6">
               <span className="tk-accent-bg relative z-10 grid h-14 w-14 place-items-center rounded-2xl text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_var(--tk-accent)]">
                 {i + 1}
               </span>
@@ -213,7 +230,8 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
 
       {/* 5. Visuals */}
       <Section id="see" title={tk("cat.page.see")} subtitle={tk("cat.page.seeSub")}>
-        <div className={`grid gap-5 ${category.views.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
+        <p className="tk-swipe-hint" aria-hidden>{lang === "fr" ? "Glissez" : "Swipe"}</p>
+        <div className="tk-swipe-rail">
           {category.views.map((view, i) => (
             <Reveal key={view.id} delay={i * 100}>
               <figure className="group tk-glass tk-lift rounded-[22px] p-2">
@@ -244,6 +262,24 @@ export function CategorySalesPage({ categoryKey }: { categoryKey: CategoryKey })
           ))}
         </div>
       </Section>
+
+      {/* Refonte 2026-12-15 : preuve honnête + CTA avant les prix (prix intacts). */}
+      <PremiumProofCta
+        eyebrow={{ fr: "Pourquoi TAKATAK", en: "Why TAKATAK" }}
+        title={{ fr: "Une équipe d’ici, un seul compte, des prix affichés.", en: "A local team, one account, prices up front." }}
+        sub={{ fr: "Configuration gérée par TAKATAK, soutien en français et en anglais, et le prix que vous voyez ici est celui du catalogue — aucun prix inventé pour la page.", en: "Setup managed by TAKATAK, support in French and English, and the price you see here is the catalog price — nothing invented for the page." }}
+        photo={media.photo}
+        alt={media.alt}
+        videoKey={media.video}
+        focus={media.focus}
+        primary={{ to: "/contact", label: { fr: "Parler à l’équipe", en: "Talk to the team" } }}
+        secondary={{ to: "/pricing", label: { fr: "Voir tous les tarifs", en: "See all pricing" } }}
+        proof={[
+          { fr: "Prix en dollars canadiens", en: "Prices in Canadian dollars" },
+          { fr: "Soutien en français et en anglais", en: "Support in French and English" },
+          { fr: "Un seul compte TAKATAK", en: "One TAKATAK account" },
+        ]}
+      />
 
       {/* 6. Pricing */}
       <Section id="pricing" title={tk("cat.page.pricing")} subtitle={tk("cat.page.pricingSub")} tinted>
@@ -345,7 +381,7 @@ function OtherCategories({ current }: { current: CoreCategory }) {
           {tk("cat.page.others")}
         </h2>
         <p className="mt-2 text-[15px] text-white/60">{tk("cat.page.othersSub")}</p>
-        <ul className="mt-8 grid grid-cols-1 gap-3 min-[460px]:grid-cols-2 lg:grid-cols-3">
+        <ul className="tk-swipe-rail mt-8">
           {CORE_CATEGORIES.filter((c) => c.key !== current.key).map((c) => (
             <li key={c.key}>
               <Link
