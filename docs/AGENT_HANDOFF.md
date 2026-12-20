@@ -1,4 +1,17 @@
+# 2026-12-14 — SEOTAKATAK snapshot CSV bridge handoff (draft, not deployed)
+
+Current branch: `feat/seotakatak-snapshot-csv-bridge-20261214`; created from V1 `main` `d807861abd15748d081d37f6f33cae568382ae65`. The branch now adds a signed, read-only audit-history list and a dedicated bounded `text/csv` snapshot download; see [the detailed checkpoint](seo/SEOTAKATAK_SNAPSHOT_CSV_HANDOFF_2026-12-14.md). Exact-head CI has not yet completed. No merge or deployment is authorized by this handoff.
+
+Production is **NO-GO / NOT LIVE**: the latest SEO public probe (#11 attempt 12, 2026-12-14 11:52 UTC) proves `seo.takatak.ca` NXDOMAIN under the delegated MochaHost nameservers, a parent/child NS mismatch, default Traefik certificates on both candidate IPs, HTTP 000 with trusted TLS and generic Coolify 503 pages in insecure diagnostics. The application `/ready` response itself was not reached/certified. SEO PR #15 is still draft/unmerged and the production workflow #188 was skipped on current SEO main; history migration 0006 and `SEO_AUDIT_HISTORY_ENABLED` remain owner-gated.
+
+Google Drive is disabled by workspace policy. The pinned agent-board issue `foodhubca#105` also refused a comment (403; over 2,500 comments). Use this GitHub handoff and WORKLOG as the accessible record. Do not change DNS/Coolify/production DB, merge/deploy, activate migration 0006, access secrets, or enable history without the owners’ release approvals.
+
+---
+
 # 2026-12-06 — Taktak finalization handoff
+
+Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.
+2026-12-13 UTC — Based on 9ab5e0c, retaining the dashboard tool links in #589. Check the inventory, dashboard-labels and Upmind config suites. A synthetic Chromium and PostgreSQL 16 run covered a catalogue of 5,001 rows, full CSV, cross-workspace isolation and navigation. No schema change. Keep existing customer links intact. Signed Codex.
 
 12 December 2026, 19:54 EST. Follow #557 for the Lab. On 34218e6c both public readiness endpoints returned 200, while the Lab root, health and model list returned the Coolify 503. Check the existing Open WebUI resource and its domain, upstream health and logs before any restart. Preserve its data. Verify the chosen model in the frame and in a new tab with two authorized workspaces. The dashboard fallback uses the existing credit and permission checks. No shared Lab credential, release workflow or schema change. Signed Taktak / Codex Work.
 
@@ -8,6 +21,8 @@
 
 **Refresh — 2026-12-07 (Taktak):** main has advanced from `7dbaae67` to `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this handoff was written). PR #537's commit records that production served `75a033bd` after its build finished, so the Dec 6 deploy blocker below (the two missing Coolify production secrets) is superseded for the deploy path — the workflow has since delivered a production SHA end to end. The staging migration-history drift and the other owner gates below remain as recorded.
 
+
+**Historical migration review, 11 December 2026.** The exact workspace_files SQL from c2209a2, blob 39ef3f0, matches the completed 20261201010000 entry. It is distinct from the newer brand-scoped files in #519. Verify the protected backup in a separate environment and review the unfinished 20261007190000 entry with the operator. Its five tables matched the catalog audit, but its ledger entry remains unresolved. Keep the #551 registry and other pending deployments separate.
 
 Owner order: finish all non-owner-gated work LIVE; park owner-controlled actions without pretending they are complete.
 
@@ -442,3 +457,38 @@ Claude Fable 5.1 (Claude Code desktop side session). Branch `fix/studio-audit-ha
 ## 2026-11-05 — Studio premium workspace and cost-control continuation
 
 STUDIO-ENGINE — Codex. Continue draft PR #256 from saved `48d028a`; latest scope/evidence in `docs/studio/PREMIUM_COST_SAFETY_CHECKPOINT.md` and `docs/studio/COST_CONTROLS.md`. Premium rail/mobile drawer, server-searched tenant Library, transactional scene/handoff checks, one-attempt worker holds, stable request/model/token evidence and bounded retail costPlan quotes. Source remains disabled, with no schedule, deployment, migration or provider spend. Preserve KnowledgeAI #194/#195. 70 focused V1 checks plus existing TAK-TAK routing/trial suites pass using existing tools; actual PostgreSQL/authenticated tenant races and full framework checks remain unverified. Companion Academy #2 teaches manual SONGER, recovery and retail/supplier economics. Exact source receipts follow in the Studio dossier and PR descriptions.
+
+## R2F privacy rights — 2026-12-08
+Draft implementation PR #544, branch feat/r2f-privacy-rights-20261208 from main 9ebcf5b9. Master endpoint POST /api/v1/integrations/r2f/privacy uses existing HMAC integration and configured client UUID (tenant ID never from body); SMTP-only email OTP, PostgreSQL challenge/request/event tables, single-use five-minute OTP, three sends/hour, five attempts. Access returns matching R2F Lead data up to 500 rows; larger results remain pending/manual. Marketing withdrawal updates metadata.consent.marketing=false; rectification/deletion are recorded pending authorized review, not auto-executed. Spanish preferredLanguage fr/en/es added. Migration 20261208010000 is source-only, not applied to hosted DB. CI run 47996289427 Typecheck success; signed privacy/Spanish step success on prior run 47995650036; ephemeral PostgreSQL step still pending at last poll. Owner runtime gates: R2F_INTAKE_ENABLED, integration ID/secret, client UUID, SMTP settings; no secret values in docs. Remaining: CI final head, staff handling workflow/receipts, retention and recipients policy, complete data-store export, higher assurance for phone-only, R2F client PR #16 CI, no merge/deploy without owner go.
+
+## R2F privacy rights update — 2026-12-08
+PR #544 draft, branch feat/r2f-privacy-rights-20261208. Implementation now includes signed integration endpoint POST /api/v1/integrations/r2f/privacy (SMTP email OTP, PostgreSQL challenge/request/event ledger, access export, marketing withdrawal, rectification/deletion intake), plus staff GET/PATCH /api/v1/privacy/requests and /dashboard/r2f-privacy with client-scoped manage_integrations permission, trusted-Origin writes, status history, AuditLog and notifications. Composite (requestId,clientId) FK prevents cross-tenant event attachment. Spanish preferredLanguage es added. Migration has RLS on all three privacy tables and is source-only.
+R2F client PR #16 draft: CI 47997350189 SUCCESS, 68/68 tests, 14/14 files; latest client head 7260768550b8357a554276986da3d598e1743b36 includes a minor privacy-contact link/copy correction, new CI not yet returned. Master PR #544 latest head 5014ce0505f1561c99f09e49b0b6662a24660af4; CI 47998065600 was queued for prior head, latest-head certification still pending. Earlier run 47996289427 failed Security Advisor before RLS was added; do not count it as final.
+Boundaries: email OTP is mailbox control, not full TAKATAK Auth session or government ID; phone-only records unsupported. Access includes R2F Leads only and auto-fulfils <=500 records; larger requests remain pending. Marketing consent withdrawal updates only lead metadata. Rectification/deletion are manually handled in staff dashboard; no automatic deletion. Retention schedule, recipients/processors, full data inventory and verified contact details remain owner decisions. SMTP env/integration secrets are not visible or verified; API disabled by default. No merge, production migration, deployment, customer POST or customer OTP email sent.
+Next: certify latest master CI including ephemeral PostgreSQL tests; fix all failures; owner to verify SMTP/integration secrets, retention/recipients/contact, then separately authorize merge/migration/deployment. R2F popup remains blocked because /connexion explicitly says no customer account creation and no approved discount amount is in project notes. Production /health and /health/integration were inaccessible via web in this session; issue #11 remains open with prior 503 unconfigured.
+
+---
+# Workspace file library — current-main continuation — 2026-12-05
+
+Signed: GPT-6 @ ChatGPT. Owner asked to continue the TAKATAK AI File Organizer without using the unused secondary deployment environment. Current source base at start of this continuation: main `b8de99f0c610c5a37d14f6f683fab84ad652ed33`. Existing PR #469 is stale (base `1923f32`), open and not mergeable; it contains the original brand-file library work but no workspace-file-specific CI tests. Successor branch: `codex/workspace-files-current-main-20261205-v3`, draft PR #519 (head `8c1a0c6e`; exact CI queued).
+
+## What this successor carries forward
+- Dashboard `/dashboard/files` now has a brand-scoped private library alongside the existing lead attachments; top-level folders, uploads, internal links and signed downloads.
+- New schema uses `workspace_file_folders` and `workspace_brand_files`; the legacy production `public.workspace_files` table is intentionally preserved untouched.
+- Private bucket uses dedicated `WORKSPACE_FILES_BUCKET` (default `workspace-files`), not the website-lead-attachments bucket. The live bucket was read-only verified private, 25 MiB limit, zero objects. App checks the private bucket and uses server-only admin credentials; no direct browser storage policies are added.
+- File records include uploader profile, SHA-256, immutable object path and tenant+brand composite foreign keys. Upload, folder creation and signed-download issuance create audit-log entries. Folder and file lookups are scoped by client and brand; downloads expire after 60 seconds.
+- Added policy tests and disposable PostgreSQL tests for tenant/brand isolation, folder uniqueness, size/hash/object-key constraints, RLS and revoked direct roles.
+
+## Production evidence and blockers
+- Read-only Supabase V1 check: `workspace_files` exists with 0 rows; `workspace_file_folders` and `workspace_brand_files` absent; new migration `20261201233500_workspace_files` not applied. `workspace-files` bucket private, 25 MiB, MIME allowlist null, 0 objects, no storage.objects policies for this bucket. Server-only access is intentional.
+- Prisma history contains two rolled-back and one unresolved attempt for `20261007190000_customer_intelligence_foundation`; error 42P07 says `customer_profiles` already exists. Do not mark applied or run later migrations without an independently verified schema comparison and backup/restore evidence.
+- The scanner reused by the library is a small signature check (EICAR and executable magic bytes), not a full antivirus engine. Do not market it as full malware protection; a real scanner/quarantine stage remains open.
+- Current AI File Organizer does not yet classify arbitrary uploaded files. It continues to handle Studio metadata proposals; the next feature must connect the library only with explicit workspace/provider consent and bounded Ollama processing.
+- Main moved from `07da0f1` to `b8de99f` during this continuation; re-query exact SHA and CI before opening/handing off the PR. The production Coolify auto-deploy flag remains owner-controlled and disabled. WORKLOG release lock reserves merge/deploy to TAKATAK-V1 coordinator session `01W1ntbf`. No production writes or deploys were made.
+
+## Next
+1. Finish exact-head CI and review the successor PR; hand it to the designated coordinator. Do not merge or deploy from this agent.
+2. After verified backup and coordinator authorization, reconcile the failed Prisma history entry, apply only `20261201233500_workspace_files`, then run signed-in client A/B and brand-restriction tests.
+3. Verify `WORKSPACE_FILES_BUCKET=workspace-files` in Coolify runtime, run the read-only bucket verifier, then test one harmless file upload/download and audit receipt with owner-approved test workspaces.
+4. Implement a real local AV scanner/quarantine and retention/export/delete controls; only then unlock high-assurance uploads.
+5. Integrate uploaded files into AI Organizer with explicit consent, Ollama worker provenance and human approval; never move or overwrite original objects.

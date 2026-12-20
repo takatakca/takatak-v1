@@ -8,6 +8,7 @@ import { clientWhere, resolveDataScope, type DataScope } from "@/lib/security/da
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
 import { businessBrandIdFilter, loadBrandRestriction } from "@/lib/security/member-brand-access";
 import type { TenantAccess } from "@/lib/security/tenant-access";
+import { assembleReportsOverview } from "./overview-state";
 import type {
   ReportDraftSummary,
   ReportMetricSummary,
@@ -317,19 +318,5 @@ export async function getReportsOverviewData(access?: TenantAccess): Promise<Rep
     getReportMetricsData(access),
     getReportSchedulesData(access),
   ]);
-  return {
-    source: drafts.source,
-    sourceLabel: drafts.sourceLabel,
-    kpis: {
-      reports: drafts.drafts.length,
-      templates: templates.templates.length,
-      draftReports: drafts.drafts.filter((d) => d.status === "draft").length,
-      readyReports: drafts.drafts.filter((d) => d.status === "ready").length, // 0 unless real ready records exist
-      scheduledReports: schedules.schedules.length,
-    },
-    templates: templates.templates,
-    drafts: drafts.drafts,
-    metrics: metrics.metrics,
-    schedules: schedules.schedules,
-  };
+  return assembleReportsOverview(templates, drafts, metrics, schedules);
 }

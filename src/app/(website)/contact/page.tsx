@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ContactContent } from "@/components/website/pages/contact-content";
 
 export const metadata: Metadata = {
-  title: "Nous joindre · Contact TAKATAK",
+  title: "Nous joindre",
   description:
     "Écrivez à l'équipe TAKATAK : une question, un projet, une facture. Write to the TAKATAK team in English or French; a person answers.",
   alternates: { canonical: "/contact" },

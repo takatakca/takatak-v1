@@ -13,6 +13,7 @@ import { fill } from "@/lib/website/home-funnel";
 import { useHomeTheme } from "@/lib/website/home-theme";
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
+import { PremiumProofCta } from "@/components/website/refonte/PremiumSections";
 
 interface CatalogResponse {
   engines: { key: string; name: string; modes: TakbotMode[]; bestFor: string; inline: boolean; connected: boolean }[];
@@ -35,7 +36,7 @@ interface Turn {
 
 const newId = () => (crypto.randomUUID?.() ?? `${Date.now()}${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40).padEnd(16, "0");
 
-/** The TAK-TAK page: mode tabs, engine picker with search, prompt bar, answers, status board, credits. */
+/** The TAKATAK page: mode tabs, engine picker with search, prompt bar, answers, status board, credits. */
 export function TakbotStudio() {
   const { lang } = useLanguage();
   const { theme, toggle } = useHomeTheme();
@@ -156,7 +157,7 @@ export function TakbotStudio() {
 
             {/* Composer */}
             <div className="hp-raised mt-10 rounded-[28px] p-3 text-left ring-1 ring-[var(--hp-line)]">
-              <div role="tablist" aria-label="TAK-TAK" className="tk-no-scrollbar flex gap-1 overflow-x-auto pb-2">
+              <div role="tablist" aria-label="TAKATAK" className="tk-no-scrollbar flex gap-1 overflow-x-auto pb-2">
                 {TAKBOT_MODES.map((m) => {
                   const Icon = MODE_ICONS[m.key];
                   const on = m.key === mode;
@@ -338,7 +339,7 @@ export function TakbotStudio() {
       {/* How it works */}
       <section className="hp-bg py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4">
-          <p className="hp-accent text-[11px] font-semibold uppercase tracking-[0.28em]">TAK-TAK</p>
+          <p className="hp-accent text-[11px] font-semibold uppercase tracking-[0.28em]">TAKATAK</p>
           <h2 className="mt-3 hp-display hp-ink text-3xl sm:text-[42px]">{c.how.title[lang]}</h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-4">
             {c.how.steps.map((s, i) => (
@@ -457,6 +458,16 @@ export function TakbotStudio() {
           </div>
         </div>
       </section>
+      <PremiumProofCta
+        eyebrow={{ fr: "IA TAKATAK", en: "TAKATAK AI" }}
+        title={{ fr: "Demandez une fois. TAKATAK choisit la meilleure IA.", en: "Ask once. TAKATAK picks the best AI." }}
+        sub={{ fr: "Texte, image, vidéo, voix et recherche dans un seul compte TAKATAK, avec vos crédits affichés.", en: "Text, image, video, voice and research in one TAKATAK account, with your credits shown." }}
+        photo="/media/product/takbot-fr.jpg"
+        alt={{ fr: "Aperçu de l’IA TAKATAK", en: "TAKATAK AI preview" }}
+        primary={{ to: "/register", label: { fr: "Créer mon compte", en: "Create my account" } }}
+        secondary={{ to: "/pricing", label: { fr: "Voir les tarifs", en: "See pricing" } }}
+        proof={[{ fr: "Crédits affichés", en: "Credits shown" }, { fr: "Un seul compte TAKATAK", en: "One TAKATAK account" }]}
+      />
     </div>
   );
 }

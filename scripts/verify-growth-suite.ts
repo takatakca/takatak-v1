@@ -38,6 +38,7 @@ import {
   searchConsolePropertyMatchesDomain,
 } from "../src/lib/integrations/google/parse";
 import { htmlHasVerificationMeta, txtRecordsHaveVerification, verificationMetaTag, verificationTxtValue } from "../src/lib/analytics/verification";
+import { dailyVisitorHash } from "../src/lib/analytics/service";
 import { buildHighlights, monthRange, percentChange, previousMonth } from "../src/lib/growth/report";
 import { connectionAad, decryptGrowthValue, encryptGrowthValue, pkceChallenge } from "../src/lib/integrations/google-business/crypto";
 import { parseAccounts, parseLocations, parseReviewsPage } from "../src/lib/integrations/google-business/parse";
@@ -138,6 +139,25 @@ function verifyCatalog(): void {
   pass("credits and prices are positive and staged");
 }
 
+function verifyHonestMessagingCoverage(): void {
+  const conversations = fs.readFileSync("src/app/dashboard/growth/conversations/page.tsx", "utf8");
+  const socialInbox = fs.readFileSync("src/components/social/inbox/social-inbox-view.tsx", "utf8");
+  const conversationsModule = GROWTH_MODULES.find((module) => module.href === "/dashboard/growth/conversations");
+
+  assert.ok(conversationsModule);
+  assert.match(conversationsModule.summary, /Clavardage du site/);
+  assert.match(conversationsModule.summary, /website chat.*WhatsApp click-to-chat/i);
+  assert.doesNotMatch(conversationsModule.summary, /Messenger and SMS in one inbox/i);
+  assert.match(conversations, /website chat widget/i);
+  assert.match(conversations, /does not sync messages here/i);
+  assert.doesNotMatch(conversations, /Two-way WhatsApp with templates|Facebook page messages in the same inbox/i);
+  assert.match(socialInbox, /Google Business Profile reviews only/i);
+  assert.match(socialInbox, /const INBOX_PLATFORMS: SocialPlatformKey\[\] = \[\s*"google_business"\s*\]/);
+  assert.doesNotMatch(socialInbox, /\["private"|\["comment"/);
+  assert.doesNotMatch(socialInbox, /setFilterOpen|filterOpen|kindFilter/);
+  pass("Growth inbox copy and filters match implemented messaging coverage");
+}
+
 function verifyHonestStatuses(): void {
   const saved = { ...process.env };
   try {
@@ -208,6 +228,24 @@ function verifyAuditUrlGuard(): void {
   pass("audit rejects private, local, credentialed and non-web targets");
 }
 
+function verifyAnalyticsHash(): void {
+  const saved = process.env.ANALYTICS_HASH_SECRET;
+  try {
+    process.env.ANALYTICS_HASH_SECRET = "a".repeat(32);
+    const first = dailyVisitorHash("site-1", "192.0.2.10", "fixture-agent", new Date("2026-12-13T12:00:00.000Z"));
+    const sameDay = dailyVisitorHash("site-1", "192.0.2.10", "fixture-agent", new Date("2026-12-13T18:00:00.000Z"));
+    const nextDay = dailyVisitorHash("site-1", "192.0.2.10", "fixture-agent", new Date("2026-12-14T12:00:00.000Z"));
+    assert.match(first, /^[a-f0-9]{32}$/);
+    assert.equal(first, sameDay, "a configured shared secret gives stable hashes within the day");
+    assert.notEqual(first, nextDay, "visitor hashes rotate daily");
+    process.env.ANALYTICS_HASH_SECRET = "b".repeat(32);
+    assert.notEqual(first, dailyVisitorHash("site-1", "192.0.2.10", "fixture-agent", new Date("2026-12-13T12:00:00.000Z")));
+  } finally {
+    if (saved === undefined) delete process.env.ANALYTICS_HASH_SECRET;
+    else process.env.ANALYTICS_HASH_SECRET = saved;
+  }
+  pass("analytics visitor hashes are stable per configured secret and rotate daily");
+}
 function verifyAnalyticsParsing(): void {
   const key = "tk_abcdefghijklmnopqrstuvwx";
   const pv = parseCollectPayload({ k: key, u: "https://www.garage.ca/services//freins?utm_source=fb&utm_campaign=fall&x=1", r: "https://www.google.com/search?q=x" });
@@ -219,6 +257,15 @@ function verifyAnalyticsParsing(): void {
   assert.equal(pv.referrerHost, "google.com");
   assert.equal(parseCollectPayload({ k: key, u: "https://garage.ca/a", r: "https://garage.ca/b" })?.referrerHost, null, "self-referrals dropped");
   assert.equal(parseCollectPayload({ k: key, t: "conversion", n: "Call_Click", u: "https://garage.ca/" })?.name, "call_click");
+  for (const name of ["lead_created", "booking_confirmed", "purchase_completed"]) {
+    const confirmed = parseCollectPayload({ k: key, t: "conversion", n: name, u: "https://garage.ca/confirmation" });
+    assert.equal(confirmed?.type, "conversion");
+    assert.equal(confirmed?.name, name);
+  }
+  const tracker = fs.readFileSync("public/takatak-analytics.js", "utf8");
+  assert.match(tracker, /navigator\.globalPrivacyControl === true/);
+  assert.match(tracker, /window\.takatak\.track = function/);
+  assert.doesNotMatch(tracker, /localStorage|sessionStorage|document\.cookie/);
   for (const bad of [null, [], { k: "short", u: "https://a.ca/" }, { k: key, u: "javascript:alert(1)" }, { k: key, t: "event", n: "bad name!", u: "https://a.ca/" }]) {
     assert.equal(parseCollectPayload(bad), null);
   }
@@ -537,6 +584,7 @@ function verifyGrowthBillingPolicy(): void {
 }
 
 verifyCatalog();
+verifyHonestMessagingCoverage();
 verifyHonestStatuses();
 verifyGrowthBillingPolicy();
 verifyGoogleBusinessPure();
@@ -548,6 +596,7 @@ verifyCreditPurchasePolicy();
 verifyMessagingGates();
 verifyAuditUrlGuard();
 verifyAnalyticsParsing();
+verifyAnalyticsHash();
 verifyReputationValidation();
 
 /** The audit connects to the address it checked: no second DNS lookup (rebinding). Loopback only. */

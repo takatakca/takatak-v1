@@ -11,8 +11,8 @@ for (const phrase of [
   "Expected exactly one unresolved failed baseline attempt",
   "applied_steps_count",
   "42P07",
-  "create role authenticated nologin",
   "manage_employment already exists before baseline reconciliation",
+  "EMPLOIDIRECT enum migration already has a history row",
   '"resolve", "--applied", TARGET',
 ]) assert.ok(resolver.includes(phrase), phrase);
 

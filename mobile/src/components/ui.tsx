@@ -4,6 +4,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshCo
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts, radius, shadow, type } from '../lib/theme';
+import { useLanguage } from '../lib/language';
 import { Icon, IconName } from './Icon';
 
 export const tap = () => { Haptics.selectionAsync().catch(() => undefined); };
@@ -48,14 +49,14 @@ export function Card({ children, style, onPress, accent }: { children: ReactNode
   );
 }
 
-type ButtonProps = { title: string; onPress: () => unknown; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold'; icon?: IconName; disabled?: boolean; loading?: boolean; style?: ViewStyle; small?: boolean };
-export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, style, small }: ButtonProps) {
+type ButtonProps = { title: string; onPress: () => unknown; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold'; icon?: IconName; disabled?: boolean; loading?: boolean; style?: ViewStyle; small?: boolean; selected?: boolean };
+export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, style, small, selected }: ButtonProps) {
   const v = buttonVariants[variant];
   const inactive = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, selected }}
       disabled={inactive}
       onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => [styles.button, small && styles.buttonSmall, { backgroundColor: v.bg, borderColor: v.border }, pressed && { opacity: 0.85 }, inactive && { opacity: 0.5 }, style]}
@@ -85,6 +86,8 @@ export function Field({ label, hint, error, ...props }: TextInputProps & { label
       <TextInput
         placeholderTextColor={colors.faint}
         {...props}
+        accessibilityLabel={props.accessibilityLabel ?? label}
+        accessibilityHint={props.accessibilityHint ?? (error || hint || undefined)}
         onFocus={e => { setFocused(true); props.onFocus?.(e); }}
         onBlur={e => { setFocused(false); props.onBlur?.(e); }}
         style={[styles.input, props.multiline && { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 }, focused && styles.inputFocus, error ? { borderColor: colors.red } : null, props.style]}
@@ -136,11 +139,12 @@ export function Loading() {
 }
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.error}>
       <Icon name="info" size={18} color={colors.red} />
       <Text style={[type.small, { color: colors.red, flex: 1 }]}>{message}</Text>
-      {onRetry ? <Pressable onPress={onRetry} hitSlop={10}><Text style={{ color: colors.red, fontFamily: fonts.semibold, fontSize: 13 }}>Réessayer</Text></Pressable> : null}
+      {onRetry ? <Pressable onPress={onRetry} hitSlop={10} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.red, fontFamily: fonts.semibold, fontSize: 13 }}>{t('Réessayer', 'Try again')}</Text></Pressable> : null}
     </View>
   );
 }
@@ -185,7 +189,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, padding: 18, ...shadow },
   cardAccent: { borderTopWidth: 2, borderTopColor: colors.accent },
   button: { minHeight: 52, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
-  buttonSmall: { minHeight: 40, paddingHorizontal: 14 },
+  buttonSmall: { minHeight: 44, paddingHorizontal: 14 },
   buttonText: { fontFamily: fonts.semibold, fontSize: 15.5, letterSpacing: 0.1 },
   fieldLabel: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink2, marginBottom: 7 },
   input: { minHeight: 52, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, paddingHorizontal: 14, fontSize: 16, fontFamily: fonts.regular, color: colors.ink, backgroundColor: colors.sunken },
@@ -195,7 +199,7 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink, lineHeight: 20 },
   error: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.redBg, borderRadius: radius.md, padding: 12, marginVertical: 8 },
   notice: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.accentLine },
-  seg: { paddingHorizontal: 15, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, justifyContent: 'center', backgroundColor: colors.surface },
+  seg: { paddingHorizontal: 15, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, justifyContent: 'center', backgroundColor: colors.surface },
   segActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   segText: { fontFamily: fonts.semibold, fontSize: 13.5, color: colors.ink2 },
 });

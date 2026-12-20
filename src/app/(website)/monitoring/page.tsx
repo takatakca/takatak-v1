@@ -4,7 +4,7 @@ import { monitoringBillingEnabled } from "@/lib/monitoring/billing";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Surveillance de site web · Website monitoring",
+  title: "Surveillance de site web",
   description: "Vérification de la disponibilité de votre site, alertes de panne confirmées et rapports mensuels. Un ajout TAKATAK : un seul compte, une seule facturation.",
   alternates: { canonical: "/monitoring" },
 };

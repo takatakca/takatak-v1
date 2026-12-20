@@ -148,6 +148,16 @@ try {
     fail("Production customer_intelligence schema fingerprint differs from the repository migration; refusing history mutation.");
   }
 
+  const enumHistory = await production.query(
+    `select count(*)::int as count
+       from public._prisma_migrations
+      where migration_name = $1`,
+    [EMPLOIDIRECT],
+  );
+  if (Number(enumHistory.rows[0]?.count) !== 0) {
+    fail("EMPLOIDIRECT enum migration already has a history row; refusing to baseline out of order.");
+  }
+
   const history = await production.query(
     `select id, migration_name, started_at, finished_at, rolled_back_at,
             applied_steps_count, coalesce(logs, '') as logs

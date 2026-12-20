@@ -257,8 +257,30 @@ async function main() {
       }),
       3,
     );
+    // Imported rows can share a timestamp across several cursor boundaries.
+    // Keep the original product last, just beyond the former 5,000-row cap.
+    const createdAt = new Date("2020-01-01T00:00:00Z");
+    for (let start = 0; start < 5000; start += 500) {
+      await db.inventoryProduct.createMany({
+        data: Array.from({ length: 500 }, (_, index) => ({
+          ...input,
+          clientId: a,
+          sku: `BATCH-${start + index}`,
+          gtin: null,
+          quantity: 1,
+          createdAt,
+        })),
+      });
+    }
+    const { products } = await inventoryDirectory(a);
+    assert.equal(products.length, 5001);
+    assert.equal(new Set(products.map((row) => row.id)).size, 5001);
+    assert.equal(products.at(-1)?.id, product.id);
+    assert.equal(products.reduce((sum, row) => sum + row.quantity, 0), 5005);
+    assert.ok(products.every((row) => !("labelConfig" in row)));
+    assert.equal((await inventoryDirectory(b)).products.length, 0);
     console.log(
-      "Inventory PostgreSQL checks passed: isolation, duplicate prevention, concurrent sales, atomic ledger, metadata edit, constraints and RLS grants.",
+      "Inventory PostgreSQL checks passed for 5,001 products, isolation, duplicate prevention, concurrent sales, atomic ledger, metadata edits, constraints and RLS grants.",
     );
   } finally {
     await db.inventoryMovement.deleteMany({

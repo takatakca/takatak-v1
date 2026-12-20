@@ -5,11 +5,15 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { httpsRedirectTarget } from "../src/lib/security/https-redirect";
 import { websiteStructuredData } from "../src/lib/website/structured-data";
-import { HOME_SEO, LANGUAGE_COOKIE, homeLanguage, homeMetadata, requestedHomeLanguage, serverLanguage, serverUiLanguage } from "../src/lib/website/home-seo";
+import { HOME_SEO, LANGUAGE_COOKIE, homeLanguage, homeMetadata, homeSeoLanguage, requestedHomeLanguage, serverLanguage, serverUiLanguage } from "../src/lib/website/home-seo";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LanguageProvider, useLanguage } from "../src/lib/website/use-language";
 import { servicePages } from "../src/lib/website/service-pages";
+import { MARKETPLACE_CATEGORIES, MARKETPLACE_PACKAGES } from "../src/lib/website/marketplace-catalog";
+import { getApplicationOrigin } from "../src/lib/config/app-origin";
+import { metadata as privacy } from "../src/app/privacy/page";
+import { metadata as terms } from "../src/app/terms/page";
 import sitemap from "../src/app/sitemap";
 
 let passed = 0;
@@ -20,6 +24,8 @@ function check(name: string, fn: () => void) {
 }
 
 const WEBSITE = "src/app/(website)";
+const LEGAL_PAGES = { "/privacy": privacy, "/terms": terms };
+const HOME_ROUTES = { fr: "/", en: "/?lang=en", es: "/?lang=es" } as const;
 
 // Indexable pages listed in src/app/sitemap.ts, mapped to their page file.
 const STATIC_PAGES: Record<string, string> = {
@@ -45,6 +51,7 @@ const STATIC_PAGES: Record<string, string> = {
   "/foodhub": "foodhub/page.tsx",
   "/seo": "seo/page.tsx",
   "/transfert": "transfert/page.tsx",
+  "/audit": "audit/page.tsx",
 };
 const DYNAMIC_PAGES: Record<string, string> = {
   "/services/${service.slug}": "services/[slug]/page.tsx",
@@ -120,6 +127,7 @@ check("every indexable page declares its canonical URL", () => {
     if (route === "/") {
       assert.equal(homeMetadata("fr", "https://takatak.ca").alternates?.canonical, "/");
       assert.equal(homeMetadata("en", "https://takatak.ca").alternates?.canonical, "/?lang=en");
+      assert.equal(homeMetadata("es", "https://takatak.ca").alternates?.canonical, "/?lang=es");
       continue;
     }
     const source = readFileSync(`${WEBSITE}/${file}`, "utf8");
@@ -131,10 +139,34 @@ check("every indexable page declares its canonical URL", () => {
   }
 });
 
-check("sitemap pages and the canonical list stay in sync", () => {
-  const sitemap = readFileSync("src/app/sitemap.ts", "utf8");
-  const listed = [...sitemap.matchAll(/^\s+"(\/[^"]*|)",$/gm)].map((m) => m[1] || "/");
-  assert.deepEqual([...listed].sort(), Object.keys(STATIC_PAGES).sort());
+check("legal pages are indexable at their canonical address and aliases still redirect", () => {
+  for (const [path, metadata] of Object.entries(LEGAL_PAGES)) {
+    assert.equal(metadata.metadataBase.origin, getApplicationOrigin());
+    assert.equal(metadata.alternates.canonical, path);
+    assert.deepEqual(metadata.robots, { index: true, follow: true });
+  }
+  assert.match(readFileSync("src/app/privacy-policy/page.tsx", "utf8"), /redirect\("\/privacy"\)/);
+  assert.match(readFileSync("src/app/terms-of-service/page.tsx", "utf8"), /redirect\("\/terms"\)/);
+});
+
+check("the sitemap includes every canonical page exactly once, with reciprocal home alternates", () => {
+  const origin = getApplicationOrigin();
+  const expected = [
+    ...Object.keys(STATIC_PAGES), ...Object.keys(LEGAL_PAGES), "/?lang=en", "/?lang=es",
+    ...servicePages.filter((s) => s.route === `/services/${s.slug}`).map((s) => s.route),
+    ...MARKETPLACE_CATEGORIES.map((c) => `/marketplace/category/${c.slug}`),
+    ...MARKETPLACE_PACKAGES.map((p) => `/marketplace/gigs/${p.id}`),
+  ].map((path) => new URL(path, origin).href);
+  const entries = sitemap();
+  assert.deepEqual(entries.map((entry) => new URL(entry.url).href).sort(), expected.sort());
+  const homes = entries.filter((entry) => new URL(entry.url).pathname === "/");
+  assert.equal(homes.length, 3);
+  for (const entry of homes) {
+    assert.deepEqual(entry.alternates?.languages, {
+      "fr-CA": origin + "/", "en-CA": origin + "/?lang=en", "es-CA": origin + "/?lang=es", "x-default": origin + "/",
+    });
+  }
+  console.log(`    ${entries.length} canonical URLs, ${homes.length} home URLs with 4 hreflang links each`);
 });
 
 // Search Console, 2026-11-09: "Duplicate, Google chose different canonical than user".
@@ -185,24 +217,49 @@ check("homepage JSON-LD describes the organization and site, and cannot break ou
 });
 
 check("language URLs have reciprocal alternates, canonical and localized sharing metadata", () => {
-  for (const lang of ["en", "fr"] as const) {
+  assert.match(HOME_SEO.es.title, /Sitios web, alojamiento y marketing/);
+  assert.match(HOME_SEO.es.description, /Impulse su negocio/);
+  for (const lang of ["en", "fr", "es"] as const) {
     const metadata = homeMetadata(lang, "https://takatak.ca/");
     assert.deepEqual(metadata.alternates?.languages, {
-      "fr-CA": "https://takatak.ca/", "en-CA": "https://takatak.ca/?lang=en", "x-default": "https://takatak.ca/",
+      "fr-CA": "https://takatak.ca/", "en-CA": "https://takatak.ca/?lang=en",
+      "es-CA": "https://takatak.ca/?lang=es", "x-default": "https://takatak.ca/",
     });
+    assert.deepEqual(metadata.title, { absolute: HOME_SEO[lang].title });
     assert.equal(metadata.description, HOME_SEO[lang].description);
+    assert.equal(metadata.openGraph?.url, HOME_ROUTES[lang]);
+    assert.equal(metadata.openGraph?.locale, `${lang}_CA`);
+    assert.deepEqual(metadata.openGraph?.alternateLocale, ["fr", "en", "es"].filter((l) => l !== lang).map((l) => `${l}_CA`));
+    assert.equal(metadata.openGraph?.title, HOME_SEO[lang].title);
+    assert.equal(metadata.twitter?.title, HOME_SEO[lang].title);
     assert.equal(metadata.openGraph?.description, metadata.description);
     assert.equal(metadata.twitter?.description, metadata.description);
     const data = JSON.parse(websiteStructuredData("https://takatak.ca/", lang));
     const page = data["@graph"].find((node: { "@type": string }) => node["@type"] === "WebPage");
+    const site = data["@graph"].find((node: { "@type": string }) => node["@type"] === "WebSite");
+    const organization = data["@graph"].find((node: { "@type": string }) => node["@type"] === "Organization");
+    assert.deepEqual(site.inLanguage.sort(), ["en-CA", "es-CA", "fr-CA"]);
+    assert.deepEqual(organization.contactPoint.availableLanguage, ["English", "French"]);
+    assert.equal(organization.description, metadata.description);
+    assert.equal(page.name, HOME_SEO[lang].title);
     assert.equal(page.inLanguage, `${lang}-CA`);
     assert.equal(page.description, metadata.description);
-    assert.equal(page.url, lang === "en" ? "https://takatak.ca/?lang=en" : "https://takatak.ca/");
+    assert.equal(page.url, "https://takatak.ca" + HOME_ROUTES[lang]);
+    assert.equal(page["@id"], page.url + "#webpage");
     assert.equal(page.about["@id"], "https://takatak.ca/#organization");
   }
+});
+
+check("SEO follows the proxy's language while bilingual components keep their English fallback", () => {
+  assert.equal(homeSeoLanguage("es", "fr"), "es");
+  assert.equal(homeSeoLanguage(["es", "fr"], "en"), "es");
+  assert.equal(homeSeoLanguage("invalid", "es"), "es");
+  assert.equal(homeSeoLanguage(undefined, serverUiLanguage(null, null, "es-MX")), "es");
+  assert.equal(homeSeoLanguage(undefined, "en"), "en");
+  assert.equal(homeSeoLanguage(undefined, null), "fr");
   assert.equal(homeLanguage(["fr", "en"]), "fr");
   assert.equal(homeLanguage("<script>"), "fr");
-  // Spanish (2026-12-07) is a chrome layer over the English content.
+  // Auth and other bilingual content continue to fall back to English.
   assert.equal(homeLanguage("es"), "en");
   assert.equal(requestedHomeLanguage("es"), "en");
   assert.equal(serverLanguage(null, "es"), "en");
@@ -269,7 +326,7 @@ check("search results show French descriptions, like the pages (French first)", 
   ] as const) {
     assert.ok(page(file).includes(words), `${file}: French description`);
   }
-  assert.match(readFileSync("src/lib/takbot/copy.ts", "utf8"), /description: "TAK-TAK, le bot IA maître de TAKATAK/);
+  assert.match(readFileSync("src/lib/takbot/copy.ts", "utf8"), /description: "TAKATAK, le bot IA maître de TAKATAK/);
 });
 
 check("French and English content render correctly before JavaScript runs", () => {

@@ -8,6 +8,7 @@ import type { MarketplaceCard } from "@/lib/website/marketplace-cards";
 import { Link } from "@/lib/website/nav";
 import { useLanguage } from "@/lib/website/use-language";
 import { ServiceThumbnail } from "./ServiceThumbnail";
+import { SwipeRail } from "./SwipeRail";
 
 /** Categories shown here; the "from" price is the cheapest tier in the catalog for that category. */
 const FEATURED: { slug: string; thumb: MarketplaceThumbnail }[] = [
@@ -25,6 +26,7 @@ const COPY = {
   title: { fr: "Services TAKATAK en vedette", en: "Featured TAKATAK services" },
   lead: { fr: "Les grandes familles de services, avec leur vrai prix de départ.", en: "The main kinds of work, with their real starting price." },
   from: { fr: "Dès", en: "From" },
+  rail: { fr: "Services en vedette, cartes côte à côte", en: "Featured services, cards side by side" },
 } as const;
 
 function cheapest(cards: readonly MarketplaceCard[], slug: string): { cents: number; name: string } | null {
@@ -48,13 +50,13 @@ export function FeaturedServicesStrip({ cards }: { cards: MarketplaceCard[] }) {
           <p className="mt-1 text-sm text-muted-foreground">{COPY.lead[lang]}</p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <SwipeRail label={COPY.rail} cardClassName="w-[62%] sm:w-[38%] lg:w-[23.5%]">
         {rows.map((f) => (
           <Link
             key={f.slug}
             to="/marketplace/category/$slug"
             params={{ slug: f.slug }}
-            className="group relative overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-[var(--shadow-card)]"
+            className="group relative w-full overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-[var(--shadow-card)]"
           >
             <ServiceThumbnail kind={f.thumb} />
             <div className="flex items-center justify-between gap-2 p-3">
@@ -70,7 +72,7 @@ export function FeaturedServicesStrip({ cards }: { cards: MarketplaceCard[] }) {
             </div>
           </Link>
         ))}
-      </div>
+      </SwipeRail>
     </section>
   );
 }

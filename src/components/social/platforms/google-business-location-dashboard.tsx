@@ -738,7 +738,6 @@ function MediaList({
 
 export function GoogleBusinessLocationDashboard({
   accountName,
-  profileImageUrl = null,
 }: {
   accountName: string;
   profileImageUrl?: string | null;
@@ -922,7 +921,7 @@ export function GoogleBusinessLocationDashboard({
           ? 'Directions'
           : 'Total clicks';
 
-  const reviewItems = analytics?.reviews?.items ?? [];
+  const reviewItems = useMemo(() => analytics?.reviews?.items ?? [], [analytics?.reviews?.items]);
   const reviewPoints = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of reviewItems) {
@@ -936,7 +935,7 @@ export function GoogleBusinessLocationDashboard({
   }, [range.end, range.start, reviewItems]);
   const reviewAverage = analytics?.reviews?.averageRating ?? null;
   const reviewTotal = analytics?.reviews?.total ?? reviewItems.length;
-  const mediaItems = analytics?.media?.items ?? [];
+  const mediaItems = useMemo(() => analytics?.media?.items ?? [], [analytics?.media?.items]);
   const mediaPoints = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of mediaItems) {
@@ -949,7 +948,7 @@ export function GoogleBusinessLocationDashboard({
     }));
   }, [mediaItems, range.end, range.start]);
   const mediaTotal = analytics?.media?.total ?? mediaItems.length;
-  const postItems = analytics?.posts?.items ?? [];
+  const postItems = useMemo(() => analytics?.posts?.items ?? [], [analytics?.posts?.items]);
   const postPoints = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of postItems) {
