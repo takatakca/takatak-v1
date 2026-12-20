@@ -8,6 +8,12 @@ Google Drive is disabled by workspace policy. The pinned agent-board issue `food
 
 ---
 
+## Workspace plugins — 2026-12-10
+
+On 11 December, check CI for the log-only follow-up to 2412e990 (CI 48663462201 passed). The scheduler has resumed. Review the two workspace_files IDs and live migration history against a separate protected restore before apply. Matt controls merge and deployment.
+
+Continue on PR #551. The registry, permission-checked action, transactional audit and selected-workspace UI are wired. The ephemeral test uses two tenants and exercises audit rollback and concurrent retries. Check exact-head CI. Before a production migration, restore a protected backup separately and reconcile both workspace_files IDs with the database history. The account-based LIVE walkthrough remains outstanding.
+
 # 2026-12-06 — Taktak finalization handoff
 
 Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.
