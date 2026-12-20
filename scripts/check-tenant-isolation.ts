@@ -15,6 +15,10 @@ import { getReportsOverviewData, getReportPreviewData } from "../src/lib/reports
 import { getLocalListingsOverviewData } from "../src/lib/local-listings/local-listings-data";
 import { getLeadsOverviewData, getLeadContactsData } from "../src/lib/leads/leads-data";
 import { getDashboardOverviewData } from "../src/lib/db/dashboard-data";
+import {
+  getCustomerDatabasePage,
+  getCustomerDetailData,
+} from "../src/lib/customers/customer-data";
 import { getAdminClientsData } from "../src/lib/admin/admin-data";
 import {
   computeTenantAccess,
@@ -342,6 +346,395 @@ async function main() {
     stolenSocial = false;
   }
   assert("A cannot authorize social connections in Workspace B", stolenSocial === false);
+
+
+  console.log("[tenant-isolation] Customer Database CRM relations:");
+  const crmA = await prisma.customerProfile.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: B.brand.id,
+      externalKey: `crm-a-${stamp}`,
+      displayName: `SECRET-CRM-A-${stamp}`,
+    },
+  });
+  const crmB = await prisma.customerProfile.create({
+    data: {
+      clientId: B.client.id,
+      businessBrandId: A.brand.id,
+      externalKey: `crm-b-${stamp}`,
+      displayName: `SECRET-CRM-B-${stamp}`,
+    },
+  });
+  const crmReservationA = await prisma.customerReservation.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+      customerProfileId: crmA.id,
+      reservationNumber: `CRM-A-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  const crmReservationB = await prisma.customerReservation.create({
+    data: {
+      clientId: B.client.id,
+      businessBrandId: B.brand.id,
+      customerProfileId: crmB.id,
+      reservationNumber: `CRM-B-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  await prisma.customerReservation.create({
+    data: {
+      clientId: B.client.id,
+      businessBrandId: B.brand.id,
+      customerProfileId: crmA.id,
+      reservationNumber: `CRM-B-FOREIGN-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  await prisma.customerReservation.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+      customerProfileId: crmB.id,
+      reservationNumber: `CRM-A-FOREIGN-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  await prisma.customerInteraction.createMany({
+    data: [
+      {
+        clientId: A.client.id,
+        customerProfileId: crmA.id,
+        externalKey: `crm-a-interaction-${stamp}`,
+        subject: `SECRET-CRM-A-INTERACTION-${stamp}`,
+      },
+      {
+        clientId: B.client.id,
+        customerProfileId: crmB.id,
+        externalKey: `crm-b-interaction-${stamp}`,
+        subject: `SECRET-CRM-B-INTERACTION-${stamp}`,
+      },
+      {
+        clientId: B.client.id,
+        customerProfileId: crmA.id,
+        externalKey: `crm-b-foreign-interaction-${stamp}`,
+        subject: `SECRET-CRM-B-FOREIGN-INTERACTION-${stamp}`,
+      },
+      {
+        clientId: A.client.id,
+        customerProfileId: crmB.id,
+        externalKey: `crm-a-foreign-interaction-${stamp}`,
+        subject: `SECRET-CRM-A-FOREIGN-INTERACTION-${stamp}`,
+      },
+    ],
+  });
+  await prisma.customerSourceEvidence.createMany({
+    data: [
+      {
+        clientId: A.client.id,
+        customerProfileId: crmA.id,
+        customerReservationId: crmReservationA.id,
+        externalKey: `crm-a-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `SECRET-CRM-A-EVIDENCE-${stamp}`,
+      },
+      {
+        clientId: B.client.id,
+        customerProfileId: crmB.id,
+        customerReservationId: crmReservationB.id,
+        externalKey: `crm-b-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `SECRET-CRM-B-EVIDENCE-${stamp}`,
+      },
+      {
+        clientId: B.client.id,
+        customerProfileId: crmA.id,
+        customerReservationId: crmReservationB.id,
+        externalKey: `crm-b-foreign-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `SECRET-CRM-B-FOREIGN-EVIDENCE-${stamp}`,
+      },
+      {
+        clientId: A.client.id,
+        customerProfileId: crmB.id,
+        customerReservationId: crmReservationA.id,
+        externalKey: `crm-a-foreign-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `SECRET-CRM-A-FOREIGN-EVIDENCE-${stamp}`,
+      },
+    ],
+  });
+
+  const crmPageA = await getCustomerDatabasePage(asA, `SECRET-CRM-A-${stamp}`);
+  const crmPageB = await getCustomerDatabasePage(asB, `SECRET-CRM-B-${stamp}`);
+  assert(
+    "CRM list scopes brand names and related counts to Workspace A",
+    crmPageA.source === "database" &&
+      crmPageA.total === 1 &&
+      crmPageA.customers[0]?.id === crmA.id &&
+      crmPageA.customers[0]?.brandName === null &&
+      crmPageA.customers[0]?.reservationCount === 1 &&
+      crmPageA.customers[0]?.interactionCount === 1 &&
+      crmPageA.customers[0]?.sourceCount === 1,
+    JSON.stringify(crmPageA),
+  );
+  assert(
+    "CRM list scopes brand names and related counts to Workspace B",
+    crmPageB.source === "database" &&
+      crmPageB.total === 1 &&
+      crmPageB.customers[0]?.id === crmB.id &&
+      crmPageB.customers[0]?.brandName === null &&
+      crmPageB.customers[0]?.reservationCount === 1 &&
+      crmPageB.customers[0]?.interactionCount === 1 &&
+      crmPageB.customers[0]?.sourceCount === 1,
+    JSON.stringify(crmPageB),
+  );
+  const foreignReservationSearch = await getCustomerDatabasePage(
+    asA,
+    `CRM-B-FOREIGN-RES-${stamp}`,
+  );
+  assert(
+    "CRM reservation search does not match another workspace's related reservation",
+    foreignReservationSearch.source === "database" && foreignReservationSearch.total === 0,
+    JSON.stringify(foreignReservationSearch),
+  );
+
+  const crmDetailA = await getCustomerDetailData(asA, crmA.id);
+  const crmDetailB = await getCustomerDetailData(asB, crmB.id);
+  assert(
+    "CRM detail excludes foreign reservations, interactions, evidence and brands for A",
+    crmDetailA.source === "database" &&
+      crmDetailA.customer.brandName === null &&
+      crmDetailA.customer.reservationCount === 1 &&
+      crmDetailA.customer.interactionCount === 1 &&
+      crmDetailA.customer.sourceCount === 1 &&
+      crmDetailA.customer.reservations.length === 1 &&
+      crmDetailA.customer.interactions.length === 1 &&
+      crmDetailA.customer.evidence.length === 1 &&
+      !JSON.stringify(crmDetailA).includes("CRM-B-FOREIGN") &&
+      !JSON.stringify(crmDetailA).includes("SECRET-CRM-B"),
+    JSON.stringify(crmDetailA),
+  );
+  assert(
+    "CRM detail excludes foreign reservations, interactions, evidence and brands for B",
+    crmDetailB.source === "database" &&
+      crmDetailB.customer.brandName === null &&
+      crmDetailB.customer.reservationCount === 1 &&
+      crmDetailB.customer.interactionCount === 1 &&
+      crmDetailB.customer.sourceCount === 1 &&
+      crmDetailB.customer.reservations.length === 1 &&
+      crmDetailB.customer.interactions.length === 1 &&
+      crmDetailB.customer.evidence.length === 1 &&
+      !JSON.stringify(crmDetailB).includes("CRM-A-FOREIGN") &&
+      !JSON.stringify(crmDetailB).includes("SECRET-CRM-A"),
+    JSON.stringify(crmDetailB),
+  );
+  const adminCrm = await getCustomerDetailData(adminAccess, crmA.id);
+  assert(
+    "platform-admin CRM detail remains global and can inspect cross-tenant integrity",
+    adminCrm.source === "database" &&
+      adminCrm.customer.reservations.length === 2 &&
+      adminCrm.customer.interactions.length === 2 &&
+      adminCrm.customer.evidence.length === 2,
+    JSON.stringify(adminCrm),
+  );
+
+  console.log("[tenant-isolation] CRM per-brand member restrictions:");
+  const crmOtherBrand = await prisma.businessBrand.create({
+    data: {
+      clientId: A.client.id,
+      name: `CRM restricted brand ${stamp}`,
+      status: "active",
+    },
+  });
+  const crmBrandAllowed = await prisma.customerProfile.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+      externalKey: `crm-brand-allowed-${stamp}`,
+      displayName: `SECRET-CRM-BRAND-ALLOWED-${stamp}`,
+    },
+  });
+  const crmBrandDenied = await prisma.customerProfile.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: crmOtherBrand.id,
+      externalKey: `crm-brand-denied-${stamp}`,
+      displayName: `SECRET-CRM-BRAND-DENIED-${stamp}`,
+    },
+  });
+  const crmAllowedReservation = await prisma.customerReservation.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+      customerProfileId: crmBrandAllowed.id,
+      reservationNumber: `CRM-BRAND-ALLOWED-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  const crmOtherBrandReservation = await prisma.customerReservation.create({
+    data: {
+      clientId: A.client.id,
+      businessBrandId: crmOtherBrand.id,
+      customerProfileId: crmBrandAllowed.id,
+      reservationNumber: `CRM-BRAND-DENIED-RES-${stamp}`,
+      sourceSystem: "tenant-isolation-test",
+    },
+  });
+  await prisma.customerSourceEvidence.createMany({
+    data: [
+      {
+        clientId: A.client.id,
+        customerProfileId: crmBrandAllowed.id,
+        customerReservationId: crmAllowedReservation.id,
+        externalKey: `crm-brand-allowed-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `CRM-BRAND-ALLOWED-EVIDENCE-${stamp}`,
+      },
+      {
+        clientId: A.client.id,
+        customerProfileId: crmBrandAllowed.id,
+        customerReservationId: crmOtherBrandReservation.id,
+        externalKey: `crm-brand-denied-evidence-${stamp}`,
+        sourceType: "test",
+        sourceSystem: "tenant-isolation-test",
+        subject: `CRM-BRAND-DENIED-EVIDENCE-${stamp}`,
+      },
+    ],
+  });
+  const crmLimitedProfile = await makeProfile({
+    email: `crm-brand-limited-${stamp}@example.test`,
+    status: "active",
+    role: "user",
+    clientId: A.client.id,
+  });
+  const crmLimitedMembership = await prisma.clientMembership.findFirstOrThrow({
+    where: { clientId: A.client.id, profileId: crmLimitedProfile.id },
+  });
+  await prisma.clientMembership.update({
+    where: { id: crmLimitedMembership.id },
+    data: { role: "manager" },
+  });
+  await prisma.clientMembershipBrandAccess.create({
+    data: {
+      membershipId: crmLimitedMembership.id,
+      clientId: A.client.id,
+      businessBrandId: A.brand.id,
+    },
+  });
+  const crmBrandLimitedAccess = scopedAccess(A.client.id, crmLimitedProfile.id);
+  const crmBrandList = await getCustomerDatabasePage(crmBrandLimitedAccess);
+  assert(
+    "CRM list applies assigned-brand visibility inside the workspace",
+    crmBrandList.source === "database" &&
+      crmBrandList.total === 1 &&
+      crmBrandList.customers[0]?.id === crmBrandAllowed.id &&
+      crmBrandList.customers[0]?.brandName === A.brand.name,
+    JSON.stringify(crmBrandList),
+  );
+  const crmDeniedBrandSearch = await getCustomerDatabasePage(
+    crmBrandLimitedAccess,
+    `SECRET-CRM-BRAND-DENIED-${stamp}`,
+  );
+  assert(
+    "CRM search cannot discover a customer belonging to an unassigned brand",
+    crmDeniedBrandSearch.source === "database" && crmDeniedBrandSearch.total === 0,
+    JSON.stringify(crmDeniedBrandSearch),
+  );
+  const crmDeniedBrandDetail = await getCustomerDetailData(
+    crmBrandLimitedAccess,
+    crmBrandDenied.id,
+  );
+  assert(
+    "CRM direct-ID detail lookup cannot open a customer in an unassigned brand",
+    crmDeniedBrandDetail.source === "not_found",
+    JSON.stringify(crmDeniedBrandDetail),
+  );
+  const crmAllowedBrandDetail = await getCustomerDetailData(
+    crmBrandLimitedAccess,
+    crmBrandAllowed.id,
+  );
+  assert(
+    "CRM detail, counts and evidence also respect assigned-brand visibility",
+    crmAllowedBrandDetail.source === "database" &&
+      crmAllowedBrandDetail.customer.brandName === A.brand.name &&
+      crmAllowedBrandDetail.customer.reservations.length === 1 &&
+      crmAllowedBrandDetail.customer.reservationCount === 1 &&
+      crmAllowedBrandDetail.customer.evidence.length === 1 &&
+      crmAllowedBrandDetail.customer.sourceCount === 1 &&
+      !JSON.stringify(crmAllowedBrandDetail).includes("CRM-BRAND-DENIED"),
+    JSON.stringify(crmAllowedBrandDetail),
+  );
+  const crmDeniedBrandReservationSearch = await getCustomerDatabasePage(
+    crmBrandLimitedAccess,
+    `CRM-BRAND-DENIED-RES-${stamp}`,
+  );
+  assert(
+    "CRM reservation search excludes reservations on unassigned brands",
+    crmDeniedBrandReservationSearch.source === "database" &&
+      crmDeniedBrandReservationSearch.total === 0,
+    JSON.stringify(crmDeniedBrandReservationSearch),
+  );
+
+  // The negative cases above intentionally cross tenant boundaries. Turn only
+  // those eight synthetic links into positive cases before the read-only audit.
+  const fixtures = [
+    { tenant: A, foreign: B, own: crmA, other: crmB, tag: "a", receipt: crmReservationA, access: asA },
+    { tenant: B, foreign: A, own: crmB, other: crmA, tag: "b", receipt: crmReservationB, access: asB },
+  ];
+  await prisma.$transaction(async (tx) => {
+    for (const { tenant, foreign, own, other, tag, receipt } of fixtures) {
+      const clientId = tenant.client.id;
+      const crossed = { clientId, customerProfileId: other.id };
+      const data = { customerProfileId: own.id };
+      const updates = [
+        await tx.customerProfile.updateMany({
+          where: { id: own.id, clientId, businessBrandId: foreign.brand.id },
+          data: { businessBrandId: tenant.brand.id },
+        }),
+        await tx.customerReservation.updateMany({
+          where: {
+            ...crossed,
+            sourceSystem: "tenant-isolation-test",
+            reservationNumber: `CRM-${tag.toUpperCase()}-FOREIGN-RES-${stamp}`,
+          },
+          data,
+        }),
+        await tx.customerInteraction.updateMany({
+          where: { ...crossed, externalKey: `crm-${tag}-foreign-interaction-${stamp}` },
+          data,
+        }),
+        await tx.customerSourceEvidence.updateMany({
+          where: {
+            ...crossed,
+            customerReservationId: receipt.id,
+            externalKey: `crm-${tag}-foreign-evidence-${stamp}`,
+          },
+          data,
+        }),
+      ];
+      if (updates.some(({ count }) => count !== 1)) {
+        throw new Error("Expected exactly one crossed CRM fixture per relation and tenant");
+      }
+    }
+  });
+  for (const { own, tenant, access } of fixtures) {
+    const detail = await getCustomerDetailData(access, own.id);
+    assert(
+      "CRM detail shows both local rows per relation after the synthetic links become valid",
+      detail.source === "database" &&
+        detail.customer.brandName === tenant.brand.name &&
+        detail.customer.reservations.length === 2 &&
+        detail.customer.interactions.length === 2 &&
+        detail.customer.evidence.length === 2,
+    );
+  }
 
   console.log("[tenant-isolation] Tenant A view:");
   const socialA = await getSocialPostsData(asA);

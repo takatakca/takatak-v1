@@ -205,7 +205,8 @@
     "qa:ahmv-operational-readiness": "tsx scripts/verify-ahmv-operational-readiness.ts",
     "ahmv:team-feed:provision": "tsx --require ./scripts/register-server-only.cjs scripts/provision-ahmv-team-feed.ts",
     "qa:production-release": "node --test scripts/production-release.test.mjs scripts/production-rollback.test.mjs && python3 scripts/production-archive.test.py && node scripts/check-production-workflow.cjs",
-    "qa:r2f-intake": "tsx --require ./scripts/register-server-only.cjs scripts/r2f-intake-tests.ts",
+    "qa:r2f-intake": "tsx --require ./scripts/register-server-only.cjs scripts/r2f-intake-tests.ts && tsx scripts/r2f-privacy-tests.ts",
+    "qa:r2f-privacy-db": "tsx --require ./scripts/register-server-only.cjs scripts/r2f-privacy-db-tests.ts",
     "qa:revers-experience": "tsx scripts/revers-experience-bridge-tests.ts",
     "qa:knowledgeai-issuer": "tsx scripts/knowledgeai-issuer-tests.ts",
     "qa:review-import-model": "tsx scripts/review-import-tests.ts",
@@ -232,7 +233,8 @@
     "qa:workspace-files": "tsx scripts/workspace-files-policy-tests.ts && tsx --require ./scripts/register-server-only.cjs scripts/workspace-files-db-tests.ts",
     "qa:analytics-experiments": "tsx --require ./scripts/register-server-only.cjs scripts/analytics-experiment-policy-tests.ts",
     "qa:analytics-experiments": "tsx --require ./scripts/register-server-only.cjs scripts/analytics-experiment-policy-tests.ts",
-    "qa:emploidirect-bridge": "tsx scripts/emploidirect-bridge-tests.ts"
+    "qa:emploidirect-bridge": "tsx scripts/emploidirect-bridge-tests.ts",
+    "qa:customer-integrity": "node scripts/audit-customer-intelligence-readonly.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.1",

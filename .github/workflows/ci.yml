@@ -156,6 +156,9 @@ jobs:
       - name: R2F opportunity lifecycle contract
         run: npm run qa:r2f-opportunity-contract
 
+      - name: R2F signed privacy contract and Spanish language validation
+        run: npm run qa:r2f-intake
+
       - name: Rentauto synchronization safeguards
         run: npm run qa:rentauto-sync
 
@@ -515,6 +518,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:1lv-legacy-upgrade
 
+      - name: R2F privacy PostgreSQL persistence and tenant isolation
+        env:
+          NODE_ENV: development
+        run: npm run qa:r2f-privacy-db
+
       - name: Seed synthetic Auth identities
         env:
           NODE_ENV: development
@@ -575,6 +583,12 @@ jobs:
             echo "::error title=qa:tenant-isolation::$(grep -E 'FAIL |crashed|Error' /tmp/qa-tenant.log | tail -n 40 | tr '\n' ' | ')"
             exit "$status"
           fi
+
+      - name: Customer-intelligence integrity audit (ephemeral DB, READ ONLY)
+        env:
+          AUDIT_TARGET: ephemeral
+          CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: npm run qa:customer-integrity
 
       - name: Inventory isolation and concurrent stock adjustments on ephemeral DB
         env:
