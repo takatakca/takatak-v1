@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { DashboardLanguageProvider } from "../src/components/layout/dashboard-language";
 import { SmartLinksManager } from "../src/components/social/smartlinks/smartlinks-manager";
+import { loadSmartLinksReadState, smartLinkScopeMatches, SMARTLINK_WORKSPACE_HEADER, SMARTLINK_BRAND_HEADER, type SmartLinksReadState } from "../src/lib/social/smartlinks/read-state";
 
 import {
   SMARTLINK_LIMITS,
@@ -133,7 +134,7 @@ check("the Social menu opens SmartLinks", () => {
 });
 
 check("the editor says plainly when SmartLinks is not activated, in French first", () => {
-  const props = { activated: false, hasBrand: true, brandName: "Café Test", canManage: true, origin: "https://takatak.ca", initialLinks: [] };
+  const props = { readState: { state: "not_activated", links: [] } as SmartLinksReadState, clientId: "workspace-a", brandId: "brand-a", brandName: "Café Test", canManage: true, origin: "https://takatak.ca" };
   const fr = renderToStaticMarkup(createElement(DashboardLanguageProvider, { language: "fr", children: createElement(SmartLinksManager, props) }));
   assert.match(fr, /SmartLinks n’est pas encore activé/);
   assert.doesNotMatch(fr, /Nouvelle page de liens/, "no create button before activation");
@@ -143,12 +144,12 @@ check("the editor says plainly when SmartLinks is not activated, in French first
 
 check("the editor lists pages with their address, status and 30-day numbers", () => {
   const props = {
-    activated: true,
-    hasBrand: true,
+    clientId: "workspace-a",
+    brandId: "brand-a",
     brandName: "Café Test",
     canManage: true,
     origin: "https://takatak.ca/",
-    initialLinks: [
+    readState: { state: "ready" as const, links: [
       {
         id: "11111111-2222-3333-4444-555555555555",
         slug: "cafe-test",
@@ -161,7 +162,7 @@ check("the editor lists pages with their address, status and 30-day numbers", ()
         clicks30d: 7,
         buttons: [{ id: "aaaaaaaa-2222-3333-4444-555555555555", label: "Menu", url: "https://example.com/menu", clicks30d: 7 }],
       },
-    ],
+    ] },
   };
   const fr = renderToStaticMarkup(createElement(DashboardLanguageProvider, { language: "fr", children: createElement(SmartLinksManager, props) }));
   assert.match(fr, /https:\/\/takatak\.ca\/l\/cafe-test/);
@@ -175,4 +176,82 @@ check("the editor lists pages with their address, status and 30-day numbers", ()
   assert.doesNotMatch(viewer, /Supprimer|Modifier|Nouvelle page de liens/, "people who can only view see no edit buttons");
 });
 
-console.log(`\n${passed} SmartLinks checks passed`);
+
+check("blocked read states never show a fake empty list or mutation controls", () => {
+  for (const [state, message] of [
+    ["unavailable", /données SmartLinks sont indisponibles/],
+    ["brand_unresolved", /Aucune marque accessible/],
+    ["selection_required", /Choisissez une marque autorisée/],
+  ] as const) {
+    const props = { readState: { state, links: [] } as SmartLinksReadState, clientId: "workspace-a", brandId: "brand-a", brandName: "Café Test", canManage: true, origin: "https://takatak.ca" };
+    const html = renderToStaticMarkup(createElement(DashboardLanguageProvider, { language: "fr", children: createElement(SmartLinksManager, props) }));
+    assert.match(html, message);
+    assert.match(html, /Actualiser/);
+    assert.doesNotMatch(html, /Aucune page de liens|Nouvelle page de liens|Supprimer|Modifier/);
+    const english = renderToStaticMarkup(createElement(DashboardLanguageProvider, { language: "en", children: createElement(SmartLinksManager, props) }));
+    assert.match(english, /Refresh/);
+    assert.doesNotMatch(english, /No link page for this brand|New link page|Delete this link page/);
+  }
+  const empty = renderToStaticMarkup(createElement(DashboardLanguageProvider, { language: "fr", children: createElement(SmartLinksManager, { readState: { state: "ready", links: [] }, clientId: "workspace-a", brandId: "brand-a", brandName: "Café Test", canManage: true, origin: "https://takatak.ca" }) }));
+  assert.match(empty, /Aucune page de liens pour cette marque/);
+  assert.match(empty, /Nouvelle page de liens/);
+});
+
+check("stale workspace or brand headers are rejected before reading or mutating", () => {
+  const headers = (workspace: string | null, brand: string | null) => new Headers({
+    ...(workspace === null ? {} : { [SMARTLINK_WORKSPACE_HEADER]: workspace }),
+    ...(brand === null ? {} : { [SMARTLINK_BRAND_HEADER]: brand }),
+  });
+  assert.equal(smartLinkScopeMatches(headers("A", "A1"), "A", "A1"), true);
+  assert.equal(smartLinkScopeMatches(headers("A", "A2"), "A", "A1"), false);
+  assert.equal(smartLinkScopeMatches(headers("B", "A1"), "A", "A1"), false);
+  assert.equal(smartLinkScopeMatches(headers(null, "A1"), "A", "A1"), false);
+  assert.equal(smartLinkScopeMatches(headers("A", null), "A", "A1"), false);
+  assert.equal(smartLinkScopeMatches(headers("A", "A1"), "A", null), false);
+  const list = read("src/app/api/social/smartlinks/route.ts");
+  const item = read("src/app/api/social/smartlinks/[id]/route.ts");
+  assert.equal([...list.matchAll(/smartLinkScopeMatches\(request\.headers/g)].length, 2);
+  assert.match(item, /smartLinkScopeMatches\(request\.headers/);
+  assert.doesNotMatch(list, /!brand\.activeBrandId\) return jsonResponse\(\{ ok: true, smartLinks: \[\]/);
+  const page = read("src/app/dashboard/social/smartlinks/page.tsx");
+  assert.match(page, /loadSmartLinksReadState\(/);
+  assert.match(page, /key=\{JSON\.stringify\(\[access\.profileId, access\.activeClientId, brand\.activeBrandId, readState\.state\]\)\}/);
+  const manager = read("src/components/social/smartlinks/smartlinks-manager.tsx");
+  assert.match(manager, /if \(!response\.ok \|\| !body\.ok \|\| !Array\.isArray\(body\.smartLinks\)\) return false/);
+  assert.match(manager, /if \(!\(await reload\(\)\)\) \{\s*setStale/);
+  assert.match(manager, /if \(stale \|\| readState\.state !== "ready" \|\| !brandId\)/);
+});
+
+async function verifyReadStates() {
+  let activationReads = 0;
+  let listReads = 0;
+  const activated = async () => { activationReads += 1; return true; };
+  const list = async (brandId: string) => { listReads += 1; assert.equal(brandId, "A1"); return []; };
+  for (const [active, available, expected] of [
+    [null, [], "brand_unresolved"],
+    ["B1", [], "brand_unresolved"],
+    [null, ["A1"], "selection_required"],
+    ["B1", ["A1"], "selection_required"],
+  ] as const) {
+    assert.deepEqual(await loadSmartLinksReadState(active, [...available], activated, list), { state: expected, links: [] });
+  }
+  assert.equal(activationReads, 0);
+  assert.equal(listReads, 0);
+  assert.deepEqual(await loadSmartLinksReadState("A1", ["A1"], async () => false, list), { state: "not_activated", links: [] });
+  assert.equal(listReads, 0);
+  assert.deepEqual(await loadSmartLinksReadState("A1", ["A1"], async () => { throw new Error("DB unavailable"); }, list), { state: "unavailable", links: [] });
+  assert.equal(listReads, 0);
+  assert.deepEqual(await loadSmartLinksReadState("A1", ["A1"], activated, async () => { throw new Error("List failed"); }), { state: "unavailable", links: [] });
+  assert.deepEqual(await loadSmartLinksReadState("A1", ["A1"], activated, list), { state: "ready", links: [] });
+  assert.equal(listReads, 1);
+  passed += 1;
+  console.log("ok SmartLinks read-state fixtures (8/8), no queries on unresolved brand");
+}
+
+verifyReadStates().then(() => {
+  console.log("\n" + passed + " SmartLinks checks passed");
+}).catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
+

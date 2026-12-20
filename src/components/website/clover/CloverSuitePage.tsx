@@ -13,6 +13,7 @@ import { Link } from "@/lib/website/nav";
 import { useInViewport } from "@/lib/website/use-in-viewport";
 import { useLanguage } from "@/lib/website/use-language";
 import { useReducedMotion } from "@/lib/website/use-reduced-motion";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 type T = { fr: string; en: string };
 
@@ -360,6 +361,7 @@ export function CloverSuitePage() {
         </div>
       </section>
 
+      <div className="pb-16"><PremiumMediaBand photo="/photos/artisan-atelier.webp" alt="Un artisan dans son atelier" videoKey="local" focus="40% 40%" chip="Neuf applications pour votre caisse Clover" /></div>
       {clip && <ClipModal clip="clover-suite" lang={lang} onClose={() => setClip(false)} />}
     </div>
   );

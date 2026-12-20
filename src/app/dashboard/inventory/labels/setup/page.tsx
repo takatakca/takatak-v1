@@ -16,7 +16,7 @@ export default async function InventoryRetailSetupPage() {
     ],
     [
       "2. Register MIEL AISSA with GS1 Canada",
-      "Use the legal business details and choose enough licensed numbers for those variants. GS1 Canada lists one barcode at C$26.25/year (gross revenue below C$250,000) or ten at C$157.50/year (below C$500,000). Confirm eligibility, tax and renewal terms at signup. TakaTak does not invent GS1 product numbers.",
+      "Use the legal business details and choose enough licensed numbers for those variants. GS1 Canada lists one barcode at C$26.25/year (gross revenue below C$250,000) or ten at C$157.50/year (below C$500,000). Confirm eligibility, tax and renewal terms at signup. TAKATAK does not invent GS1 product numbers.",
     ],
     [
       "3. Assign the numbers to the products",
@@ -39,7 +39,7 @@ export default async function InventoryRetailSetupPage() {
     <div className="space-y-6">
       <ModuleHeader
         title={say("From jar to checkout")}
-        description={say("Your own TakaTak inventory and label system, with standard retail product identifiers.")}
+        description={say("Your own TAKATAK inventory and label system, with standard retail product identifiers.")}
       />
       <Link
         href="/dashboard/inventory/labels"

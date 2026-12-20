@@ -31,10 +31,19 @@ TAKATAK (Coolify):
 - `MIMT_API_URL` = `https://api.mimt.ca` (already used by the VoIP dashboard)
 
 MIMT (Coolify, `TAKATAK_JWKS_URL`): MIMT verifies both the sign-in ID token and the
-handoff token with the same key set. Point it at a key set that holds the TAKATAK
-auth keys and the key published at `https://takatak.ca/api/integrations/mimt/jwks`
-(a merged JWKS), or MIMT will reject the handoff. Decide who publishes the merged
-set before enabling.
+handoff token with the same key set. The TAKATAK route
+`https://takatak.ca/api/integrations/mimt/jwks` is now implemented as the deliberate
+merged publisher: it validates the exact Supabase Auth discovery issuer, fetches the
+same-origin public Auth JWKS, strips all non-public JWK parameters, checks unique KIDs,
+and appends the separate MIMT handoff public key. It returns 503 until the owner
+configuration and upstream public keyset are valid. Its in-process cache is five
+minutes; MIMT's remote JWKS cache is ten minutes.
+
+After the owner confirms the canonical issuer, both public key families/KIDs, and
+the publisher URL, set MIMT `TAKATAK_JWKS_URL` to that exact route and add
+`https://takatak.ca` to `TAKATAK_ALLOWED_ENDPOINT_ORIGINS`. Do not change live
+Coolify variables or enable the handoff until those values and the live merged
+response are independently verified.
 
 ## Verification
 

@@ -21,7 +21,12 @@ export const restoredMigrations = [
   "20261201010000_workspace_files",
 ];
 
+// Same independently reviewed baseline as the offline normalization check.
+const REVIEWED_MANIFEST_SHA256 =
+  "a14a32bc5c706117fa9e050f865b26885e90a9cb7cc0fe17e4e29ed27653f97b";
+
 export function verifyRestoredHistory(migrationsRoot, appliedRows) {
+  const manifest = [];
   for (const name of restoredMigrations) {
     const entries = appliedRows.filter((row) => row.migration_name === name);
     if (entries.length !== 1) {
@@ -32,5 +37,11 @@ export function verifyRestoredHistory(migrationsRoot, appliedRows) {
     if (entries[0].checksum !== checksum) {
       throw new Error("Restored migration differs from the Prisma checksum: " + name);
     }
+    manifest.push(name + " " + checksum);
+  }
+  // A matching ledger and checkout can still drift together.
+  const digest = createHash("sha256").update(manifest.sort().join("\n")).digest("hex");
+  if (digest !== REVIEWED_MANIFEST_SHA256) {
+    throw new Error("Restored migration history differs from the reviewed manifest.");
   }
 }

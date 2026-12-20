@@ -31,7 +31,7 @@ const CATS = [
   { fr: "Populaires", en: "Popular" },
   { fr: "Poulet", en: "Chicken" },
   { fr: "À côté", en: "Sides" },
-  { fr: "Boissons", en: "Drinks" },
+  { fr: "Breuvages", en: "Drinks" },
 ];
 
 /** How each order leaves: take-out, delivery or dine-in. */

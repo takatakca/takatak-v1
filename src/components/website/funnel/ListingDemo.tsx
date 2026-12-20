@@ -2,12 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowRight, Camera, Check, Clock, MapPin, Phone, Plus, Sparkles, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, Camera, Check, Clock, MapPin, Phone, Sparkles, UtensilsCrossed } from "lucide-react";
 
 import { money } from "@/components/website/premium/ui";
 import { pricing } from "@/lib/website/pricing";
 import { BRAND_ICONS } from "@/lib/website/brand-icons";
-import { useHomePlan } from "@/lib/website/home-plan";
 import { useLanguage } from "@/lib/website/use-language";
 import { useReducedMotion } from "@/lib/website/use-reduced-motion";
 import { openConcierge } from "./OfferRail";
@@ -46,7 +45,6 @@ const T = {
   synced: { fr: "Synchronisé partout", en: "Synced everywhere" },
   endTitle: { fr: "L'IA tient votre fiche à jour, en tout temps.", en: "AI keeps your listing up to date, all the time." },
   endBody: { fr: "Avec Groupe TAKATAK. Mise en place dès", en: "With Groupe TAKATAK. Setup from" },
-  add: { fr: "Ajouter à mon forfait", en: "Add to my plan" },
   ask: { fr: "Demander à l'IA", en: "Ask the AI" },
 } as const;
 
@@ -89,7 +87,6 @@ export function ListingDemo() {
   const { lang: l } = useLanguage();
   const lang = l as Lang;
   const reduced = useReducedMotion();
-  const plan = useHomePlan();
   const { ref, seen } = useSeen<HTMLDivElement>("0px 0px -20% 0px");
   const [beat, setBeat] = useState(0);
 
@@ -188,14 +185,6 @@ export function ListingDemo() {
           {T.endBody[lang]} <span className="font-semibold text-white">{money(lang, from)}</span>
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            tabIndex={end ? 0 : -1}
-            onClick={() => plan.toggle("local")}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-[#060D1F]"
-          >
-            {plan.has("local") ? <Check size={14} aria-hidden /> : <Plus size={14} aria-hidden />} {T.add[lang]}
-          </button>
           <button
             type="button"
             tabIndex={end ? 0 : -1}

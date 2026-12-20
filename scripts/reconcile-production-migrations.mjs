@@ -96,6 +96,9 @@ const APPROVED_DEPLOY_MIGRATIONS = [
   // backup — latest scheduled PHYSICAL backup 2026-12-06 02:31:48 UTC for
   // Supabase project pcjfahhlozsseqqevimi.
   "20261206190000_growth_experiments_p1",
+  // Owner standing authority — 2026-12-12 (Taktak operator): additive
+  // EMPLOIDIRECT workspace permission enum only; no customer rows are changed.
+  "20261212141500_emploidirect_manage_employment",
 ];
 
 function fail(message) {

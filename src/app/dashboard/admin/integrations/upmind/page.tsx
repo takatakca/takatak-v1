@@ -6,7 +6,7 @@ import { adminFr } from "@/lib/admin/admin-fr";
 import { getDashboardLanguage } from "@/lib/dashboard/language";
 import { requireAdminAccess } from "@/lib/security/guard";
 import { UpmindTestPanel } from "@/components/integrations/upmind-test-panel";
-import { getUpmindEnvStatus } from "@/lib/integrations/upmind/env";
+import { getUpmindBrandId, getUpmindEnvStatus } from "@/lib/integrations/upmind/env";
 import { getUpmindReadiness } from "@/lib/integrations/upmind/upmind-service";
 import { UPMIND_STATE_LABELS, upmindToneForState } from "@/lib/integrations/upmind/status";
 
@@ -16,7 +16,7 @@ const CREDENTIALS: { name: string; required: boolean }[] = [
   { name: "UPMIND_API_KEY", required: true },
   { name: "UPMIND_KEY", required: false },
   { name: "UPMIND_API_BASE_URL", required: true },
-  { name: "NEXT_PUBLIC_UPMIND_BRAND_ID", required: false },
+  { name: "UPMIND_BRAND_ID", required: true },
   { name: "UPMIND_TEST_ENDPOINT", required: false },
   { name: "UPMIND_WEBHOOK_SECRET", required: false },
   { name: "UPMIND_WEBHOOK_ENABLED", required: false },
@@ -54,8 +54,8 @@ export default async function AdminUpmindPage() {
         return Boolean(process.env.UPMIND_KEY);
       case "UPMIND_API_BASE_URL":
         return !env.missing.includes(name);
-      case "NEXT_PUBLIC_UPMIND_BRAND_ID":
-        return Boolean(process.env.NEXT_PUBLIC_UPMIND_BRAND_ID);
+      case "UPMIND_BRAND_ID":
+        return Boolean(getUpmindBrandId());
       case "UPMIND_TEST_ENDPOINT": return env.hasTestEndpoint;
       case "UPMIND_WEBHOOK_SECRET": return env.hasWebhookSecret;
       case "UPMIND_WEBHOOK_ENABLED": return env.webhookEnabled;
@@ -83,12 +83,14 @@ export default async function AdminUpmindPage() {
       <Card>
         <CardHeader
           title={fr ? "Liste des identifiants" : "Credential checklist"}
-          subtitle={fr ? "Présence seulement : les valeurs ne sont jamais affichées ni inscrites aux journaux." : "Presence only — values are never displayed or logged."}
+          subtitle={fr
+            ? "L’association client exige la marque Upmind et le courriel exact du profil. NEXT_PUBLIC_UPMIND_BRAND_ID peut aussi fournir la marque. Seule la présence des paramètres est indiquée."
+            : "Customer linking requires the Upmind brand and exact profile email. NEXT_PUBLIC_UPMIND_BRAND_ID can also supply the brand. Only configuration status is shown."}
         />
         <CardBody className="divide-y divide-slate-100 p-0">
           {CREDENTIALS.map((c) => (
             <div key={c.name} className="flex items-center gap-3 px-5 py-2.5">
-              <code className="flex-1 text-xs text-slate-700">{c.name}</code>
+              <code className="min-w-0 flex-1 break-all text-xs text-slate-700">{c.name}</code>
               <span className="text-[10px] uppercase tracking-wide text-slate-400">{c.required ? (fr ? "Requis" : "Required") : fr ? "Facultatif" : "Optional"}</span>
               <Badge tone={present(c.name) ? "success" : "warning"}>{present(c.name) ? (fr ? "Présent" : "Present") : fr ? "Manquant" : "Missing"}</Badge>
             </div>

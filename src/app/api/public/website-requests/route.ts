@@ -15,7 +15,7 @@ import { redactSecrets } from "@/lib/security/redact";
 import { readJsonBody } from "@/lib/security/write-request";
 import { createUploadToken } from "@/lib/website-leads/attachments";
 import { readWebsiteLeadsConfig } from "@/lib/website-leads/config";
-import { sendLeadAlert } from "@/lib/website-leads/notify";
+import { sendLeadAlert, sendReviewAuditReport } from "@/lib/website-leads/notify";
 import { promoAuditStore } from "@/lib/promotions/audit-store";
 import { promoStatus, redeemPromo } from "@/lib/promotions/service";
 import { priceMarketplaceOrder } from "@/lib/website-leads/package-pricing";
@@ -138,6 +138,29 @@ export async function POST(request: NextRequest) {
       sourceHash,
       pricedOrder,
     });
+    // Review audit: email the visitor their actual report right away, so the
+    // answer can say honestly whether it was sent. Internal alert stays after().
+    let reportEmail: string | null = null;
+    if (value.kind === "review_audit" && value.audit && value.email) {
+      reportEmail = recorded.duplicate
+        ? "already_sent"
+        : await sendReviewAuditReport({
+            to: value.email,
+            language: value.language,
+            business: value.company ?? "",
+            contactName: value.name,
+            reference: recorded.reference,
+            googleProfileUrl: value.audit.googleProfileUrl,
+            reviewLinks: value.audit.reviewLinks,
+            rating: value.audit.rating,
+            negativeReviewCount: value.audit.negativeReviewCount,
+            categories: value.audit.categories,
+            details: value.message,
+            origin: getApplicationOrigin(),
+          });
+      if (reportEmail !== "sent" && reportEmail !== "already_sent")
+        console.warn(`[website-requests] review audit report ${reportEmail}`);
+    }
     const notifyEmail = config.notifyEmail;
     if (notifyEmail && !recorded.duplicate) {
       // Sent after the response so the visitor never waits on email delivery.
@@ -194,6 +217,7 @@ export async function POST(request: NextRequest) {
       {
         ok: true,
         reference: recorded.reference,
+        ...(reportEmail ? { reportEmail } : {}),
         ...(checkoutUrl ? { checkoutUrl } : {}),
         ...(pricedOrder ? { totalCents: pricedOrder.totalCents } : {}),
         ...(value.kind === "project_request" && config.uploads

@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { Card, CardBody } from "@/components/ui/card";
 
-export function ReportKpiCard({ label, value, icon: Icon, hint }: { label: string; value: number; icon: LucideIcon; hint?: string }) {
+export function ReportKpiCard({ label, value, icon: Icon, hint }: { label: string; value: number | null; icon: LucideIcon; hint?: string }) {
   return (
     <Card>
       <CardBody className="flex items-start gap-3">
@@ -10,7 +10,7 @@ export function ReportKpiCard({ label, value, icon: Icon, hint }: { label: strin
         </span>
         <div className="min-w-0">
           <p className="text-xs font-medium text-slate-500">{label}</p>
-          <p className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
+          <p className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">{value ?? "—"}</p>
           {hint ? <p className="mt-0.5 text-[11px] text-slate-400">{hint}</p> : null}
         </div>
       </CardBody>

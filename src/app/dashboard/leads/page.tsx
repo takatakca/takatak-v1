@@ -23,6 +23,7 @@ const QUICK_ACTIONS = [
   { label: "Campagnes · Campaigns", href: "/dashboard/leads/campaigns" },
   { label: "Activités · Activities", href: "/dashboard/leads/activities" },
   { label: "Demander à l’équipe · Ask the team", href: "/dashboard/support" },
+  { label: "Confidentialité R2F · R2F privacy requests", href: "/dashboard/r2f-privacy" },
 ];
 
 export default async function LeadsOverviewPage() {

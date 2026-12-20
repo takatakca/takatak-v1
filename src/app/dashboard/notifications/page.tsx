@@ -8,7 +8,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import { getPrisma } from "@/lib/db/prisma";
 import { listWorkspaceNotifications } from "@/lib/notifications/workspace-notifications";
 import { requireWorkspacePermission } from "@/lib/security/workspace-guard";
-import { accountSay } from "@/lib/dashboard/account-language";
+import { accountSay, getAccountLanguage } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +17,8 @@ export async function generateMetadata() {
   return { title: say("Notifications"), robots: { index: false, follow: false } };
 }
 
-function when(date: Date): string {
-  return new Intl.DateTimeFormat("fr-CA", {
+function when(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "America/Toronto",
@@ -26,7 +26,8 @@ function when(date: Date): string {
 }
 
 export default async function NotificationsPage() {
-  const say = await accountSay();
+  const [say, language] = await Promise.all([accountSay(), getAccountLanguage()]);
+  const locale = language === "fr" ? "fr-CA" : "en-CA";
   const access = await requireWorkspacePermission("view_dashboard", "/dashboard/notifications");
   const prisma = getPrisma();
 
@@ -86,7 +87,7 @@ export default async function NotificationsPage() {
                       </h2>
                     </div>
                     <p className="break-words text-sm text-slate-600">{n.message}</p>
-                    <p className="text-xs text-slate-400">{when(n.createdAt)}</p>
+                    <p className="text-xs text-slate-400">{when(n.createdAt, locale)}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {n.href ? (

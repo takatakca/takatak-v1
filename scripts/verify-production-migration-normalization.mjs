@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { restoredMigrations, verifyRestoredHistory } from "./restored-production-migrations.mjs";
 
@@ -37,13 +38,39 @@ const applied = restoredMigrations.map((name) => ({
   checksum: createHash("sha256").update(readFileSync(join(root, name, "migration.sql"))).digest("hex"),
 }));
 assert.equal(new Set(restoredMigrations).size, 14);
+// Pin the reviewed names and raw SQL bytes independently of the synthetic ledger.
+// Deriving both sides from the checkout would let an edited historical file pass CI.
+const manifest = applied.map(({ migration_name, checksum }) => migration_name + " " + checksum).sort().join("\n");
+assert.equal(
+  createHash("sha256").update(manifest).digest("hex"),
+  "a14a32bc5c706117fa9e050f865b26885e90a9cb7cc0fe17e4e29ed27653f97b",
+  "Restored migration manifest changed. Review the original SQL and completed Prisma entries.",
+);
 const files = applied.find((row) => row.migration_name === "20261201010000_workspace_files");
 assert.equal(files?.checksum, "2e2a92dc5b3fbefd480918ffe6e1c601143789e6b034e0978b83252f7523863d");
 verifyRestoredHistory(root, applied);
-assert.throws(() => verifyRestoredHistory(root, applied.slice(1)), /one completed Prisma entry/);
-assert.throws(() => verifyRestoredHistory(root, [...applied, files]), /one completed Prisma entry/);
-const mismatch = applied.map((row) => row === files ? { ...row, checksum: "0".repeat(64) } : row);
-assert.throws(() => verifyRestoredHistory(root, mismatch), /differs from the Prisma checksum/);
+for (const entry of applied) {
+  const missing = applied.filter((row) => row !== entry);
+  assert.throws(() => verifyRestoredHistory(root, missing), /one completed Prisma entry/);
+  assert.throws(() => verifyRestoredHistory(root, [...applied, entry]), /one completed Prisma entry/);
+  const mismatch = applied.map((row) => row === entry ? { ...row, checksum: "0".repeat(64) } : row);
+  assert.throws(() => verifyRestoredHistory(root, mismatch), /differs from the Prisma checksum/);
+}
 assert.throws(() => verifyRestoredHistory(join(root, "missing"), applied), { code: "ENOENT" });
+
+// A consistent but unreviewed SQL/ledger pair must also fail at runtime.
+const scratch = mkdtempSync(join(tmpdir(), "restored-history-"));
+try {
+  const drifted = applied.map(({ migration_name: name }, index) => {
+    const bytes = readFileSync(join(root, name, "migration.sql"));
+    const sql = index === 0 ? Buffer.concat([bytes, Buffer.from("\n-- fixture\n")]) : bytes;
+    mkdirSync(join(scratch, name));
+    writeFileSync(join(scratch, name, "migration.sql"), sql);
+    return { migration_name: name, checksum: createHash("sha256").update(sql).digest("hex") };
+  });
+  assert.throws(() => verifyRestoredHistory(scratch, drifted), /reviewed manifest/);
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}
 
 console.log("verify-production-migration-normalization: all checks passed");

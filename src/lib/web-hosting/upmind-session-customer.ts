@@ -25,15 +25,19 @@ function isUniqueConstraintError(error: unknown): boolean {
 }
 
 async function withTimeout<T>(
-  work: Promise<T>,
+  work: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number,
 ): Promise<T | null> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      work,
+      work(controller.signal),
       new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), timeoutMs);
+        timer = setTimeout(() => {
+          controller.abort();
+          resolve(null);
+        }, timeoutMs);
       }),
     ]);
   } finally {
@@ -60,59 +64,75 @@ export async function linkUpmindCustomerForProfile(
 
   try {
     const result = await withTimeout(
-      (async () => {
+      async (signal) => {
         const profile = await prisma.profile.findUnique({
-          where: { id: profileId },
+          where: { id: profileId, status: "active" },
           select: {
             id: true,
             email: true,
             displayName: true,
             upmindClientId: true,
+            masterIdentity: {
+              select: {
+                primaryEmail: true,
+                primaryEmailVerified: true,
+              },
+            },
           },
         });
 
-        if (!profile) {
+        if (!profile || signal.aborted) {
           return null;
         }
 
+        // Profile.email may exist before confirmation; only a verified
+        // MasterIdentity email is safe for billing-account matching.
+        const profileEmail = profile.email?.trim() ?? "";
+        const verifiedEmail = profile.masterIdentity?.primaryEmail?.trim() ?? "";
+        if (
+          !profileEmail ||
+          profile.masterIdentity?.primaryEmailVerified !== true ||
+          verifiedEmail.toLowerCase() !== profileEmail.toLowerCase()
+        ) {
+          return null;
+        }
+
+        const normalizedEmail = profileEmail.toLowerCase();
         await ensurePersonalClientWorkspace(
           profile.id,
-          profile.email,
-          profile.displayName || profile.email || "TAKATAK user",
+          profileEmail,
+          profile.displayName || profileEmail || "TAKATAK user",
         );
-
-        if (!profile.email) {
-          return profile.upmindClientId;
-        }
 
         if (profile.upmindClientId) {
           return profile.upmindClientId;
         }
 
-        const clientId = await findUpmindCustomerId(profile.email);
+        const clientId = await findUpmindCustomerId(normalizedEmail, signal);
 
-        if (!clientId) {
+        if (!clientId || signal.aborted) {
           return null;
         }
 
+        // The profile can change while the paginated billing lookup is in flight.
+        // Let two simultaneous requests converge only on the very same link.
+        const identity = { id: profile.id, email: profile.email, status: "active" } as const;
         try {
-          await prisma.profile.update({
-            where: { id: profile.id },
+          const linked = await prisma.profile.updateMany({
+            where: { ...identity, upmindClientId: null },
             data: { upmindClientId: clientId },
           });
+          if (linked.count === 1) return clientId;
         } catch (error) {
-          if (isUniqueConstraintError(error)) {
-            const existing = await prisma.profile.findUnique({
-              where: { id: profile.id },
-              select: { upmindClientId: true },
-            });
-            return existing?.upmindClientId ?? null;
-          }
-          throw error;
+          if (!isUniqueConstraintError(error)) throw error;
         }
 
-        return clientId;
-      })(),
+        const existing = await prisma.profile.findFirst({
+          where: { ...identity, upmindClientId: clientId },
+          select: { upmindClientId: true },
+        });
+        return existing?.upmindClientId ?? null;
+      },
       UPMIND_AUTH_TIMEOUT_MS,
     );
 
