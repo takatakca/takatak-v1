@@ -51,6 +51,7 @@ function publicationSummary(metadata: unknown): PostSummary["publication"] {
   const receipt = readPublicationReceipt(metadata);
   if (!receipt) return null;
   return {
+    platform: receipt.platform,
     state: receipt.state,
     remotePostId: receipt.remotePostId,
     permalinkUrl: receipt.permalinkUrl,
