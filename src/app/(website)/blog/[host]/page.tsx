@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { Link } from "@/lib/website/nav";
 import { parseBlogHost } from "@/lib/social/connections/blog-page";
@@ -25,6 +26,8 @@ export async function generateMetadata({
   return {
     title: blog.title,
     description: `Blog page created by TAKATAK for ${blog.host}.`,
+    // Connected blog pages are placeholders until real posts exist.
+    robots: { index: false, follow: true },
   };
 }
 
@@ -37,23 +40,7 @@ export default async function ConnectedBlogPage({
   const host = parseBlogHost(rawHost);
   const blog = host ? await loadPublicTakatakBlog(host) : null;
 
-  if (!blog) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-16">
-        <p className="text-sm font-medium text-muted-foreground">
-          <Link to="/blog" className="hover:text-foreground">
-            TAKATAK Blog
-          </Link>
-        </p>
-        <h1 className="mt-3 text-4xl font-bold text-foreground">
-          This blog page is not available
-        </h1>
-        <p className="mt-4 text-lg leading-8 text-muted-foreground">
-          No TAKATAK blog is connected for this website.
-        </p>
-      </div>
-    );
-  }
+  if (!blog) notFound();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16">

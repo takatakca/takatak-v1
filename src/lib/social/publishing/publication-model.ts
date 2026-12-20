@@ -66,6 +66,22 @@ export function isPublishablePlatform(platform: string): platform is Publication
   return publicationProviderForPlatform(platform) !== null;
 }
 
+export const PUBLICATION_PLATFORM_LABELS: Record<PublicationPlatform, string> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  bluesky: "Bluesky",
+  threads: "Threads",
+};
+
+export function publicationPlatformLabel(platform: string): string {
+  return isPublishablePlatform(platform) ? PUBLICATION_PLATFORM_LABELS[platform] : platform || "network";
+}
+
+export function publishedPostLabel(platform: string, lang: "en" | "fr"): string {
+  const label = publicationPlatformLabel(platform);
+  return lang === "fr" ? `Publié sur ${label}` : `Published on ${label}`;
+}
+
 /**
  * Why a text-only draft can, or cannot, be published by TAKATAK on an account.
  * - `ready`: this engine publishes text posts on it (Facebook Page with publishing access, Bluesky).
@@ -459,8 +475,8 @@ export const BLOCK_REASON_LABELS: Record<PublicationBlockReason, { en: string; f
   blocked_by_plan: { en: "Your plan cannot publish this post yet.", fr: "Votre forfait ne permet pas encore cette publication." },
   approval_missing: { en: "An approval is required before publishing.", fr: "Une approbation est requise avant de publier." },
   approval_not_approved: { en: "The latest review did not approve this post.", fr: "La dernière révision n'a pas approuvé cette publication." },
-  no_account: { en: "Choose a connected Facebook Page, Instagram account or Bluesky account first.", fr: "Choisissez d'abord une Page Facebook, un compte Instagram ou un compte Bluesky connecté." },
-  unsupported_platform: { en: "Only Facebook Pages, Instagram professional accounts and Bluesky accounts can be published automatically for now.", fr: "Seules les Pages Facebook, les comptes professionnels Instagram et les comptes Bluesky peuvent être publiés automatiquement pour l'instant." },
+  no_account: { en: "Choose a connected Facebook Page, Instagram account, Bluesky account or Threads profile first.", fr: "Choisissez d'abord une Page Facebook, un compte Instagram, un compte Bluesky ou un profil Threads connecté." },
+  unsupported_platform: { en: "Automatic publishing is available for Facebook Pages, Instagram professional accounts, Bluesky accounts and Threads profiles.", fr: "La publication automatique est offerte pour les Pages Facebook, les comptes professionnels Instagram, les comptes Bluesky et les profils Threads." },
   empty_caption: { en: "The caption is empty.", fr: "La légende est vide." },
   caption_too_long: { en: "The caption is too long for this network (Bluesky: 300 characters).", fr: "La légende est trop longue pour ce réseau (Bluesky : 300 caractères)." },
   media_required: { en: "Instagram needs one public image or video URL; text-only posts are not supported.", fr: "Instagram exige une URL d'image ou de vidéo publique ; les publications texte seules ne sont pas prises en charge." },
