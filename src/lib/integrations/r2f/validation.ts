@@ -94,7 +94,8 @@ export function validateR2FLeadRequest(raw: unknown): R2FValidationResult {
 
   const preferredLanguage =
     contactRaw?.preferredLanguage === "en" ? "en" :
-    contactRaw?.preferredLanguage === "fr" ? "fr" : null;
+    contactRaw?.preferredLanguage === "fr" ? "fr" :
+    contactRaw?.preferredLanguage === "es" ? "es" : null;
   if (!preferredLanguage) errors.preferredLanguage = "invalid";
 
   const needType = projectRaw?.needType as R2FNeedType;

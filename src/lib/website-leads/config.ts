@@ -20,12 +20,20 @@ export type WebsiteLeadsConfig =
 
 const BUCKET_RE = /^[a-z0-9][a-z0-9._-]{2,62}$/;
 
+/** Validated workspace identity, independent of whether public lead intake is enabled. */
+export function readWebsiteLeadsClientId(
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  const clientId = env.WEBSITE_LEADS_CLIENT_ID?.trim() ?? "";
+  return UUID_RE.test(clientId) ? clientId.toLowerCase() : null;
+}
+
 export function readWebsiteLeadsConfig(
   env: Record<string, string | undefined> = process.env,
 ): WebsiteLeadsConfig {
   if (env.WEBSITE_LEADS_ENABLED?.trim() !== "true") return { enabled: false };
-  const clientId = env.WEBSITE_LEADS_CLIENT_ID?.trim() ?? "";
-  if (!UUID_RE.test(clientId)) return { enabled: false };
+  const clientId = readWebsiteLeadsClientId(env);
+  if (!clientId) return { enabled: false };
   const notifyEmail = env.WEBSITE_LEADS_NOTIFY_EMAIL?.trim() ?? "";
   const uploadSecret = env.WEBSITE_LEADS_UPLOAD_SECRET?.trim() ?? "";
   const uploadBucket = env.WEBSITE_LEADS_UPLOAD_BUCKET?.trim() || "website-lead-attachments";

@@ -5,11 +5,12 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { QUICK_ACTIONS } from "@/lib/dashboard/dashboard-config";
 import { homeText } from "@/lib/dashboard/nav-fr";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 export function QuickActionsMenu() {
-  const language = useDashboardLanguage();
+  const language = useDashboardLocale();
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -20,7 +21,10 @@ export function QuickActionsMenu() {
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
     }
     document.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
@@ -31,19 +35,21 @@ export function QuickActionsMenu() {
   }, [open]);
 
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} className="relative w-full sm:w-auto" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <button
         type="button"
         aria-expanded={open}
-        aria-haspopup="menu"
+        ref={toggleRef}
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex items-center gap-2 rounded-lg bg-[#1565D8] px-4 py-2.5 text-sm font-medium text-white shadow-sm"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1565D8] px-4 py-2.5 text-sm font-medium text-white shadow-sm"
       >
         {homeText("Quick Actions", language)}
         <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open ? (
-        <div className="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+        <div className="absolute right-0 top-full z-30 mt-2 w-full sm:w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
           {QUICK_ACTIONS.map((action) => {
             const Icon = action.icon;
             const className =

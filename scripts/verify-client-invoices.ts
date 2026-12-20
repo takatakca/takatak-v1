@@ -15,6 +15,7 @@ import {
 import {
   mapFacturationsInvoice,
   mapStripeInvoice,
+  formatMinor,
   safeProviderUrl,
   summarizeClientInvoices,
   type StripeInvoiceLike,
@@ -79,6 +80,13 @@ assert.equal(safeProviderUrl("https://invoice.stripe.com.evil.example/x"), null)
 assert.equal(safeProviderUrl("javascript:alert(1)"), null);
 assert.equal(mapStripeInvoice({ ...base, hosted_invoice_url: "https://evil.example/pay" }, now)?.payUrl, null);
 pass("only Stripe-hosted HTTPS links are rendered");
+
+const expectedEnAmount = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(68.99);
+const expectedFrAmount = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(68.99);
+assert.equal(formatMinor(6899, "CAD", "en-CA"), expectedEnAmount);
+assert.equal(formatMinor(6899, "CAD", "fr-CA"), expectedFrAmount);
+assert.equal(formatMinor(6899, "CAD", "fr-CA").includes("68"), true, "locale formatting preserves the invoice amount");
+pass("currency display follows account locale without changing minor-unit amounts");
 
 const summary = summarizeClientInvoices([paid, open!, overdue!]);
 assert.equal(summary.outstandingMinor, 13798);

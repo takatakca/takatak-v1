@@ -1,6 +1,6 @@
 import { DashboardHomeView } from "@/components/dashboard/home/dashboard-home-view";
 import { getDashboardHomeData } from "@/lib/dashboard/home-data";
-import { getDashboardLanguage } from "@/lib/dashboard/language";
+import { getDashboardLocale } from "@/lib/dashboard/language";
 import { getServerAccessContext } from "@/lib/security/access-context";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export default async function DashboardOverviewPage({
     getServerAccessContext(),
     getDashboardHomeData({ from: params.from, to: params.to }),
   ]);
-  const language = await getDashboardLanguage(profileDetails?.id);
+  const language = await getDashboardLocale(profileDetails?.id);
 
   return (
     <DashboardHomeView

@@ -2,7 +2,7 @@
 
 import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, ResultsTable, useCatalog, useMe } from '../ui';
+import { api, type ChannelResult, ResultsTable, useCatalog, useMe } from '../ui';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 type Menu = {
@@ -37,7 +37,7 @@ export default function AvailabilityPage() {
   const [filter, setFilter] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState('');
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<ChannelResult[]>([]);
   const [msg, setMsg] = useState('');
 
   const myLocations = useMemo(() => activeLocations.filter((l) => !me?.locations.length || me.locations.includes(l.code)), [activeLocations, me]);
@@ -76,7 +76,7 @@ export default function AvailabilityPage() {
     setBusy(refs.join(',')); setMsg('');
     try {
       const minutes = available ? 0 : duration === -1 ? minutesUntilEndOfDay() : duration;
-      const d = await api<{ results: any[] }>('/api/food-hub/availability', { method: 'POST', json: { brand, locationCode: location === '*' ? undefined : location, itemRefs: refs, available, minutes } });
+      const d = await api<{ results: ChannelResult[] }>('/api/food-hub/availability', { method: 'POST', json: { brand, locationCode: location === '*' ? undefined : location, itemRefs: refs, available, minutes } });
       setResults(d.results);
       if (!d.results.length) setMsg('Saved in Food Hub. No stores are mapped for this brand at this location yet, so no platform was updated.');
       else setMsg(`${available ? 'Back on' : "86'd"}: ${refs.length} ${refs.length === 1 ? 'entry' : 'entries'}${!available && minutes ? ` — comes back automatically in ${minutes >= 60 ? `${Math.round(minutes / 6) / 10} h` : `${minutes} min`}` : ''}.`);

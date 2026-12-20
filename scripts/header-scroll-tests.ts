@@ -36,6 +36,13 @@ check("the compact nav switch has two thresholds", () => {
   assert.match(header, /setScrolled\(\(was\) => \(was \? y > 4 : y > 24\)\)/);
 });
 
+check("scroll work is coalesced to one animation frame and cancelled on cleanup", () => {
+  assert.match(header, /let scrollFrame: number \| null = null/);
+  assert.match(header, /window\.requestAnimationFrame/);
+  assert.match(header, /if \(scrollFrame !== null\) return/);
+  assert.match(header, /window\.cancelAnimationFrame\(scrollFrame\)/);
+});
+
 check("sticky section bars follow the visible header height", () => {
   assert.match(heightHook, /header\.dataset\.tuckedHeader === "true"/);
   assert.match(heightHook, /attributeFilter: \["data-tucked-header"\]/);

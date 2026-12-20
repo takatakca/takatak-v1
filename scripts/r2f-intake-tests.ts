@@ -124,6 +124,9 @@ async function main() {
 {
   const good = validateR2FLeadRequest(payload());
   assert.equal(good.ok, true);
+  const spanish = payload();
+  spanish.contact.preferredLanguage = "es";
+  assert.equal(validateR2FLeadRequest(spanish).ok, true, "Spanish language contract is accepted");
 
   const missingContact = payload();
   const noContact = validateR2FLeadRequest({

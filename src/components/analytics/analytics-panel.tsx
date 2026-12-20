@@ -62,8 +62,8 @@ export function AnalyticsPanel({
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <GrowthKpi label={w("Pages vues · Page views")} value={data.totals.pageviews.toLocaleString("fr-CA")} />
         <GrowthKpi label={w("Visites (uniques par jour) · Visits")} value={data.totals.visitors.toLocaleString("fr-CA")} hint={w("Sans témoins ; remis à zéro chaque jour · Cookie-free")} />
-        <GrowthKpi label={w("Conversions")} value={data.totals.conversions.toLocaleString("fr-CA")} hint={w("Appels, formulaires, WhatsApp, autres · Calls, forms")} />
-        <GrowthKpi label={w("Taux de conversion · Conversion rate")} value={convRate !== null ? `${convRate.replace(".", ",")} %` : "—"} hint={w("Visites avec au moins 1 conversion · Visits with ≥1 conversion")} />
+        <GrowthKpi label={w("Conversions")} value={data.totals.conversions.toLocaleString("fr-CA")} hint={w("Clics téléphone/courriel/WhatsApp et tentatives de formulaire; les résultats confirmés exigent un événement de succès · Phone/email/WhatsApp clicks and form-submit attempts; confirmed outcomes need a success event")} />
+        <GrowthKpi label={w("Taux de conversion · Conversion rate")} value={convRate !== null ? `${convRate.replace(".", ",")} %` : "—"} hint={w("Visites avec au moins un événement suivi; pas un taux de ventes vérifiées sans événements de succès · Visits with at least one tracked event; not a verified-sales rate without success events")} />
       </section>
 
       <Card>
@@ -119,7 +119,7 @@ export function AnalyticsPanel({
       <Card>
         <CardHeader
           title={w("Sites suivis · Tracked websites")}
-          subtitle={w("Sans témoins : aucune bannière de consentement requise pour l’analytique seule ; les données ne sont acceptées que du domaine du site · Cookie-free; data is only accepted from each site's own domain.")}
+          subtitle={w("Sans témoins ni stockage navigateur; GPC et DNT sont respectés. Décrivez cette collecte dans votre avis de confidentialité et validez sa base légale avant activation. · No cookies or browser storage; GPC and DNT are respected. Disclose this collection in your privacy notice and confirm its lawful basis before activation.")}
         />
         <CardBody className="space-y-4">
           {data.sites.map((s) => (
@@ -138,6 +138,13 @@ export function AnalyticsPanel({
                 ) : null}
               </div>
               <CopySnippet code={`<script defer src="${origin}/takatak-analytics.js" data-site="${s.publicKey}"></script>`} />
+              <CopySnippet
+                code={`window.takatak.track("lead_created", { conversion: true });`}
+                hint="Événement de conversion confirmé (après succès serveur) · Confirmed conversion event (after server success)"
+              />
+              <p className="text-[11px] text-slate-500">
+                {w("Pour les réservations, utilisez booking_confirmed; pour les achats, purchase_completed. Déclenchez uniquement après la confirmation réelle du serveur. · For bookings, use booking_confirmed; for purchases, use purchase_completed. Fire only after the server confirms success.")}
+              </p>
               {canManage ? (
                 <details className="rounded-xl border border-slate-200 bg-white p-3">
                   <summary className="cursor-pointer text-xs font-semibold text-slate-700">
