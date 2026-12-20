@@ -77,14 +77,17 @@ export interface ReportPreviewData extends SourceMeta {
 }
 
 export interface ReportingKpis {
-  reports: number;
-  templates: number;
-  draftReports: number;
-  readyReports: number;
-  scheduledReports: number;
+  reports: number | null;
+  templates: number | null;
+  draftReports: number | null;
+  readyReports: number | null;
+  scheduledReports: number | null;
 }
 
+export type ReportOverviewSection = "templates" | "drafts" | "metrics" | "schedules";
+
 export interface ReportOverviewData extends SourceMeta {
+  sectionSources: Record<ReportOverviewSection, ReportingDataSource>;
   kpis: ReportingKpis;
   templates: ReportTemplateSummary[];
   drafts: ReportDraftSummary[];

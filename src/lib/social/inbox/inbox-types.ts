@@ -18,7 +18,12 @@ export type InboxThread = {
   replyHref?: string | null;
 };
 
+export type InboxReadState = "ready" | "selection_required" | "brand_unresolved" | "unavailable";
+
 export type InboxPageData = {
+  state: InboxReadState;
+  /** True when this brand has no active ReviewProfile ↔ Google location mapping yet. */
+  mappingRequired: boolean;
   connectedPlatforms: string[];
   attentionPlatforms: string[];
   threads: InboxThread[];

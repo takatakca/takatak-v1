@@ -14,8 +14,10 @@ import {
   replyToGoogleReview,
   startGoogleBusinessConnect,
   syncGoogleReviews,
+  assignGoogleBusinessLocationReviewProfile,
 } from "@/lib/integrations/google-business/service";
 import { getPrisma } from "@/lib/db/prisma";
+import { loadBrandRestriction } from "@/lib/security/member-brand-access";
 import {
   growthSmsConfigured,
   growthWhatsAppConfigured,
@@ -295,6 +297,30 @@ export async function toggleGoogleLocationSyncAction(
     data: { syncEnabled: formData.get("enabled") === "true" },
   });
   revalidatePath(REVIEWS_PATH);
+}
+
+export async function assignGoogleBusinessLocationReviewProfileAction(
+  formData: FormData,
+): Promise<void> {
+  const access = await scopedAccess("manage_reputation");
+  const locationId = String(formData.get("locationId") ?? "");
+  const rawProfileId = String(formData.get("reviewProfileId") ?? "");
+  if (!access || !UUID.test(locationId) || (rawProfileId && !UUID.test(rawProfileId))) return;
+  const restriction = await loadBrandRestriction(access);
+  try {
+    const updated = await assignGoogleBusinessLocationReviewProfile({
+      clientId: access.activeClientId,
+      locationId,
+      reviewProfileId: rawProfileId || null,
+      restriction,
+    });
+    if (updated) {
+      revalidatePath(REVIEWS_PATH);
+      revalidatePath("/dashboard/social/inbox");
+    }
+  } catch {
+    console.error("[reputation] Google location brand mapping failed");
+  }
 }
 
 export type GoogleReplyState =

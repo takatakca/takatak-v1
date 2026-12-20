@@ -18,7 +18,7 @@ import { accountSay } from "@/lib/dashboard/account-language";
 export const dynamic = "force-dynamic";
 
 const TOOLS: Array<{ label: string; href: string; note: string; external?: boolean }> = [
-  { label: "TAKATAKSTUDIO", href: "/dashboard/studio", note: "Scripts vidéo, plans de livre et paroles avec TAK-TAK · Video scripts, outlines and lyrics" },
+  { label: "TAKATAKSTUDIO", href: "/dashboard/studio", note: "Scripts vidéo, plans de livre et paroles avec TAKATAK · Video scripts, outlines and lyrics" },
   { label: "Générateur de contenu · Content generator", href: "/dashboard/ai-studio/content-generator", note: "Légendes, mots-clics, accroches · Captions, hashtags, hooks" },
   { label: "Planificateur de campagnes · Campaign builder", href: "/dashboard/ai-studio/campaign-builder", note: "Plans de campagne sur 4 semaines · 4-week campaign plans" },
   { label: "Idées vidéo · Video ideas", href: "/dashboard/ai-studio/video-ideas", note: "Reels, TikTok et scripts courts · Reels, TikTok and short scripts" },
@@ -93,7 +93,7 @@ export default async function AiStudioOverviewPage() {
 
       <section className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title={<AccountText text="Moteurs IA · AI engines" />} subtitle={<AccountText text="TAK-TAK choisit le meilleur moteur branché pour chaque brouillon · TAK-TAK picks the best connected engine for each draft." />} />
+          <CardHeader title={<AccountText text="Moteurs IA · AI engines" />} subtitle={<AccountText text="TAKATAK choisit le meilleur moteur branché pour chaque brouillon · TAKATAK picks the best connected engine for each draft." />} />
           <CardBody className="space-y-2">
             <p className="text-2xl font-semibold tracking-tight text-slate-900">
               {connected} / {TAKBOT_ENGINES.length}

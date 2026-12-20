@@ -1,4 +1,4 @@
-// Keep the two catalogues separate. A TAK-TAK key does not confer access to
+// Keep the two catalogues separate. A TAKATAK key does not confer access to
 // an Open WebUI model, and a model id is never an endpoint or a prompt.
 export type LabProvider = {
   key: string;
