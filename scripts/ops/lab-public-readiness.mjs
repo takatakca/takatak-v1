@@ -6,6 +6,19 @@ import tls from "node:tls";
 const origin = "https://lab.takatak.ca";
 const timeoutMs = 15_000;
 
+// Diagnostics are restricted to named HTTPS endpoints. Historical IPs and
+// arbitrary addresses require fresh operator attestation and are not probed.
+const publicRuntimeTargets = Object.freeze({
+  "takatak-readiness": "https://takatak.ca/api/health/ready",
+  "coolify-root": "https://coolify.takatak.ca/",
+  "coolify-health": "https://coolify.takatak.ca/api/v1/health",
+  "coolify-login": "https://coolify.takatak.ca/login",
+});
+
+function isPublicRuntimeTarget(label, url) {
+  return Object.hasOwn(publicRuntimeTargets, label) && publicRuntimeTargets[label] === url;
+}
+
 function digest(text) {
   return createHash("sha256").update(text).digest("hex");
 }
@@ -176,6 +189,28 @@ async function selfTest() {
   const redirect = await probe("/",async()=>new Response(null,{status:302,headers:{location:"/login?code=private-fixture#private-fragment"}}),log);
   check(rootReady(redirect),true);
   check(logs.join("\n").includes("private-fixture"),false);
+  for (const [label, url] of Object.entries(publicRuntimeTargets)) {
+    check(isPublicRuntimeTarget(label, url), true);
+  }
+  for (const [label, url] of [
+    ["unknown", publicRuntimeTargets["coolify-root"]],
+    ["coolify-root", publicRuntimeTargets["coolify-health"]],
+    ["coolify-root", "http://coolify.takatak.ca/"],
+    ["coolify-root", "https://127.0.0.1:8000/"],
+    ["coolify-root", "https://coolify.takatak.ca/?fixture=1"],
+    ["coolify-root", "https://coolify.takatak.ca/#fixture"],
+    ["coolify-root", "https://fixture@coolify.takatak.ca/"],
+    ["toString", "https://coolify.takatak.ca/"],
+  ]) {
+    check(isPublicRuntimeTarget(label, url), false);
+  }
+  let unexpectedFetch = false;
+  await assert.rejects(probeAbsolute("coolify-root", "http://127.0.0.1:8000/", async () => {
+    unexpectedFetch = true;
+    return new Response(null);
+  }), /Unapproved public runtime probe target/);
+  count++;
+  check(unexpectedFetch, false);
   console.log("Lab readiness predicates: "+count+"/"+count+" passed");
 }
 
@@ -227,10 +262,13 @@ function probeTls(host) {
   });
 }
 
-async function probeAbsolute(label, url) {
+async function probeAbsolute(label, url, fetchImpl = fetch) {
+  if (!isPublicRuntimeTarget(label, url)) {
+    throw new Error("Unapproved public runtime probe target");
+  }
   const started = Date.now();
   try {
-    const response = await fetch(url, {
+    const response = await fetchImpl(url, {
       method: "GET",
       redirect: "manual",
       cache: "no-store",
@@ -280,12 +318,10 @@ const tlsState = await Promise.all(hosts.map(probeTls));
 const root = await probe("/");
 const health = await probe("/health");
 const models = await probe("/api/models");
-const takatakReady = await probeAbsolute("takatak-readiness", "https://takatak.ca/api/health/ready");
-const coolifyRoot = await probeAbsolute("coolify-root", "https://coolify.takatak.ca/");
-const coolifyHealth = await probeAbsolute("coolify-health", "https://coolify.takatak.ca/api/v1/health");
-const coolifyLogin = await probeAbsolute("coolify-login", "https://coolify.takatak.ca/login");
-const coolifyDirectHistorical = await probeAbsolute("coolify-direct-209-port8000", "http://209.145.49.63:8000/");
-const coolifyDirectProduction = await probeAbsolute("coolify-direct-31-port8000", "http://31.220.96.134:8000/");
+const takatakReady = await probeAbsolute("takatak-readiness", publicRuntimeTargets["takatak-readiness"]);
+const coolifyRoot = await probeAbsolute("coolify-root", publicRuntimeTargets["coolify-root"]);
+const coolifyHealth = await probeAbsolute("coolify-health", publicRuntimeTargets["coolify-health"]);
+const coolifyLogin = await probeAbsolute("coolify-login", publicRuntimeTargets["coolify-login"]);
 
 const rootAlive = rootReady(root);
 const healthHealthy = !health.error && health.status === 200 && health.healthStatus === true;
@@ -308,8 +344,6 @@ console.log(
         coolifyRoot: coolifyRoot.status,
         coolifyHealth: coolifyHealth.status,
         coolifyLogin: coolifyLogin.status,
-        coolifyDirect209Port8000: coolifyDirectHistorical.status,
-        coolifyDirect31Port8000: coolifyDirectProduction.status,
         dns,
         tls: tlsState,
       },
