@@ -7,7 +7,6 @@ import { ReportSourceBanner } from "@/components/reports/source-banner";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getPrisma } from "@/lib/db/prisma";
-import { runDueMonthlySchedules } from "@/lib/reports/build-monthly";
 import { monthCoveredBy, MONTHLY_SCHEDULE_SOURCE } from "@/lib/reports/monthly-schedule";
 import { getReportSchedulesData } from "@/lib/reports/reporting-data";
 import { monthRange } from "@/lib/growth/report";
@@ -48,22 +47,33 @@ export default async function ReportSchedulesPage({ searchParams }: { searchPara
           <div className="grid gap-3 sm:grid-cols-2">
             {data.schedules.map((schedule) => <ReportScheduleCard key={schedule.id} schedule={schedule} />)}
           </div>
-        ) : <p className="text-sm text-slate-600">{say("Aucun rapport planifié pour vos marques. · No reports are scheduled for your brands.")}</p>}
+        ) : data.source === "database" ? <p className="text-sm text-slate-600">{say("Aucun rapport planifié pour vos marques. · No reports are scheduled for your brands.")}</p> : null}
       </div>
     );
   }
   const prisma = getPrisma();
   const clientId = access.activeClientId;
-  // Catch-up: a report that came due is built on the next visit, even before the scheduler runs.
-  if (prisma) await runDueMonthlySchedules(prisma, { clientId, max: 1 }).catch(() => []);
-  const schedule = prisma
+  // Only the authorized cron route runs due schedules. A failed read is not an off schedule.
+  const read = prisma
     ? await prisma.reportSchedule
         .findFirst({
           where: { clientId, businessBrandId: null, metadata: { path: ["source"], equals: MONTHLY_SCHEDULE_SOURCE } },
           select: { status: true, nextRunAt: true, lastRunAt: true },
         })
-        .catch(() => null)
-    : null;
+        .then((schedule) => ({ available: true as const, schedule }))
+        .catch(() => ({ available: false as const, schedule: null }))
+    : { available: false as const, schedule: null };
+  if (!read.available) {
+    return (
+      <div className="space-y-5">
+        <ReportHeader title={say(TITLE)} subtitle={say(PURPOSE)} />
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          {say("État du rapport automatique indisponible. Réessayez plus tard. · Automatic report status unavailable. Try again later.")}
+        </p>
+      </div>
+    );
+  }
+  const schedule = read.schedule;
   const on = schedule?.status === "active_internal";
   const canChange = hasEffectivePermission(access, "create_content");
   const notice = saved ? NOTICES[saved] : undefined;
