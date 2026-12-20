@@ -20,7 +20,7 @@ const MODE_LABELS: Record<TakbotMode, string> = {
   video: "Vidéo · Video",
 };
 
-/** The AI engines behind AI Studio and TAK-TAK, as they are right now. Names and states only. */
+/** The AI engines behind AI Studio and TAKATAK, as they are right now. Names and states only. */
 export default async function ProviderStatusPage() {
   const say = await accountSay();
   const lang = await getAccountLanguage();
@@ -37,7 +37,7 @@ export default async function ProviderStatusPage() {
     <div className="space-y-5">
       <AiHeader
         title={say("Moteurs IA · AI engines")}
-        subtitle={say(`${live} moteur${live > 1 ? "s" : ""} sur ${engines.length} branché${live > 1 ? "s" : ""} en ce moment. TAK-TAK choisit le meilleur moteur branché pour chaque tâche · ${live} of ${engines.length} engines connected right now. TAK-TAK picks the best connected engine for each task.`)}
+        subtitle={say(`${live} moteur${live > 1 ? "s" : ""} sur ${engines.length} branché${live > 1 ? "s" : ""} en ce moment. TAKATAK choisit le meilleur moteur branché pour chaque tâche · ${live} of ${engines.length} engines connected right now. TAKATAK picks the best connected engine for each task.`)}
         actions={
           access.mode === "platform_admin" ? (
             <Link href="/dashboard/admin/ai" className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">

@@ -16,12 +16,10 @@ import { accountSay } from "@/lib/dashboard/account-language";
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
-  { name: "Bulle de clavardage · Website chat", detail: "Une fenêtre de clavardage sur votre site, dirigée vers votre équipe ou le concierge IA · Routed to your team or the AI concierge." },
-  { name: "WhatsApp Business", detail: "WhatsApp dans les deux sens depuis le tableau de bord, avec modèles de rappels et d’avis · Two-way WhatsApp with templates." },
-  { name: "Messenger", detail: "Les messages de votre page Facebook dans la même boîte · Facebook page messages in the same inbox." },
-  { name: "Texto dans les deux sens · Two-way SMS", detail: "Écrivez aux clients depuis le numéro de l’entreprise · Text customers from the business number." },
-  { name: "Première réponse IA · AI first reply", detail: "Répond aux questions fréquentes, recueille le nom et le téléphone, et crée le prospect · Answers FAQs and captures the lead." },
-  { name: "Transfert en prospect · Lead hand-off", detail: "Chaque conversation qui devient un prospect arrive dans le pipeline · Every new lead lands in the pipeline." },
+  { name: "Clavardage du site · Website chat", detail: "Les messages reçus par le widget installé apparaissent dans cette boîte · Messages received through an installed website widget appear in this inbox." },
+  { name: "Bouton WhatsApp · WhatsApp click-to-chat", detail: "Ouvre WhatsApp pour une conversation séparée; les messages ne sont pas synchronisés ici · Opens WhatsApp for a separate conversation; messages are not synced here." },
+  { name: "WhatsApp Business, Messenger et SMS", detail: "Connecteurs externes répertoriés; la réception et l’envoi bidirectionnels ne sont pas encore vérifiés dans cette boîte · External connectors are listed; two-way inbox delivery is not yet verified here." },
+  { name: "Avis Google · Google reviews", detail: "Les avis Google Business Profile importés apparaissent dans la boîte Social · Imported Google Business Profile reviews appear in the Social inbox." },
 ];
 
 export default async function ConversationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -43,13 +41,21 @@ export default async function ConversationsPage({ searchParams }: { searchParams
   }
   const origin = await publicAppOrigin();
   const connectors = getConnectorStatuses().filter((c) => c.category === "messaging");
+  const activeWebsiteChat = inbox?.widgets.some((widget) => widget.active) ?? false;
+  const chatBadge = !inbox
+    ? unavailable
+      ? "Clavardage indisponible · Chat unavailable"
+      : "Espace client requis · Client workspace required"
+    : activeWebsiteChat
+      ? "Clavardage du site actif · Website chat active"
+      : "Aucun clavardage du site actif · No active website chat";
 
   return (
     <div className="space-y-6">
       <GrowthHeader fr={fr}
         title={say("Conversations")}
-        description={say("Tous les messages des clients (clavardage du site, WhatsApp, Messenger, texto) dans une seule boîte, l’IA répondant en premier · Every customer message in one inbox, with AI answering first.")}
-        badges={[{ label: bi(inbox ? "Clavardage en marche · Web chat live" : "Bouton WhatsApp en marche · WhatsApp button live", fr), tone: "success" }]}
+        description={say("Cette boîte affiche les messages reçus par le widget de clavardage du site. Le bouton WhatsApp ouvre une conversation séparée et ne synchronise pas les messages ici · This inbox shows messages received through the website chat widget. The WhatsApp button opens a separate conversation and does not sync messages here.")}
+        badges={[{ label: bi(chatBadge, fr), tone: activeWebsiteChat ? "success" : "muted" }]}
         actions={
           <Link href="/dashboard/social/inbox" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:border-indigo-300">
             {bi("Boîte sociale · Social inbox →", fr)}
@@ -81,7 +87,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
       </Card>
 
       <Card>
-        <CardHeader title={growthFr("Boîte unifiée · Unified inbox", fr)} />
+        <CardHeader title={growthFr("Canaux et couverture actuels · Current channel coverage", fr)} />
         <CardBody className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.name} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2">
@@ -96,7 +102,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
         <h2 className="text-sm font-semibold text-slate-900">{bi("Canaux de messagerie · Messaging channels", fr)}</h2>
         <ConnectorGrid fr={fr} connectors={connectors} showSetupDetails={showSetupDetails} />
         <HonestyNote>
-          {bi("Les commentaires et messages privés des réseaux sociaux restent dans la boîte du module Social ; cette page ajoute les autres canaux. Aucun message n’est envoyé ni reçu avant qu’un canal soit branché et vérifié · Social comments and DMs stay in the Social inbox; no message is sent or received until a channel is connected and verified.", fr)}
+          {bi("Le clavardage du site est la seule boîte de messages active ici, lorsqu’un widget est installé. Le bouton WhatsApp ouvre une conversation séparée sans synchronisation. Les avis Google importés sont dans la boîte Social; les DM et commentaires des réseaux ne sont pas encore synchronisés · Website chat is the only message inbox active here when a widget is installed. The WhatsApp button opens a separate conversation without inbox sync. Imported Google reviews are in the Social inbox; social DMs and comments are not yet synced.", fr)}
         </HonestyNote>
       </section>
     </div>

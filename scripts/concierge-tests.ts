@@ -209,7 +209,7 @@ assert.ok(startingPrice({ tiers: [{ priceCents: 50000 }, { priceCents: 24900 }] 
 // The homepage and /seo say "15 free tools work today": keep the copy true.
 assert.equal(SEO_FREE_TOOLS.filter((t) => t.mode !== "provider").length, 15, "update the '15 outils gratuits' copy (SuiteBento, SeoProductPage)");
 
-// The six hero chips under TAK-TAK's bar: each one gets a real answer in both languages, never "tell me what you want".
+// The six hero chips under TAKATAK's bar: each one gets a real answer in both languages, never "tell me what you want".
 assert.equal(HERO_CHIPS.length, 6);
 for (const chip of HERO_CHIPS) {
   assert.ok(chip.label.es.trim() && chip.ask.es.trim(), "each action has Spanish copy");

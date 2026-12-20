@@ -10,21 +10,21 @@ import { Card, CardBody } from "@/components/ui/card";
 const labels = {
   fr: {
     providers: "Fournisseurs et modèles", other: "Autres modèles", refresh: "Actualiser les modèles",
-    offline: "Open WebUI est indisponible. Vous pouvez travailler ici avec TAK-TAK.",
+    offline: "Open WebUI est indisponible. Vous pouvez travailler ici avec TAKATAK.",
     session: "Connectez-vous au Lab puis actualisez les modèles. Si la liste reste inaccessible, ouvrez le Lab dans un onglet.",
     unavailable: "Indisponible", restricted: "Hors de votre offre", studio: "Pas de relais de discussion",
     resume: "Ouvrir Open WebUI", drafts: "Mes brouillons", write: "Créer du contenu", loading: "Chargement des modèles…",
   },
   en: {
     providers: "Providers and models", other: "Other models", refresh: "Refresh models",
-    offline: "Open WebUI is unavailable. You can work here with TAK-TAK.",
+    offline: "Open WebUI is unavailable. You can work here with TAKATAK.",
     session: "Sign in to the Lab and refresh the models. If the list is still unavailable, open the Lab in a tab.",
     unavailable: "Unavailable", restricted: "Outside your plan", studio: "No chat relay",
     resume: "Go to Open WebUI", drafts: "My drafts", write: "Create content", loading: "Loading models…",
   },
   es: {
     providers: "Proveedores y modelos", other: "Otros modelos", refresh: "Actualizar modelos",
-    offline: "Open WebUI no está disponible. Puedes trabajar aquí con TAK-TAK.",
+    offline: "Open WebUI no está disponible. Puedes trabajar aquí con TAKATAK.",
     session: "Inicia sesión en el Lab y actualiza los modelos. Si la lista sigue sin estar disponible, abre el Lab en otra pestaña.",
     unavailable: "No disponible", restricted: "Fuera de tu plan", studio: "Sin chat directo",
     resume: "Abrir Open WebUI", drafts: "Mis borradores", write: "Crear contenido", loading: "Cargando modelos…",
@@ -61,7 +61,11 @@ export function LabWorkspace({ language, origin, online, providers }: Props) {
       setModels(list ?? []);
       setStatus(list ? "ready" : response.status >= 500 ? "offline" : "session");
     }).catch(() => {
-      if (active) setStatus("session");
+      if (active) {
+        // Do not retain a previous session catalogue after a network/CORS/JSON failure.
+        setModels([]);
+        setStatus("session");
+      }
     }).finally(() => clearTimeout(timeout));
     return () => { active = false; clearTimeout(timeout); abort.abort(); };
   }, [online, origin, providers, revision]);
@@ -132,9 +136,9 @@ export function LabWorkspace({ language, origin, online, providers }: Props) {
                   })}
                   {provider.key !== "other" && (provider.state === "selectable" ?
                     <button type="button" className={item} aria-pressed={src === target}
-                      onClick={() => select(target, (provider.model ?? provider.name) + " · TAK-TAK")}>{provider.model ?? provider.name} · TAK-TAK</button> :
+                      onClick={() => select(target, (provider.model ?? provider.name) + " · TAKATAK")}>{provider.model ?? provider.name} · TAKATAK</button> :
                     <p className="px-3 py-2 text-sm break-words text-slate-500">
-                      {provider.model ? provider.model + " · " : ""}TAK-TAK · {t[provider.state]}
+                      {provider.model ? provider.model + " · " : ""}TAKATAK · {t[provider.state]}
                     </p>)}
                 </div>
               </div>

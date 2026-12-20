@@ -5,6 +5,7 @@ import { useWord } from "@/components/dashboard/use-word";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 
 type ConfirmationDialogProps = {
   open: boolean;
@@ -32,25 +33,18 @@ export function ConfirmationDialog({
   }
 
   return (
-    <div
-      role="presentation"
-      className="fixed inset-0 z-[100] flex animate-[takatak-confirm-backdrop_180ms_ease-out] items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => {
-        if (
-          event.target === event.currentTarget &&
-          !loading
-        ) {
-          onCancel();
-        }
-      }}
+    <AccessibleDialog
+      open={open}
+      onClose={onCancel}
+      role="alertdialog"
+      labelledBy="confirmation-dialog-title"
+      describedBy="confirmation-dialog-description"
+      closeOnEscape={!loading}
+      closeOnBackdrop={!loading}
+      overlayClassName="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      backdropClassName="absolute inset-0 animate-[takatak-confirm-backdrop_180ms_ease-out] bg-slate-950/55 backdrop-blur-sm"
+      panelClassName="relative z-10 w-full max-w-md animate-[takatak-confirm-panel_220ms_cubic-bezier(0.16,1,0.3,1)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-24px_rgba(15,23,42,0.55)]"
     >
-      <section
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirmation-dialog-title"
-        aria-describedby="confirmation-dialog-description"
-        className="w-full max-w-md animate-[takatak-confirm-panel_220ms_cubic-bezier(0.16,1,0.3,1)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-24px_rgba(15,23,42,0.55)]"
-      >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700">
@@ -94,9 +88,10 @@ export function ConfirmationDialog({
         <footer className="flex justify-end gap-3 bg-slate-50 px-6 py-4">
           <button
             type="button"
+            data-dialog-initial-focus
             onClick={onCancel}
             disabled={loading}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {fr ? "Annuler" : "Cancel"}
           </button>
@@ -117,8 +112,6 @@ export function ConfirmationDialog({
             {loading ? (fr ? "Traitement…" : "Processing…") : (proceedLabel ?? (fr ? "Continuer" : "Proceed"))}
           </button>
         </footer>
-      </section>
-
       <style jsx global>{`
         @keyframes takatak-confirm-backdrop {
           from {
@@ -142,11 +135,11 @@ export function ConfirmationDialog({
 
         @media (prefers-reduced-motion: reduce) {
           [role="alertdialog"],
-          [role="presentation"] {
+          [data-accessible-dialog-backdrop] {
             animation-duration: 1ms !important;
           }
         }
       `}</style>
-    </div>
+    </AccessibleDialog>
   );
 }

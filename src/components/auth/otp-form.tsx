@@ -469,7 +469,7 @@ export function OtpForm() {
                 setError(null);
               }}
               className="w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
-              placeholder="you@company.com"
+              placeholder={fr ? "vous@entreprise.ca" : "you@company.com"}
             />
           </div>
         </div>
@@ -492,7 +492,7 @@ export function OtpForm() {
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : null}
-          {loading ? "Sending code…" : "Send sign-in code"}
+          {loading ? (fr ? "Envoi du code…" : "Sending code…") : fr ? "Envoyer le code de connexion" : "Send sign-in code"}
         </button>
 
         <button
@@ -553,7 +553,7 @@ export function OtpForm() {
             onChange={(event) => handleChange(event.target.value, index)}
             onPaste={(event) => handlePaste(event, index)}
             onKeyDown={(event) => handleKeyDown(event, index)}
-            aria-label={`Digit ${index + 1}`}
+            aria-label={fr ? `Chiffre ${index + 1}` : `Digit ${index + 1}`}
             className={`h-12 w-10 rounded-lg border bg-background text-center text-lg font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-muted ${
               digit ? "border-border" : "border-rose-300"
             }`}
@@ -585,7 +585,7 @@ export function OtpForm() {
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : null}
-        {loading ? "Verifying…" : "Verify"}
+        {loading ? (fr ? "Vérification…" : "Verifying…") : fr ? "Vérifier" : "Verify"}
       </button>
 
       <div className="space-y-2 text-center">
@@ -596,8 +596,12 @@ export function OtpForm() {
           className="text-xs font-semibold text-primary disabled:text-muted-foreground"
         >
           {canResend
-            ? "Resend one-time password"
-            : `Please wait… ${countdown}s`}
+            ? fr
+              ? "Renvoyer le code à usage unique"
+              : "Resend one-time password"
+            : fr
+              ? `Patientez… ${countdown} s`
+              : `Please wait… ${countdown}s`}
         </button>
         <button
           type="button"

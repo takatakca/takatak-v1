@@ -1,6 +1,7 @@
 # FINALISATION checkpoint — 2026-12-06
 
 Public site, 12 December 2026. On 9ab5e0cc, the Spanish home used English metadata and all 10 Marketplace group links returned 30 results per domain. The proposed correction uses the existing public package IDs and includes the Spanish home and both legal pages in the sitemap. Confirm the actual behaviour on both domains after publication. Signed by Taktak / Codex.
+2026-12-13 UTC — Removed the 5,000-product inventory pilot limit. The dashboard separates unavailable data from confirmed counts, preserves links to each source and displays the selected date range in FR, EN and ES. Newly linked Upmind accounts require a unique exact profile email and configured brand across a complete search. Signed Codex.
 
 12 December 2026, 19:54 EST. #557. The Lab menu separates the user’s visible Open WebUI models from TAK-TAK relays. Local interaction checks cover 17 providers in FR, EN and ES, plus the outage fallback. Dashboard indicators and performance rows now link to their tools. Verify deployment separately. Live TAK-TAK reported seven configured text relays, not proof of inference. The separate Lab still needs recovery and signed-in verification. Signed Taktak / Codex Work.
 
@@ -102,3 +103,12 @@ A separate feature branch `feat/seotakatak-deletion-receipts-20261016`, [PR #196
 ### PR #196 complete CI milestone (2026-10-16)
 
 The deletion receipts V1 branch `90f8fdeef6ea499e99f796c3563cefa4f6c8a6e9` passed full GitHub CI run `38884438610`, including SEO contract tests, typecheck, lint, webpack and project validations. PR #196 was explicitly marked **ready for review** but remains open/unmerged; only the V1 coordinator may merge and deploy. The independent backend SEO source `b41eae7f` passed CI `38885243320`, but its Coolify production job failed and migration 0004 is not applied live. No production SEO receipts were verified.
+
+
+## Workspace files / AI File Organizer continuation — 2026-12-05
+
+- Current main at continuation start: `b8de99f0c610c5a37d14f6f683fab84ad652ed33`. Original PR #469 is stale and unmergeable; current-main successor is draft PR #519 (`codex/workspace-files-current-main-20261205-v3`), with uploader/checksum/audit and disposable PostgreSQL QA. Exact-head CI is pending.
+- Read-only production: legacy `workspace_files` table exists, 0 rows; brand library tables `workspace_file_folders` and `workspace_brand_files` do not yet exist. New migration `20261201233500_workspace_files` is not applied.
+- Private bucket `workspace-files`: `public=false`, 25 MiB limit, MIME allowlist null, 0 objects. No Storage object policies target this bucket; all access remains server-only through signed 60-second downloads.
+- An unresolved Prisma migration attempt for `20261007190000_customer_intelligence_foundation` remains in production history (42P07: `customer_profiles` already exists). Backup, schema reconciliation and coordinator approval are mandatory before applying any later Prisma migration.
+- The file library's current signature screen is not full antivirus. AI Organizer still handles Studio proposals only; arbitrary uploaded-file classification is not implemented. No live migration, upload, AI processing, billing activation or production deploy is claimed.

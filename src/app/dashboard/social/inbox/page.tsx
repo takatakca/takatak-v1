@@ -17,7 +17,7 @@ export default async function SocialInboxPage() {
     "/dashboard/social/inbox",
   );
   const brand = await resolveBrandSessionContextFromRequest(access);
-  const data = await getSocialInboxData(access, brand.activeBrandId);
+  const data = await getSocialInboxData(access, brand);
 
   return <SocialInboxView data={data} />;
 }
