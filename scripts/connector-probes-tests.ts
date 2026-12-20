@@ -42,6 +42,19 @@ async function main() {
   assert.equal(resolveLabOrigin("http://localhost:3001", "development"), "http://localhost:3001");
   assert.equal(resolveLabOrigin("http://localhost:3001", "production"), DEFAULT_LAB_ORIGIN);
 
+  // Development exceptions are restricted to HTTP loopback; never frame FTP,
+  // WebSocket or another protocol just because the hostname is localhost.
+  assert.equal(resolveLabOrigin("http://127.0.0.1:3001", "development"), "http://127.0.0.1:3001");
+  assert.equal(resolveLabOrigin("http://127.0.0.1:3001", "production"), DEFAULT_LAB_ORIGIN);
+  assert.equal(resolveLabOrigin("http://lab2.takatak.ca", "development"), DEFAULT_LAB_ORIGIN);
+  assert.equal(resolveLabOrigin("ftp://localhost:21", "development"), DEFAULT_LAB_ORIGIN);
+  assert.equal(resolveLabOrigin("ws://localhost:3001", "development"), DEFAULT_LAB_ORIGIN);
+  assert.equal(resolveLabOrigin("wss://127.0.0.1:3001", "test"), DEFAULT_LAB_ORIGIN);
+  assert.equal(resolveLabOrigin("file://localhost/path", "development"), DEFAULT_LAB_ORIGIN);
+  assert.equal(resolveLabOrigin("https://localhost:3001/path", "development"), "https://localhost:3001");
+  assert.equal(resolveLabOrigin("ftp://127.0.0.1", "production"), DEFAULT_LAB_ORIGIN);
+  assert.equal(resolveLabOrigin("http://localhost.evil.example:3001", "development"), DEFAULT_LAB_ORIGIN);
+
   console.log("connector probes and Lab origin: all checks passed.");
 }
 main();

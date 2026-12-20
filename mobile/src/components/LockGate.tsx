@@ -7,17 +7,19 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { useSession } from '../lib/session';
 import { colors, fonts, type } from '../lib/theme';
 import { Button } from './ui';
+import { useLanguage } from '../lib/language';
 import { Logo } from './Logo';
 
 const GRACE_MS = 60_000;
 
 export function LockGate({ active, children }: { active: boolean; children: ReactNode }) {
   const { lockEnabled } = useSession();
+  const { t } = useLanguage();
   const [locked, setLocked] = useState(active && lockEnabled);
   const leftAt = useRef<number | null>(null);
 
   const unlock = useCallback(async () => {
-    const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Déverrouiller TAKATAK', cancelLabel: 'Annuler', disableDeviceFallback: false });
+    const result = await LocalAuthentication.authenticateAsync({ promptMessage: t('Déverrouiller TAKATAK', 'Unlock TAKATAK'), cancelLabel: t('Annuler', 'Cancel'), disableDeviceFallback: false });
     if (result.success) setLocked(false);
   }, []);
 
@@ -38,9 +40,9 @@ export function LockGate({ active, children }: { active: boolean; children: Reac
       {locked ? (
         <View style={[StyleSheet.absoluteFill, styles.cover]}>
           <Logo size={1.1} />
-          <Text style={[type.title, { marginTop: 28, textAlign: 'center' }]}>Votre espace est verrouillé</Text>
-          <Text style={[type.small, { marginTop: 8, textAlign: 'center' }]}>Vos données restent protégées sur cet appareil.</Text>
-          <Button title="Déverrouiller" icon="fingerprint" onPress={unlock} style={{ marginTop: 28, alignSelf: 'stretch' }} />
+          <Text style={[type.title, { marginTop: 28, textAlign: 'center' }]}>{t('Votre espace est verrouillé', 'Your space is locked')}</Text>
+          <Text style={[type.small, { marginTop: 8, textAlign: 'center' }]}>{t('Vos données restent protégées sur cet appareil.', 'Your data stays protected on this device.')}</Text>
+          <Button title={t('Déverrouiller', 'Unlock')} icon="fingerprint" onPress={unlock} style={{ marginTop: 28, alignSelf: 'stretch' }} />
         </View>
       ) : null}
     </View>

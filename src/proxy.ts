@@ -132,6 +132,20 @@ export default async function proxy(request: NextRequest) {
   });
   if (secureUrl) return NextResponse.redirect(secureUrl, 308);
 
+  // dashboard.takatak.ca is the dashboard door, not the homepage
+  // (owner approval 2026-12-15). Anonymous visitors then hit the
+  // existing /dashboard guard and land on /login?next=%2Fdashboard.
+  const host = request.headers.get("host")?.split(":")[0]?.toLowerCase();
+  if (
+    (host === "dashboard.takatak.ca" || host === "www.dashboard.takatak.ca") &&
+    request.nextUrl.pathname === "/"
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "";
+    return NextResponse.redirect(url, 307);
+  }
+
   const env = getSupabaseEnv();
   if (!env) return passthroughWithoutClientIdentity(request);
 

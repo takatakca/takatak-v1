@@ -29,7 +29,7 @@ const T = {
   start: { fr: "Pour commencer", en: "To start" },
   month: { fr: "/mois", en: "/mo" },
   line: { fr: "par ligne", en: "per line" },
-  free: { fr: "Commencer à 0 $", en: "Start at $0" },
+  free: { fr: "Ouvrir mon compte", en: "Open my account" },
   choose: { fr: "Choisir mon numéro", en: "Choose my number" },
   popular: { fr: "Pour les équipes", en: "For teams" },
   more: { fr: "Aussi offerts :", en: "Also available:" },
@@ -48,10 +48,10 @@ const HOLD_PLANS: { plan: HoldPlan; name: Record<Lang, string> }[] = [
 ];
 
 function price(lang: Lang, p: MimtPlan) {
-  return p.monthlyCents === 0 ? (lang === "fr" ? "0 $" : "$0") : money(lang, p.monthlyCents / 100);
+  return p.monthlyCents === 0 ? (lang === "fr" ? "Gratuit" : "Free") : money(lang, p.monthlyCents / 100);
 }
 
-/** The phone chapter: the system at work, a live number search, and three ways to start, from $0. */
+/** The phone chapter: the system at work, a live number search, and three ways to start, including a free app-to-app plan. */
 export function PhoneChapter() {
   const { lang: l } = useLanguage();
   const lang = l as Lang;
@@ -109,7 +109,7 @@ export function PhoneChapter() {
             </Rise>
           </div>
 
-          {/* Three ways to start, from $0 */}
+          {/* Three ways to start, including a free app-to-app plan */}
           <p className="mt-16 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/40">{T.start[lang]}</p>
           <ul className="mt-4 grid gap-4 lg:grid-cols-3">
             {MIMT_START_PLANS.map((p, i) => (

@@ -1,21 +1,46 @@
 import { DOMAIN_STATUS_LABELS, DNS_STATUS_LABELS, HOSTING_STATUS_LABELS, WEB_SOURCE_LABELS } from "./status";
 import type { DomainSummary, HostingServiceSummary, SslCertificateSummary } from "./types";
 
-export function daysLeft(expiresAt: string | null): string {
-  if (!expiresAt) return "—";
-  const expiry = new Date(`${expiresAt}T00:00:00Z`);
-  const diff = Math.round((expiry.getTime() - Date.now()) / 86_400_000);
-  if (Number.isNaN(diff)) return "—";
-  if (diff < 0) return "Expired";
-  return `${diff} days left`;
+function utcCalendarDay(value: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
+  return date.getTime();
 }
 
-export function isExpiringSoon(domain: DomainSummary): boolean {
+export function daysUntilCalendarDate(expiresAt: string | null, now = new Date()): number | null {
+  if (!expiresAt) return null;
+  const expiry = utcCalendarDay(expiresAt);
+  if (expiry === null || Number.isNaN(now.getTime())) return null;
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return Math.round((expiry - today) / 86_400_000);
+}
+
+export function formatCalendarDate(value: string | null, locale = "en-CA"): string {
+  if (!value) return "—";
+  const day = utcCalendarDay(value);
+  if (day === null) return "—";
+  return new Intl.DateTimeFormat(locale, {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).format(new Date(day));
+}
+
+export function formatDaysRemaining(diff: number, locale = "en-CA"): string {
+  if (diff < 0) return locale.startsWith("fr") ? "Expiré" : locale.startsWith("es") ? "Caducado" : "Expired";
+  if (locale.startsWith("fr")) return `${diff} jour${diff === 1 ? "" : "s"} restant${diff === 1 ? "" : "s"}`;
+  if (locale.startsWith("es")) return `${diff} día${diff === 1 ? "" : "s"} restante${diff === 1 ? "" : "s"}`;
+  return `${diff} day${diff === 1 ? "" : "s"} left`;
+}
+
+export function daysLeft(expiresAt: string | null, locale = "en-CA", now = new Date()): string {
+  const diff = daysUntilCalendarDate(expiresAt, now);
+  return diff === null ? "—" : formatDaysRemaining(diff, locale);
+}
+
+export function isExpiringSoon(domain: DomainSummary, now = new Date()): boolean {
   if (domain.status === "expiring_soon") return true;
-  if (!domain.expiresAt) return false;
-  const expiry = new Date(`${domain.expiresAt}T00:00:00Z`);
-  const diff = (expiry.getTime() - Date.now()) / 86_400_000;
-  return !Number.isNaN(diff) && diff >= 0 && diff <= 30;
+  const diff = daysUntilCalendarDate(domain.expiresAt, now);
+  return diff !== null && diff >= 0 && diff <= 30;
 }
 
 export function displayDomainStatus(status: string): {
@@ -167,22 +192,23 @@ export function usagePair(
   return { used, total, percent: Math.round((used / total) * 100) };
 }
 
-export function formatDateLabel(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+export function formatDateLabel(iso: string | null, locale = "en-CA"): string {
+  return formatCalendarDate(iso, locale);
 }
 
-export function daysUntil(iso: string | null): string | null {
-  if (!iso) return null;
-  const target = new Date(`${iso}T00:00:00Z`);
-  const diff = Math.round((target.getTime() - Date.now()) / 86_400_000);
-  if (Number.isNaN(diff)) return null;
-  if (diff < 0) return `${Math.abs(diff)} days ago`;
-  return `in ${diff} days`;
+export function daysUntil(iso: string | null, locale = "en-CA", now = new Date()): string | null {
+  const diff = daysUntilCalendarDate(iso, now);
+  if (diff === null) return null;
+  if (diff < 0) {
+    const elapsed = Math.abs(diff);
+    if (locale.startsWith("fr")) return `il y a ${elapsed} jour${elapsed === 1 ? "" : "s"}`;
+    if (locale.startsWith("es")) return `hace ${elapsed} día${elapsed === 1 ? "" : "s"}`;
+    return `${elapsed} day${elapsed === 1 ? "" : "s"} ago`;
+  }
+  if (diff === 0) return locale.startsWith("fr") ? "aujourd’hui" : locale.startsWith("es") ? "hoy" : "today";
+  if (locale.startsWith("fr")) return `dans ${diff} jour${diff === 1 ? "" : "s"}`;
+  if (locale.startsWith("es")) return `en ${diff} día${diff === 1 ? "" : "s"}`;
+  return `in ${diff} day${diff === 1 ? "" : "s"}`;
 }
 
 export function websitesOnHosting(service: HostingServiceSummary, domains: DomainSummary[]): number {

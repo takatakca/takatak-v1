@@ -4,6 +4,7 @@ import { Link } from "@/lib/website/nav";
 import { MARKETPLACE_CATEGORIES } from "@/lib/website/marketplace-categories";
 import { categoryName } from "@/lib/website/marketplace-i18n";
 import { useLanguage } from "@/lib/website/use-language";
+import { SwipeRail } from "./SwipeRail";
 import {
   Palette, Globe2, Smartphone, Layers, FileText, ListChecks,
   ClipboardList, Headphones, Share2, Megaphone, Search, Workflow,
@@ -33,7 +34,7 @@ const ICONS: Record<string, typeof Palette> = {
 export function MarketplaceCategoryGrid() {
   const { lang } = useLanguage();
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+    <SwipeRail label={{ fr: "Catégories, cartes côte à côte", en: "Categories, cards side by side" }} cardClassName="w-[58%] sm:w-[34%] lg:w-[23.5%]">
       {MARKETPLACE_CATEGORIES.map((c) => {
         const Icon = ICONS[c.slug] ?? Store;
         return (
@@ -41,7 +42,7 @@ export function MarketplaceCategoryGrid() {
             key={c.slug}
             to="/marketplace/category/$slug"
             params={{ slug: c.slug }}
-            className="group rounded-xl border border-border bg-card p-4 hover:border-primary/50 hover:shadow-[var(--shadow-card)] transition-all"
+            className="group w-full rounded-xl border border-border bg-card p-4 hover:border-primary/50 hover:shadow-[var(--shadow-card)] transition-all"
           >
             <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-secondary group-hover:bg-primary/10 transition-colors">
               <Icon size={18} className="text-primary" aria-hidden />
@@ -51,6 +52,6 @@ export function MarketplaceCategoryGrid() {
           </Link>
         );
       })}
-    </div>
+    </SwipeRail>
   );
 }
