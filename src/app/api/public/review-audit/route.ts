@@ -1,3 +1,4 @@
+import type { UiLanguage } from "@/lib/website/i18n";
 import { NextResponse } from "next/server";
 
 import {
@@ -37,15 +38,15 @@ function clientIp(request: Request): string {
   return forwarded?.split(",")[0]?.trim() || "unknown";
 }
 
-function rateLimited(ip: string): boolean {
+function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((at) => now - at < RATE_WINDOW_MS);
   recent.push(now);
   hits.set(ip, recent);
-  return recent.length > RATE_LIMIT;
+  return recent.length > limit;
 }
 
-async function fetchGooglePlaces(query: string): Promise<LiveAuditPlace[]> {
+async function fetchGooglePlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
   const apiKey =
     process.env.GOOGLE_PLACES_API_KEY?.trim() ||
     process.env.GOOGLE_MAPS_API_KEY?.trim() ||
@@ -60,21 +61,21 @@ async function fetchGooglePlaces(query: string): Promise<LiveAuditPlace[]> {
         "places.id,places.displayName,places.formattedAddress,places.rating," +
         "places.userRatingCount,places.googleMapsUri,places.websiteUri," +
         "places.nationalPhoneNumber,places.primaryTypeDisplayName," +
-        "places.regularOpeningHours,places.businessStatus,places.reviews",
+        "places.regularOpeningHours,places.businessStatus,places.reviews,places.photos",
     },
     body: JSON.stringify({
       textQuery: query,
-      languageCode: "fr",
+      languageCode: language,
       regionCode: "CA",
       maxResultCount: 5,
     }),
     signal: AbortSignal.timeout(6_000),
   });
   if (!response.ok) return [];
-  return parseGooglePlaces(await response.json().catch(() => null));
+  return parseGooglePlaces(await response.json().catch(() => null), language);
 }
 
-async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
+async function fetchOsmPlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.searchParams.set("q", query);
   url.searchParams.set("format", "jsonv2");
@@ -85,7 +86,7 @@ async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
   const response = await fetch(url, {
     headers: {
       "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)",
-      "Accept-Language": "fr-CA,fr;q=0.9",
+      "Accept-Language": `${language}-CA,${language};q=0.9`,
     },
     signal: AbortSignal.timeout(4_000),
   });
@@ -93,17 +94,60 @@ async function fetchOsmPlaces(query: string): Promise<LiveAuditPlace[]> {
   return parseOsmPlaces(await response.json().catch(() => null));
 }
 
-async function fetchPhotonPlaces(query: string): Promise<LiveAuditPlace[]> {
+async function fetchPhotonPlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
   const url = new URL("https://photon.komoot.io/api/");
   url.searchParams.set("q", query);
   url.searchParams.set("limit", "5");
-  url.searchParams.set("lang", "fr");
+  url.searchParams.set("lang", language);
   const response = await fetch(url, {
     headers: { "User-Agent": "TAKATAK audit avis instantane (https://takatak.ca/audit)" },
     signal: AbortSignal.timeout(4_000),
   });
   if (!response.ok) return [];
   return parsePhotonPlaces(await response.json().catch(() => null));
+}
+
+async function searchPlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
+  const settled = await Promise.allSettled([
+    fetchGooglePlaces(query, language),
+    fetchPhotonPlaces(query, language),
+    fetchOsmPlaces(query, language),
+  ]);
+  const lists = settled.map((r) => (r.status === "fulfilled" ? r.value : []));
+  // Merge sources, Google first (real rating/count/photo), dedupe by name+address.
+  const seen = new Set<string>(); const merged: LiveAuditPlace[] = [];
+  for (const list of lists) for (const place of list) {
+    const key = `${place.name.toLowerCase()}|${(place.address ?? "").toLowerCase()}`;
+    if (!seen.has(key)) { seen.add(key); merged.push(place); }
+  }
+  return merged.slice(0, 5);
+}
+
+function suggestion(place: LiveAuditPlace) {
+  return {
+    name: place.name, address: place.address, category: place.category,
+    rating: place.rating, reviewCount: place.reviewCount, source: place.source,
+    photoUrl: place.photoName
+      ? `/api/public/review-audit/photo?name=${encodeURIComponent(place.photoName)}`
+      : null,
+  };
+}
+
+/** Autocomplete as-you-type (RepVive-style): real businesses, rating, count. */
+export async function GET(request: Request) {
+  if (rateLimited(clientIp(request), 60)) {
+    return NextResponse.json({ ok: false, suggestions: [] }, { status: 429, headers: { "Cache-Control": "no-store" } });
+  }
+  const url = new URL(request.url);
+  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 160);
+  const langParam = url.searchParams.get("language");
+  const language: UiLanguage = langParam === "en" || langParam === "es" ? langParam : "fr";
+  if (q.length < 2) return NextResponse.json({ ok: true, suggestions: [] }, { headers: { "Cache-Control": "no-store" } });
+  const places = await searchPlaces(q, language);
+  return NextResponse.json(
+    { ok: true, suggestions: places.map(suggestion) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function POST(request: Request) {
@@ -115,9 +159,11 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json().catch(() => null)) as {
+    language?: unknown;
     company?: unknown;
     city?: unknown;
   } | null;
+  const language = body?.language === "en" || body?.language === "es" ? body.language : "fr";
   const company = typeof body?.company === "string" ? body.company.trim().slice(0, 160) : "";
   const city = typeof body?.city === "string" ? body.city.trim().slice(0, 80) : "";
   if (company.length < 2) {
@@ -128,7 +174,7 @@ export async function POST(request: Request) {
   }
 
   const query = city ? `${company} ${city}` : company;
-  const cacheKey = query.toLocaleLowerCase("fr-CA");
+  const cacheKey = `${language}:${query.toLocaleLowerCase(language)}`;
   const cached = cache.get(cacheKey);
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
     return NextResponse.json(cached.payload, {
@@ -136,18 +182,7 @@ export async function POST(request: Request) {
     });
   }
 
-  // Sources en parallèle : pop pop, pas d'attente en série.
-  const settled = await Promise.allSettled([
-    fetchGooglePlaces(query),
-    fetchPhotonPlaces(query),
-    fetchOsmPlaces(query),
-  ]);
-  const bySource = settled.map((result) =>
-    result.status === "fulfilled" ? result.value : [],
-  );
-  // Google d'abord, puis Photon, puis Nominatim (plus riche en tags).
-  let places: LiveAuditPlace[] =
-    bySource.find((list) => list.length > 0) ?? [];
+  let places: LiveAuditPlace[] = await searchPlaces(query, language);
 
   if (places.length === 0) {
     // Jamais un cul-de-sac : résultats immédiats quand même, avec la fiche
@@ -176,7 +211,7 @@ export async function POST(request: Request) {
     ok: true,
     fetchedAt: new Date().toISOString(),
     place,
-    audit: scoreLiveAudit(place),
+    audit: scoreLiveAudit(place, language),
     alternatives: alternatives.slice(0, 4).map((alt) => ({
       name: alt.name,
       address: alt.address,

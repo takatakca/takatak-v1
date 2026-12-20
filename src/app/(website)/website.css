@@ -265,7 +265,6 @@
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 .tk-reveal[data-shown="true"] {
   opacity: 1;
@@ -341,8 +340,8 @@
              translateZ(0);
   transform-style: preserve-3d;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-  will-change: transform;
 }
+.tk-tilt:is(:hover, :focus-within) { will-change: transform; }
 .tk-tilt-layer { transform: translateZ(38px); }
 
 /* Static angled mockup panels used in showcase scenes. */

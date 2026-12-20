@@ -146,6 +146,7 @@ export async function POST(request: NextRequest) {
         ? "already_sent"
         : await sendReviewAuditReport({
             to: value.email,
+            language: value.language,
             business: value.company ?? "",
             contactName: value.name,
             reference: recorded.reference,

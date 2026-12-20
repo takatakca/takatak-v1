@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ReviewProductPage } from "@/components/reputation/website/review-product-page";
+import { ReviewAuditInstant } from "@/components/reputation/website/review-audit-instant";
 
 export const metadata: Metadata = {
   title: "Avis et réputation TAKATAK",
@@ -9,5 +10,12 @@ export const metadata: Metadata = {
 };
 
 export default function ReviewsProductPage() {
-  return <ReviewProductPage />;
+  return (
+    <>
+      <section className="bg-[#060D1F] px-4 pb-16 pt-10 sm:px-6">
+        <ReviewAuditInstant />
+      </section>
+      <ReviewProductPage />
+    </>
+  );
 }
