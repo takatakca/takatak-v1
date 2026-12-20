@@ -63,7 +63,7 @@ const AI_SCREENS = [
   { href: "/dashboard/growth/ai-engine", label: "AI Engine & credits", labelFr: "Moteur IA et crédits", note: "Gateway, credit packs, grant credits to a workspace.", noteFr: "Passerelle, forfaits de crédits, crédits accordés à un espace." },
   { href: "/dashboard/ai-studio", label: "AI Studio", labelFr: "AI Studio", note: "Brand voices, saved drafts, content generator.", noteFr: "Voix de marque, brouillons enregistrés, générateur de contenu." },
   { href: "/dashboard/ai-studio/usage", label: "Usage & cost", labelFr: "Utilisation et coût", note: "Credit balance and estimated cost.", noteFr: "Solde de crédits et coût estimé." },
-  { href: "/dashboard/studio", label: "TAKATAKSTUDIO", labelFr: "TAKATAKSTUDIO", note: "Scripts, outlines and lyrics with TAK-TAK.", noteFr: "Scénarios, plans et paroles avec TAK-TAK." },
+  { href: "/dashboard/studio", label: "TAKATAKSTUDIO", labelFr: "TAKATAKSTUDIO", note: "Scripts, outlines and lyrics with TAKATAK.", noteFr: "Scénarios, plans et paroles avec TAKATAK." },
   { href: "/dashboard/admin/integration-events", label: "Provider events", labelFr: "Événements des fournisseurs", note: "Webhooks and provider checks.", noteFr: "Webhooks et vérifications des fournisseurs." },
   { href: "/dashboard/admin/system-health", label: "System health", labelFr: "Santé du système", note: "Server settings and capability status.", noteFr: "Réglages du serveur et état des fonctions." },
 ];
@@ -104,7 +104,7 @@ function EngineRow({ engine, fr }: { engine: AiControlEngine; fr: boolean }) {
         <Badge tone={state.tone}>{fr ? state.labelFr : state.label}</Badge>
         {engine.keyHint ? <span className="ml-2 font-mono text-[11px] text-slate-500">••••{engine.keyHint}</span> : null}
       </td>
-      <td className="py-2 pr-3 text-xs text-slate-600">{engine.inTakbot ? "TAK-TAK" : "—"}</td>
+      <td className="py-2 pr-3 text-xs text-slate-600">{engine.inTakbot ? "TAKATAK" : "—"}</td>
       <td className="py-2 pr-3 text-xs text-slate-600">{engine.billableToClients ? (fr ? "Crédits" : "Credits") : fr ? "Interne" : "Internal"}</td>
       <td className="py-2 text-xs text-slate-500">{when(engine.lastCheckedAt)}</td>
     </tr>
@@ -157,7 +157,7 @@ export default async function AiControlCenterPage() {
 
       <section aria-label={fr ? "L’IA en un coup d’œil" : "AI at a glance"} className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
         <Kpi icon={Cpu} label={fr ? "Moteurs branchés" : "Engines connected"} value={`${connected} / ${engines.length}`} hint={fr ? `${verified} avec une clé vérifiée` : `${verified} with a verified key`} />
-        <Kpi icon={Bot} label={fr ? "Moteurs TAK-TAK" : "TAK-TAK engines"} value={`${takbotConnected} / ${takbot.length}`} hint={fr ? "Utilisables sur le site et dans le studio" : "Usable on the site and in the studio"} />
+        <Kpi icon={Bot} label={fr ? "Moteurs TAKATAK" : "TAKATAK engines"} value={`${takbotConnected} / ${takbot.length}`} hint={fr ? "Utilisables sur le site et dans le studio" : "Usable on the site and in the studio"} />
         <Kpi icon={Sparkles} label={fr ? "Interrupteurs allumés" : "Switches on"} value={`${switchesOn} / ${switches.length}`} hint={fr ? "Studio, essai, ventes, passerelle, stockage des clés" : "Studio, trial, sales, gateway, key storage"} />
         <Kpi icon={Workflow} label={fr ? "Passages d’agents (30 jours)" : "Agent runs (30 days)"} value={number.format(runs30d)} hint={waiting ? (fr ? `${waiting} en attente d’approbation` : `${waiting} waiting for approval`) : fr ? "Aucun en attente d’approbation" : "None waiting for approval"} />
         <Kpi icon={CircleDollarSign} label={fr ? "Crédits en circulation" : "Credits in circulation"} value={credits ? number.format(credits.totalBalance) : "—"} hint={credits ? (fr ? `${credits.accounts} comptes d’espaces` : `${credits.accounts} workspace accounts`) : fr ? "Indisponible" : "Unavailable"} />
@@ -169,8 +169,8 @@ export default async function AiControlCenterPage() {
           title={fr ? "Accorder des crédits IA" : "Grant AI credits"}
           subtitle={
             fr
-              ? "Les clients utilisent les crédits pour TAK-TAK, AI Studio et les agents. Chaque octroi est inscrit une seule fois dans le registre du client, avec votre nom."
-              : "Clients use credits for TAK-TAK, AI Studio and the agents. Each grant is written once in the client's ledger, with your name."
+              ? "Les clients utilisent les crédits pour TAKATAK, AI Studio et les agents. Chaque octroi est inscrit une seule fois dans le registre du client, avec votre nom."
+              : "Clients use credits for TAKATAK, AI Studio and the agents. Each grant is written once in the client's ledger, with your name."
           }
         />
         <CardBody>

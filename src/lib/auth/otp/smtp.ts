@@ -143,7 +143,7 @@ export async function sendMailViaSmtp(options: {
 
   const body = options.text.replace(/\n/g, "\r\n").replace(/^\./gm, "..");
   const payload = [
-    `From: Takatak Team <${options.from}>`,
+    `From: TAKATAK <${options.from}>`,
     `To: ${options.to}`,
     `Subject: ${options.subject}`,
     "MIME-Version: 1.0",

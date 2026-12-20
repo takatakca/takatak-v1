@@ -77,8 +77,13 @@ jobs:
           npm run qa:review-import-model
           npm run qa:review-import-service
 
+      - name: EMPLOIDIRECT master-auth tenant bridge
+        run: npm run qa:emploidirect-bridge
+
       - name: Typecheck
         run: npm run typecheck
+      - name: KnowledgeAI selected #195 workspace issuer checks
+        run: npm run qa:knowledgeai-workspace-issuer
 
       - name: Workspace billing exemption isolation
         run: npm run qa:billing-exemption
@@ -151,6 +156,9 @@ jobs:
       - name: R2F opportunity lifecycle contract
         run: npm run qa:r2f-opportunity-contract
 
+      - name: R2F signed privacy contract and Spanish language validation
+        run: npm run qa:r2f-intake
+
       - name: Rentauto synchronization safeguards
         run: npm run qa:rentauto-sync
 
@@ -168,6 +176,9 @@ jobs:
 
       - name: Website lead capture safeguards
         run: npm run qa:website-leads
+
+      - name: Newsletter consent and token safeguards (pure/fake only)
+        run: npm run qa:newsletter
 
       - name: Client dashboard shows no prototype labels
         run: npm run qa:dashboard-labels
@@ -207,6 +218,9 @@ jobs:
 
       - name: Mobile header does not flicker while scrolling
         run: npm run qa:header-scroll
+
+      - name: Mobile dialog, skip-link and interaction accessibility safeguards
+        run: npm run qa:a11y-mobile
 
       - name: Sign-in pages in the visitor's language
         run: npm run qa:auth-language
@@ -259,6 +273,21 @@ jobs:
       - name: SEOTAKATAK free-tools and access contracts
         run: npm run qa:seo-free-tools
 
+      - name: Checkout pinned SEOTAKATAK HTTP integration harness
+        uses: actions/checkout@v5
+        with:
+          repository: takatakca/SEOTAKATAK
+          ref: b1483573422d7fe0e3dc7699ea56515336ce2ead
+          path: .ci/SEOTAKATAK
+          persist-credentials: false
+
+      - name: SEOTAKATAK V1 inter-repo HTTP integration
+        env:
+          V1_REPO_ROOT: ${{ github.workspace }}
+        run: |
+          cd .ci/SEOTAKATAK
+          bash scripts/test-audit-postgrest.sh --interrepo
+
       - name: Report export and delivery
         run: npm run qa:report-export
 
@@ -303,6 +332,9 @@ jobs:
       - name: Connector probes and Lab origin
         run: npm run qa:connector-probes
 
+      - name: TAK-TAK relay contracts, including Perplexity Agent API
+        run: npm run qa:takbot
+
       - name: AI provider keys safeguards
         run: npm run qa:ai-provider-keys
 
@@ -333,6 +365,8 @@ jobs:
         run: |
           node --check scripts/reconcile-production-migrations.mjs
           node scripts/verify-production-migration-normalization.mjs
+          node --check scripts/resolve-customer-intelligence-baseline.mjs
+          node scripts/verify-customer-intelligence-baseline-resolver.mjs
 
       - name: Manual production promotion safeguards
         run: npm run qa:production-release
@@ -352,7 +386,37 @@ jobs:
         run: supabase --version
 
       - name: Start ephemeral local Supabase
-        run: supabase start
+        run: |
+          # Inbucket POP3 is not consumed by the tests. Avoid collisions with
+          # a host listener without disabling Inbucket or touching other containers.
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import socket
+          import tomllib
+
+          path = pathlib.Path("supabase/config.toml")
+          config = path.read_text()
+          parsed = tomllib.loads(config)
+          original = parsed["inbucket"]["pop3_port"]
+          reserved = set(map(int, re.findall(r"(?m)^\s*\w*port\s*=\s*(\d+)\s*$", config)))
+          for _ in range(10):
+              with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                  probe.bind(("0.0.0.0", 0))
+                  port = probe.getsockname()[1]
+                  if port not in reserved:
+                      break
+          else:
+              raise RuntimeError("Could not allocate an unused POP3 port")
+          updated, count = re.subn(
+              rf"(?m)^pop3_port = {original}$", f"pop3_port = {port}", config
+          )
+          if count != 1 or tomllib.loads(updated)["inbucket"]["pop3_port"] != port:
+              raise RuntimeError("Could not safely allocate the Inbucket POP3 port")
+          path.write_text(updated)
+          print(f"CI Inbucket POP3: {original} -> {port}")
+          PY
+          supabase start
 
       - name: Export ephemeral Supabase env
         run: |
@@ -454,6 +518,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:1lv-legacy-upgrade
 
+      - name: R2F privacy PostgreSQL persistence and tenant isolation
+        env:
+          NODE_ENV: development
+        run: npm run qa:r2f-privacy-db
+
       - name: Seed synthetic Auth identities
         env:
           NODE_ENV: development
@@ -520,6 +589,12 @@ jobs:
             exit "$status"
           fi
 
+      - name: Customer-intelligence integrity audit (ephemeral DB, READ ONLY)
+        env:
+          AUDIT_TARGET: ephemeral
+          CUSTOMER_INTELLIGENCE_AUDIT_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: npm run qa:customer-integrity
+
       - name: Inventory isolation and concurrent stock adjustments on ephemeral DB
         env:
           NODE_ENV: development
@@ -544,6 +619,11 @@ jobs:
         env:
           NODE_ENV: development
         run: npm run qa:ai-file-organizer-filing-db
+
+      - name: Workspace brand file library on ephemeral PostgreSQL
+        env:
+          NODE_ENV: development
+        run: npm run qa:workspace-files
 
       - name: TAKATAK Intelligence OS P1 experiment storage, tenant FKs and RLS on ephemeral DB
         env:
@@ -609,6 +689,11 @@ jobs:
           NODE_ENV: development
         run: npm run qa:social-publishing-db
 
+      - name: Social Inbox brand isolation against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-inbox-db
+
       - name: Homepage promo codes (FIRST10 once per account, seasonal dates) against the ephemeral database
         env:
           NODE_ENV: development
@@ -633,6 +718,11 @@ jobs:
           npm run qa:social-step5-identity
           npm run qa:social-step6-reauth
           npm run qa:brand-selector
+
+      - name: Facebook Page analytics sync, backfill and worker recovery against the ephemeral database
+        env:
+          NODE_ENV: development
+        run: npm run qa:social-step6-sync
 
       - name: Threads linked to Facebook starts a stored Threads authorization (ephemeral DB)
         env:

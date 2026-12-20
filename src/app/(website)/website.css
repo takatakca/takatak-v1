@@ -265,7 +265,6 @@
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 .tk-reveal[data-shown="true"] {
   opacity: 1;
@@ -341,8 +340,8 @@
              translateZ(0);
   transform-style: preserve-3d;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-  will-change: transform;
 }
+.tk-tilt:is(:hover, :focus-within) { will-change: transform; }
 .tk-tilt-layer { transform: translateZ(38px); }
 
 /* Static angled mockup panels used in showcase scenes. */
@@ -1172,8 +1171,8 @@ html[data-promo-open] .tk-plan-dock { opacity: 0 !important; pointer-events: non
   body:has(.tk-bottom-bar) .tk-chat-launcher { bottom: 5rem; }
 }
 
-/* Homepage TAK-TAK chat (HeroChat.tsx): while it fills the screen, the floating support bubble steps aside.
-   TAK-TAK hands over to a person itself; the bubble comes back as soon as the visitor scrolls on. */
+/* Homepage TAKATAK chat (HeroChat.tsx): while it fills the screen, the floating support bubble steps aside.
+   TAKATAK hands over to a person itself; the bubble comes back as soon as the visitor scrolls on. */
 html[data-hero-chat] .tk-chat-launcher { opacity: 0; transform: translateY(12px); pointer-events: none; }
 /* The pairing suggestion shows inside the conversation instead (HeroChat.tsx), so the pop-up never covers the chat. */
 html[data-hero-chat] .tk-upsell-toast { display: none; }
@@ -1217,7 +1216,7 @@ html[data-hero-chat] .tk-upsell-toast { display: none; }
 }
 .tk-page-browse { animation: tk-page-browse 3.2s cubic-bezier(0.45, 0, 0.25, 1) 0.6s both; }
 
-/* Hero: TAK-TAK's card. A slow light runs around its border, and the robot
+/* Hero: TAKATAK's card. A slow light runs around its border, and the robot
    "types" before it says hello. Off with reduced motion. */
 @keyframes tk-ring-spin { to { transform: rotate(360deg); } }
 .tk-hero-ring { box-shadow: 0 40px 120px -48px rgb(31 139 255 / 0.65); }
@@ -1310,3 +1309,54 @@ html[data-hero-chat] .tk-upsell-toast { display: none; }
    below the hero are laid out and painted only when they come near the screen (the browser remembers
    their real height after the first pass, so scrolling stays steady). */
 #core > section, #core > div { content-visibility: auto; contain-intrinsic-size: auto 960px; }
+
+
+/* Refonte visuelle 2026-12-16 (ordre Matt) : cartes COTE A COTE, swipe
+   gauche-droite avec snap, jamais empilees une sous l'autre sur mobile.
+   Style Visual Online Ad Display : image pleine largeur en tete de carte. */
+.tk-swipe-rail {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding: 0.25rem 0.25rem 1.25rem;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  scrollbar-width: none;
+}
+.tk-swipe-rail::-webkit-scrollbar { display: none; }
+.tk-swipe-rail > * {
+  flex: 0 0 min(82vw, 380px);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .tk-swipe-rail > * { flex-basis: 400px; }
+  .tk-swipe-rail { cursor: grab; }
+}
+.tk-swipe-hint {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.22em;
+  text-transform: uppercase; color: rgb(255 255 255 / 0.45);
+  margin-bottom: 0.75rem;
+}
+.tk-swipe-hint::after {
+  content: ""; height: 1px; flex: 1;
+  background: linear-gradient(90deg, rgb(41 195 255 / 0.55), transparent);
+}
+.tk-ad-card { overflow: hidden; padding: 0 !important; }
+.tk-ad-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.tk-ad-media img { transition: transform 0.9s var(--tk-ease); }
+.tk-ad-card:hover .tk-ad-media img { transform: scale(1.07); }
+.tk-ad-media::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgb(6 13 31 / 0.88));
+}
+.tk-ad-body { padding: 1.25rem 1.5rem 1.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .tk-swipe-rail { scroll-behavior: auto; }
+  .tk-ad-media img { transition: none; }
+}

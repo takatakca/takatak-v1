@@ -1,7 +1,7 @@
 import "server-only";
 
 // Native agent runner: runs autopilot agents on the AI engines already
-// connected to TAKATAK (TAK-TAK), so agents work without the external AI
+// connected to TAKATAK (TAKATAK), so agents work without the external AI
 // Gateway. When the gateway settings are present, the gateway takes over and
 // this runner stays idle.
 //

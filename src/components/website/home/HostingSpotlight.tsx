@@ -29,7 +29,7 @@ export function HostingSpotlight() {
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="tk-swipe-rail mt-10">
           {pricing.hosting.map((plan, i) => {
             const featured = plan.key === "silver";
             return (
