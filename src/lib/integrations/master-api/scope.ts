@@ -6,10 +6,11 @@
 //   on2go    TAKATAK_ON2GO_API_KEY    on2go.ca customers: phone sign-in, person resolution, customer events
 //   foodhub  TAKATAK_FOODHUB_API_KEY  ON2GO Hub (Food Hub): merchants, entitlements read, order / merchant events
 //   bmbd     TAKATAK_BMBD_API_KEY     BMBD site: read-only merchant entitlements only
+//   takatak-app  TAKATAK_APP_API_KEY  Reserved for the TAKATAK app, with no public route enabled
 //
 // No code in this file reads a database: it is unit-tested without one.
 
-export const MASTER_API_SCOPES = ["1lv", "on2go", "foodhub", "bmbd"] as const;
+export const MASTER_API_SCOPES = ["1lv", "on2go", "foodhub", "bmbd", "takatak-app"] as const;
 export type MasterApiScope = (typeof MASTER_API_SCOPES)[number];
 
 export const MASTER_API_SCOPE_ENV: Record<MasterApiScope, string> = {
@@ -17,6 +18,7 @@ export const MASTER_API_SCOPE_ENV: Record<MasterApiScope, string> = {
   on2go: "TAKATAK_ON2GO_API_KEY",
   foodhub: "TAKATAK_FOODHUB_API_KEY",
   bmbd: "TAKATAK_BMBD_API_KEY",
+  "takatak-app": "TAKATAK_APP_API_KEY",
 };
 
 /** Keys shorter than this are treated as not configured (never as a weak key). */

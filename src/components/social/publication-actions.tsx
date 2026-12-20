@@ -9,11 +9,13 @@ import {
   BLOCK_REASON_LABELS,
   PUBLICATION_STATE_LABELS,
   isPublishablePlatform,
+  publishedPostLabel,
   type PublicationBlockReason,
   type PublicationState,
 } from "@/lib/social/publishing/publication-model";
 
 export type PublicationSummary = {
+  platform?: string | null;
   state: PublicationState | null;
   remotePostId: string | null;
   permalinkUrl: string | null;
@@ -44,14 +46,13 @@ const COPY = {
     cancel: "Cancel schedule",
     working: "Working…",
     pickTime: "Choose a date and time",
-    published: "Published on Facebook",
     open: "Open post",
     approved: "Approved. Choose Publish now or Schedule.",
     rejected: "Rejected. The post is back in drafts.",
     changesRequested: "Changes requested. The post is back in drafts.",
     scheduled: "Scheduled. It will publish automatically.",
     cancelled: "Schedule cancelled.",
-    onlyFacebook: "Automatic publishing is available for Facebook Pages and Bluesky. Other networks: coming soon.",
+    unsupportedPlatform: "Automatic publishing is not available for this network yet.",
     failed: "Publication failed",
   },
   fr: {
@@ -63,14 +64,13 @@ const COPY = {
     cancel: "Annuler la planification",
     working: "En cours…",
     pickTime: "Choisissez une date et une heure",
-    published: "Publié sur Facebook",
     open: "Ouvrir la publication",
     approved: "Approuvé. Choisissez Publier maintenant ou Planifier.",
     rejected: "Refusé. La publication retourne aux brouillons.",
     changesRequested: "Changements demandés. La publication retourne aux brouillons.",
     scheduled: "Planifié. La publication partira automatiquement.",
     cancelled: "Planification annulée.",
-    onlyFacebook: "La publication automatique est offerte pour les Pages Facebook et Bluesky. Autres réseaux : bientôt.",
+    unsupportedPlatform: "La publication automatique n’est pas encore offerte pour ce réseau.",
     failed: "Échec de publication",
   },
 } as const;
@@ -118,6 +118,7 @@ export function PublicationActions({
   const [when, setWhen] = useState("");
   const t = COPY[lang];
   const working = busy || pending;
+  const publishedLabel = publishedPostLabel(publication?.platform ?? platform, lang);
 
   const base = `/api/social/posts/${postId}`;
 
@@ -157,8 +158,9 @@ export function PublicationActions({
       }
       if (mode === "schedule") return { tone: "ok", text: t.scheduled };
       const outcome = (data.outcome ?? {}) as Record<string, unknown>;
-      if (outcome.outcome === "published") return { tone: "ok", text: t.published };
       const receipt = (data.publication ?? {}) as Record<string, unknown>;
+      const receiptPlatform = typeof receipt.platform === "string" ? receipt.platform : platform;
+      if (outcome.outcome === "published") return { tone: "ok", text: publishedPostLabel(receiptPlatform, lang) };
       const state = receipt.state as PublicationState | undefined;
       const stateLabel = state ? PUBLICATION_STATE_LABELS[state][lang] : null;
       const reason = blockLabel(outcome.reason, lang);
@@ -184,7 +186,7 @@ export function PublicationActions({
     <div className="mt-3 space-y-2">
       {isPublished ? (
         <p className="text-xs font-medium text-emerald-700">
-          {t.published}
+          {publishedLabel}
           {publication?.permalinkUrl ? (
             <>
               {" · "}
@@ -202,7 +204,7 @@ export function PublicationActions({
         </p>
       ) : null}
       {canPublish && !isPublishablePlatform(platform) && !isPublished ? (
-        <p className="text-xs text-slate-500">{t.onlyFacebook}</p>
+        <p className="text-xs text-slate-500">{t.unsupportedPlatform}</p>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
