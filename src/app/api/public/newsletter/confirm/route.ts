@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   if (!allowRequest(`newsletter:${hashRequestSource(request.headers)}`)) return jsonResponse({ ok: false, code: "rate_limited" }, 429);
 
   const token = (body.body as Record<string, unknown> | null)?.token;
-  const link = verifyToken(token, "confirm", config.secret);
+  const link = verifyToken(token, "confirm", config.keyring);
   if (!link) return jsonResponse({ ok: false, code: "invalid_link" }, 400);
 
   const prisma = getPrisma();

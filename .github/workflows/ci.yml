@@ -174,6 +174,9 @@ jobs:
       - name: Website lead capture safeguards
         run: npm run qa:website-leads
 
+      - name: Newsletter consent and token safeguards (pure/fake only)
+        run: npm run qa:newsletter
+
       - name: Client dashboard shows no prototype labels
         run: npm run qa:dashboard-labels
 
