@@ -21,6 +21,49 @@ const PREFILLED_REQUESTS: Record<string, string> = {
   "site-favicon": "Bonjour, je veux changer l’icône (favicon) de mon site. · Hello, I want to change my website's favicon.",
   "hockey-membership": "Bonjour, je veux m’inscrire à l’abonnement hockey hebdomadaire. · Hello, I want to join the weekly hockey membership.",
   diagnostics: "Bonjour, je veux un diagnostic complet de mon hébergement (journaux, sauvegardes, performance). · Hello, I want a full hosting diagnostic (logs, backups, performance).",
+  "add-service": "Bonjour, je veux ajouter un service à mon espace TAKATAK. Voici ce qu’il me faut : · Hello, I want to add a service to my TAKATAK workspace. Here is what I need:",
+  "growth-plan": "Bonjour, je veux activer un forfait Growth pour mon entreprise. Voici mon besoin : · Hello, I want to activate a Growth plan for my business. Here is what I need:",
+  "academy-access": "Bonjour, je veux activer mon accès à TAKATAK Academy pour mon compte. · Hello, I want to activate my TAKATAK Academy access for my account.",
+  "voip-activation": "Bonjour, je veux activer le téléphone d’affaires (MIMT) pour mon entreprise. Voici mon besoin : · Hello, I want to activate business phone (MIMT) for my business. Here is what I need:",
+  "client-billing-activation": "Bonjour, je veux activer la facturation de mes clients (Stripe Connect) dans mon espace TAKATAK. · Hello, I want to activate billing my customers (Stripe Connect) in my TAKATAK workspace.",
+  "audiences-activation": "Bonjour, je veux activer le reciblage et le géociblage pour mes campagnes. Voici mon besoin : · Hello, I want to activate retargeting and geo-targeting for my campaigns. Here is what I need:",
+};
+
+/** Connector activation requests: `demande=connector-<key>` names the tool. */
+const CONNECTOR_REQUESTS: Record<string, string> = {
+  upmind: "Upmind",
+  cloudflare: "Cloudflare",
+  takatak_social: "TAKATAK Social",
+  metricool: "Metricool",
+  takatak_analytics: "TAKATAK Analytics",
+  ga4: "Google Analytics 4",
+  search_console: "Google Search Console",
+  gtm: "Google Tag Manager",
+  meta_pixel: "Meta Pixel + Conversions API",
+  clarity: "Microsoft Clarity",
+  takatak_ads: "TAKATAK ADS",
+  google_ads: "Google Ads",
+  meta_ads: "Meta Ads (Facebook & Instagram)",
+  tiktok_ads: "TikTok Ads",
+  microsoft_ads: "Microsoft Advertising",
+  google_business_profile: "Google Business Profile",
+  facebook_reviews: "Facebook Recommendations",
+  yelp: "Yelp Fusion",
+  trustpilot: "Trustpilot",
+  takatak_review_funnel: "TAKATAK Review Funnel",
+  qmaps: "QMAPS",
+  brightlocal: "BrightLocal",
+  whatsapp: "WhatsApp Business",
+  messenger: "Facebook Messenger",
+  twilio_sms: "Twilio SMS",
+  web_chat: "TAKATAK Web Chat",
+  takatak_site_audit: "TAKATAK Site Audit",
+  pagespeed: "Google PageSpeed Insights",
+  semrush: "Semrush",
+  ahrefs: "Ahrefs",
+  dataforseo: "DataForSEO",
+  flexs: "FLEXS",
+  stripe: "Stripe",
 };
 
 type QueryValue = string | string[] | undefined;
@@ -33,7 +76,10 @@ function singleQueryValue(value: QueryValue): string | undefined {
 /** Only predefined requests and relevant hosting references survive sign-in. */
 export function readDashboardSupportRequest(demande: QueryValue, hosting: QueryValue) {
   const kind = singleQueryValue(demande);
-  if (!kind || !Object.hasOwn(PREFILLED_REQUESTS, kind)) return null;
+  if (!kind) return null;
+  const connectorKey = kind.startsWith("connector-") ? kind.slice("connector-".length) : null;
+  const connectorName = connectorKey && Object.hasOwn(CONNECTOR_REQUESTS, connectorKey) ? CONNECTOR_REQUESTS[connectorKey] : null;
+  if (!connectorName && !Object.hasOwn(PREFILLED_REQUESTS, kind)) return null;
 
   const reference = singleQueryValue(hosting);
   const needsHosting = kind === "hosting-backup" || kind === "hosting-restore" || kind === "hosting-staging";
@@ -42,7 +88,9 @@ export function readDashboardSupportRequest(demande: QueryValue, hosting: QueryV
   if (hostingId) query.set("hosting", hostingId);
 
   return {
-    message: PREFILLED_REQUESTS[kind],
+    message: connectorName
+      ? `Bonjour, je veux brancher ${connectorName} à mon compte TAKATAK. · Hello, I want to connect ${connectorName} to my TAKATAK account.`
+      : PREFILLED_REQUESTS[kind],
     hostingId,
     returnPath: `${DASHBOARD_SUPPORT_PATH}?${query}`,
   };

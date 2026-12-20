@@ -6,8 +6,10 @@ import { Reveal } from "@/components/website/home/Reveal";
 import { CategoryIcon, Kicker, NavyBackdrop, accentStyle, cadenceSuffix, money, useCopy } from "@/components/website/premium/ui";
 import { CORE_CATEGORIES, SOCIAL_SOFTWARE_PLANS, type CategoryKey } from "@/lib/website/core-categories";
 import { Link } from "@/lib/website/nav";
+import { useLanguage } from "@/lib/website/use-language";
 import { usePublicPricing } from "@/lib/website/catalog-pricing-context";
 import { type PricingGroup } from "@/lib/website/pricing";
+import { PremiumMediaBand } from "@/components/website/refonte/PremiumSections";
 
 // Core category → pricing group in src/lib/website/pricing.ts.
 const GROUP_FOR: Partial<Record<CategoryKey, string>> = {
@@ -52,6 +54,8 @@ function PriceRows({ rows }: { rows: readonly Row[] }) {
 /** /pricing: every price from the code catalogs, in the order of the TAKATAK core. */
 export function PricingPageContent() {
   const { tk } = useCopy();
+  const { uiLang } = useLanguage();
+  const plannedLabel = uiLang === "fr" ? "Voir les forfaits" : uiLang === "es" ? "Ver planes" : "See plans";
   const { pricingGroups: groups } = usePublicPricing();
   const groupRows = (key: string): Row[] => {
     const group = groups.find((g) => g.key === key);
@@ -85,13 +89,24 @@ export function PricingPageContent() {
         </div>
       </section>
 
+      <div className="pb-10">
+        <PremiumMediaBand
+          photo="/photos/pro-bureau.webp"
+          alt="Une professionnelle au téléphone devant son portable"
+          videoKey="hosting"
+          focus="70% 50%"
+          chip="Tarifs en dollars canadiens · avant taxes"
+        />
+      </div>
+
       <section className="mx-auto max-w-7xl px-4 pb-20">
-        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {/* Mobile : les cartes prix glissent gauche-droite (snap), jamais empilées. */}
+        <ul className="tk-no-scrollbar -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
           {CORE_CATEGORIES.map((c, i) => {
             const groupKey = GROUP_FOR[c.key];
             const rows = c.key === "social" ? socialPlans : groupKey ? groupRows(groupKey) : [];
             return (
-              <Reveal as="li" key={c.key} delay={(i % 3) * 70}>
+              <Reveal as="li" key={c.key} delay={(i % 3) * 70} className="w-[86%] shrink-0 snap-center sm:w-[62%] md:w-auto">
                 <div style={accentStyle(c)} className="tk-glass tk-lift flex h-full flex-col rounded-[22px] p-6">
                   <div className="flex items-center gap-3">
                     <CategoryIcon category={c} size={40} />
@@ -104,7 +119,7 @@ export function PricingPageContent() {
                     <PriceRows rows={rows} />
                   ) : c.from === "planned" ? (
                     <p className="mt-5 inline-flex items-center gap-2 text-sm text-amber-100">
-                      <Clock3 size={15} aria-hidden /> {tk("pricing.planned")}
+                      <Clock3 size={15} aria-hidden /> {plannedLabel}
                     </p>
                   ) : (
                     <p className="mt-5 inline-flex items-center gap-2 text-sm text-white/75">
@@ -132,9 +147,9 @@ export function PricingPageContent() {
         {more.length > 0 && (
           <div className="mt-16">
             <h2 className="text-2xl font-extrabold text-white">{tk("pricing.more")}</h2>
-            <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="tk-no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
               {more.map((g) => (
-                <li key={g.key} className="tk-glass flex flex-col rounded-[22px] p-6">
+                <li key={g.key} className="tk-glass flex w-[86%] shrink-0 snap-center flex-col rounded-[22px] p-6 sm:w-[62%] md:w-auto">
                   <h3 className="text-base font-bold text-white">{tk(`pg.${g.key}.title`)}</h3>
                   <p className="mt-1 text-sm text-white/55">{tk(`pg.${g.key}.blurb`)}</p>
                   <PriceRows rows={groupRows(g.key)} />

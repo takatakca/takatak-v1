@@ -10,10 +10,11 @@ type Channel = {
   extraWebhooks: Array<{ label: string; url: string }>;
   handoff: Array<{ label: string; envKey: string; set: boolean; value?: string }>;
 };
+type ChannelJob = { id: string; createdAt: string; kind: string; channel: string; status: string; reference?: string; result?: { message?: string } };
 type Data = {
   mode: string; liveEnabled: boolean; dashboardProtected: boolean;
   clover: { configured: boolean; injectionEnabled: boolean; missing: string[]; note: string; webhookUrl: string; webhookAuthSet: boolean; verification: { code: string; at: string } | null; recordPayments: boolean; orderTypes: boolean; inventorySync: boolean };
-  channels: Channel[]; jobs: any[]; unparsed: any[];
+  channels: Channel[]; jobs: ChannelJob[]; unparsed: Array<{ id: string; request?: { body?: unknown } }>;
 };
 
 function Copy({ text }: { text: string }) {

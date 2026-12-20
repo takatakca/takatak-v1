@@ -1,5 +1,7 @@
 # TAKATAK V1 — Deployment
 
+2026-12-13 UTC — At 01:50 UTC the production readiness endpoint returned HTTP 200 with release 9ab5e0c. The dashboard redirected the unauthenticated browser to sign-in. Verify the new commit after promotion. New billing links require UPMIND_BRAND_ID or NEXT_PUBLIC_UPMIND_BRAND_ID. No credential value is recorded. Signed Codex.
+
 Guardian observation — 2026-11-07T20:43Z. `X-TAKATAK-Release` on `https://takatak.ca/api/health/ready` was `6488d57e24885011034ff95b3578646f39d86ce6`. DNS for both `takatak.ca` and `www.takatak.ca` was 209.145.49.63. The apex certificate is Let's Encrypt for `takatak.ca` only, valid through 30 January 2027. `www` served `CN=TRAEFIK DEFAULT CERT` and Coolify 503. Do not treat a skipped GitHub production job as proof that native Coolify stayed still. Signed: TAKATAK GUARDIAN.
 
 ## Verified architecture and constraints

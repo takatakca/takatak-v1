@@ -1,5 +1,7 @@
 # FINALISATION executable queue — 2026-12-06
 
+2026-12-13 UTC — After CI, compare the release header on /api/health/ready with merged main. Confirm the private dashboard, existing billing account and filters in an authorized session. No code by email, sign-out, payment or production data migration. Signed Codex.
+
 **Refresh — 2026-12-07 (Taktak):** main is now `5d5645540037317899e72cb9e3cc4b34bf31d975` (PRs #532, #533 and #537 merged since this queue was written). Gate 1 below is superseded for the deploy path: production served `75a033bd` through the exact-SHA workflow after its build finished (PR #537 commit note), so the two Coolify production secrets are no longer the recorded deploy blocker. Gates 2–6 remain as recorded.
 
 
@@ -97,7 +99,7 @@ The general V1 backlog remains `docs/DEV-TODO.md`. This file tracks the addition
 - [ ] Review, test and merge native Studio filing inbox with Proposer / Approuver / Modifier / Refuser / Annuler and post-cancellation undo, branch `feat/ai-file-organizer-native-inbox-20261116`.
 - [ ] Real protected production database backup + verified migration manifest for organizer policy, consent gate and approval ledger; no automatic migration or new table claim until actual production evidence.
 - [ ] Provision dedicated private files bucket only with actual tenant RLS, upload limits, scanner/quarantine, retention/export/delete and source preservation; test on signed client A/client B.
-- [ ] Connect bounded Ollama classification only with provider-specific consent and cost/credit caps, zero auto-move on failed classification; implement approvals as metadata association only.
+- [ ] Verify the owner-identified TAKATAK Knowledge/Ollama endpoint, authentication, data locality and tenant boundaries; then integrate only with explicit client consent and bounded cost/credit caps. Never auto-move originals.
 - [ ] Review existing billing USD20/month add-on product/tax/trial/refund/expired status, test webhook idempotency and enforce server entitlements; no charges until live proof and owner payment launch approval.
 - [ ] Verify authentic production served commit + real client journeys/undo, then move flag from OFF only for the approved canary workspace.
 
@@ -109,3 +111,13 @@ PR #544 draft, branch feat/r2f-privacy-rights-20261208. Implementation now inclu
 R2F client PR #16 draft: CI 47997350189 SUCCESS, 68/68 tests, 14/14 files; latest client head 7260768550b8357a554276986da3d598e1743b36 includes a minor privacy-contact link/copy correction, new CI not yet returned. Master PR #544 latest head 5014ce0505f1561c99f09e49b0b6662a24660af4; CI 47998065600 was queued for prior head, latest-head certification still pending. Earlier run 47996289427 failed Security Advisor before RLS was added; do not count it as final.
 Boundaries: email OTP is mailbox control, not full TAKATAK Auth session or government ID; phone-only records unsupported. Access includes R2F Leads only and auto-fulfils <=500 records; larger requests remain pending. Marketing consent withdrawal updates only lead metadata. Rectification/deletion are manually handled in staff dashboard; no automatic deletion. Retention schedule, recipients/processors, full data inventory and verified contact details remain owner decisions. SMTP env/integration secrets are not visible or verified; API disabled by default. No merge, production migration, deployment, customer POST or customer OTP email sent.
 Next: certify latest master CI including ephemeral PostgreSQL tests; fix all failures; owner to verify SMTP/integration secrets, retention/recipients/contact, then separately authorize merge/migration/deployment. R2F popup remains blocked because /connexion explicitly says no customer account creation and no approved discount amount is in project notes. Production /health and /health/integration were inaccessible via web in this session; issue #11 remains open with prior 503 unconfigured.
+
+## Workspace file library and AI File Organizer — 2026-12-05
+- [x] Carry forward the open #469 implementation onto current main; preserve legacy `workspace_files` and use brand-scoped `workspace_brand_files` / `workspace_file_folders`.
+- [x] Use dedicated private `workspace-files` bucket (10 MiB app limit), server-only storage access, tenant+brand composite ownership, 60-second signed downloads.
+- [x] Add uploader profile, SHA-256 integrity value, upload/folder/download audit entries, folder validation and DB isolation tests.
+- [ ] Finish exact-head CI and hand successor PR to designated V1 release coordinator; no merge/deploy by non-coordinator.
+- [ ] Verify production backup/restore evidence; reconcile unresolved `20261007190000_customer_intelligence_foundation` Prisma history before applying `20261201233500_workspace_files`.
+- [ ] Confirm Coolify runtime `WORKSPACE_FILES_BUCKET=workspace-files`, then run signed-in A/B tenant+brand upload/download tests and verify audit entries.
+- [ ] Add a real malware scanner and quarantine lifecycle; the current EICAR/executable signature screen is not full antivirus.
+- [ ] Integrate uploaded file metadata/content with AI Organizer only after explicit workspace consent, bounded Ollama processing, source hashes/provenance and human approval. Keep original objects immutable; no auto-move.

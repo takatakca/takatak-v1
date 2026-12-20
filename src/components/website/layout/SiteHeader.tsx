@@ -36,7 +36,9 @@ export function SiteHeader() {
   const lastY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => {
+    let scrollFrame: number | null = null;
+
+    const updateScrollState = () => {
       const y = window.scrollY;
       // Two thresholds, so the 8px compact nav cannot bounce on the line.
       setScrolled((was) => (was ? y > 4 : y > 24));
@@ -46,9 +48,21 @@ export function SiteHeader() {
       else if (delta < -6) setTucked(false);
       if (Math.abs(delta) > 6 || y < 160) lastY.current = y;
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (scrollFrame !== null) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = null;
+        updateScrollState();
+      });
+    };
+
+    updateScrollState();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+    };
   }, []);
 
   const closeMenu = () => {
@@ -82,8 +96,12 @@ export function SiteHeader() {
           scrolled ? "h-14" : "h-16"
         }`}
       >
-        <Link to="/" className="flex shrink-0 items-center gap-1.5" aria-label="TAKATAK home">
-          <TakatakLogo />
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-1.5"
+          aria-label={tx({ en: "TAKATAK home", fr: "Accueil TAKATAK", es: "Inicio de TAKATAK" })}
+        >
+          <TakatakLogo wordmarkClassName="max-[384px]:hidden" />
         </Link>
 
         {/* Priority discovery actions */}

@@ -64,7 +64,19 @@ async function main() {
   assert.ok(card && card.sourceName === NEWSLETTER_SOURCE_NAME && card.messagePreview?.includes("confirmed"));
   console.log("PASS the subscriber shows in the agency's Lead Inbox (source: takatak.ca newsletter, confirmed)");
 
-  const out = await applyLink(prisma, { clientId: agency.id, id: first.id, action: "unsubscribe", now: new Date(t0.getTime() + 180_000) });
+  const newRequest = new Date(t0.getTime() + RESEND_WINDOW_MS + 180_000);
+  const expanded = await recordSignup(prisma, { clientId: agency.id, signup: { ...signup, topics: [...signup.topics, "news"] }, proof: proof(newRequest), now: newRequest });
+  assert.equal(expanded.status, "confirmed");
+  assert.equal(expanded.sendConfirmation, true);
+  const pendingScope = readState((await prisma.lead.findUniqueOrThrow({ where: { id: first.id } })).metadata);
+  assert.equal(maySend(pendingScope, "offers"), true);
+  assert.equal(maySend(pendingScope, "news"), false);
+  assert.equal(await applyLink(prisma, { clientId: agency.id, id: first.id, action: "confirm", stamp: first.stamp, now: newRequest }), "expired_link");
+  assert.equal(await applyLink(prisma, { clientId: agency.id, id: first.id, action: "confirm", stamp: expanded.stamp, now: newRequest }), "confirmed");
+  assert.equal(maySend(readState((await prisma.lead.findUniqueOrThrow({ where: { id: first.id } })).metadata), "news"), true);
+  console.log("PASS new topics need the latest scoped confirmation; earlier links cannot broaden consent");
+
+  const out = await applyLink(prisma, { clientId: agency.id, id: first.id, action: "unsubscribe", now: new Date(newRequest.getTime() + 180_000) });
   assert.equal(out, "unsubscribed");
   const after = await prisma.lead.findUniqueOrThrow({ where: { id: first.id } });
   assert.equal(after.status, "archived");
@@ -75,11 +87,11 @@ async function main() {
   const back = await recordSignup(prisma, { clientId: agency.id, signup, proof: proof(later), now: later });
   assert.equal(back.id, first.id);
   assert.equal(back.status, "pending", "coming back needs a new confirmation");
-  assert.equal(readState((await prisma.lead.findUniqueOrThrow({ where: { id: first.id } })).metadata)?.consents.length, 2, "both consents are kept");
+  assert.equal(readState((await prisma.lead.findUniqueOrThrow({ where: { id: first.id } })).metadata)?.consents.length, 3, "all three consents are kept");
   const audits = await prisma.auditLog.findMany({ where: { entityId: first.id }, select: { action: true } });
   assert.deepEqual(
     audits.map((a) => a.action).sort(),
-    ["newsletter_confirmed", "newsletter_consent_recorded", "newsletter_consent_recorded", "newsletter_unsubscribed"].sort(),
+    ["newsletter_confirmed", "newsletter_consent_recorded", "newsletter_consent_recorded", "newsletter_consent_recorded", "newsletter_topics_confirmed", "newsletter_unsubscribed"].sort(),
   );
   console.log("PASS signing up again needs a new confirmation; every consent, confirmation and unsubscribe is in the audit log");
 

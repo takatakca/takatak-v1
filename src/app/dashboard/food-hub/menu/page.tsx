@@ -2,7 +2,7 @@
 
 import { useWord } from "@/components/dashboard/use-word";
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, fullWeekUi, Marketplace, Modal, ResultsTable, Section, StatusBadge, useCatalog, useMe, WeekEditor, weekProblems, type Week } from '../ui';
+import { api, type ChannelResult, fullWeekUi, Marketplace, Modal, ResultsTable, Section, StatusBadge, useCatalog, useMe, WeekEditor, weekProblems, type Week } from '../ui';
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
 type Item = {
@@ -37,7 +37,7 @@ export default function MenuPage() {
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<ChannelResult[]>([]);
   const [newCat, setNewCat] = useState('');
   const [check, setCheck] = useState<Check | null>(null);
   const [stores, setStores] = useState<StoreStatus[]>([]);
@@ -224,6 +224,7 @@ export default function MenuPage() {
                       <tr key={i.ref}>
                         <td>
                           <div className="fh-row" style={{ flexWrap: 'nowrap' }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- item image URL, remote and size unknown */}
                             {i.imageUrl ? <img src={i.imageUrl} alt="" className="fh-thumb" /> : <span className="fh-thumb empty" aria-hidden />}
                             <input value={i.name} disabled={!editable} onChange={(e) => updateItem(i.ref, { name: e.target.value })} style={{ minWidth: 170 }} />
                           </div>
@@ -371,6 +372,7 @@ function ItemDialog({ item, groups, editable, onChange, onClose }: { item: Item;
           <label>{fr ? "Description (anglais)" : "Description (English)"}<textarea rows={3} style={{ width: '100%' }} value={item.description ?? ''} disabled={!editable} onChange={(e) => onChange({ description: e.target.value })} /></label>
           <label>{w("Description (français) · Description (French)")}<textarea rows={3} style={{ width: '100%' }} value={item.descriptionFr ?? ''} disabled={!editable} onChange={(e) => onChange({ descriptionFr: e.target.value || undefined })} /></label>
           <label>{w("Photo URL (https, at least 1200×800 recommended)")}<input style={{ width: '100%' }} value={item.imageUrl ?? ''} disabled={!editable} onChange={(e) => onChange({ imageUrl: e.target.value.trim() || undefined })} placeholder="https://…" /></label>
+          {/* eslint-disable-next-line @next/next/no-img-element -- item image URL, remote and size unknown */}
           {item.imageUrl && <img src={item.imageUrl} alt={item.name} style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 10, objectFit: 'cover' }} />}
           <div className="small">{w("Clover item:")}{" "}<span className="fh-mono">{item.posItemRef || 'not linked — reaches Clover as a custom line'}</span></div>
         </div>
@@ -417,7 +419,7 @@ function CategoryHoursDialog({ category, onSave, onClose }: { category: Category
   );
 }
 
-function PublishDialog({ brand, stores, check, locName, onClose, onDone }: { brand: string; stores: StoreStatus[]; check: Check | null; locName: (c?: string | null) => string; onClose: () => void; onDone: (msg: string, results?: any[]) => void }) {
+function PublishDialog({ brand, stores, check, locName, onClose, onDone }: { brand: string; stores: StoreStatus[]; check: Check | null; locName: (c?: string | null) => string; onClose: () => void; onDone: (msg: string, results?: ChannelResult[]) => void }) {
   const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const [selected, setSelected] = useState<string[]>(stores.map((s) => s.storeId));
@@ -431,7 +433,7 @@ function PublishDialog({ brand, stores, check, locName, onClose, onDone }: { bra
     try {
       const body: Record<string, unknown> = { brand, storeIds: selected.length === stores.length ? undefined : selected };
       if (when === 'later') body.at = new Date(at).toISOString();
-      const d = await api<{ results?: any[]; scheduled?: { at: string } }>('/api/food-hub/menu/publish', { method: 'POST', json: body });
+      const d = await api<{ results?: ChannelResult[]; scheduled?: { at: string } }>('/api/food-hub/menu/publish', { method: 'POST', json: body });
       if (d.scheduled) onDone(`Publish scheduled for ${new Date(d.scheduled.at).toLocaleString('fr-CA')}.`);
       else onDone('Publish sent. Skip and DoorDash confirm in the background — see Publish status.', d.results);
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }

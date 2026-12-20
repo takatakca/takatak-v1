@@ -1,5 +1,7 @@
 # TAKATAK V1 — Decisions
 
+2026-12-13 UTC — Read inventory within a repeatable snapshot in batches of 1,000, with deterministic ordering. Display 50 results per page while retaining full search, totals and exports. The API response still scales with catalogue size. Upmind lookup remains read-only and never creates a customer. No change to access rules, billing plans or phone login. Signed Codex.
+
 ## Technical constraints
 Preserve independent products, tenant boundaries, private credentials, historical notes and concurrent work. Resolve merge conflicts by understanding both changes; never replace newer source with an obsolete branch. No force pushes, blind migrations or invented integration status. Tests and actual served SHA are separate evidence.
 
@@ -66,3 +68,11 @@ PR #544 draft, branch feat/r2f-privacy-rights-20261208. Implementation now inclu
 R2F client PR #16 draft: CI 47997350189 SUCCESS, 68/68 tests, 14/14 files; latest client head 7260768550b8357a554276986da3d598e1743b36 includes a minor privacy-contact link/copy correction, new CI not yet returned. Master PR #544 latest head 5014ce0505f1561c99f09e49b0b6662a24660af4; CI 47998065600 was queued for prior head, latest-head certification still pending. Earlier run 47996289427 failed Security Advisor before RLS was added; do not count it as final.
 Boundaries: email OTP is mailbox control, not full TAKATAK Auth session or government ID; phone-only records unsupported. Access includes R2F Leads only and auto-fulfils <=500 records; larger requests remain pending. Marketing consent withdrawal updates only lead metadata. Rectification/deletion are manually handled in staff dashboard; no automatic deletion. Retention schedule, recipients/processors, full data inventory and verified contact details remain owner decisions. SMTP env/integration secrets are not visible or verified; API disabled by default. No merge, production migration, deployment, customer POST or customer OTP email sent.
 Next: certify latest master CI including ephemeral PostgreSQL tests; fix all failures; owner to verify SMTP/integration secrets, retention/recipients/contact, then separately authorize merge/migration/deployment. R2F popup remains blocked because /connexion explicitly says no customer account creation and no approved discount amount is in project notes. Production /health and /health/integration were inaccessible via web in this session; issue #11 remains open with prior 503 unconfigured.
+
+## 2026-12-05 — TAKATAK workspace file storage boundary
+
+- Preserve the legacy client-level `public.workspace_files` table unchanged. The brand library uses separate `workspace_file_folders` and `workspace_brand_files` tables with composite client+brand foreign keys, so a folder or file cannot cross workspace or brand boundaries.
+- Store objects in the dedicated private `workspace-files` bucket (configurable only through server-side `WORKSPACE_FILES_BUCKET`, default `workspace-files`). Do not reuse website-lead attachments or expose a public bucket. Browser clients never receive Storage admin credentials or direct metadata/table permissions; uploads and 60-second signed downloads go through permission-checked server routes.
+- Record uploader profile, SHA-256 and audit events. Preserve original objects; no delete/move/AI transformation in the initial library.
+- Current upload checks are allowlisted MIME/signature checks plus a small known-malware signature screen, not full antivirus. Do not claim AV-grade protection until a scanner/quarantine workflow is deployed.
+- AI File Organizer may later classify this library only after verifying the owner-identified TAKATAK Knowledge/Ollama endpoint, authentication, data locality, cost controls and tenant boundaries, and after explicit client consent. Classification is additive metadata and must not overwrite or move originals.

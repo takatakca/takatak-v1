@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
           stamp: recorded.stamp,
           lang: signup.language,
           sender: config.sender,
-          secret: config.secret,
+          keyring: config.keyring,
         });
         if (status !== "sent") console.warn(`[newsletter] confirmation email ${status}`);
       });

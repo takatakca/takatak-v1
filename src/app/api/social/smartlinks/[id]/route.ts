@@ -6,6 +6,7 @@ import { requireWorkspaceApiPermission } from "@/lib/security/workspace-api";
 import { hasValidWriteOrigin } from "@/lib/security/write-request";
 import { isSmartLinkStatus, validateSmartLinkInput } from "@/lib/social/smartlinks/policy";
 import { deleteSmartLink, setSmartLinkStatus, updateSmartLink } from "@/lib/social/smartlinks/store";
+import { smartLinkScopeMatches } from "@/lib/social/smartlinks/read-state";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,9 @@ async function scope(request: NextRequest, context: Context) {
   const gate = await requireWorkspaceApiPermission("manage_social_accounts");
   if (!gate.ok) return { error: gate.response } as const;
   const brand = await resolveBrandSessionContextFromRequest(gate.access);
-  if (!brand.activeBrandId) return { error: jsonResponse({ ok: false, message: "Choose a brand first." }, 400) } as const;
+  if (!brand.activeBrandId || !smartLinkScopeMatches(request.headers, gate.access.activeClientId, brand.activeBrandId)) {
+    return { error: jsonResponse({ ok: false, code: "scope_changed", message: "The workspace or brand changed. Refresh before continuing." }, 409) } as const;
+  }
   return { id, clientId: gate.access.activeClientId, businessBrandId: brand.activeBrandId } as const;
 }
 
