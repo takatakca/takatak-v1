@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireGrowthAccess } from "@/lib/growth/access";
 import { hasEffectivePermission } from "@/lib/security/effective-permissions";
-import { listSeoManagedSites, getSeoEvidenceSummary, getSeoOpportunities, getSeoProspects, getSeoDomainVerification, getSeoContentBriefs } from "@/lib/seo/seotakatak-bridge";
+import { listSeoManagedSites, getSeoEvidenceSummary, getSeoOpportunities, getSeoProspects, getSeoDomainVerification, getSeoContentBriefs, getSeoAuditHistorySnapshots } from "@/lib/seo/seotakatak-bridge";
 import { createBacklinkProspect, changeBacklinkProspectStatus, changeSeoDomainVerification, createSeoContentBrief, reviewSeoContentBrief } from "./actions";
 import { accountSay } from "@/lib/dashboard/account-language";
 export const dynamic="force-dynamic";
@@ -14,7 +14,7 @@ export async function generateMetadata() {
 /** Editorial prospect statuses, French first (same words as the status menu). */
 const PROSPECT_STATUS_FR: Record<string, string> = { identified: "identifié", researching: "en recherche", contacted: "contacté à la main", declined: "refusé" };
 
-export default async function SeoEvidencePage({params,searchParams}:{params:Promise<{siteId:string}>;searchParams:Promise<{prospect?:string;verification?:string;brief?:string}>}){
+export default async function SeoEvidencePage({params,searchParams}:{params:Promise<{siteId:string}>;searchParams:Promise<{prospect?:string;verification?:string;brief?:string;historyOffset?:string}>}){
   const say = await accountSay();
  const {access}=await requireGrowthAccess("/dashboard/seo/portfolio");
  if(access.mode!=="client_scoped")redirect("/dashboard/select-client?next=%2Fdashboard%2Fseo%2Fportfolio");
@@ -25,11 +25,13 @@ export default async function SeoEvidencePage({params,searchParams}:{params:Prom
  const site=portfolio.kind==="ready"?portfolio.sites.find(s=>s.id===siteId):null;
  if(!site)notFound();
  const canManage=hasEffectivePermission(access,"manage_integrations");
- const [report,opportunities,prospects,verification,briefs]=await Promise.all([
-  getSeoEvidenceSummary(siteId),getSeoOpportunities(siteId),getSeoProspects(siteId),
-  canManage?getSeoDomainVerification(siteId):Promise.resolve(null),getSeoContentBriefs(siteId)
- ]);
  const messages=await searchParams;
+ const historyOffsetText=messages.historyOffset??"0";
+ const historyOffset=/^(0|[1-9][0-9]{0,2})$/.test(historyOffsetText)&&Number(historyOffsetText)<=100?Number(historyOffsetText):0;
+ const [report,opportunities,prospects,verification,briefs,auditHistory]=await Promise.all([
+  getSeoEvidenceSummary(siteId),getSeoOpportunities(siteId),getSeoProspects(siteId),
+  canManage?getSeoDomainVerification(siteId):Promise.resolve(null),getSeoContentBriefs(siteId),getSeoAuditHistorySnapshots(siteId,historyOffset)
+ ]);
  const prospectResult=messages.prospect;
  const verificationResult=messages.verification;
  const briefResult=messages.brief;
@@ -107,6 +109,29 @@ export default async function SeoEvidencePage({params,searchParams}:{params:Prom
    </div>
    <p className="text-xs text-slate-500">{say("Les instantanés JSON couvrent jusqu’à 200 fiches par collection et indiquent quand la limite peut en omettre. Ils excluent les secrets DNS et les identifiants des réviseurs. Les données du compte TAKATAK ne sont pas exportées. · JSON snapshots cover up to 200 records per collection and indicate when the limit may omit data. They exclude DNS secrets and reviewer profile IDs. This does not export TAKATAK account data.")}</p>
   </section>}
+
+   <section className="space-y-3 rounded-2xl border bg-white p-5">
+    <div>
+     <h2 className="text-lg font-bold text-slate-950">{say("Historique des audits — instantanés CSV · Audit history — snapshot CSV")}</h2>
+     <p className="mt-1 text-sm text-slate-600">{say("Téléchargez un rapport CSV provenant d’un instantané immuable déjà enregistré. Ce lien ne lance aucun nouveau crawl et ne publie aucune donnée. · Download a CSV report from an immutable snapshot already stored. This link does not start a new crawl or publish any data.")}</p>
+    </div>
+    {auditHistory.kind==="ready"?auditHistory.page.snapshots.length===0?
+     <p className="text-sm text-slate-500">{say("Aucun instantané actif n’est enregistré pour ce site. Une politique de rétention approuvée et un audit capturé sont nécessaires avant tout téléchargement. · No active snapshot is stored for this site. An approved retention policy and a captured audit are required before download.")}</p>:
+     <div className="space-y-2">
+      {auditHistory.page.snapshots.map(snapshot=><div key={snapshot.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+       <div>
+        <p className="text-sm font-semibold text-slate-900">{say("Capturé · Captured")}: {snapshot.capturedAt}</p>
+        <p className="text-xs text-slate-500">{say("Expire · Expires")}: {snapshot.expiresAt}</p>
+       </div>
+       <Link href={"/api/seo/sites/"+site.id+"/audit/history/"+snapshot.id+"/export"} className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">{say("Télécharger CSV · Download CSV")}</Link>
+      </div>)}
+      <div className="flex flex-wrap gap-3 pt-2">
+       {auditHistory.page.offset>0?<Link href={"/dashboard/seo/portfolio/"+siteId} className="text-sm font-semibold text-blue-700 hover:underline">{say("Instantanés plus récents · Newer snapshots")}</Link>:null}
+       {auditHistory.page.hasMore&&auditHistory.page.nextOffset!==null?<Link href={"/dashboard/seo/portfolio/"+siteId+"?historyOffset="+auditHistory.page.nextOffset} className="text-sm font-semibold text-blue-700 hover:underline">{say("Instantanés précédents · Older snapshots")}</Link>:null}
+      </div>
+     </div>:
+     <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{say("Historique non disponible : le service, la propriété DNS vérifiée, la migration et la politique de rétention doivent être configurés et approuvés. Aucun export n’a été simulé. · History unavailable: the service, verified DNS ownership, migration and retention policy must be configured and approved. No export was simulated.")}</p>}
+   </section>
 
   <section className="space-y-3 rounded-2xl border bg-white p-5">
     <h2 className="text-lg font-bold text-slate-950">{say("Plans de contenu SEO originaux · Original SEO content briefs")}</h2>

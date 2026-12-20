@@ -4,7 +4,7 @@ import { MarketplaceLanding } from "@/components/website/marketplace/Marketplace
 import { loadMarketplaceCards } from "@/lib/website/load-marketplace-cards";
 
 export const metadata: Metadata = {
-  title: "Place de marché · Marketplace",
+  title: "Place de marché",
   description:
     "Logos, sites web, contenu, automatisation et plus, livrés par TAKATAK avec paiement protégé. Logos, websites, content, automation and more, delivered through TAKATAK.",
   alternates: { canonical: "/marketplace" },

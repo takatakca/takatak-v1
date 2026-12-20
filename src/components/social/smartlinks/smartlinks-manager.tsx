@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, Check, Copy, ExternalLink, Link2, Loader2, Plus, Tr
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 import type { SmartLinkView } from "@/lib/social/smartlinks/store";
 import { SMARTLINK_LIMITS } from "@/lib/social/smartlinks/policy";
+import { SMARTLINK_WORKSPACE_HEADER, SMARTLINK_BRAND_HEADER, type SmartLinksReadState } from "@/lib/social/smartlinks/read-state";
 
 type DraftButton = { id: string | null; label: string; url: string };
 type Draft = { id: string | null; slug: string; title: string; bio: string; buttons: DraftButton[] };
@@ -17,53 +18,73 @@ const input =
   "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
 export function SmartLinksManager({
-  activated,
-  hasBrand,
+  readState,
+  clientId,
+  brandId,
   brandName,
   canManage,
   origin,
-  initialLinks,
 }: {
-  activated: boolean;
-  hasBrand: boolean;
+  readState: SmartLinksReadState;
+  clientId: string;
+  brandId: string | null;
   brandName: string | null;
   canManage: boolean;
   origin: string;
-  initialLinks: SmartLinkView[];
 }) {
   const w = useWord();
   const fr = useDashboardLanguage() === "fr";
-  const [links, setLinks] = useState<SmartLinkView[]>(initialLinks);
+  const [links, setLinks] = useState<SmartLinkView[]>(readState.links);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [stale, setStale] = useState<string | null>(null);
+  const scopeHeaders = {
+    [SMARTLINK_WORKSPACE_HEADER]: clientId,
+    [SMARTLINK_BRAND_HEADER]: brandId ?? "",
+  };
   const base = origin.replace(/\/+$/, "");
 
-  async function reload() {
-    const response = await fetch("/api/social/smartlinks", { cache: "no-store" });
-    const body = (await response.json().catch(() => ({}))) as { ok?: boolean; smartLinks?: SmartLinkView[] };
-    if (body.ok && body.smartLinks) setLinks(body.smartLinks);
+  async function reload(): Promise<boolean> {
+    try {
+      const response = await fetch("/api/social/smartlinks", { cache: "no-store", headers: scopeHeaders });
+      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; smartLinks?: SmartLinkView[] };
+      if (!response.ok || !body.ok || !Array.isArray(body.smartLinks)) return false;
+      setLinks(body.smartLinks);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async function call(key: string, url: string, method: string, payload?: unknown): Promise<boolean> {
+    if (stale || readState.state !== "ready" || !brandId || !canManage) return false;
     setBusy(key);
     setError("");
     try {
       const response = await fetch(url, {
         method,
-        headers: payload ? { "content-type": "application/json" } : undefined,
+        headers: { ...scopeHeaders, ...(payload ? { "content-type": "application/json" } : {}) },
         body: payload ? JSON.stringify(payload) : undefined,
       });
-      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; message?: string; messageFr?: string };
+      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; code?: string; message?: string; messageFr?: string };
       if (!response.ok || !body.ok) {
-        setError((fr ? body.messageFr : undefined) ?? body.message ?? (fr ? "L’action a échoué." : "The action failed."));
+        if (body.code === "scope_changed") {
+          setStale(fr ? "La marque ou l’espace a changé. Actualisez avant toute action." : "The brand or workspace changed. Refresh before taking any action.");
+        } else if (response.status >= 500 || response.ok) {
+          setStale(fr ? "Le résultat de l’action n’a pas pu être confirmé. Actualisez avant de réessayer." : "The action result could not be confirmed. Refresh before trying again.");
+        } else {
+          setError((fr ? body.messageFr : undefined) ?? body.message ?? (fr ? "L’action a échoué." : "The action failed."));
+        }
         return false;
       }
-      await reload();
+      if (!(await reload())) {
+        setStale(fr ? "L’action a été enregistrée, mais la liste n’a pas pu être actualisée. Actualisez la page avant toute autre action." : "The action was saved, but the list could not be reloaded. Refresh the page before taking another action.");
+      }
       return true;
     } catch {
-      setError(fr ? "Erreur réseau. Réessayez." : "Network error. Try again.");
+      setStale(fr ? "Le résultat de l’action n’a pas pu être confirmé. Actualisez avant de réessayer." : "The action result could not be confirmed. Refresh before trying again.");
       return false;
     } finally {
       setBusy(null);
@@ -117,6 +138,29 @@ export function SmartLinksManager({
     }
   }
 
+  if (stale || readState.state !== "ready" || !brandId) {
+    const message = stale ?? (
+      readState.state === "not_activated"
+        ? fr
+          ? "SmartLinks n’est pas encore activé : la mise à jour de la base de données SmartLinks doit d’abord être appliquée par l’équipe TAKATAK."
+          : "SmartLinks is not activated yet: the TAKATAK team first has to apply the SmartLinks database update."
+        : readState.state === "selection_required"
+          ? fr ? "Choisissez une marque autorisée en haut de l’écran pour gérer ses SmartLinks." : "Choose an authorized brand at the top of the screen to manage its SmartLinks."
+          : readState.state === "brand_unresolved"
+            ? fr ? "Aucune marque accessible n’a pu être déterminée. Vérifiez votre sélection ou actualisez." : "No accessible brand could be resolved. Check your selection or refresh."
+            : fr ? "Les données SmartLinks sont indisponibles. Actualisez la page pour réessayer." : "SmartLinks data is unavailable. Refresh the page to try again."
+    );
+    return (
+      <section className="space-y-3" role="status">
+        <h1 className="text-xl font-semibold text-slate-900">{w("SmartLinks")}</h1>
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{message}</p>
+        <button type="button" onClick={() => window.location.reload()} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">
+          {fr ? "Actualiser" : "Refresh"}
+        </button>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -131,7 +175,7 @@ export function SmartLinksManager({
             {brandName ? (fr ? ` Marque : ${brandName}.` : ` Brand: ${brandName}.`) : ""}
           </p>
         </div>
-        {activated && hasBrand && canManage && !draft ? (
+        {canManage && !draft ? (
           <button
             type="button"
             onClick={() => {
@@ -144,18 +188,6 @@ export function SmartLinksManager({
           </button>
         ) : null}
       </div>
-
-      {!activated ? (
-        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {fr
-            ? "SmartLinks n’est pas encore activé : la mise à jour de la base de données SmartLinks doit d’abord être appliquée par l’équipe TAKATAK. Vos pages de liens seront disponibles ici dès que ce sera fait."
-            : "SmartLinks is not activated yet: the TAKATAK team first has to apply the SmartLinks database update. Your link pages will be available here as soon as it is done."}
-        </p>
-      ) : !hasBrand ? (
-        <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-          {fr ? "Choisissez une marque en haut de l’écran pour gérer ses SmartLinks." : "Choose a brand at the top of the screen to manage its SmartLinks."}
-        </p>
-      ) : null}
 
       {error ? (
         <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">
@@ -275,7 +307,7 @@ export function SmartLinksManager({
         </form>
       ) : null}
 
-      {activated && hasBrand && !draft && links.length === 0 ? (
+      {!draft && links.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center text-sm text-slate-500">
           {canManage
             ? fr

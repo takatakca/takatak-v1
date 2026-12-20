@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
 import { Icon, IconName } from '../../components/Icon';
 import { colors, fonts } from '../../lib/theme';
+import { useLanguage } from '../../lib/language';
 
 const tab = (title: string, icon: IconName) => ({
   title,
@@ -10,6 +11,7 @@ const tab = (title: string, icon: IconName) => ({
 });
 
 export default function TabsLayout() {
+  const { t } = useLanguage();
   return (
     <Tabs
       screenOptions={{
@@ -24,10 +26,10 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.canvas },
       }}
     >
-      <Tabs.Screen name="index" options={{ ...tab('Accueil', 'home'), headerShown: false }} />
-      <Tabs.Screen name="alerts" options={tab('Alertes', 'bell')} />
-      <Tabs.Screen name="tools" options={tab('Outils', 'grid')} />
-      <Tabs.Screen name="account" options={tab('Compte', 'user')} />
+      <Tabs.Screen name="index" options={{ ...tab(t('Accueil', 'Home'), 'home'), headerShown: false }} />
+      <Tabs.Screen name="alerts" options={tab(t('Alertes', 'Alerts'), 'bell')} />
+      <Tabs.Screen name="tools" options={tab(t('Outils', 'Tools'), 'grid')} />
+      <Tabs.Screen name="account" options={tab(t('Compte', 'Account'), 'user')} />
     </Tabs>
   );
 }

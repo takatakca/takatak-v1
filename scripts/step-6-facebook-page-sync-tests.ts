@@ -115,6 +115,9 @@ async function main() {
   const { MetaInsightError } = await import(
     "../src/lib/social/providers/meta-insights"
   );
+  const { runFacebookPageSyncWorkerTick: runWorkerTick } = await import(
+    "../src/lib/social/sync/facebook-page-sync-job"
+  );
   const {
     buildSocialCredentialAad,
     encryptSocialTokenPayload,
@@ -293,31 +296,52 @@ async function main() {
       },
     });
 
+    // Fixture days sit inside the recent sync window (3 and 2 days ago).
+    // Meta day buckets: end_time is the exclusive end of the reporting day,
+    // so the engine reports end_time − 1 day.
+    function reportingDate(daysAgo: number): string {
+      const day = new Date();
+      day.setUTCHours(0, 0, 0, 0);
+      day.setUTCDate(day.getUTCDate() - daysAgo);
+      return day.toISOString().slice(0, 10);
+    }
+    function metaEndTime(daysAgo: number): string {
+      return `${reportingDate(daysAgo - 1)}T08:00:00+0000`;
+    }
+    const DAY_A = reportingDate(3);
+    const DAY_B = reportingDate(2);
+
+    // Current Meta Page metrics read by the engine (meta-insights.ts):
+    // page_media_view → impressions, page_total_media_view_unique → reach.
+    // Engagement and posts come from the published_posts edge (reactions).
     const transportOk = {
       fetchJson: async (url: URL) => {
         if (url.pathname.includes("/insights")) {
           return {
             data: [
               {
-                name: "page_impressions",
+                name: "page_media_view",
                 values: [
-                  { end_time: "2026-08-01T00:00:00+0000", value: 10 },
-                  { end_time: "2026-08-02T00:00:00+0000", value: 20 },
+                  { end_time: metaEndTime(3), value: 10 },
+                  { end_time: metaEndTime(2), value: 20 },
                 ],
               },
               {
-                name: "page_impressions_unique",
+                name: "page_total_media_view_unique",
                 values: [
-                  { end_time: "2026-08-01T00:00:00+0000", value: 7 },
-                  { end_time: "2026-08-02T00:00:00+0000", value: 11 },
+                  { end_time: metaEndTime(3), value: 7 },
+                  { end_time: metaEndTime(2), value: 11 },
                 ],
               },
+            ],
+          };
+        }
+        if (url.pathname.includes("/published_posts")) {
+          return {
+            data: [
               {
-                name: "page_post_engagements",
-                values: [
-                  { end_time: "2026-08-01T00:00:00+0000", value: 3 },
-                  { end_time: "2026-08-02T00:00:00+0000", value: 5 },
-                ],
+                created_time: `${DAY_B}T15:00:00+0000`,
+                reactions: { summary: { total_count: 5 } },
               },
             ],
           };
@@ -333,15 +357,23 @@ async function main() {
       },
     };
 
+    // Meta answers but supplies no usable metric: no insights rows, no
+    // follower total and no posts edge. (A follower total or a confirmed
+    // "0 posts" is real data: the engine then reports ready, not empty.)
     const transportEmpty = {
       fetchJson: async (url: URL) => {
         if (url.pathname.includes("/insights")) {
           return { data: [] };
         }
+        if (url.pathname.includes("/published_posts")) {
+          throw new MetaInsightError(
+            "unsupported",
+            "Published posts are not available for this Page.",
+          );
+        }
         return {
           name: "Middle Selected Page",
           category: "Restaurant",
-          fan_count: 0,
           timezone: "America/Toronto",
           picture: { data: { url: "https://cdn.example/page.png" } },
         };
@@ -357,10 +389,8 @@ async function main() {
             return {
               data: [
                 {
-                  name: "page_impressions",
-                  values: [
-                    { end_time: "2026-08-01T00:00:00+0000", value: 9 },
-                  ],
+                  name: "page_media_view",
+                  values: [{ end_time: metaEndTime(3), value: 9 }],
                 },
               ],
               paging: {
@@ -384,10 +414,36 @@ async function main() {
       },
     };
 
-    await check(1, "Successful initial sync", async () => {
+    // The first successful sync of a Page saves the recent window, marks the
+    // account "backfilling" and claims the next older window as a queued job.
+    // Only a worker tick processes that job (production: the cron route
+    // /api/cron/social-sync-jobs), so the suite drains it the same way.
+    type WorkerTransport = NonNullable<
+      Parameters<typeof runWorkerTick>[0]
+    >["transport"];
+    async function drainQueuedSyncJobs(
+      transport: WorkerTransport,
+    ): Promise<number> {
+      for (let tick = 0; tick < 10; tick += 1) {
+        const pending = await prisma.job.count({
+          where: {
+            clientId,
+            type: "sync_analytics",
+            status: { in: ["queued", "retrying"] },
+          },
+        });
+        if (pending === 0) {
+          return tick;
+        }
+        await runWorkerTick({ clientId, processJobs: true, transport });
+      }
+      throw new Error("sync jobs still pending after 10 worker ticks");
+    }
+
+    await check(1, "Successful initial sync, then backfill by the worker", async () => {
       resetFacebookPageSyncCoalescingForTests();
       const t0 = Date.now();
-      const sync = await runInitialFacebookPageSync({
+      const first = await runInitialFacebookPageSync({
         clientId,
         profileId,
         connectionId,
@@ -395,21 +451,51 @@ async function main() {
         transport: transportOk,
       });
       const ms = Date.now() - t0;
-      assert(sync.status === "ready", "ready");
+      // Recent window saved; the older window waits for a worker tick.
+      assert(first.lastSuccessAt !== null, "recent window saved");
+      assert(first.dataCompleteness === "backfilling", "backfill seeded");
+      const queued = await prisma.job.count({
+        where: { clientId, type: "sync_analytics", status: "queued" },
+      });
+      assert(queued === 1, "older window queued");
+
+      const ticks = await drainQueuedSyncJobs(transportOk);
+      const sync = await getSelectedFacebookPageSyncSnapshot({
+        clientId,
+        businessBrandId: brandId,
+      });
+      assert(sync?.status === "ready", "ready");
       assert(sync.pageName === "Middle Selected Page", "page name");
       assert(sync.metricsAvailable, "metrics");
       assert(sync.timezone === "America/Toronto", "tz");
+      assert(sync.dataCompleteness === "complete", "complete after backfill");
       const rows = await listSelectedFacebookPageMetrics({
         clientId,
         businessBrandId: brandId,
         socialAccountId: selectedAccountId,
       });
-      assert(rows.length === 2, "two days");
-      return `ready; days=${rows.length}; ms=${ms}`;
+      const dayA = rows.find((row) => row.date === DAY_A);
+      const dayB = rows.find((row) => row.date === DAY_B);
+      assert(dayA?.impressions === 10 && dayA.reach === 7, "day A metrics");
+      assert(dayB?.impressions === 20 && dayB.reach === 11, "day B metrics");
+      assert(
+        dayB.engagement === 5 && dayB.contentPublished === 1,
+        "posts and reactions",
+      );
+      return `ready after ${ticks} worker tick(s); days=${rows.length}; ms=${ms}`;
     });
 
     await check(2, "Duplicate job delivery is idempotent", async () => {
       resetFacebookPageSyncCoalescingForTests();
+      const providerRows = () =>
+        prisma.socialAnalyticsDaily.count({
+          where: {
+            clientId,
+            socialAccountId: selectedAccountId,
+            source: "provider_api",
+          },
+        });
+      const before = await providerRows();
       await runInitialFacebookPageSync({
         clientId,
         profileId,
@@ -424,14 +510,16 @@ async function main() {
         socialAccountId: selectedAccountId,
         transport: transportOk,
       });
-      const count = await prisma.socialAnalyticsDaily.count({
+      const count = await providerRows();
+      const dayBRows = await prisma.socialAnalyticsDaily.count({
         where: {
           clientId,
           socialAccountId: selectedAccountId,
           source: "provider_api",
+          date: new Date(`${DAY_B}T00:00:00.000Z`),
         },
       });
-      assert(count === 2, "no duplicate days");
+      assert(before > 0 && count === before && dayBRows === 1, "no duplicate days");
       return `days=${count}`;
     });
 
@@ -500,11 +588,13 @@ async function main() {
     await check(6, "Rate limiting / transient retry succeeds", async () => {
       resetFacebookPageSyncCoalescingForTests();
       let attempts = 0;
+      let failures = 0;
       const transport = {
         fetchJson: async (url: URL) => {
           if (url.pathname.includes("/insights")) {
             attempts += 1;
             if (attempts < 3) {
+              failures += 1;
               throw new MetaInsightError(
                 "rate_limited",
                 "Facebook rate-limited analytics sync. Wait a moment and retry.",
@@ -523,8 +613,10 @@ async function main() {
         transport,
       });
       assert(sync.status === "ready", "ready after retry");
-      assert(attempts === 3, "retried");
-      return `attempts=${attempts}`;
+      // Two rate-limited answers, then success. Insights are requested in
+      // several metric batches, so the total request count is higher.
+      assert(failures === 2 && attempts >= 3, "retried");
+      return `failures=${failures}; insight requests=${attempts}`;
     });
 
     await check(7, "Expired credential → action_required", async () => {
@@ -741,9 +833,22 @@ async function main() {
       assert(dash.includes("SYNC_POLL_TIMEOUT_MS"), "poll timeout");
       assert(dash.includes("No data available for this period"), "empty UI");
       assert(dash.includes("does not invent zero metrics"), "no fake zeros");
-      assert(dash.includes("Analytics unavailable"), "failed UI");
+      assert(
+        dash.includes("Facebook Page sync failed. You can retry.") &&
+          dash.includes('"Sync failed"'),
+        "failed UI",
+      );
       assert(dash.includes("statusLabel"), "explicit status");
-      assert(dash.includes('unavailable || value === null ? "—"') || dash.includes('!confirmed || value === null ? "—"'), "dash missing");
+      // Unconfirmed metrics are passed as null, and the Page dashboard shows
+      // null as "—" (never 0).
+      const subscribed = readSource(
+        "src/components/social/platforms/facebook-subscribed-dashboard.tsx",
+      );
+      assert(
+        /const impressions =\s*metricsConfirmed/.test(dash) &&
+          subscribed.includes('if (value === null) return "—";'),
+        "dash missing",
+      );
       assert(route.includes("enqueueInitialFacebookPageSync"), "post enqueues");
       assert(route.includes("dataProvenance"), "provenance");
       assert(!route.includes("runInitialFacebookPageSync"), "post does not await Meta");
@@ -847,22 +952,12 @@ async function main() {
             return {
               data: [
                 {
-                  name: "page_impressions",
-                  values: [
-                    { end_time: "2026-08-01T00:00:00+0000", value: 0 },
-                  ],
+                  name: "page_media_view",
+                  values: [{ end_time: metaEndTime(2), value: 0 }],
                 },
                 {
-                  name: "page_impressions_unique",
-                  values: [
-                    { end_time: "2026-08-01T00:00:00+0000", value: 0 },
-                  ],
-                },
-                {
-                  name: "page_post_engagements",
-                  values: [
-                    { end_time: "2026-08-01T00:00:00+0000", value: 0 },
-                  ],
+                  name: "page_total_media_view_unique",
+                  values: [{ end_time: metaEndTime(2), value: 0 }],
                 },
               ],
             };
@@ -883,16 +978,26 @@ async function main() {
         socialAccountId: selectedAccountId,
         transport: transportZero,
       });
-      assert(sync.status === "ready", "ready with zeros");
-      assert(sync.metricsAvailable, "rows exist");
+      assert(sync.lastSuccessAt !== null, "recent window saved");
+      // Checks 16-17 reset the sync state, so this run seeds a backfill.
+      await drainQueuedSyncJobs(transportZero);
+      const settled = await getSelectedFacebookPageSyncSnapshot({
+        clientId,
+        businessBrandId: brandId,
+      });
+      assert(settled?.status === "ready", "ready with zeros");
+      assert(settled.metricsAvailable, "rows exist");
       const rows = await listSelectedFacebookPageMetrics({
         clientId,
         businessBrandId: brandId,
         socialAccountId: selectedAccountId,
       });
-      assert(rows.length === 1, "one day");
-      assert(rows[0]?.reach === 0, "actual zero reach");
-      assert(rows[0]?.impressions === 0, "actual zero impressions");
+      const zeroDay = rows.find((row) => row.date === DAY_B);
+      assert(zeroDay, "one day");
+      assert(zeroDay.reach === 0, "actual zero reach");
+      assert(zeroDay.impressions === 0, "actual zero impressions");
+      // Page visits were not sent by Meta: missing, never a fabricated 0.
+      assert(zeroDay.pageVisits === null, "missing stays missing");
       const idleSnap = await getSelectedFacebookPageSyncSnapshot({
         clientId,
         businessBrandId: brandId,
@@ -1019,12 +1124,14 @@ async function main() {
         transport: transportOk,
       });
       assert(tick.claimed >= 1, "worker claimed");
+      // A fresh state seeds the backfill again: later ticks finish it.
+      const backfillTicks = await drainQueuedSyncJobs(transportOk);
       const after = await getSelectedFacebookPageSyncSnapshot({
         clientId,
         businessBrandId: brandId,
       });
       assert(after?.status === "ready", "completed via cron tick");
-      return `claimed=${tick.claimed}; status=${after?.status}`;
+      return `claimed=${tick.claimed}; backfill ticks=${backfillTicks}; status=${after?.status}`;
     });
 
     await check(22, "Death after lease claim; expired lease recovered by tick", async () => {
@@ -1087,6 +1194,8 @@ async function main() {
         transport: transportOk,
       });
       assert(tick.claimed >= 1, "worker reclaimed");
+      // A fresh state seeds the backfill again: later ticks finish it.
+      await drainQueuedSyncJobs(transportOk);
       const final = await getSelectedFacebookPageSyncSnapshot({
         clientId,
         businessBrandId: brandId,

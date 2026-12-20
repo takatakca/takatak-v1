@@ -51,7 +51,7 @@ function UpgradeButton({
  * Social reporting: every card opens a working tool. The monthly report
  * builder (real workspace numbers, PDF, scheduled delivery), campaign
  * dashboards (the brand's real campaigns), TAKATAK Studio (AI Studio), the
- * Social statistics, Looker Studio and the hashtag tracker (TAK-TAK research).
+ * Social statistics, Looker Studio and the hashtag tracker (TAKATAK research).
  */
 export function SocialReportingView({
   reportsUnlocked,

@@ -101,7 +101,7 @@ export const FACEBOOK_COMPETITOR_CAPABILITY_MATRIX = [
     metaSource: "n/a",
     requires: "forbidden",
     status: "unsupported",
-    notes: "Takatak never scrapes Facebook or bypasses Graph access controls.",
+    notes: "TAKATAK never scrapes Facebook or bypasses Graph access controls.",
   },
 ] as const;
 
@@ -507,7 +507,7 @@ function capabilityFromError(
       pagesSearch: "feature_required",
       publicMetadata: "feature_required",
       reason:
-        "Meta requires Page Public Metadata Access (or Page Public Content Access) App Review approval before competitor Page data can be read. Takatak will not scrape Facebook or invent competitor metrics.",
+        "Meta requires Page Public Metadata Access (or Page Public Content Access) App Review approval before competitor Page data can be read. TAKATAK will not scrape Facebook or invent competitor metrics.",
     };
   }
   if (error.category === "unsupported") {
@@ -545,7 +545,7 @@ export async function probeFacebookCompetitorCapability(options?: {
       publicMetadata: "feature_required",
       publicContent: "unsupported_until_ppca",
       reason:
-        "Competitor public Page access is disabled for this environment. Meta Page Public Metadata Access is required; Takatak does not scrape Facebook.",
+        "Competitor public Page access is disabled for this environment. Meta Page Public Metadata Access is required; TAKATAK does not scrape Facebook.",
       retrievedAt: new Date().toISOString(),
     };
   }
@@ -593,7 +593,7 @@ export async function probeFacebookCompetitorCapability(options?: {
       publicMetadata: "unavailable",
       publicContent: "unsupported_until_ppca",
       reason:
-        "Competitor capability probe failed. Takatak does not fall back to scraping.",
+        "Competitor capability probe failed. TAKATAK does not fall back to scraping.",
       retrievedAt,
     };
   }

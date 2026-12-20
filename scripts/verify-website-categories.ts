@@ -125,9 +125,9 @@ check("capabilities not live in the code are labelled", () => {
   const soon = (key: string) => CORE_CATEGORIES.find((c) => c.key === key)!.included.filter((i) => i.soon).length;
   assert.ok(soon("social") >= 1, "direct publishing is not implemented");
   assert.ok(soon("reviews") >= 2, "review requests and AI drafts are not implemented");
-  // AI Studio writes drafts on the TAK-TAK engines (billed in AI credits), so its lines are live.
-  assert.equal(soon("ai"), 0, "AI Studio generation is live on the TAK-TAK engines");
-  assert.match(readFileSync("src/lib/ai/generation/studio-engine.ts", "utf8"), /runTakbot\(/, "the generator really runs on TAK-TAK");
+  // AI Studio writes drafts on the TAKATAK engines (billed in AI credits), so its lines are live.
+  assert.equal(soon("ai"), 0, "AI Studio generation is live on the TAKATAK engines");
+  assert.match(readFileSync("src/lib/ai/generation/studio-engine.ts", "utf8"), /runTakbot\(/, "the generator really runs on TAKATAK");
 });
 
 check("every /services category slug has a service page entry (sitemap + static params)", () => {

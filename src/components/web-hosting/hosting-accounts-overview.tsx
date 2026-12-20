@@ -31,7 +31,7 @@ import {
 } from "@/lib/web-hosting/display";
 import type { DomainSummary, HostingServiceSummary } from "@/lib/web-hosting/types";
 import { pricing } from "@/lib/website/pricing";
-import { useDashboardLanguage } from "@/components/layout/dashboard-language";
+import { useDashboardLocale } from "@/components/layout/dashboard-language";
 
 const RANGES = ["7D", "30D", "3M", "6M", "1Y"] as const;
 
@@ -50,10 +50,11 @@ function UsageTrack({
   pair: { used: number; total: number; percent: number } | null;
   color: string;
 }) {
+  const locale = useDashboardLocale();
   return (
     <div className="min-w-[120px]">
       <p className="text-xs text-slate-600">
-        {pair ? `${formatCompactNumber(pair.used)} / ${formatCompactNumber(pair.total)}` : "—"}
+        {pair ? `${formatCompactNumber(pair.used, locale)} / ${formatCompactNumber(pair.total, locale)}` : "—"}
       </p>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
         <div
@@ -75,7 +76,8 @@ export function HostingAccountsOverview({
   sourceLabel: string;
 }) {
   const w = useWord();
-  const fr = useDashboardLanguage() === "fr";
+  const locale = useDashboardLocale();
+  const fr = locale === "fr";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [planFilter, setPlanFilter] = useState("all");
@@ -115,7 +117,7 @@ export function HostingAccountsOverview({
   const dataCenter = usageString(selectedUsage, ["dataCenter", "region", "location"]);
   const autoRenewTracked = selectedUsage != null && typeof selectedUsage.autoRenew === "boolean";
   const autoRenew = selectedUsage?.autoRenew === true;
-  const renewalHint = daysUntil(selected?.renewalDate ?? null);
+  const renewalHint = daysUntil(selected?.renewalDate ?? null, locale);
   const cpu = usageNumber(selectedUsage, ["cpu"]);
   const memory = usageNumber(selectedUsage, ["memory"]);
   const diskPair = usagePair(selectedUsage, ["diskUsed", "storageUsed", "storage"], ["diskTotal", "storageTotal"]);
@@ -156,7 +158,7 @@ export function HostingAccountsOverview({
             <p className="text-sm text-slate-500">{fr ? "Utilisation du disque" : "Disk Usage"}</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">
               {diskRollup
-                ? `${formatCompactNumber(diskRollup.used)} / ${formatCompactNumber(diskRollup.total)}`
+                ? `${formatCompactNumber(diskRollup.used, locale)} / ${formatCompactNumber(diskRollup.total, locale)}`
                 : "—"}
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
@@ -172,7 +174,7 @@ export function HostingAccountsOverview({
             <p className="text-sm text-slate-500">{fr ? "Utilisation de la bande passante" : "Bandwidth Usage"}</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">
               {bandwidthRollup
-                ? `${formatCompactNumber(bandwidthRollup.used)} / ${formatCompactNumber(bandwidthRollup.total)}`
+                ? `${formatCompactNumber(bandwidthRollup.used, locale)} / ${formatCompactNumber(bandwidthRollup.total, locale)}`
                 : "—"}
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
@@ -355,9 +357,9 @@ export function HostingAccountsOverview({
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${status.className}`}>{w(status.label)}</span>
                       </td>
                       <td className="px-3 py-3 text-xs text-slate-600">
-                        <p>{formatDateLabel(service.renewalDate)}</p>
-                        {daysUntil(service.renewalDate) ? (
-                          <p className="text-slate-400">{daysUntil(service.renewalDate)}</p>
+                        <p>{formatDateLabel(service.renewalDate, locale)}</p>
+                        {daysUntil(service.renewalDate, locale) ? (
+                          <p className="text-slate-400">{daysUntil(service.renewalDate, locale)}</p>
                         ) : null}
                       </td>
                       <td className="px-3 py-3">
@@ -449,12 +451,12 @@ export function HostingAccountsOverview({
                   }
                 />
                 <Detail label={w("Data Center")} value={dataCenter ?? "Not tracked"} />
-                <Detail label={w("Account Created")} value={formatDateLabel(selected.createdAt)} />
+                <Detail label={w("Account Created")} value={formatDateLabel(selected.createdAt, locale)} />
                 <Detail
                   label={w("Renewal Date")}
                   value={
                     selected.renewalDate
-                      ? `${formatDateLabel(selected.renewalDate)}${renewalHint ? ` (${renewalHint})` : ""}`
+                      ? `${formatDateLabel(selected.renewalDate, locale)}${renewalHint ? ` (${renewalHint})` : ""}`
                       : "—"
                   }
                 />
