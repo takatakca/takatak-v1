@@ -40,7 +40,11 @@ const TABLES = [
 
 async function countRows(sql, name) {
   const result = await client.query(sql);
-  return { name, count: Number(result.rows[0]?.count ?? 0) };
+  const raw = result.rows[0]?.count;
+  if (result.rows.length !== 1 || !/^\d+$/.test(String(raw)) || !Number.isSafeInteger(Number(raw))) {
+    throw new Error("Invalid aggregate count for " + name);
+  }
+  return { name, count: Number(raw) };
 }
 
 async function main() {
@@ -63,6 +67,10 @@ async function main() {
     if (missingTables.rowCount !== 0) {
       throw new Error("Required CRM tables are missing: " + missingTables.rows.map(r => r.name).join(", "));
     }
+
+    // PostgreSQL raises an error instead of silently filtering audit counts
+    // when RLS applies to this role. This grants no additional privileges.
+    await client.query("SET LOCAL row_security = off");
 
     const rowCounts = [];
     for (const table of TABLES) {
