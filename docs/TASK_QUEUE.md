@@ -1,3 +1,12 @@
+## 2026-12-14 — SEOTAKATAK snapshot history CSV bridge
+
+- [x] Implemented, on isolated draft branch only: server-side, tenant/site-scoped history list and immutable snapshot CSV download; strict route and report-permission checks; redirect refusal; `text/csv` validation; 2 MB streaming limit; private/no-store routes; dashboard links and pagination; static QA assertions.
+- [ ] Obtain exact-head V1 CI result for `feat/seotakatak-snapshot-csv-bridge-20261214`; fix any failures and open/maintain draft PR for coordinator review.
+- [ ] Synchronize/review backend SEO PR #15 and obtain an approved production release; its current HEAD is still a draft and the production workflow is skipped.
+- [ ] Owner-controlled: reconcile authoritative DNS; confirm actual vps1 public IPv4; configure host route and valid TLS certificate; prove `/health=200`, `/ready=200`, anonymous `/v1/sites=401` over trusted HTTPS and exact served SHA.
+- [ ] DB owner to approve the existing PostgreSQL/PostgREST target, backup/restore, migrations 0001–0005 and runtime grants; approve optional migration 0006 and history retention/feature flag separately.
+- [ ] After coordinated release only, run signed tenant A/B checks and verify history list + CSV downloads; do not enable scheduled crawling or retention automatically.
+
 # FINALISATION executable queue — 2026-12-06
 
 2026-12-13 UTC — After CI, compare the release header on /api/health/ready with merged main. Confirm the private dashboard, existing billing account and filters in an authorized session. No code by email, sign-out, payment or production data migration. Signed Codex.

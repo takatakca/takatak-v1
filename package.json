@@ -139,6 +139,7 @@
     "qa:upmind-config": "tsx scripts/upmind-config-tests.ts && node --import tsx --require ./scripts/register-server-only.cjs --test scripts/upmind-customer-tests.ts",
     "qa:website-seo": "tsx --require ./scripts/register-server-only.cjs scripts/verify-website-seo.ts",
     "qa:seo-free-tools": "tsx scripts/verify-seo-free-tools.ts",
+    "qa:seotakatak-interrepo": "tsx --require ./scripts/register-server-only.cjs scripts/seotakatak-interrepo-tests.ts",
     "qa:seo-history": "tsx --require ./scripts/register-server-only.cjs scripts/verify-seo-history.ts",
     "qa:report-export": "tsx --require ./scripts/register-server-only.cjs scripts/verify-report-export.ts",
     "qa:qmaps-bridge": "tsx --require ./scripts/register-server-only.cjs scripts/verify-qmaps-bridge.ts",

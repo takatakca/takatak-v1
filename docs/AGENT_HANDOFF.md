@@ -1,3 +1,13 @@
+# 2026-12-14 — SEOTAKATAK snapshot CSV bridge handoff (draft, not deployed)
+
+Current branch: `feat/seotakatak-snapshot-csv-bridge-20261214`; created from V1 `main` `d807861abd15748d081d37f6f33cae568382ae65`. The branch now adds a signed, read-only audit-history list and a dedicated bounded `text/csv` snapshot download; see [the detailed checkpoint](seo/SEOTAKATAK_SNAPSHOT_CSV_HANDOFF_2026-12-14.md). Exact-head CI has not yet completed. No merge or deployment is authorized by this handoff.
+
+Production is **NO-GO / NOT LIVE**: the latest SEO public probe (#11 attempt 12, 2026-12-14 11:52 UTC) proves `seo.takatak.ca` NXDOMAIN under the delegated MochaHost nameservers, a parent/child NS mismatch, default Traefik certificates on both candidate IPs, HTTP 000 with trusted TLS and generic Coolify 503 pages in insecure diagnostics. The application `/ready` response itself was not reached/certified. SEO PR #15 is still draft/unmerged and the production workflow #188 was skipped on current SEO main; history migration 0006 and `SEO_AUDIT_HISTORY_ENABLED` remain owner-gated.
+
+Google Drive is disabled by workspace policy. The pinned agent-board issue `foodhubca#105` also refused a comment (403; over 2,500 comments). Use this GitHub handoff and WORKLOG as the accessible record. Do not change DNS/Coolify/production DB, merge/deploy, activate migration 0006, access secrets, or enable history without the owners’ release approvals.
+
+---
+
 # 2026-12-06 — Taktak finalization handoff
 
 Public site, 12 December 2026. Follow the public SEO and Marketplace PR from codex/public-seo-marketplace-20261212. After release, run scripts/ops/audit-home-seo.py against both domains. Compare the 10 group results with scripts/concierge-tests.ts, check each preview link and the 90 sitemap entries, and record both readiness revisions. Keep header components unchanged. Signed by Taktak / Codex.

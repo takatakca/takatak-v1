@@ -1,3 +1,13 @@
+# 2026-12-14 — SEOTAKATAK V1 snapshot CSV integration status
+
+**Draft branch:** `feat/seotakatak-snapshot-csv-bridge-20261214` (from `d807861abd15748d081d37f6f33cae568382ae65`). New V1 code provides a tenant-checked snapshot-history listing and a separate immutable-snapshot CSV download route. The raw file bridge is private/no-store, rejects redirects, accepts only `text/csv`, applies a 7-second deadline and a 2,000,000-byte streaming limit, and signs with the selected workspace. The existing generic JSON bridge has not been relaxed. The dashboard lists saved snapshots with capture/expiry times and paginates. Static assertions were added to `qa:seo-free-tools`, which is already run by V1 CI. **Exact-head CI pending; draft branch only, not deployed.**
+
+**External production status remains NO-GO:** newest GitHub-hosted DNS/SNI probe #11 attempt 12 (run `48832923642`, job `151619734901`, 2026-12-14 11:52 UTC) records delegated DNS NXDOMAIN and parent/child NS mismatch; both candidate IPs serve a default Traefik certificate without `seo.takatak.ca` SAN; trusted TLS GETs yield HTTP 000; insecure diagnostics show generic Coolify 503 for `/health`, `/ready` and `/v1/sites`. Thus `/ready` database/schema status is **not reached / not certified**, not a verified application 503. SEO main at `4c233d8301272a8fa4faf44645158a1789cfecc2`; production deploy #188 was SKIPPED. Backend history CSV remains on draft SEO PR #15; optional migration 0006/history feature flag remains separately owner-approved. Full evidence and exact owner gates: [snapshot CSV handoff](seo/SEOTAKATAK_SNAPSHOT_CSV_HANDOFF_2026-12-14.md).
+
+Google Drive remains `DISABLED_BY_ADMIN / NOT_AVAILABLE`; no mirror update is possible. No production DNS, TLS, Coolify, DB, migration or V1 runtime mutation was performed.
+
+---
+
 # FINALISATION checkpoint — 2026-12-06
 
 Public site, 12 December 2026. On 9ab5e0cc, the Spanish home used English metadata and all 10 Marketplace group links returned 30 results per domain. The proposed correction uses the existing public package IDs and includes the Spanish home and both legal pages in the sitemap. Confirm the actual behaviour on both domains after publication. Signed by Taktak / Codex.
