@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { restoredMigrations, verifyRestoredHistory } from "./restored-production-migrations.mjs";
 
@@ -56,5 +57,20 @@ for (const entry of applied) {
   assert.throws(() => verifyRestoredHistory(root, mismatch), /differs from the Prisma checksum/);
 }
 assert.throws(() => verifyRestoredHistory(join(root, "missing"), applied), { code: "ENOENT" });
+
+// A consistent but unreviewed SQL/ledger pair must also fail at runtime.
+const scratch = mkdtempSync(join(tmpdir(), "restored-history-"));
+try {
+  const drifted = applied.map(({ migration_name: name }, index) => {
+    const bytes = readFileSync(join(root, name, "migration.sql"));
+    const sql = index === 0 ? Buffer.concat([bytes, Buffer.from("\n-- fixture\n")]) : bytes;
+    mkdirSync(join(scratch, name));
+    writeFileSync(join(scratch, name, "migration.sql"), sql);
+    return { migration_name: name, checksum: createHash("sha256").update(sql).digest("hex") };
+  });
+  assert.throws(() => verifyRestoredHistory(scratch, drifted), /reviewed manifest/);
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}
 
 console.log("verify-production-migration-normalization: all checks passed");
