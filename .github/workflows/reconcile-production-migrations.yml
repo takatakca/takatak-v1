@@ -16,10 +16,14 @@ on:
         required: true
         type: string
       apply:
-        description: "Apply reconciliation + approved AHMV/ADS migration train"
+        description: "Apply reconciliation and the approved production migration train"
         required: true
         default: false
         type: boolean
+      backup_restore_receipt:
+        description: "Signed #675 backup and isolated restore receipt (workspace/R2F apply only)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -36,9 +40,16 @@ jobs:
     env:
       TAKATAK_PRODUCTION_DATABASE_URL: ${{ secrets.TAKATAK_PRODUCTION_DATABASE_URL }}
       CONFIRM_PROJECT_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_project_ref || 'pcjfahhlozsseqqevimi' }}
+      WORKSPACE_PRIVACY_BACKUP_RESTORE_RECEIPT: ${{ inputs.backup_restore_receipt }}
       RECONCILE_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply && 'apply' || 'audit' }}
 
     steps:
+      - name: Require main for production application
+        if: ${{ inputs.apply && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Production migrations can only be applied from main."
+          exit 1
+
       - name: Checkout exact branch or commit
         uses: actions/checkout@v5
 

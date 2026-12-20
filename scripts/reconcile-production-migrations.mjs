@@ -6,6 +6,9 @@ import { restoredMigrations, verifyRestoredHistory } from "./restored-production
 import {
   canonicalSql,
   normalizeHistoricalVehicleAuthority,
+  reviewedWorkspaceAndPrivacyMigrations,
+  requireWorkspaceAndPrivacyRestoreReceipt,
+  verifyWorkspaceAndPrivacyMigrationSources,
 } from "./production-migration-normalization.mjs";
 
 const { Client } = pg;
@@ -99,6 +102,7 @@ const APPROVED_DEPLOY_MIGRATIONS = [
   // Owner standing authority — 2026-12-12 (Taktak operator): additive
   // EMPLOIDIRECT workspace permission enum only; no customer rows are changed.
   "20261212141500_emploidirect_manage_employment",
+  ...Object.keys(reviewedWorkspaceAndPrivacyMigrations),
 ];
 
 function fail(message) {
@@ -163,6 +167,14 @@ const repoMigrations = readdirSync(migrationsRoot)
 
 if (!repoMigrations.includes(TARGET_MIGRATION)) {
   fail("Target 1LV migration is missing from the repository.");
+}
+
+try {
+  verifyWorkspaceAndPrivacyMigrationSources(
+    (name) => readFileSync(join(migrationsRoot, name, "migration.sql")),
+  );
+} catch (error) {
+  fail(error.message);
 }
 
 const client = new Client({
@@ -393,6 +405,15 @@ try {
       "[production-migrations] AUDIT PASS. No production mutation performed.",
     );
     process.exit(0);
+  }
+
+  try {
+    requireWorkspaceAndPrivacyRestoreReceipt(
+      approvedPending,
+      process.env.WORKSPACE_PRIVACY_BACKUP_RESTORE_RECEIPT,
+    );
+  } catch (error) {
+    fail(error.message);
   }
 
   for (const migration of missingHistory) {
