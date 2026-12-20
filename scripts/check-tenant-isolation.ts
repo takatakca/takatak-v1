@@ -682,6 +682,60 @@ async function main() {
     JSON.stringify(crmDeniedBrandReservationSearch),
   );
 
+  // The negative cases above intentionally cross tenant boundaries. Turn only
+  // those eight synthetic links into positive cases before the read-only audit.
+  const fixtures = [
+    { tenant: A, foreign: B, own: crmA, other: crmB, tag: "a", receipt: crmReservationA, access: asA },
+    { tenant: B, foreign: A, own: crmB, other: crmA, tag: "b", receipt: crmReservationB, access: asB },
+  ];
+  await prisma.$transaction(async (tx) => {
+    for (const { tenant, foreign, own, other, tag, receipt } of fixtures) {
+      const clientId = tenant.client.id;
+      const crossed = { clientId, customerProfileId: other.id };
+      const data = { customerProfileId: own.id };
+      const updates = [
+        await tx.customerProfile.updateMany({
+          where: { id: own.id, clientId, businessBrandId: foreign.brand.id },
+          data: { businessBrandId: tenant.brand.id },
+        }),
+        await tx.customerReservation.updateMany({
+          where: {
+            ...crossed,
+            sourceSystem: "tenant-isolation-test",
+            reservationNumber: `CRM-${tag.toUpperCase()}-FOREIGN-RES-${stamp}`,
+          },
+          data,
+        }),
+        await tx.customerInteraction.updateMany({
+          where: { ...crossed, externalKey: `crm-${tag}-foreign-interaction-${stamp}` },
+          data,
+        }),
+        await tx.customerSourceEvidence.updateMany({
+          where: {
+            ...crossed,
+            customerReservationId: receipt.id,
+            externalKey: `crm-${tag}-foreign-evidence-${stamp}`,
+          },
+          data,
+        }),
+      ];
+      if (updates.some(({ count }) => count !== 1)) {
+        throw new Error("Expected exactly one crossed CRM fixture per relation and tenant");
+      }
+    }
+  });
+  for (const { own, tenant, access } of fixtures) {
+    const detail = await getCustomerDetailData(access, own.id);
+    assert(
+      "CRM detail shows both local rows per relation after the synthetic links become valid",
+      detail.source === "database" &&
+        detail.customer.brandName === tenant.brand.name &&
+        detail.customer.reservations.length === 2 &&
+        detail.customer.interactions.length === 2 &&
+        detail.customer.evidence.length === 2,
+    );
+  }
+
   console.log("[tenant-isolation] Tenant A view:");
   const socialA = await getSocialPostsData(asA);
   assert("A sees own social post only", JSON.stringify(socialA).includes("SECRET-AAA") && !JSON.stringify(socialA).includes("SECRET-BBB"));
