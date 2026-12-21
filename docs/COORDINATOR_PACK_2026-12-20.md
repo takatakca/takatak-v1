@@ -1,21 +1,24 @@
 # Dossier coordinateur — takatak-v1 — 2026-12-20 (voie B, PR #678)
 
-Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention. Mise à jour 2026-12-21 03:08 : répétition locale du train (§3 bis) ; retour arrière corrigé et vérifié (§4) ; audit de production possible avant la fusion (phase B) ; plan de contrôle Coolify sans réponse depuis 02:46 (§0, phase B, §8).
+Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention. Mise à jour 2026-12-21 18:45 : état rafraîchi (§0) — la version servie égale `main` depuis le matin, le schéma est en retard sur le code servi, le plan de contrôle Coolify est injoignable (même serveur que QMAPS et FoodHub) ; phase B, §6, §7 et §8 ajustés ; adresses et noms de serveurs retirés du document.
 
-## 0. État compact (vérifié 2026-12-21 01:24–01:41 UTC = 2026-12-20 20:24–20:41 HNE)
+## 0. État compact (vérifié 2026-12-21 18:17–18:40 UTC = 13:17–13:40 HNE ; remplace l'état du 20 décembre)
 
 | Point | État vérifié | Preuve |
 | --- | --- | --- |
-| `main` | `39128d9328ffa7244d572a41d7c5ee4b3d7a41ba`, CI verte | [CI 50663237525](https://github.com/takatakca/takatak-v1/actions/runs/50663237525) |
-| Build servi | `02f32d79fd9ba5d6e1c8658783be8ec97e5477f4` sur `takatak.ca` et `www.takatak.ca` : **272 commits / 115 fichiers de retard** sur `main` | `GET /api/release` 200 + en-tête `X-TAKATAK-Release`, 01:27:39 |
-| Santé | `/api/health/ready` 200 (process, database, supabase = ok) ; Coolify `/api/v1/health` 200 ; Lab 503 | sondes 01:27–01:28 ; `main`, build servi et registre inchangés à 02:18–02:25 et 03:07. **Coolify `/api/v1/health` : 200 à 02:19, puis aucune réponse de 02:46 à 03:07** (16 sondes sur 16 coupées depuis la session de l'agent ; un second point d'accès indépendant n'obtient pas de réponse non plus) |
-| Production Supabase `pcjfahhlozsseqqevimi` | PostgreSQL 17.6, 96 MB, 148 migrations terminées, 0 incomplète, 5 annulées (historique) | lecture `_prisma_migrations` 01:24 |
-| Migrations en attente | **5**, aucune appliquée (§3) | diff registre ↔ dépôt |
-| Verrou migrations | **FERMÉ**. Cause réelle : `20261208170000_workspace_plugins` est hors du train approuvé (§1 C1) | [run 50663237545](https://github.com/takatakca/takatak-v1/actions/runs/50663237545/job/156330506787) |
-| PR ouvertes | 0 avant ce brouillon (#678) | API GitHub |
-| Répétition locale | Train appliqué par le script non modifié de ce PR sur un PostgreSQL 17.6 jetable : `APPLY PASS`, contrôle `153, 0, 12, 12, 0, 5, t, t, 3, 0` | §3 bis, 02:27–02:31 |
+| `main` | `c547944a14753ab3dde7cd545fbc76e7875eed65` (fusions #679 à 06:12 et #680 à 06:33 : workflows de contrôle seulement), CI verte | [CI 50743928356](https://github.com/takatakca/takatak-v1/actions/runs/50743928356) |
+| Build servi | `c547944a14753ab3dde7cd545fbc76e7875eed65` = `main`. **Déploiement prouvé : SHA servi = `main`** | [contrôle GET 50861702202](https://github.com/takatakca/takatak-v1/actions/runs/50861702202) à 17:47 ; en-tête `X-TAKATAK-Release` et préparation 200 (process, database, supabase = ok) relus à 18:17:19 |
+| Schéma de production | **En retard sur le code servi depuis le 2026-12-21 06:34.** Registre : 153 lignes = 148 terminées, 0 incomplète, 5 annulées (historique) ; **0 des 5 migrations du train**, 0 des 12 tables, permission `manage_employment` absente | lecture seule 18:23:34 (requête du §3) |
+| Effet de ce retard (lu dans le code, non testé en ligne) | Erreurs à l'usage seulement : fichiers de l'espace de travail (2 routes API), expériences de croissance, accès EmploiDirect `manage_employment`. Le registre des plugins le tolère (« registre indisponible »). Aucune référence aux tables R2F dans `src` | recherche dans `src` à la tête de ce PR |
+| Run de déploiement de `c547944a` | Rouge par **faux négatif** : Coolify a accepté la demande et la version est en ligne, mais son reçu indique `commit=HEAD` au lieu du SHA (« Receipt commit mismatch … got head », code 11) | [run 50745743780](https://github.com/takatakca/takatak-v1/actions/runs/50745743780) ; run vert précédent pour `223a0c98` : [50742633884](https://github.com/takatakca/takatak-v1/actions/runs/50742633884) |
+| Verrou migrations | **FERMÉ sur `main`** : aucun run depuis [50663237545](https://github.com/takatakca/takatak-v1/actions/runs/50663237545), car #679 et #680 ne touchent pas les chemins surveillés. L'épingle de `20261208170000_workspace_plugins` n'existe que dans ce PR (§1 C1) | API GitHub 18:21 |
+| Plan de contrôle Coolify | **Injoignable** : connexion TCP jamais établie depuis un exécuteur GitHub à 18:29 ; aucune réponse depuis deux autres points d'observation de 18:17 à 18:38. Dernières réponses vues depuis GitHub : 06:24–06:48 (runs de déploiement ci-dessus) | [run QMAPS 50869566985](https://github.com/takatakca/qmaps/actions/runs/50869566985) |
+| Même serveur que le plan de contrôle | QMAPS (Web et API) et FoodHub (public et écrans) résolvent vers la même adresse et sont injoignables au même moment. Le serveur d'applications (production, Lab, Academy, MIMT, Promo Havana, ON2GO) répond | comparaison DNS 18:37 ; [run QMAPS 50869604785](https://github.com/takatakca/qmaps/actions/runs/50869604785) |
+| Lab | 503, inchangé (§6) | sonde 18:17 |
+| Ce PR (#678) | brouillon ; tête `ccd1fc1c` avant cette mise à jour (correction SOCIO du §2), CI verte, fusionnable sans conflit | [CI 50819125996](https://github.com/takatakca/takatak-v1/actions/runs/50819125996) |
+| Répétition locale | Inchangée : train appliqué par le script non modifié de ce PR sur un PostgreSQL 17.6 jetable, `APPLY PASS`, contrôle `153, 0, 12, 12, 0, 5, t, t, 3, 0` | §3 bis |
 
-Prochaine étape exacte : §4 phase A (sauvegarde + restauration isolée + reçu), puis phase B (décision unique du coordinateur). La répétition du §3 bis ne remplace pas la phase A.
+Prochaine étape exacte : (1) un opérateur rétablit le serveur du plan de contrôle (incident commun avec FoodHub et QMAPS, §8) ; (2) §4 phase A (sauvegarde + restauration isolée + reçu) ; (3) §4 phase B (décision unique du coordinateur). La phase A ne dépend pas de Coolify et peut commencer maintenant. La répétition du §3 bis ne remplace pas la phase A.
 
 ## 1. Corrections aux notes antérieures (preuves primaires)
 
@@ -154,13 +157,13 @@ Signé : <opérateur>, <date>
 
 Avant la fusion, facultatif et en lecture seule : Actions > « Reconcile TAKATAK production migrations » > Run workflow, branche `taktak/coordinator-pack-20261220`, `confirm_project_ref = pcjfahhlozsseqqevimi`, `apply = false`. Attendu sur la production réelle : `AUDIT PASS` et la liste des 5. Le workflow refuse `apply = true` hors de `main` (étape « Require main for production application ») : l'application reste à l'étape 3.
 
-Avant la fusion, obligatoire : `curl -sS https://coolify.takatak.ca/api/v1/health` répond `OK` (200). Le plan de contrôle a été intermittent le 2026-12-20 et ne répondait pas le 2026-12-21 de 02:46 à 03:07. S'il ne répond pas, le déploiement s'arrête à « Read Coolify history » sans rien déployer ([run 50660761941](https://github.com/takatakca/takatak-v1/actions/runs/50660761941)) ; les migrations peuvent être appliquées quand même, et le run de déploiement se relance quand Coolify répond.
+Avant la fusion, obligatoire : relever l'état du plan de contrôle Coolify (sonde de santé publique : étape « Require public health before inspection » du workflow QMAPS « Coolify metadata inspection (read-only) », ou `COOLIFY_API_BASE` du workflow de déploiement suivi de `/health`). **S'il ne répond pas (cas du 2026-12-21 à 18:29), le coordinateur choisit :** (a) attendre son retour, ce qui garde `main` égal à la version servie ; (b) fusionner quand même pour pouvoir appliquer le train : le run de déploiement s'arrête alors à « Read Coolify history » sans rien déployer ([run 50660761941](https://github.com/takatakca/takatak-v1/actions/runs/50660761941)), l'écart entre `main` et la version servie se limite aux fichiers de ce PR (documents et deux scripts de garde, aucun code applicatif), et le run se relance quand Coolify répond. Depuis le 2026-12-21 06:34, le code servi attend déjà ces migrations (§0) : (b) corrige ce retard sans attendre l'hébergeur ; (a) le laisse durer.
 
 1. Passer ce PR en « ready », attendre sa CI verte, fusionner. Noter le SHA de fusion `M`. **La fusion déclenche la CI de `main`, puis le déploiement automatique ≈ 13 min plus tard** (durée de la CI 50663237525).
 2. Tout de suite : Actions > « Reconcile TAKATAK production migrations » > Run workflow sur `main`, `confirm_project_ref = pcjfahhlozsseqqevimi`, `apply = false`. Attendu : `AUDIT PASS` et la liste des 5. Ce PR ne touche aucun chemin qui lance l'audit automatiquement : le lancement manuel est nécessaire.
 3. Même workflow, `apply = true`, `backup_restore_receipt = <URL du reçu>`. Attendu : `APPLY PASS`. Durée observée de l'audit : ≈ 80 s.
 4. Requête du §3 sur la production (lecture seule) : `153, 0, 12, 12, 0, 5, true, true, 3, 0`.
-5. Le run « TAKATAK Coolify production deploy » de `M` démarre à la fin de la CI. **Si l'étape 3 n'est pas `APPLY PASS` quand il apparaît : l'annuler avant « Request Coolify deploy exactly once »**, puis « Re-run all jobs » après `APPLY PASS` (il revérifie que `main` = `M`).
+5. Le run « TAKATAK Coolify production deploy » de `M` démarre à la fin de la CI. **Si l'étape 3 n'est pas `APPLY PASS` quand il apparaît : l'annuler avant « Request Coolify deploy exactly once »**, puis « Re-run all jobs » après `APPLY PASS` (il revérifie que `main` = `M`). Si ce run finit rouge sur « Receipt commit mismatch … got head » alors que l'en-tête `X-TAKATAK-Release` égale `M`, c'est le faux négatif du 2026-12-21 ([run 50745743780](https://github.com/takatakca/takatak-v1/actions/runs/50745743780)) : la preuve reste le §7.
 6. Preuve du SHA servi (§7), puis note dans #675 et Drive.
 
 ### Échec et retour arrière
@@ -212,29 +215,29 @@ Avant la fusion, obligatoire : `curl -sS https://coolify.takatak.ca/api/v1/healt
 
 Faits :
 
-- `lab.takatak.ca` et `takatak.ca` résolvent vers le même serveur d'applications `31.220.96.134` ; `coolify.takatak.ca` (plan de contrôle) est un autre serveur, `209.145.49.63` ([sonde 50658209626](https://github.com/takatakca/takatak-v1/actions/runs/50658209626)).
-- Réponse actuelle (01:28:01) : `/` et `/health` → HTTP 503 en 0,2–0,3 s, page Coolify « This site is not available at the moment », 3684 octets (même taille que la sonde GitHub de 17:41, SHA-256 `35bf2799…`). `takatak.ca` sur le même proxy répond 200. Certificat `lab.takatak.ca` valide, émis le 2026-11-20 (sonde GitHub de 17:41 ; non relisible depuis cette session).
-- Chronologie des sondes hébergées par GitHub : 2026-12-14 11:47 Lab 503 (Coolify et takatak.ca en ligne) ; 2026-12-16 Lab rétabli (`docs/LAB_TOUTES_IA_2026-12-16.md`) ; **2026-12-19 13:37 le serveur d'applications ne répondait plus du tout** (Lab et `takatak.ca` en échec réseau, [sonde 50493979414](https://github.com/takatakca/takatak-v1/actions/runs/50493979414)) ; 2026-12-20 14:10 `takatak.ca` revenu, Lab 503, plan de contrôle Coolify muet ; depuis 22:52 Coolify répond, Lab toujours 503.
+- Le Lab et la production résolvent vers le même serveur d'applications ; le plan de contrôle Coolify est un autre serveur ([sonde 50658209626](https://github.com/takatakca/takatak-v1/actions/runs/50658209626)).
+- Réponse (2026-12-21 01:28:01, inchangée à 18:17) : `/` et `/health` → HTTP 503 en 0,2–0,3 s, page Coolify « This site is not available at the moment », 3684 octets (même taille que la sonde GitHub de 17:41, SHA-256 `35bf2799…`). La production, sur le même proxy, répond 200. Certificat du Lab valide, émis le 2026-11-20 (sonde GitHub de 17:41 ; non relisible depuis cette session).
+- Chronologie des sondes hébergées par GitHub : 2026-12-14 11:47 Lab 503 (Coolify et la production en ligne) ; 2026-12-16 Lab rétabli (`docs/LAB_TOUTES_IA_2026-12-16.md`) ; **2026-12-19 13:37 le serveur d'applications ne répondait plus du tout** (Lab et production en échec réseau, [sonde 50493979414](https://github.com/takatakca/takatak-v1/actions/runs/50493979414)) ; 2026-12-20 14:10 production revenue, Lab 503, plan de contrôle Coolify muet ; depuis 22:52 Coolify répond, Lab toujours 503 ; 2026-12-21 : plan de contrôle sans réponse de 02:46 à 03:51 au moins, joignable depuis GitHub de 06:24 à 06:48, de nouveau injoignable à 18:29 (§0).
 
 Lecture : le proxy Traefik du serveur d'applications est sain et n'a aucune route active vers Open WebUI. Depuis l'incident d'hôte du 2026-12-19, le conteneur du Lab (service Coolify `open-webui-ws057n5i2qjt2kv1thxnajfc`) n'est pas revenu en état routable : arrêté, en boucle de redémarrage, ou marqué « unhealthy ». Un problème de réseau entre le proxy et le conteneur donnerait plutôt 502/504. Ce n'est ni le DNS, ni le certificat, ni le code de takatak-v1. Second épisode du même symptôme en dix jours.
 
-Gestes opérateur (session Coolify requise ; rien n'a été tenté ici). Si l'interface Coolify ne répond pas (cas du 2026-12-21 de 02:46 à 03:07), commencer par le serveur du plan de contrôle `209.145.49.63` :
+Gestes opérateur (session Coolify requise ; rien n'a été tenté ici). Si l'interface Coolify ne répond pas (cas du 2026-12-21 à 18:29), commencer par le serveur du plan de contrôle : console de l'hébergeur, relever mémoire, disque et journaux avant tout redémarrage, ne rien redéployer :
 
 1. Coolify > service Open WebUI : relever l'état (running / exited / restarting / unhealthy) et les 200 dernières lignes de journal **avant** toute action.
 2. Redémarrer le service (Restart, pas Redeploy ; conserver le volume de données). Attendre `healthy`.
-3. Vérifier : `https://lab.takatak.ca/health` → 200 `{"status":true}` ; `/` → 200 ; `/api/models` → 401 sans session.
+3. Vérifier : `/health` du Lab → 200 `{"status":true}` ; `/` → 200 ; `/api/models` → 401 sans session.
 4. Si le conteneur retombe : noter le code de sortie et `OOMKilled`, la politique de redémarrage, la durée de démarrage par rapport au délai du contrôle de santé, et la variable `RESET_CONFIG_ON_START` posée le 2026-12-16.
 5. Relancer « TAKATAK public pages in a real browser » : le job `lab-public-readiness` doit passer.
 
-Suivi proposé (non fait) : ajouter `lab.takatak.ca/health` à `ops/monitoring/sites.json`. Impact actuel limité : le tableau de bord garde TAK-TAK disponible pendant le 503 externe (#557).
+Suivi proposé (non fait) : ajouter la sonde `/health` du Lab à `ops/monitoring/sites.json`. Impact actuel limité : le tableau de bord garde TAK-TAK disponible pendant le 503 externe (#557).
 
 ## 7. Plan de preuve du SHA servi
 
 Après la phase B, pour le SHA `M` de `main` (40 caractères) :
 
 1. Run de déploiement : lignes « Coolify accepted exactly one deployment request: <uuid> », `status=finished commit=M`, puis « Exact release SHA and database/Supabase readiness confirmed. »
-2. Indépendamment : `curl -sS -D - https://takatak.ca/api/release` et `https://www.takatak.ca/api/release` → corps `release` = en-tête `X-TAKATAK-Release` = `M`.
-3. `node scripts/ops/live-readiness.mjs --origin https://takatak.ca --expect-sha M` → `OK release SHA — exact M`, `OK health`.
+2. Indépendamment : Actions > « TAKATAK live readiness (manual, GET-only) » avec `expect_sha = M` (ajouté par #679 et #680 ; n'écrit rien) : il imprime les en-têtes de la version servie, et `release` = `X-TAKATAK-Release` = `M`. Relire aussi `/api/release` sur l'origine `www`.
+3. Le même contrôle en local, au besoin : `node scripts/ops/live-readiness.mjs --origin <origine de production> --expect-sha M` → `OK release SHA — exact M`, `OK health`.
 4. Actions > « TAKATAK public pages in a real browser » > Run workflow avec `expected_release = M` : job `browser` vert (le job Lab reste rouge tant que le §6 n'est pas réglé ; indépendant).
 5. Consigner dans #675 et Drive : `M`, identifiants des runs, UUID Coolify, heures UTC.
 
@@ -242,9 +245,10 @@ Ne prouvent rien : Coolify `/api/v1/health` 200, une CI verte, un run « skipped
 
 ## 8. Gates restants, dans l'ordre
 
-1. **Opérateur** — sauvegarde physique notée + dump + restauration isolée + répétition du train + reçu signé dans #675 (phase A). La répétition du §3 bis ne remplace pas ce reçu.
-2. **Coordinateur** — lire le reçu, fusionner ce PR, audit, `apply=true`, contrôle, surveiller le déploiement (phase B).
-3. **Opérateur Coolify** — rétablir l'accès au plan de contrôle `coolify.takatak.ca` (préalable au déploiement de la phase B et au redémarrage du Lab), puis Lab : état, journaux, redémarrage (§6). Indépendant des migrations.
-4. **Matt** — conserver ou détruire le dump logique ; saisir le secret EMPLOIDIRECT ; confirmer les variables R2F avant d'annoncer ces fonctions.
+1. **Opérateur (hébergeur)** — rétablir le serveur du plan de contrôle Coolify : console de l'hébergeur, relever mémoire, disque et journaux avant tout redémarrage, ne rien redéployer. Incident commun avec FoodHub et QMAPS, hébergés sur ce même serveur ; troisième coupure observée le 2026-12-21 (journal FoodHub, Drive 00). Préalable à tout déploiement et au redémarrage du Lab, **pas** à la phase A ni à l'application des migrations.
+2. **Opérateur** — sauvegarde physique notée + dump + restauration isolée + répétition du train + reçu signé dans #675 (phase A). La répétition du §3 bis ne remplace pas ce reçu.
+3. **Coordinateur** — lire le reçu, choisir (a) ou (b) si le plan de contrôle ne répond toujours pas, fusionner ce PR, audit, `apply=true`, contrôle, preuve du SHA servi (phase B).
+4. **Opérateur Coolify** — Lab : état, journaux, redémarrage (§6). Indépendant des migrations.
+5. **Matt** — conserver ou détruire le dump logique ; saisir le secret EMPLOIDIRECT ; confirmer les variables R2F avant d'annoncer ces fonctions.
 
 Sources externes : Supabase, [Backup and Restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore), [Database Backups](https://supabase.com/docs/guides/platform/backups), [Restore to a new project](https://supabase.com/docs/guides/platform/clone-project).
