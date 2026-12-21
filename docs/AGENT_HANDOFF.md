@@ -1,3 +1,7 @@
+## 2026-12-21 — PR #678, retour arrière de workspace_plugins
+
+Le §2 du dossier coordinateur distingue désormais une migration terminée de la reprise après un échec. Voir le §4 pour les conditions de reprise. Aucune opération sur la base. Conserver le brouillon jusqu’au reçu signé de sauvegarde et restauration isolée dans #675, au contrôle Coolify et à la décision du coordinateur. — SOCIO, Agent Lévesque
+
 # 2026-12-20 — État compact production / migrations (voie B, Taktak)
 
 - `main` `39128d93` ; servi `02f32d79` (272 commits de retard) ; readiness 200 ; Lab 503 ; Coolify santé 200. Vérifié 2026-12-21 01:24–01:41 UTC, inchangé à 02:18–02:25 et 03:07, sauf Coolify : plan de contrôle sans réponse de 02:46 à 03:07 (dernier 200 à 02:19).

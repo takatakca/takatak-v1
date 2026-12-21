@@ -1,3 +1,7 @@
+## 2026-12-21 — PR #678, phase A en attente
+
+Correction documentaire de la consigne de retour arrière après migration réussie (P3012). Les cinq migrations et leurs contrôles restent inchangés. Aucune restauration de production certifiée par cette correction. — SOCIO, Agent Lévesque
+
 # 2026-12-14 — SEOTAKATAK V1 snapshot CSV integration status
 
 **Draft branch:** `feat/seotakatak-snapshot-csv-bridge-20261214` (from `d807861abd15748d081d37f6f33cae568382ae65`). New V1 code provides a tenant-checked snapshot-history listing and a separate immutable-snapshot CSV download route. The raw file bridge is private/no-store, rejects redirects, accepts only `text/csv`, applies a 7-second deadline and a 2,000,000-byte streaming limit, and signs with the selected workspace. The existing generic JSON bridge has not been relaxed. The dashboard lists saved snapshots with capture/expiry times and paginates. Static assertions were added to `qa:seo-free-tools`, which is already run by V1 CI. **Exact-head CI pending; draft branch only, not deployed.**
