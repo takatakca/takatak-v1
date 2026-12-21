@@ -1,6 +1,6 @@
 # Dossier coordinateur — takatak-v1 — 2026-12-20 (voie B, PR #678)
 
-Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention. Mise à jour 2026-12-21 02:45 : répétition locale du train (§3 bis) ; retour arrière corrigé et vérifié (§4) ; audit de production possible avant la fusion (phase B).
+Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention. Mise à jour 2026-12-21 03:08 : répétition locale du train (§3 bis) ; retour arrière corrigé et vérifié (§4) ; audit de production possible avant la fusion (phase B) ; plan de contrôle Coolify sans réponse depuis 02:46 (§0, phase B, §8).
 
 ## 0. État compact (vérifié 2026-12-21 01:24–01:41 UTC = 2026-12-20 20:24–20:41 HNE)
 
@@ -8,7 +8,7 @@ Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun d
 | --- | --- | --- |
 | `main` | `39128d9328ffa7244d572a41d7c5ee4b3d7a41ba`, CI verte | [CI 50663237525](https://github.com/takatakca/takatak-v1/actions/runs/50663237525) |
 | Build servi | `02f32d79fd9ba5d6e1c8658783be8ec97e5477f4` sur `takatak.ca` et `www.takatak.ca` : **272 commits / 115 fichiers de retard** sur `main` | `GET /api/release` 200 + en-tête `X-TAKATAK-Release`, 01:27:39 |
-| Santé | `/api/health/ready` 200 (process, database, supabase = ok) ; Coolify `/api/v1/health` 200 ; Lab 503 | sondes 01:27–01:28 ; inchangé à 02:18–02:25 (`main`, build servi, registre ; Coolify : 1 coupure de connexion sur 4 sondes, vue depuis la session de l'agent) |
+| Santé | `/api/health/ready` 200 (process, database, supabase = ok) ; Coolify `/api/v1/health` 200 ; Lab 503 | sondes 01:27–01:28 ; `main`, build servi et registre inchangés à 02:18–02:25 et 03:07. **Coolify `/api/v1/health` : 200 à 02:19, puis aucune réponse de 02:46 à 03:07** (16 sondes sur 16 coupées depuis la session de l'agent ; un second point d'accès indépendant n'obtient pas de réponse non plus) |
 | Production Supabase `pcjfahhlozsseqqevimi` | PostgreSQL 17.6, 96 MB, 148 migrations terminées, 0 incomplète, 5 annulées (historique) | lecture `_prisma_migrations` 01:24 |
 | Migrations en attente | **5**, aucune appliquée (§3) | diff registre ↔ dépôt |
 | Verrou migrations | **FERMÉ**. Cause réelle : `20261208170000_workspace_plugins` est hors du train approuvé (§1 C1) | [run 50663237545](https://github.com/takatakca/takatak-v1/actions/runs/50663237545/job/156330506787) |
@@ -154,6 +154,8 @@ Signé : <opérateur>, <date>
 
 Avant la fusion, facultatif et en lecture seule : Actions > « Reconcile TAKATAK production migrations » > Run workflow, branche `taktak/coordinator-pack-20261220`, `confirm_project_ref = pcjfahhlozsseqqevimi`, `apply = false`. Attendu sur la production réelle : `AUDIT PASS` et la liste des 5. Le workflow refuse `apply = true` hors de `main` (étape « Require main for production application ») : l'application reste à l'étape 3.
 
+Avant la fusion, obligatoire : `curl -sS https://coolify.takatak.ca/api/v1/health` répond `OK` (200). Le plan de contrôle a été intermittent le 2026-12-20 et ne répondait pas le 2026-12-21 de 02:46 à 03:07. S'il ne répond pas, le déploiement s'arrête à « Read Coolify history » sans rien déployer ([run 50660761941](https://github.com/takatakca/takatak-v1/actions/runs/50660761941)) ; les migrations peuvent être appliquées quand même, et le run de déploiement se relance quand Coolify répond.
+
 1. Passer ce PR en « ready », attendre sa CI verte, fusionner. Noter le SHA de fusion `M`. **La fusion déclenche la CI de `main`, puis le déploiement automatique ≈ 13 min plus tard** (durée de la CI 50663237525).
 2. Tout de suite : Actions > « Reconcile TAKATAK production migrations » > Run workflow sur `main`, `confirm_project_ref = pcjfahhlozsseqqevimi`, `apply = false`. Attendu : `AUDIT PASS` et la liste des 5. Ce PR ne touche aucun chemin qui lance l'audit automatiquement : le lancement manuel est nécessaire.
 3. Même workflow, `apply = true`, `backup_restore_receipt = <URL du reçu>`. Attendu : `APPLY PASS`. Durée observée de l'audit : ≈ 80 s.
@@ -216,7 +218,7 @@ Faits :
 
 Lecture : le proxy Traefik du serveur d'applications est sain et n'a aucune route active vers Open WebUI. Depuis l'incident d'hôte du 2026-12-19, le conteneur du Lab (service Coolify `open-webui-ws057n5i2qjt2kv1thxnajfc`) n'est pas revenu en état routable : arrêté, en boucle de redémarrage, ou marqué « unhealthy ». Un problème de réseau entre le proxy et le conteneur donnerait plutôt 502/504. Ce n'est ni le DNS, ni le certificat, ni le code de takatak-v1. Second épisode du même symptôme en dix jours.
 
-Gestes opérateur (session Coolify requise ; rien n'a été tenté ici) :
+Gestes opérateur (session Coolify requise ; rien n'a été tenté ici). Si l'interface Coolify ne répond pas (cas du 2026-12-21 de 02:46 à 03:07), commencer par le serveur du plan de contrôle `209.145.49.63` :
 
 1. Coolify > service Open WebUI : relever l'état (running / exited / restarting / unhealthy) et les 200 dernières lignes de journal **avant** toute action.
 2. Redémarrer le service (Restart, pas Redeploy ; conserver le volume de données). Attendre `healthy`.
@@ -242,7 +244,7 @@ Ne prouvent rien : Coolify `/api/v1/health` 200, une CI verte, un run « skipped
 
 1. **Opérateur** — sauvegarde physique notée + dump + restauration isolée + répétition du train + reçu signé dans #675 (phase A). La répétition du §3 bis ne remplace pas ce reçu.
 2. **Coordinateur** — lire le reçu, fusionner ce PR, audit, `apply=true`, contrôle, surveiller le déploiement (phase B).
-3. **Opérateur Coolify** — Lab : état, journaux, redémarrage (§6). Indépendant des migrations.
+3. **Opérateur Coolify** — rétablir l'accès au plan de contrôle `coolify.takatak.ca` (préalable au déploiement de la phase B et au redémarrage du Lab), puis Lab : état, journaux, redémarrage (§6). Indépendant des migrations.
 4. **Matt** — conserver ou détruire le dump logique ; saisir le secret EMPLOIDIRECT ; confirmer les variables R2F avant d'annoncer ces fonctions.
 
 Sources externes : Supabase, [Backup and Restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore), [Database Backups](https://supabase.com/docs/guides/platform/backups), [Restore to a new project](https://supabase.com/docs/guides/platform/clone-project).

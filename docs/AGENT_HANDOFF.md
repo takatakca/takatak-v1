@@ -1,6 +1,6 @@
 # 2026-12-20 — État compact production / migrations (voie B, Taktak)
 
-- `main` `39128d93` ; servi `02f32d79` (272 commits de retard) ; readiness 200 ; Lab 503 ; Coolify santé 200. Vérifié 2026-12-21 01:24–01:41 UTC, inchangé à 02:18–02:25.
+- `main` `39128d93` ; servi `02f32d79` (272 commits de retard) ; readiness 200 ; Lab 503 ; Coolify santé 200. Vérifié 2026-12-21 01:24–01:41 UTC, inchangé à 02:18–02:25 et 03:07, sauf Coolify : plan de contrôle sans réponse de 02:46 à 03:07 (dernier 200 à 02:19).
 - Production `pcjfahhlozsseqqevimi` : 148 migrations terminées, 5 en attente (`20261201233500`, `20261206190000`, `20261208010000`, `20261208170000`, `20261212141500`), aucune appliquée.
 - Verrou migrations fermé par la garde du script : `20261208170000_workspace_plugins` n'est pas dans le train approuvé. Les secrets (base de production, Coolify) sont présents ; preuves dans le dossier.
 - Répétition locale (PostgreSQL 17.6 jetable, registre copié de la production, script non modifié du PR #678) : `APPLY PASS`, contrôle `153, 0, 12, 12, 0, 5, t, t, 3, 0` ; reprise après échec et retour arrière vérifiés (§3 bis et §4 du dossier). Elle ne remplace pas le reçu.
