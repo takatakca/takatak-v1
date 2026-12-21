@@ -32,7 +32,7 @@ Fichier `prisma/migrations/20261208170000_workspace_plugins/migration.sql` — 1
 
 - **Contenu** : une table `workspace_plugins` (clé `id` UUID, `clientId` → `clients(id)` ON DELETE CASCADE, `pluginKey` VARCHAR(100) contraint par expression, `enabled` défaut `false`, `config` JSONB objet ou NULL, `enabledByProfileId`, horodatages), unicité `(clientId, pluginKey)`, index `(clientId, enabled)`, deux commentaires, RLS activée sans politique, `REVOKE ALL` pour PUBLIC, `anon`, `authenticated`.
 - **Verdict : approuvable.** Additive, aucune donnée existante touchée, désactivée par défaut, conforme au modèle Prisma (`WorkspacePlugin`, lignes 5600–5615 de `schema.prisma`).
-- **Précontrôle production (lecture seule, 01:26)** : `workspace_plugins` et son index absents ; `clients.id` = uuid ; `clients` ≈ 1 ligne, 98 ko → verrou de clé étrangère instantané ; connexion `postgres` propriétaire de `clients`, CREATE permis dans `public` ; 0 transaction longue.
+- **Précontrôle production (lecture seule, 01:26)** : `workspace_plugins` et son index absents ; `clients.id` = uuid ; `clients` 98 ko → verrou de clé étrangère instantané ; connexion `postgres` propriétaire de `clients`, CREATE permis dans `public` ; 0 transaction longue.
 - **Constats non bloquants** :
   1. `enabledByProfileId` n'a pas de clé étrangère vers `profiles` : un profil supprimé laisse un UUID orphelin (métadonnée d'audit seulement).
   2. `service_role` garde ses privilèges par défaut (attendu : clé serveur, contourne la RLS). Les privilèges par défaut du projet n'accordent déjà rien à `anon`/`authenticated` sur les tables créées par `postgres` ; les `REVOKE` sont une ceinture supplémentaire.
@@ -55,7 +55,7 @@ Précontrôle lecture seule sur la production (01:26 et 01:37) :
 
 - Aucune collision : les 12 tables, 5 types, 2 fonctions et les index vérifiés n'existent pas ; `manage_employment` absent de `PermissionKey` (30 valeurs).
 - Dépendances présentes : `clients`, `profiles`, `business_brands` (index unique `(id, "clientId")` présent), `analytics_sites` ; toutes les clés en `uuid`.
-- Tailles : `analytics_sites` 40 ko, `business_brands` 147 ko, `profiles` ≈ 70 lignes → l'index unique non concurrent du n° 2 est instantané.
+- Tailles : `analytics_sites` 40 ko, `business_brands` 147 ko, `profiles` 139 ko → l'index unique non concurrent du n° 2 est instantané.
 - Les prédicats de vérification finale du script (1LV, AHMV, RLS, catalogue, Smart Departure) sont tous vrais aujourd'hui : ils passeront après l'application.
 - Registre ↔ dépôt : 146 sommes de contrôle sur 148 identiques. Deux fichiers historiques diffèrent du registre (`20260814000000_facebook_page_initial_sync`, `20260915194303_add_master_identity_sync`) : Prisma peut afficher un avertissement « modified since applied » pour ces deux noms seulement ; ces écarts datent d'août et de septembre et n'ont pas empêché les applications du 2026-11-30 et du 2026-12-05. Tout autre nom = arrêt.
 - Irréversible : la valeur d'enum du n° 5 (PostgreSQL ne retire pas une valeur d'enum ; inoffensive).
