@@ -1,3 +1,13 @@
+# 2026-12-20 — État compact production / migrations (voie B, Taktak)
+
+- `main` `39128d93` ; servi `02f32d79` (272 commits de retard) ; readiness 200 ; Lab 503 ; Coolify santé 200. Vérifié 2026-12-21 01:24–01:50 UTC.
+- Production `pcjfahhlozsseqqevimi` : 148 migrations terminées, 5 en attente (`20261201233500`, `20261206190000`, `20261208010000`, `20261208170000`, `20261212141500`), aucune appliquée.
+- Verrou migrations fermé par la garde du script : `20261208170000_workspace_plugins` n'est pas dans le train approuvé. Les secrets (base de production, Coolify) sont présents ; preuves dans le dossier.
+- Tout push vert sur `main` déclenche le déploiement de production : ne rien fusionner avant le reçu de sauvegarde et de restauration isolée dans #675.
+- Détail, preuves, séquence et gates : [`COORDINATOR_PACK_2026-12-20.md`](COORDINATOR_PACK_2026-12-20.md). Prochaine étape exacte : phase A (opérateur), puis phase B (coordinateur).
+
+---
+
 # 2026-12-14 — SEOTAKATAK snapshot CSV bridge handoff (draft, not deployed)
 
 Current branch: `feat/seotakatak-snapshot-csv-bridge-20261214`; created from V1 `main` `d807861abd15748d081d37f6f33cae568382ae65`. The branch now adds a signed, read-only audit-history list and a dedicated bounded `text/csv` snapshot download; see [the detailed checkpoint](seo/SEOTAKATAK_SNAPSHOT_CSV_HANDOFF_2026-12-14.md). Exact-head CI has not yet completed. No merge or deployment is authorized by this handoff.

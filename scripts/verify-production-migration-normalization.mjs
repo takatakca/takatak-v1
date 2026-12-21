@@ -76,7 +76,11 @@ try {
   rmSync(scratch, { recursive: true, force: true });
 }
 
-const workspaceAndPrivacy = ["20261201233500_workspace_files", "20261208010000_r2f_privacy_rights"];
+const workspaceAndPrivacy = [
+  "20261201233500_workspace_files",
+  "20261208010000_r2f_privacy_rights",
+  "20261208170000_workspace_plugins",
+];
 assert.deepEqual(Object.keys(reviewedWorkspaceAndPrivacyMigrations), workspaceAndPrivacy);
 const readMigration = (name) => readFileSync(join(root, name, "migration.sql"));
 verifyWorkspaceAndPrivacyMigrationSources(readMigration);
