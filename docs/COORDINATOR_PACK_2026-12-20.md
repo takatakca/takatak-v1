@@ -1,6 +1,6 @@
 # Dossier coordinateur — takatak-v1 — 2026-12-20 (voie B, PR #678)
 
-Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention. Mise à jour 2026-12-21 02:35 : répétition locale du train (§3 bis) ; retour arrière corrigé et vérifié (§4).
+Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention. Mise à jour 2026-12-21 02:45 : répétition locale du train (§3 bis) ; retour arrière corrigé et vérifié (§4) ; audit de production possible avant la fusion (phase B).
 
 ## 0. État compact (vérifié 2026-12-21 01:24–01:41 UTC = 2026-12-20 20:24–20:41 HNE)
 
@@ -151,6 +151,8 @@ Signé : <opérateur>, <date>
 ```
 
 ### Phase B — décision unique du coordinateur (≈ 25 min, rien d'autre ne fusionne dans `main`)
+
+Avant la fusion, facultatif et en lecture seule : Actions > « Reconcile TAKATAK production migrations » > Run workflow, branche `taktak/coordinator-pack-20261220`, `confirm_project_ref = pcjfahhlozsseqqevimi`, `apply = false`. Attendu sur la production réelle : `AUDIT PASS` et la liste des 5. Le workflow refuse `apply = true` hors de `main` (étape « Require main for production application ») : l'application reste à l'étape 3.
 
 1. Passer ce PR en « ready », attendre sa CI verte, fusionner. Noter le SHA de fusion `M`. **La fusion déclenche la CI de `main`, puis le déploiement automatique ≈ 13 min plus tard** (durée de la CI 50663237525).
 2. Tout de suite : Actions > « Reconcile TAKATAK production migrations » > Run workflow sur `main`, `confirm_project_ref = pcjfahhlozsseqqevimi`, `apply = false`. Attendu : `AUDIT PASS` et la liste des 5. Ce PR ne touche aucun chemin qui lance l'audit automatiquement : le lancement manuel est nécessaire.
