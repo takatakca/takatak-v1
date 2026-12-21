@@ -1,6 +1,6 @@
 # Dossier coordinateur — takatak-v1 — 2026-12-20 (voie B, PR #678)
 
-Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention.
+Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention. Mise à jour 2026-12-21 02:35 : répétition locale du train (§3 bis) ; retour arrière corrigé et vérifié (§4).
 
 ## 0. État compact (vérifié 2026-12-21 01:24–01:41 UTC = 2026-12-20 20:24–20:41 HNE)
 
@@ -8,13 +8,14 @@ Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun d
 | --- | --- | --- |
 | `main` | `39128d9328ffa7244d572a41d7c5ee4b3d7a41ba`, CI verte | [CI 50663237525](https://github.com/takatakca/takatak-v1/actions/runs/50663237525) |
 | Build servi | `02f32d79fd9ba5d6e1c8658783be8ec97e5477f4` sur `takatak.ca` et `www.takatak.ca` : **272 commits / 115 fichiers de retard** sur `main` | `GET /api/release` 200 + en-tête `X-TAKATAK-Release`, 01:27:39 |
-| Santé | `/api/health/ready` 200 (process, database, supabase = ok) ; Coolify `/api/v1/health` 200 ; Lab 503 | sondes 01:27–01:28 |
+| Santé | `/api/health/ready` 200 (process, database, supabase = ok) ; Coolify `/api/v1/health` 200 ; Lab 503 | sondes 01:27–01:28 ; inchangé à 02:18–02:25 (`main`, build servi, registre ; Coolify : 1 coupure de connexion sur 4 sondes, vue depuis la session de l'agent) |
 | Production Supabase `pcjfahhlozsseqqevimi` | PostgreSQL 17.6, 96 MB, 148 migrations terminées, 0 incomplète, 5 annulées (historique) | lecture `_prisma_migrations` 01:24 |
 | Migrations en attente | **5**, aucune appliquée (§3) | diff registre ↔ dépôt |
 | Verrou migrations | **FERMÉ**. Cause réelle : `20261208170000_workspace_plugins` est hors du train approuvé (§1 C1) | [run 50663237545](https://github.com/takatakca/takatak-v1/actions/runs/50663237545/job/156330506787) |
 | PR ouvertes | 0 avant ce brouillon (#678) | API GitHub |
+| Répétition locale | Train appliqué par le script non modifié de ce PR sur un PostgreSQL 17.6 jetable : `APPLY PASS`, contrôle `153, 0, 12, 12, 0, 5, t, t, 3, 0` | §3 bis, 02:27–02:31 |
 
-Prochaine étape exacte : §4 phase A (sauvegarde + restauration isolée + reçu), puis phase B (décision unique du coordinateur).
+Prochaine étape exacte : §4 phase A (sauvegarde + restauration isolée + reçu), puis phase B (décision unique du coordinateur). La répétition du §3 bis ne remplace pas la phase A.
 
 ## 1. Corrections aux notes antérieures (preuves primaires)
 
@@ -57,11 +58,11 @@ Précontrôle lecture seule sur la production (01:26 et 01:37) :
 - Dépendances présentes : `clients`, `profiles`, `business_brands` (index unique `(id, "clientId")` présent), `analytics_sites` ; toutes les clés en `uuid`.
 - Tailles : `analytics_sites` 40 ko, `business_brands` 147 ko, `profiles` 139 ko → l'index unique non concurrent du n° 2 est instantané.
 - Les prédicats de vérification finale du script (1LV, AHMV, RLS, catalogue, Smart Departure) sont tous vrais aujourd'hui : ils passeront après l'application.
-- Registre ↔ dépôt : 146 sommes de contrôle sur 148 identiques. Deux fichiers historiques diffèrent du registre (`20260814000000_facebook_page_initial_sync`, `20260915194303_add_master_identity_sync`) : Prisma peut afficher un avertissement « modified since applied » pour ces deux noms seulement ; ces écarts datent d'août et de septembre et n'ont pas empêché les applications du 2026-11-30 et du 2026-12-05. Tout autre nom = arrêt.
+- Registre ↔ dépôt : 146 sommes de contrôle sur 148 identiques. Deux fichiers historiques diffèrent du registre (`20260814000000_facebook_page_initial_sync`, `20260915194303_add_master_identity_sync`) : sans effet sur `migrate deploy` : la répétition du §3 bis, faite avec une copie du registre de production, applique le train sans avertissement. Ces écarts datent d'août et de septembre et n'ont pas empêché les applications du 2026-11-30 et du 2026-12-05. Si Prisma signale un autre nom = arrêt.
 - Irréversible : la valeur d'enum du n° 5 (PostgreSQL ne retire pas une valeur d'enum ; inoffensive).
 - Constat mineur (n° 2) : les deux fonctions de déclencheur reçoivent `EXECUTE` pour `anon`/`authenticated` par les privilèges par défaut (le `REVOKE ... FROM PUBLIC` ne les retire pas). Sans effet pratique : une fonction de déclencheur ne s'appelle pas hors déclencheur.
 
-Requête de contrôle (lecture seule), à lancer sur la copie restaurée puis sur la production. Aujourd'hui : `148, 0, 0, 0, 0, 0, false, false, 0, 0`. Attendu après le train : `153, 0, 12, 12, 0, 5, true, true, 3, 0`.
+Requête de contrôle (lecture seule), à lancer sur la copie restaurée puis sur la production. Aujourd'hui : `148, 0, 0, 0, 0, 0, false, false, 0, 0`. Attendu après le train : `153, 0, 12, 12, 0, 5, true, true, 3, 0` (valeurs observées dans la répétition du §3 bis ; `psql` écrit `t` et `f` pour vrai et faux).
 
 ```sql
 with t(name) as (values
@@ -83,6 +84,29 @@ select
  (select count(*) from pg_trigger where not tgisinternal and tgname in ('growth_experiment_approvals_append_only','growth_experiment_audits_append_only','growth_experiment_variants_immutable')) as triggers_crees,
  (select count(*) from pg_policies where schemaname = 'public' and tablename in (select name from t)) as policies_sur_nouvelles_tables;
 ```
+
+## 3 bis. Répétition locale du train (2026-12-21 02:27–02:31 UTC)
+
+Faite dans la session de l'agent, sans accès en écriture à la production. Elle vérifie le script, l'ordre du train et les valeurs de contrôle ; elle ne prouve rien sur la restauration des données réelles.
+
+- **Base** : PostgreSQL 17.6 jetable (même version que la production). Rôle `postgres` non superutilisateur, `search_path` et privilèges par défaut repris d'une lecture du catalogue de production (02:25) : une table créée par `postgres` dans `public` ne reçoit de privilèges que pour `postgres` et `service_role`.
+- **Schéma** : construit comme la CI (147 migrations, fixture 1LV, pont 1LV = 148 appliquées). Substituts écrits à la main : rôles Supabase, `auth`, `storage`, historique `supabase_migrations` (34 lignes tirées du dépôt).
+- **Registre** : `_prisma_migrations` remplacé par une copie de celui de production (153 lignes : 148 terminées, 5 annulées, les 2 sommes de contrôle différentes). Les 148 noms terminés sont exactement ceux obtenus localement.
+- **Script** : `scripts/reconcile-production-migrations.mjs` non modifié, à `55060b04`, Prisma 6.19.3, Node 22. Il exige que l'URL contienne la référence du projet : la base locale porte cette référence dans son nom.
+
+| Essai | Résultat |
+| --- | --- |
+| Gardes de `main` (`39128d93`), audit | échec identique au run 50663237545 : `Unexpected pending Prisma migrations exist: 20261208170000_workspace_plugins` |
+| Ce PR, audit | `AUDIT PASS`, 5 en attente |
+| Ce PR, `apply` sans reçu | refus, base inchangée (`148, 0, 0, 0, 0, 0, f, f, 0, 0`) |
+| Ce PR, `apply` avec une URL au format du reçu | 5 appliquées dans l'ordre du §3 (script complet : 1,4 s), `APPLY PASS`, contrôle `153, 0, 12, 12, 0, 5, t, t, 3, 0`, `prisma migrate status` : à jour |
+| Relance de l'audit, puis de `apply` | 0 en attente ; « No approved migrations remain to apply », `APPLY PASS` (sans effet) |
+| Échec provoqué à la migration 3 | 1 et 2 conservées ; 3 ne laisse aucun objet et une ligne incomplète ; audit et `apply` refusent ; reprise du §4 vérifiée |
+| Retrait volontaire du §4 | SQL sans erreur ; après l'étape registre, nouvel `apply` → `APPLY PASS` |
+
+État après le train : 12 tables sur 12 appartiennent à `postgres`, `service_role` a lecture et écriture sur les 12, `anon` et `authenticated` n'ont aucun privilège, RLS active sans policy, `PermissionKey` a 31 valeurs.
+
+Limites : aucune donnée de production ; la production compte 176 tables dans `public`, la base locale 153 (écart non analysé : objets absents des migrations actuelles du dépôt). Scripts et journaux : Drive, dossier 00, « Voie B — Répétition locale du train ».
 
 ## 4. Séquence sauvegarde → restauration → application → déploiement (ordre strict)
 
@@ -137,7 +161,7 @@ Signé : <opérateur>, <date>
 
 ### Échec et retour arrière
 
-- Chaque migration est appliquée comme un lot ; en cas d'erreur, Prisma laisse une ligne incomplète et le script refuse toute suite (« incomplete Prisma migrations »). Vérifier avec la requête du §3 ce qui existe, puis `prisma migrate resolve --rolled-back <nom>` une fois l'absence des objets confirmée. Ne rien forcer.
+- **Échec en cours de train** (vérifié au §3 bis) : les migrations déjà passées restent appliquées ; celle qui échoue ne laisse aucun objet (lot atomique) et une ligne incomplète ; audit et `apply` s'arrêtent ensuite sur « Production has incomplete Prisma migrations: <nom> ». Reprise : corriger la cause, confirmer avec la requête du §3 que les objets de cette migration sont absents, lancer `npx prisma migrate resolve --rolled-back <nom>` (poste opérateur, URL de production du coffre), puis relancer le workflow avec `apply = true` : il applique le reste. Ne rien forcer.
 - Retrait volontaire du train (seulement avant toute écriture applicative dans ces tables, sur décision du coordinateur), ordre inverse :
   ```sql
   DROP TABLE IF EXISTS "workspace_plugins";
@@ -150,6 +174,14 @@ Signé : <opérateur>, <date>
   DROP TYPE IF EXISTS "GrowthExperimentEventType", "GrowthExperimentApprovalDecision", "GrowthExperimentStatus";
   DROP TABLE IF EXISTS "workspace_brand_files", "workspace_file_folders";
   ```
+  Puis, obligatoire, l'étape registre (5 lignes modifiées) :
+  ```sql
+  UPDATE public._prisma_migrations SET rolled_back_at = now()
+  WHERE migration_name IN ('20261201233500_workspace_files','20261206190000_growth_experiments_p1',
+    '20261208010000_r2f_privacy_rights','20261208170000_workspace_plugins','20261212141500_emploidirect_manage_employment')
+    AND finished_at IS NOT NULL AND rolled_back_at IS NULL;
+  ```
+  Sans elle, le registre annonce 153 migrations appliquées alors que les objets ont disparu, et l'audit passe à tort (vérifié). `prisma migrate resolve --rolled-back` refuse une migration terminée (P3012) : cette étape se fait en SQL. La valeur d'enum du n° 5 reste en place ; sa réapplication est sans effet (`IF NOT EXISTS`). Vérifié : après ces deux blocs, un nouvel `apply` rétablit `153, 0, 12, 12, 0, 5, true, true, 3, 0`.
 - Code : l'ancien build `02f32d79` fonctionne avec le schéma après le train (le train n'ajoute que des objets).
 
 ## 5. Liste des secrets et variables (noms seulement, aucune valeur)
@@ -206,7 +238,7 @@ Ne prouvent rien : Coolify `/api/v1/health` 200, une CI verte, un run « skipped
 
 ## 8. Gates restants, dans l'ordre
 
-1. **Opérateur** — sauvegarde physique notée + dump + restauration isolée + répétition du train + reçu signé dans #675 (phase A).
+1. **Opérateur** — sauvegarde physique notée + dump + restauration isolée + répétition du train + reçu signé dans #675 (phase A). La répétition du §3 bis ne remplace pas ce reçu.
 2. **Coordinateur** — lire le reçu, fusionner ce PR, audit, `apply=true`, contrôle, surveiller le déploiement (phase B).
 3. **Opérateur Coolify** — Lab : état, journaux, redémarrage (§6). Indépendant des migrations.
 4. **Matt** — conserver ou détruire le dump logique ; saisir le secret EMPLOIDIRECT ; confirmer les variables R2F avant d'annoncer ces fonctions.
