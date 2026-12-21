@@ -1,8 +1,8 @@
-# Dossier coordinateur — takatak-v1 — 2026-12-20 (voie B)
+# Dossier coordinateur — takatak-v1 — 2026-12-20 (voie B, PR #678)
 
 Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun déploiement, aucun secret lu ou écrit, aucun paiement. Lectures seules (GitHub Actions, Supabase catalogue, sondes HTTP GET). Heures en UTC sauf mention.
 
-## 0. État compact (vérifié 2026-12-21 01:24–01:50 UTC = 2026-12-20 20:24–20:50 HNE)
+## 0. État compact (vérifié 2026-12-21 01:24–01:41 UTC = 2026-12-20 20:24–20:41 HNE)
 
 | Point | État vérifié | Preuve |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Signé Taktak. Préparation seulement : aucune fusion, aucune migration, aucun d
 | Production Supabase `pcjfahhlozsseqqevimi` | PostgreSQL 17.6, 96 MB, 148 migrations terminées, 0 incomplète, 5 annulées (historique) | lecture `_prisma_migrations` 01:24 |
 | Migrations en attente | **5**, aucune appliquée (§3) | diff registre ↔ dépôt |
 | Verrou migrations | **FERMÉ**. Cause réelle : `20261208170000_workspace_plugins` est hors du train approuvé (§1 C1) | [run 50663237545](https://github.com/takatakca/takatak-v1/actions/runs/50663237545/job/156330506787) |
-| PR ouvertes | 0 avant ce brouillon | API GitHub |
+| PR ouvertes | 0 avant ce brouillon (#678) | API GitHub |
 
 Prochaine étape exacte : §4 phase A (sauvegarde + restauration isolée + reçu), puis phase B (décision unique du coordinateur).
 
@@ -22,7 +22,7 @@ Prochaine étape exacte : §4 phase A (sauvegarde + restauration isolée + reçu
 - **C2 — Les deux secrets Coolify sont présents et l'URL est conforme.** [Run 50660761941](https://github.com/takatakca/takatak-v1/actions/runs/50660761941/job/156322770973) (18:05) : `COOLIFY_DEPLOY_URL` et `COOLIFY_DEPLOY_TOKEN` masqués `***`, étape « Validate Coolify transport inputs » = success. L'échec est `curl: (28)` ×3 sur l'historique Coolify (plan de contrôle injoignable à ce moment). La validité du jeton n'est pas prouvée : aucune réponse HTTP reçue.
 - **C3 — Aucun interrupteur de déploiement.** `COOLIFY_TAKATAK_AUTODEPLOY_ENABLED` a été retiré du workflow le 2026-12-06 (#530, `7dbaae67`) ; `docs/COOLIFY_DIRECT_PRODUCTION.md` le décrit encore. **Tout push sur `main` suivi d'une CI verte lance le déploiement de production**, sans contrôle des migrations. Coolify répond de nouveau : la seule chose qui retient `main` aujourd'hui est l'annulation manuelle du run 50664660330.
 - **C4 — Le train est de 5 migrations**, pas d'une seule (§3). `prisma migrate deploy` les applique toutes.
-- **C5 — Staging n'a appliqué aucune des 5** (`utuvzrqvivqyziibobvu` : 142 terminées, 11 en attente, 86 sommes de contrôle différentes du dépôt). Seule répétition existante : la base éphémère de la CI. La restauration isolée sera la première exécution sur l'état réel.
+- **C5 — Staging n'a appliqué aucune des 5** (`utuvzrqvivqyziibobvu` : 142 terminées, 11 en attente, 86 sommes de contrôle différentes du dépôt). Seule répétition existante : la pile Supabase locale de la CI, en PostgreSQL 15 (`supabase/config.toml`), alors que la production est en 17.6. La restauration isolée sera la première exécution sur l'état réel et sur la bonne version majeure.
 - **C6 — La garde de reçu vérifie la forme seulement** : toute URL `issues/675#issuecomment-<n>` passe. Le coordinateur doit lire le reçu avant `apply=true`.
 - **C7 — La production tourne déjà avec 3 des 5 migrations non appliquées** : `02f32d79` contient déjà `20261201233500`, `20261206190000` et `20261212141500`. Readiness 200. L'ordre « migrations puis déploiement » reste recommandé pour les 2 nouvelles (`r2f_privacy_rights`, `workspace_plugins`).
 
@@ -97,7 +97,7 @@ select
    sha256sum roles.sql schema.sql data.sql
    ```
    Les fichiers contiennent des renseignements personnels : disque chiffré, jamais dans GitHub, Drive ou un chat.
-3. **Restauration isolée** dans une base jetable sans lien avec la production (pile Supabase locale `supabase start`, ou PostgreSQL 17 jetable) :
+3. **Restauration isolée** dans une pile Supabase locale jetable, sans lien avec la production. Dans un dossier vide : `supabase init`, mettre `major_version = 17` sous `[db]` dans `supabase/config.toml`, puis `supabase start` (ne pas réutiliser la configuration du dépôt, réglée sur 15). Un PostgreSQL nu ne suffit pas : il lui manque les schémas `auth` et `storage` et les rôles Supabase.
    ```bash
    psql --single-transaction --variable ON_ERROR_STOP=1 \
      --file roles.sql --file schema.sql \
@@ -118,7 +118,7 @@ Gabarit du reçu :
 REÇU sauvegarde + restauration isolée | projet pcjfahhlozsseqqevimi | train 20261201233500, 20261206190000, 20261208010000, 20261208170000, 20261212141500
 1. Sauvegarde physique Supabase : <date heure UTC> ; PITR : oui/non
 2. Dump logique : <date heure UTC> ; sha256 roles.sql=<…> schema.sql=<…> data.sql=<…>
-3. Restauration isolée : cible <pile Supabase locale | PostgreSQL 17 jetable>, version <…>, psql ON_ERROR_STOP : OK
+3. Restauration isolée : pile Supabase locale jetable, PostgreSQL <version>, psql ON_ERROR_STOP : OK
 4. Avant train sur la copie : 148 terminées, 0 incomplète
 5. Train : prisma migrate deploy au commit <SHA> → 5 appliquées, 0 erreur
 6. Après train sur la copie : 153, 0, 12, 12, 0, 5, true, true, 3, 0
