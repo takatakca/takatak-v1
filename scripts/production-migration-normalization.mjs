@@ -25,6 +25,9 @@ export function normalizeHistoricalVehicleAuthority(sql) {
 export const reviewedWorkspaceAndPrivacyMigrations = Object.freeze({
   "20261201233500_workspace_files": "02afcc0435fdb487b4d9e669d383508798869982229387cd6c5bf979e14174d9",
   "20261208010000_r2f_privacy_rights": "4c2e6f7724cbb770e28d1b5634228b0f418c77aaaa976106ad6cc8b8b43ad648",
+  // #551 tenant-scoped plugin registry. Reviewed 2026-12-20 (docs/COORDINATOR_PACK_2026-12-20.md):
+  // additive, default-off, RLS on, no Data API grants. Same receipt gate as the two entries above.
+  "20261208170000_workspace_plugins": "2450f324bd37e89c9107af2eec2b1e069e9ded81ce83ad58fbf737f70e75eb97",
 });
 
 export function verifyWorkspaceAndPrivacyMigrationSources(readMigration) {

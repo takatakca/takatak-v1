@@ -1,3 +1,19 @@
+## 2026-12-21 — PR #678, retour arrière de workspace_plugins
+
+Le §2 du dossier coordinateur distingue désormais une migration terminée de la reprise après un échec. Voir le §4 pour les conditions de reprise. Aucune opération sur la base. Conserver le brouillon jusqu’au reçu signé de sauvegarde et restauration isolée dans #675, au contrôle Coolify et à la décision du coordinateur. — SOCIO, Agent Lévesque
+
+# 2026-12-21 — État compact production / migrations (Taktak, remplace le bloc du 20 décembre)
+
+- `main` `c547944a` ; **servi `c547944a` = `main`** (contrôle GET 50861702202 à 17:47 UTC, relu à 18:17) ; readiness 200 ; Lab 503.
+- **Schéma en retard sur le code servi depuis le 2026-12-21 06:34 UTC** : production `pcjfahhlozsseqqevimi`, 148 migrations terminées, 0 des 5 du train appliquée (`20261201233500`, `20261206190000`, `20261208010000`, `20261208170000`, `20261212141500`), lu à 18:23 UTC. Effet lu dans le code : erreurs à l'usage des fichiers de l'espace de travail, des expériences de croissance et de l'accès EmploiDirect ; le reste répond.
+- Verrou migrations toujours fermé sur `main` : l'épingle de `20261208170000_workspace_plugins` n'existe que dans le PR #678.
+- Plan de contrôle Coolify injoignable à 18:29 UTC (exécuteur GitHub, run QMAPS 50869566985). QMAPS et FoodHub sont sur le même serveur et injoignables aussi. Le serveur d'applications répond.
+- Le run de déploiement de `c547944a` (50745743780) est rouge par faux négatif du reçu Coolify (`commit=HEAD`) ; la version est bien en ligne.
+- Répétition locale inchangée (`APPLY PASS`, contrôle `153, 0, 12, 12, 0, 5, t, t, 3, 0`) ; elle ne remplace pas le reçu.
+- Détail, preuves, séquence et gates : [`COORDINATOR_PACK_2026-12-20.md`](COORDINATOR_PACK_2026-12-20.md) (PR #678, brouillon). Prochaine étape exacte : opérateur, rétablir le serveur du plan de contrôle ; opérateur, phase A (peut commencer maintenant) ; coordinateur, phase B avec le choix (a) attendre Coolify ou (b) fusionner pour appliquer le train.
+
+---
+
 # 2026-12-14 — SEOTAKATAK snapshot CSV bridge handoff (draft, not deployed)
 
 Current branch: `feat/seotakatak-snapshot-csv-bridge-20261214`; created from V1 `main` `d807861abd15748d081d37f6f33cae568382ae65`. The branch now adds a signed, read-only audit-history list and a dedicated bounded `text/csv` snapshot download; see [the detailed checkpoint](seo/SEOTAKATAK_SNAPSHOT_CSV_HANDOFF_2026-12-14.md). Exact-head CI has not yet completed. No merge or deployment is authorized by this handoff.
