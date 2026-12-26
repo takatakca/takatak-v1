@@ -6,6 +6,7 @@ import { NextRequest } from "next/server";
 // entry is written by our proxy. These checks call the real route handlers.
 
 const LISTEN = "https://0.0.0.0:3000";
+const PUBLIC = "https://takatak.ca";
 
 function proxied(
   path: string,
@@ -23,6 +24,92 @@ function proxied(
       ...options.headers,
     },
   });
+}
+
+async function invitationRedirects(): Promise<void> {
+  const { GET } = await import("../src/app/auth/callback/invite/[invitationToken]/route");
+  const token = "a".repeat(64);
+  const call = (path: string, invitationToken: string) =>
+    GET(proxied(path), { params: Promise.resolve({ invitationToken }) });
+
+  const invalid = await call("/auth/callback/invite/x", "x");
+  assert.equal(invalid.headers.get("location"), `${PUBLIC}/login?error=invalid_invitation_link`);
+
+  const valid = await call(`/auth/callback/invite/${token}?token_hash=h1&type=invite`, token);
+  assert.equal(
+    valid.headers.get("location"),
+    `${PUBLIC}/auth/callback?invitation_token=${token}&token_hash=h1&type=invite`,
+  );
+  assert.equal(valid.headers.get("cache-control"), "no-store");
+}
+
+async function mcpServer(): Promise<void> {
+  const { POST } = await import("../src/app/api/mcp/route");
+  const call = async (name: string, args: unknown, client?: string, forged?: string) => {
+    const response = await POST(
+      proxied("/api/mcp", {
+        method: "POST",
+        client,
+        forged,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+      }),
+    );
+    return (await response.json()).result;
+  };
+
+  const pricing = (await call("list_services_pricing", { limit: 1 })).structuredContent;
+  assert.equal(pricing.services[0].url, `${PUBLIC}/marketplace`);
+  assert.equal(pricing.pricingUrl, `${PUBLIC}/pricing`);
+
+  const originalFetch = globalThis.fetch;
+  const fetched: string[] = [];
+  globalThis.fetch = async (url) => {
+    fetched.push(new URL(String(url)).hostname);
+    return Response.json(String(url).includes("photon") ? { features: [] } : []);
+  };
+  try {
+    const audit = await call("review_audit", { company: "Exemple", city: "Montréal" }, "203.0.113.20");
+    assert.equal(audit.isError, undefined, audit.content?.[0]?.text);
+    assert.equal(audit.structuredContent.ok, true);
+    assert.equal(audit.structuredContent.auditUrl, `${PUBLIC}/audit`);
+    // Only the public directories are called: never a request back to our own server.
+    assert.deepEqual([...new Set(fetched)].sort(), ["nominatim.openstreetmap.org", "photon.komoot.io"]);
+
+    // The audit allowance follows the MCP caller, not one shared server address.
+    for (let i = 1; i < 12; i += 1) await call("review_audit", { company: "Exemple" }, "203.0.113.20", `10.0.0.${i}`);
+    const limited = await call("review_audit", { company: "Exemple" }, "203.0.113.20", "10.0.0.99");
+    assert.equal(limited.isError, true);
+    const other = await call("review_audit", { company: "Exemple" }, "203.0.113.21");
+    assert.equal(other.isError, undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  const tooLarge = await POST(proxied("/api/mcp", { method: "POST", body: "x".repeat(20_000) }));
+  assert.equal(tooLarge.status, 413);
+  const notJson = await POST(proxied("/api/mcp", { method: "POST", body: "{" }));
+  assert.equal((await notJson.json()).error.code, -32700);
+}
+
+async function adClickUrl(): Promise<void> {
+  // Stand in for the database-backed ad server; the route builds the click URL.
+  const adServer = require.resolve("../src/lib/ads/ad-server");
+  require.cache[adServer] = {
+    id: adServer,
+    filename: adServer,
+    loaded: true,
+    exports: { serveAds: async () => ({ creativeId: "c1", trackingToken: "t.k" }) },
+  } as unknown as NodeJS.Module;
+  const { POST } = await import("../src/app/api/ads/serve/route");
+  const response = await POST(
+    proxied("/api/ads/serve", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ publisherCode: "site", placementCode: "slot" }),
+    }),
+  );
+  assert.equal((await response.json()).ad.clickUrl, `${PUBLIC}/api/ads/click?t=t.k`);
 }
 
 async function auditLimits(): Promise<void> {
@@ -79,6 +166,14 @@ async function main(): Promise<void> {
   for (const name of ["GOOGLE_PLACES_API_KEY", "GOOGLE_MAPS_API_KEY", "GOOGLE_MAPS_ROUTES_API_KEY", "CLIENT_IP_HEADER", "TRUSTED_PROXY_HOPS"]) {
     delete process.env[name];
   }
+  // With the public origin configured, and without it (bind hosts map to the brand domain).
+  for (const configured of [PUBLIC, ""]) {
+    process.env.NEXT_PUBLIC_APP_URL = configured;
+    await invitationRedirects();
+  }
+  process.env.NEXT_PUBLIC_APP_URL = "";
+  await mcpServer();
+  await adClickUrl();
   await auditLimits();
   await forgedAddresses();
   console.log("public request safety: OK");

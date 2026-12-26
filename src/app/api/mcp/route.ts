@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+import { POST as runReviewAudit } from "@/app/api/public/review-audit/route";
+import { getApplicationOrigin } from "@/lib/config/app-origin";
+import { readBoundedText } from "@/lib/http/read-bounded-text";
 import {
   getMarketplacePackages,
   searchMarketplacePackages,
@@ -17,6 +20,7 @@ export const runtime = "nodejs";
  */
 
 const PROTOCOL_VERSION = "2025-03-26";
+const MAX_BODY_BYTES = 16_384;
 
 const TOOLS = [
   {
@@ -52,25 +56,32 @@ const TOOLS = [
 function rpc(id: unknown, result: unknown) {
   return NextResponse.json({ jsonrpc: "2.0", id: id ?? null, result });
 }
-function rpcError(id: unknown, code: number, message: string) {
-  return NextResponse.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
+function rpcError(id: unknown, code: number, message: string, status = 200) {
+  return NextResponse.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, { status });
 }
 function toolText(payload: unknown) {
   return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: payload };
 }
 
-async function callTool(name: string, args: Record<string, unknown>, origin: string) {
+async function callTool(name: string, args: Record<string, unknown>, request: Request, origin: string) {
   if (name === "review_audit") {
     const company = typeof args.company === "string" ? args.company.trim() : "";
     if (!company) throw new Error("company is required");
     const city = typeof args.city === "string" ? args.city.trim() : "";
-    const res = await fetch(`${origin}/api/public/review-audit`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ company: city ? `${company} ${city}` : company }),
-      cache: "no-store",
-    });
-    const data = await res.json().catch(() => ({}));
+    // Same handler as the public audit, called in-process (no request to our
+    // own server). The caller's address headers keep its rate limit per client.
+    const headers = new Headers(request.headers);
+    headers.set("content-type", "application/json");
+    headers.delete("content-length");
+    const res = await runReviewAudit(
+      new Request(`${origin}/api/public/review-audit`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ company: city ? `${company} ${city}` : company }),
+      }),
+    );
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "Audit unavailable");
     return { ...data, auditUrl: `${origin}/audit`, connector: "TAKATAK", readOnly: true };
   }
   if (name === "list_services_pricing") {
@@ -117,16 +128,20 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const raw = await readBoundedText(request, MAX_BODY_BYTES);
+  if (raw === null) return rpcError(null, -32600, "Request too large", 413);
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    body = JSON.parse(raw) as Record<string, unknown>;
   } catch {
     return rpcError(null, -32700, "Parse error");
   }
+  if (!body || typeof body !== "object") return rpcError(null, -32600, "Invalid request");
   const id = body.id;
   const method = typeof body.method === "string" ? body.method : "";
   const params = (body.params ?? {}) as Record<string, unknown>;
-  const origin = new URL(request.url).origin;
+  // Public links must not use the listen address found in request.url.
+  const origin = getApplicationOrigin(new URL(request.url).origin);
 
   if (method === "initialize") {
     return rpc(id, {
@@ -144,7 +159,7 @@ export async function POST(request: Request) {
     const name = typeof params.name === "string" ? params.name : "";
     const args = (params.arguments ?? {}) as Record<string, unknown>;
     try {
-      return rpc(id, toolText(await callTool(name, args, origin)));
+      return rpc(id, toolText(await callTool(name, args, request, origin)));
     } catch (e) {
       return rpc(id, {
         content: [{ type: "text", text: e instanceof Error ? e.message : "Tool error" }],

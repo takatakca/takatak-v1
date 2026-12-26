@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { originFromRequest } from "@/lib/config/app-origin";
 import { isValidInvitationToken } from "@/lib/team/invitation-token";
 
 export const runtime = "nodejs";
@@ -28,6 +29,9 @@ export async function GET(
   const otpType =
     request.nextUrl.searchParams.get("type");
 
+  // Behind the proxy, request.url holds the listen address (0.0.0.0:3000).
+  const origin = originFromRequest(request);
+
     if (
         !isValidInvitationToken(invitationToken) ||
         !tokenHash ||
@@ -37,14 +41,14 @@ export async function GET(
     return redirectWithoutCache(
       new URL(
         "/login?error=invalid_invitation_link",
-        request.url,
+        origin,
       ).toString(),
     );
   }
 
   const callbackUrl = new URL(
     "/auth/callback",
-    request.url,
+    origin,
   );
 
   callbackUrl.searchParams.set(

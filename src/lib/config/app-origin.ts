@@ -31,6 +31,8 @@ export function resolvePublicUrl(value: string): URL {
   if (isProductionAppRuntime() && isBindHostname(parsed.hostname)) {
     parsed.protocol = "https:";
     parsed.host = brand.domain;
+    // Assigning a host without a port keeps the old one (:3000).
+    parsed.port = "";
   }
 
   return parsed;
