@@ -1,3 +1,26 @@
+## 2026-12-25 — Passe de finition ÉCRAN 1 (lot A) : PR vers main, non fusionnée
+
+Branche `claude/loving-faraday-pwv6sh`, base `main` `0b50f7eb`. Aucune fusion, aucun déploiement, aucune opération base de données.
+
+**Fait**
+- Dépendances : alias `undici` de `@atproto-labs/fetch-node` et `source-map-js` corrigés ; `zod` et `jose`, utilisés par `src/`, sont maintenant déclarés. `npm audit --omit=dev` : 21 → 19 élevés, 0 critique. Restent `zod` 3 dans `@atproto/oauth-client-node` (aucun correctif) et `effect`/`deepmerge-ts` via Prisma 6 (changement de version majeure de Prisma requis ; pas avant l'application du train de migrations).
+- `POST /api/integrations/knowledgeai/search` : requête limitée à 120 caractères comme le service privé (au-delà : 400 au lieu de 503).
+- Routes `r2nette` et `rentauto` `/events` : `dynamic` et `runtime` déclarés dans le fichier de route (Next.js ignorait la réexportation).
+- Test `qa:revers-experience` réparé. La CI exécute maintenant les `qa:*` sans base de données qu'aucun workflow ne lançait, et trois tests sociaux de plus sur la base éphémère.
+
+**En ligne (lecture seule, 2026-12-25 21:05 EST)** : takatak.ca sert `c547944a` (`/api/release`), readiness 200. `main` `0b50f7eb` n'a pas été publié (run de déploiement 51364890030 : délai dépassé en lisant l'historique Coolify) ; l'écart ne contient que de la documentation et deux scripts de migration.
+
+**Avant toute fusion** (une fusion dans `main` déclenche le déploiement)
+- HOLD P0-15 (PR #683, non touchée) : identifiant et somme de contrôle de la sauvegarde, restauration isolée (cible, horodatage, code de sortie, intégrité), compatibilité et registre des migrations, digest d'image et SHA servi, santé et stabilité.
+- Aux dernières notes (#675, #683), les cinq migrations du train ne sont pas appliquées : voir `COORDINATOR_PACK_2026-12-20.md`.
+- Règle de publication du 2026-10-10 (WORKLOG) : un seul coordinateur fusionne et déploie.
+
+**Pour le propriétaire** : `pnpm-lock.yaml` n'est plus utilisé par l'installation mais reste signalé par les audits (#681) ; Lab (`lab.takatak.ca`) répondait 503 au dernier contrôle planifié (run 51831362012) et demande un opérateur Coolify ; d'anciennes images or « TK » sont encore dans `public/img/imgtak` sans être utilisées (choix visuel).
+
+— signé : Claude Code (ÉCRAN 1, agent takatak-v1) · 2026-12-25 21:05 EST
+
+---
+
 ## 2026-12-21 — PR #678, retour arrière de workspace_plugins
 
 Le §2 du dossier coordinateur distingue désormais une migration terminée de la reprise après un échec. Voir le §4 pour les conditions de reprise. Aucune opération sur la base. Conserver le brouillon jusqu’au reçu signé de sauvegarde et restauration isolée dans #675, au contrôle Coolify et à la décision du coordinateur. — SOCIO, Agent Lévesque

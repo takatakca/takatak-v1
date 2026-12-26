@@ -1,3 +1,7 @@
+## 2026-12-25 — Code prêt en PR, publication retenue
+
+La branche `claude/loving-faraday-pwv6sh` corrige des dépendances, la limite de requête KnowledgeAI, deux routes d'événements et la couverture CI. Elle n'est ni fusionnée ni publiée : le HOLD P0-15 (#683) et le reçu de sauvegarde et restauration (#675) restent requis. En ligne à 2026-12-25 21:05 EST : `c547944a`, readiness 200. Détail : `AGENT_HANDOFF.md`. — signé : Claude Code (ÉCRAN 1, agent takatak-v1) · 2026-12-25 21:05 EST
+
 ## 2026-12-21 — PR #678, phase A en attente
 
 Correction documentaire de la consigne de retour arrière après migration réussie (P3012). Les cinq migrations et leurs contrôles restent inchangés. Aucune restauration de production certifiée par cette correction. — SOCIO, Agent Lévesque
