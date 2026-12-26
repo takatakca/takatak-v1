@@ -161,6 +161,18 @@ async function forgedAddresses(): Promise<void> {
   assert.equal(describeRequest(proxied("/api/security/device", { forged: "8.8.8.8" })).ipHint, "203.0.113.x");
 }
 
+async function uploadsFitTheProxyBuffer(): Promise<void> {
+  // The proxy runs on upload routes and Next silently drops what exceeds its
+  // body buffer: every accepted file must fit, with room for multipart framing.
+  const { default: nextConfig } = await import("../next.config");
+  const { CONTRIBUTION_ASSET_MAX_BYTES } = await import("../src/lib/contributions/assets");
+  const { MAX_ATTACHMENT_BYTES } = await import("../src/lib/website-leads/attachment-rules");
+  const buffered = Number(nextConfig.experimental?.proxyClientMaxBodySize);
+  for (const fileLimit of [CONTRIBUTION_ASSET_MAX_BYTES, MAX_ATTACHMENT_BYTES]) {
+    assert.ok(buffered >= fileLimit + 64 * 1024, `proxy buffers ${buffered} bytes, uploads allow ${fileLimit}`);
+  }
+}
+
 async function main(): Promise<void> {
   Object.assign(process.env, { NODE_ENV: "production" });
   for (const name of ["GOOGLE_PLACES_API_KEY", "GOOGLE_MAPS_API_KEY", "GOOGLE_MAPS_ROUTES_API_KEY", "CLIENT_IP_HEADER", "TRUSTED_PROXY_HOPS"]) {
@@ -176,6 +188,7 @@ async function main(): Promise<void> {
   await adClickUrl();
   await auditLimits();
   await forgedAddresses();
+  await uploadsFitTheProxyBuffer();
   console.log("public request safety: OK");
 }
 

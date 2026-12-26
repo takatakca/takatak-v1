@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { ahmvContributionScope } from "./scope";
 import { AHMV_PUBLISHER } from "./publishers";
 
-const MAX_BYTES = 15 * 1024 * 1024;
+export const CONTRIBUTION_ASSET_MAX_BYTES = 15 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg","image/png","image/webp","image/heic","image/heif","application/pdf"]);
 
 function storageConfig() {
@@ -29,7 +29,7 @@ function publicAssetUrl(id: string) {
 
 export async function uploadAhmvContributionAsset(file: File) {
   if (!ALLOWED_TYPES.has(file.type)) throw new Error("UNSUPPORTED_ASSET_TYPE");
-  if (file.size <= 0 || file.size > MAX_BYTES) throw new Error("ASSET_SIZE_INVALID");
+  if (file.size <= 0 || file.size > CONTRIBUTION_ASSET_MAX_BYTES) throw new Error("ASSET_SIZE_INVALID");
   const { prisma, brand } = await ahmvContributionScope();
   const { client, cfg } = admin();
   const id = randomUUID();
