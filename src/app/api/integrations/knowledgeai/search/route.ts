@@ -6,6 +6,7 @@ import {
   signKnowledgeAIJWT,
 } from "@/lib/integrations/knowledgeai/issuer";
 import { hasLiveKnowledgeAIGrant } from "@/lib/integrations/knowledgeai/workspace-grants";
+import { parseKnowledgeAISearchInput } from "@/lib/integrations/knowledgeai/search-input";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,14 +65,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   let body:unknown;
   try {body=await readLimited(request,2048);}
   catch {return json({ok:false,error:"Invalid request"},400);}
-  if (!body || typeof body!=="object" || Array.isArray(body))
-    return json({ok:false,error:"Invalid request"},400);
-  const input=body as Record<string,unknown>;
-  const limit=input.limit===undefined?20:input.limit;
-  if (Object.keys(input).some(key=>key!=="q" && key!=="limit") ||
-      typeof input.q!=="string" || input.q.length>200 ||
-      typeof limit!=="number" || !Number.isInteger(limit) ||
-      limit<1 || limit>20) return json({ok:false,error:"Invalid request"},400);
+  const input=parseKnowledgeAISearchInput(body);
+  if (!input) return json({ok:false,error:"Invalid request"},400);
 
   const {access}=await getServerAccessContext();
   if (!clientCanRequestKnowledgeAI(access,"knowledge:read"))
@@ -86,7 +81,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   });
   const url=new URL("/v1/knowledge/search",config.privateOrigin);
   url.searchParams.set("q",input.q);
-  url.searchParams.set("limit",String(limit));
+  url.searchParams.set("limit",String(input.limit));
   try {
     const upstream=await fetch(url,{
       method:"GET",headers:{Authorization:"Bearer "+bearer,Accept:"application/json"},
