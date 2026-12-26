@@ -6,6 +6,7 @@
 // server's current, real offer (and no message content needs encrypting).
 
 import { createHash, createPublicKey } from "node:crypto";
+import { isIP } from "node:net";
 import { importJWK, SignJWT } from "jose";
 
 import { PUSH_CONSENT_VERSION, type Lang } from "./topics";
@@ -23,6 +24,13 @@ export type PushValidation = { ok: true; value: PushSubscriptionInput } | { ok: 
 const B64URL = /^[A-Za-z0-9_-]+$/;
 const PAGE_RE = /^\/[\w\-./]{0,199}$/;
 
+// Anyone can register a subscription and the server later calls its address,
+// so it must look like a push service: a public DNS name on the default port.
+function isPublicHost(url: URL): boolean {
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  return !url.port && !host.startsWith("[") && !isIP(host) && host.includes(".") && !/\.(local|localhost|internal|home\.arpa)$/.test(host);
+}
+
 export function validatePushSubscription(raw: unknown): PushValidation {
   const body = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const sub = (body.subscription && typeof body.subscription === "object" ? body.subscription : {}) as Record<string, unknown>;
@@ -36,7 +44,7 @@ export function validatePushSubscription(raw: unknown): PushValidation {
   } catch {
     url = null;
   }
-  if (!url || url.protocol !== "https:" || endpoint.length > 1000 || url.username || url.password) errors.endpoint = "invalid";
+  if (!url || url.protocol !== "https:" || endpoint.length > 1000 || url.username || url.password || !isPublicHost(url)) errors.endpoint = "invalid";
   const p256dh = typeof keys.p256dh === "string" ? keys.p256dh : "";
   const auth = typeof keys.auth === "string" ? keys.auth : "";
   if (!B64URL.test(p256dh) || p256dh.length > 120 || !B64URL.test(auth) || auth.length > 60) errors.keys = "invalid";

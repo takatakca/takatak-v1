@@ -2,6 +2,9 @@
 // worker then fetches the live campaign itself, so nothing here can promise
 // an offer the server does not have.
 
+import https from "node:https";
+
+import { pinnedLookup, resolvePublicAddress } from "../seo/site-audit";
 import { pushOutcome, vapidAuthorization, type VapidKeys } from "./subscription";
 
 export type PushFetch = (url: string, init: { method: "POST"; headers: Record<string, string>; signal: AbortSignal }) => Promise<{ status: number }>;
@@ -15,10 +18,29 @@ export interface PushSendReport {
 const TIMEOUT_MS = 10_000;
 const CONCURRENCY = 8;
 
+// Endpoints come from the public: connect only to a public address (pinned, so a
+// second DNS answer cannot move it) and never follow a redirect.
+const postToPushService: PushFetch = async (endpoint, init) => {
+  const url = new URL(endpoint);
+  const pinned = await resolvePublicAddress(url);
+  return new Promise((resolve, reject) => {
+    const request = https.request(
+      url,
+      { method: init.method, headers: init.headers, signal: init.signal, lookup: pinnedLookup(pinned), agent: false },
+      (response) => {
+        response.resume();
+        resolve({ status: response.statusCode ?? 0 });
+      },
+    );
+    request.on("error", reject);
+    request.end();
+  });
+};
+
 export async function sendPushToAll(
   targets: ReadonlyArray<{ id: string; endpoint: string }>,
   vapid: VapidKeys,
-  fetchImpl: PushFetch = fetch as unknown as PushFetch,
+  fetchImpl: PushFetch = postToPushService,
 ): Promise<PushSendReport> {
   const report: PushSendReport = { sent: 0, gone: [], failed: 0 };
   const auth = new Map<string, string>();
