@@ -212,6 +212,8 @@
     "qa:revers-experience": "tsx scripts/revers-experience-bridge-tests.ts",
     "qa:knowledgeai-issuer": "tsx scripts/knowledgeai-issuer-tests.ts",
     "qa:knowledgeai-search": "tsx --require ./scripts/register-server-only.cjs scripts/knowledgeai-search-tests.ts",
+    "qa:alkao-sync": "tsx --require ./scripts/register-server-only.cjs scripts/alkao-sync-tests.ts",
+    "qa:alkao-ticketing": "tsx --require ./scripts/register-server-only.cjs scripts/alkao-ticketing-service-tests.ts",
     "qa:review-import-model": "tsx scripts/review-import-tests.ts",
     "qa:review-import-service": "tsx --require ./scripts/register-server-only.cjs scripts/review-import-service-tests.ts",
     "qa:review-qmaps-contract": "tsx --require ./scripts/register-server-only.cjs scripts/review-qmaps-contract-tests.ts",
