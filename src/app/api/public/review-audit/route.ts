@@ -1,6 +1,9 @@
 import type { UiLanguage } from "@/lib/website/i18n";
 import { NextResponse } from "next/server";
 
+import { readBoundedText } from "@/lib/http/read-bounded-text";
+import { createFixedWindowLimiter, hashedClientKey } from "@/lib/security/fixed-window-limiter";
+
 import {
   parseGooglePlaces,
   parseOsmPlaces,
@@ -26,24 +29,30 @@ export const runtime = "nodejs";
  * La clé ne quitte jamais le serveur et n'est jamais renvoyée au client.
  */
 
-const RATE_LIMIT = 12;
 const RATE_WINDOW_MS = 60_000;
 const CACHE_TTL_MS = 10 * 60_000;
+const CACHE_MAX_ENTRIES = 500;
+const MAX_BODY_BYTES = 8_192;
 
-const hits = new Map<string, number[]>();
+// Autocomplete fires on each typing pause, so it has its own, larger allowance:
+// it must not use up the visitor's audits.
+const searchLimiter = createFixedWindowLimiter({ windowMs: RATE_WINDOW_MS, max: 60 });
+const auditLimiter = createFixedWindowLimiter({ windowMs: RATE_WINDOW_MS, max: 12 });
 const cache = new Map<string, { at: number; payload: unknown }>();
 
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
+function remember(key: string, payload: unknown): void {
+  cache.delete(key);
+  cache.set(key, { at: Date.now(), payload });
+  while (cache.size > CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
 }
 
-function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((at) => now - at < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > limit;
+async function readInput(request: Request): Promise<{ language?: unknown; company?: unknown; city?: unknown } | null> {
+  const raw = await readBoundedText(request, MAX_BODY_BYTES);
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchGooglePlaces(query: string, language: UiLanguage): Promise<LiveAuditPlace[]> {
@@ -135,7 +144,7 @@ function suggestion(place: LiveAuditPlace) {
 
 /** Autocomplete as-you-type (RepVive-style): real businesses, rating, count. */
 export async function GET(request: Request) {
-  if (rateLimited(clientIp(request), 60)) {
+  if (!searchLimiter.allow(hashedClientKey(request.headers, "review-audit-search"))) {
     return NextResponse.json({ ok: false, suggestions: [] }, { status: 429, headers: { "Cache-Control": "no-store" } });
   }
   const url = new URL(request.url);
@@ -151,18 +160,14 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (rateLimited(clientIp(request))) {
+  if (!auditLimiter.allow(hashedClientKey(request.headers, "review-audit"))) {
     return NextResponse.json(
       { ok: false, error: "Trop de recherches en peu de temps. Réessayez dans une minute." },
       { status: 429, headers: { "Cache-Control": "no-store" } },
     );
   }
 
-  const body = (await request.json().catch(() => null)) as {
-    language?: unknown;
-    company?: unknown;
-    city?: unknown;
-  } | null;
+  const body = await readInput(request);
   const language = body?.language === "en" || body?.language === "es" ? body.language : "fr";
   const company = typeof body?.company === "string" ? body.company.trim().slice(0, 160) : "";
   const city = typeof body?.city === "string" ? body.city.trim().slice(0, 80) : "";
@@ -219,6 +224,6 @@ export async function POST(request: Request) {
       reviewCount: alt.reviewCount,
     })),
   };
-  cache.set(cacheKey, { at: Date.now(), payload });
+  remember(cacheKey, payload);
   return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
 }

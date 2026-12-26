@@ -4,6 +4,8 @@
 
 import { createHash } from "node:crypto";
 
+import { clientIpFromHeaders } from "@/lib/security/client-ip";
+
 export const PER_SOURCE_LIMIT = 5;
 export const PER_SOURCE_WINDOW_MS = 10 * 60 * 1000;
 const MAX_TRACKED_SOURCES = 5_000;
@@ -12,8 +14,8 @@ const hits = new Map<string, number[]>();
 
 /** Hash the caller address so raw IPs are never stored or logged. */
 export function hashRequestSource(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const address = forwarded || headers.get("x-real-ip")?.trim() || "unknown";
+  // The entry added by our proxy: the leftmost X-Forwarded-For value is the sender's to write.
+  const address = clientIpFromHeaders(headers) ?? "unknown";
   return createHash("sha256").update(`website-leads:${address}`).digest("hex").slice(0, 32);
 }
 

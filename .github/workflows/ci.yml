@@ -396,7 +396,7 @@ jobs:
             qa:hockey-family-isolation qa:hockey-smart-departure qa:hockey-write-origin qa:hockey-readiness \
             qa:hockey-family-invites qa:hockey-family-game-logistics qa:hockey-family-rsvp qa:hockey-family-guardian-access \
             qa:hockey-family-child-lifecycle qa:revers-experience qa:knowledgeai-issuer qa:sc4nner-inventory \
-            qa:sc4nner-provisioning qa:knowledgeai-search \
+            qa:sc4nner-provisioning qa:knowledgeai-search qa:public-request-safety \
           ; do
             echo "::group::$name"
             npm run "$name"

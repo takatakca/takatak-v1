@@ -8,6 +8,7 @@ import { sendModeratorEmail } from "@/lib/contributions/moderator-email";
 import { getPrisma } from "@/lib/db/prisma";
 import { getServerAccessContext } from "@/lib/security/access-context";
 
+import { clientIpFromHeaders } from "../client-ip";
 import { deviceLabel, ipHint } from "./device";
 
 /** Opaque random id of this browser (httpOnly). Not a fingerprint, not a secret. */
@@ -35,7 +36,8 @@ export function writeDeviceCookie(response: NextResponse, deviceId: string): voi
 }
 
 export function describeRequest(request: NextRequest): { label: string; ipHint: string | null } {
-  const ip = request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
+  // Shown in the new sign-in alert, so take the address our proxy saw, not a forgeable one.
+  const ip = clientIpFromHeaders(request.headers);
   return { label: deviceLabel(request.headers.get("user-agent")), ipHint: ipHint(ip) };
 }
 
