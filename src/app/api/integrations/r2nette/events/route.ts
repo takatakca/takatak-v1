@@ -1,1 +1,5 @@
-export { POST, dynamic, runtime } from "@/lib/integrations/r2nette/events/route";
+export { POST } from "@/lib/integrations/r2nette/events/route";
+
+// Next.js reads route segment config only when this file declares it itself.
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";

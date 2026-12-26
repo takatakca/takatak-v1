@@ -383,6 +383,26 @@ jobs:
       - name: Passive live readiness safety regression
         run: node --test scripts/ops/live-readiness.test.mjs
 
+      - name: Safeguard tests not run by the steps above (no database)
+        run: |
+          for name in \
+            qa:guardian qa:mimt-webhook qa:package-payment qa:concierge \
+            qa:push qa:r2nette-sync qa:social-google-ads qa:social-looker-studio \
+            qa:social-web qa:social-blog qa:social-step4-correction qa:social-step7-analytics \
+            qa:social-step9-competitors qa:social-entitlements qa:social-access-policy qa:social-lifecycle \
+            qa:social-brand-allowance qa:social-entitlement-gates qa:social-billing-banner qa:social-stripe-webhook \
+            qa:social-stripe-addons qa:food-hub qa:hockey-parent-preferences qa:hockey-supporter-credit \
+            qa:hockey-event-engine qa:hockey-sms-worker qa:hockey-google-calendar qa:hockey-source-filter \
+            qa:hockey-family-isolation qa:hockey-smart-departure qa:hockey-write-origin qa:hockey-readiness \
+            qa:hockey-family-invites qa:hockey-family-game-logistics qa:hockey-family-rsvp qa:hockey-family-guardian-access \
+            qa:hockey-family-child-lifecycle qa:revers-experience qa:knowledgeai-issuer qa:sc4nner-inventory \
+            qa:sc4nner-provisioning qa:knowledgeai-search qa:public-request-safety qa:alkao-sync qa:alkao-ticketing \
+          ; do
+            echo "::group::$name"
+            npm run "$name"
+            echo "::endgroup::"
+          done
+
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v3
         with:
@@ -724,6 +744,9 @@ jobs:
           npm run qa:social-step5-identity
           npm run qa:social-step6-reauth
           npm run qa:brand-selector
+          npm run qa:social-step5-discovery-timeout
+          npm run qa:social-step5-capability
+          npm run qa:social-step6-routing
 
       - name: Facebook Page analytics sync, backfill and worker recovery against the ephemeral database
         env:

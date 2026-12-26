@@ -32,6 +32,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Do not announce the framework in every response (scanners flag X-Powered-By).
   poweredByHeader: false,
+  // The proxy buffers request bodies (10 MB by default) and silently cuts the rest.
+  // The largest accepted upload is 15 MB (contribution assets), plus multipart framing.
+  experimental: {
+    proxyClientMaxBodySize: 16 * 1024 * 1024,
+  },
   // Keep Prisma out of the bundle so Node resolves the real package names.
   // Production builds MUST use webpack (`next build --webpack`). Next.js 16
   // Turbopack rewrites these to hashed aliases such as

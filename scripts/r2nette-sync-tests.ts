@@ -75,6 +75,16 @@ assert.match(
   "The tested R2NETTE receiver must be exposed under the Next.js API route.",
 );
 
+for (const declaration of [
+  'export const dynamic = "force-dynamic";',
+  'export const runtime = "nodejs";',
+]) {
+  assert.ok(
+    publicRoute.includes(declaration),
+    `The R2NETTE API route must declare segment config itself: ${declaration}`,
+  );
+}
+
 console.log(
   "R2NETTE synchronization safeguards: PASS",
 );

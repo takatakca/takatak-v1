@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
+import { once } from "node:events";
+import { createServer, type AddressInfo } from "node:net";
 import { decodeJwt, decodeProtectedHeader, importJWK, jwtVerify } from "jose";
 
 import { readPushConfig } from "../src/lib/push/config";
@@ -41,6 +43,18 @@ async function main() {
   assert.ok(!validatePushSubscription({ ...good, subscription: { ...good.subscription, endpoint: "http://insecure.example/x" } }).ok);
   assert.ok(!validatePushSubscription({ ...good, subscription: { ...good.subscription, endpoint: "https://u:p@x.example/a" } }).ok);
   assert.ok(!validatePushSubscription({ ...good, subscription: { ...good.subscription, keys: { p256dh: "a b", auth: "x" } } }).ok);
+  // The server posts to this address later: browser push services only look like these.
+  const at = (endpoint: string) => validatePushSubscription({ ...good, subscription: { ...good.subscription, endpoint } }).ok;
+  for (const endpoint of [
+    "https://updates.push.services.mozilla.com/wpush/v2/abc",
+    "https://web.push.apple.com/QGuQyavXutnMH",
+    "https://wns2-by3p.notify.windows.com/w/?token=abc",
+  ]) assert.ok(at(endpoint), endpoint);
+  for (const endpoint of [
+    "https://127.0.0.1/x", "https://10.0.0.5/x", "https://169.254.169.254/x", "https://0x7f.1/x", "https://[::1]/x",
+    "https://localhost/x", "https://localhost./x", "https://intranet/x", "https://printer.local/x",
+    "https://metadata.google.internal/x", "https://app.localhost/x", "https://fcm.googleapis.com:8443/x",
+  ]) assert.ok(!at(endpoint), endpoint);
 
   // VAPID: a real P-256 pair signs a JWT the push service can verify.
   const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
@@ -104,6 +118,24 @@ async function main() {
   );
   assert.deepEqual(report, { sent: 1, gone: ["https://push.example/gone"], failed: 1 });
   assert.ok(seen.every((r) => r.headers.Authorization.startsWith("vapid t=") && r.headers["Content-Length"] === "0" && r.headers.TTL === "86400"));
+
+  // The real sender never opens a connection to a private address, even for
+  // records stored before endpoints were checked.
+  let connections = 0;
+  const local = createServer((socket) => { connections += 1; socket.destroy(); });
+  local.listen(0, "127.0.0.1");
+  await once(local, "listening");
+  const { port } = local.address() as AddressInfo;
+  const blocked = await sendPushToAll(
+    [
+      { id: "d", endpoint: `https://127.0.0.1:${port}/x` },
+      { id: "e", endpoint: `https://localhost:${port}/x` },
+    ],
+    vapid,
+  );
+  local.close();
+  assert.deepEqual(blocked, { sent: 0, gone: [], failed: 2 });
+  assert.equal(connections, 0);
 }
 
 main().then(

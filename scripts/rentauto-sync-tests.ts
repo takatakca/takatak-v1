@@ -27,6 +27,20 @@ const profileSync = readProjectFile(
   "src/lib/auth/profile-sync.ts",
 );
 
+const publicRoute = readProjectFile(
+  "src/app/api/integrations/rentauto/events/route.ts",
+);
+
+for (const declaration of [
+  'export const dynamic = "force-dynamic";',
+  'export const runtime = "nodejs";',
+]) {
+  assert.ok(
+    publicRoute.includes(declaration),
+    `The Rentauto API route must declare segment config itself: ${declaration}`,
+  );
+}
+
 assert.match(
   schema,
   /model SourceSynchronizationEvent[\s\S]*responsePayload\s+Json\?/,

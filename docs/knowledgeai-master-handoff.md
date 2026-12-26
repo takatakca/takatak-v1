@@ -18,7 +18,8 @@ profile. It seeds NO product, permission, user or default grant.
    backend origin, configured outside GitHub.
 
 The `POST /api/integrations/knowledgeai/search` route enforces same-origin
-CSRF protection and a streamed 2 KiB input bound. It issues a read-only 60-second
+CSRF protection and a streamed 2 KiB input bound. The query `q` is limited to 120
+characters, the same as the private KnowledgeAI service, and `limit` to 1–20. It issues a read-only 60-second
 JWT **inside the TAKATAK server** and forwards the search to the private
 KnowledgeAI backend; the browser NEVER receives a raw JWT or other company data.
 The GET `/api/integrations/knowledgeai/jwks` route publishes only RSA public key

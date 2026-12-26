@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { serveAds } from "@/lib/ads/ad-server";
 import { readPublicAdsJson, sanitizePublicAdsContext } from "@/lib/ads/public-request";
+import { getApplicationOrigin } from "@/lib/config/app-origin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -72,7 +73,7 @@ export async function POST(
             ...ad,
             clickUrl: new URL(
               `/api/ads/click?t=${encodeURIComponent(ad.trackingToken)}`,
-              request.nextUrl.origin,
+              getApplicationOrigin(request.nextUrl.origin),
             ).toString(),
           }
         : ad;
