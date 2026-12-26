@@ -1,3 +1,26 @@
+## 2026-12-26 — Lot A (successeur) : cinq correctifs de plus sur la PR #684, non fusionnée
+
+Aucune fusion, aucun déploiement, aucune base de données, aucun changement visuel ni de paiement.
+
+**Constaté en ligne sur takatak.ca (lecture seule, 2026-12-26 vers 03:00 EST), corrigé dans la PR, toujours en ligne tant qu'elle n'est pas publiée**
+- Les liens d'invitation d'équipe (`/auth/callback/invite/…`) redirigent vers `https://0.0.0.0:3000/…` (vu avec un jeton invalide; un jeton valide passe par la même base) : **un invité ne peut pas accepter**.
+- `/api/mcp` renvoie des liens `0.0.0.0:3000` et son outil `review_audit` répond « fetch failed ».
+
+**Corrigé avec test**
+- Ci-dessus, plus l'URL de clic de `/api/ads/serve` (même mécanisme, non appelée en ligne).
+- `/audit` : l'autocomplétion consommait la limite des analyses ; mémoire et corps de requête non bornés ; photos Google (facturées) sans plafond.
+- Limiteurs des formulaires publics et alerte de nouvelle connexion : adresse du proxy de confiance, comme les autres limiteurs.
+- Alertes push : abonnements et envois vers des services publics seulement, sans redirection.
+- Téléversements : le proxy Next coupait à 10 Mo (fichiers AHMV jusqu'à 15 Mo refusés) ; limite à 16 Mo.
+
+**À vérifier dans un navigateur (non prouvé)** : d'après le code, les POST de connexion n'acceptent que l'origine configurée (`takatak.ca`). Si `dashboard.takatak.ca` sert la page sans redirection, la connexion y échoue.
+
+**Reste** : les points propriétaire du 2026-12-25 ci-dessous (HOLD P0-15, cinq migrations, Prisma majeur, `pnpm-lock.yaml`, images or).
+
+— signé : Claude Code (lot A, successeur, agent takatak-v1) · 2026-12-26 03:30 EST
+
+---
+
 ## 2026-12-25 — Passe de finition ÉCRAN 1 (lot A) : PR vers main, non fusionnée
 
 Branche `claude/loving-faraday-pwv6sh`, base `main` `0b50f7eb`. Aucune fusion, aucun déploiement, aucune opération base de données.
