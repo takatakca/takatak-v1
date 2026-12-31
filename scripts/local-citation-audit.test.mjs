@@ -1,8 +1,18 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import test from "node:test";
-import {
+
+// Node's type stripping requires an explicit extension for the app's bundler import.
+const auditModule = new URL("../src/lib/local-listings/citation-audit.ts", import.meta.url);
+const hook = registerHooks({
+  resolve(specifier, context, next) {
+    const quality = context.parentURL === auditModule.href && specifier === "./quality";
+    return next(quality ? "./quality.ts" : specifier, context);
+  },
+});
+const {
   auditCitations, compareNapField, exportCitationAuditCsv, parseCitationCsv,
-} from "../src/lib/local-listings/citation-audit.ts";
+} = await import(auditModule.href).finally(() => hook.deregister());
 
 const reference = {
   name: "Café Montréal", address: "123 Rue Saint-Paul, Montréal, QC",
@@ -65,6 +75,69 @@ test("escapes spreadsheet-formula injection when exporting audit", () => {
   assert.ok(exported.includes("\"'=HYPERLINK(1)\""));
   assert.ok(exported.includes("\"'+1+1\""));
   assert.ok(exported.startsWith("\uFEFF"));
+});
+
+const auditTime = new Date("2026-12-31T16:00:00Z");
+const cafe = { ...reference, category: "Café" };
+const csvHeader = "directory,name,address,phone,website";
+const csvRow = 'Example,Cafe Montreal,"123 Rue Saint Paul, Montreal, QC",514-555-0100,example.ca';
+
+test("legacy CSV keeps the original status and export columns even with a reference category", () => {
+  const { rows } = parseCitationCsv(csvHeader + "\n" + csvRow);
+  const { findings } = auditCitations(cafe, rows, auditTime);
+  assert.equal(findings[0].status, "consistent_in_supplied_data");
+  assert.equal(findings[0].categoryCheck, null);
+  assert.equal(findings[0].freshness, null);
+  assert.equal(exportCitationAuditCsv(findings).split("\r\n")[0],
+    '\uFEFF"directory","listing_url","status","duplicate","name","address","phone","website","name_check","address_check","phone_check","website_check"');
+});
+
+test("category uses shared groups without matching unrelated uncategorized businesses", () => {
+  const check = (profile, category) => auditCitations(profile, [{ ...row, category }], auditTime).findings[0];
+  assert.equal(check(cafe, "Coffee shop").categoryCheck, "match");
+  assert.equal(check(cafe, "Restaurant").categoryCheck, "mismatch");
+  assert.notEqual(check({ ...reference, category: "Museum" }, "Library").categoryCheck, "match");
+  assert.equal(check(reference, "Coffee shop").categoryCheck, "reference_missing");
+  assert.equal(check(reference, "Coffee shop").status, "needs_verification");
+});
+
+test("blank optional cells still request verification when the CSV includes their headers", () => {
+  const { rows } = parseCitationCsv(csvHeader + ",category,last_checked_at\n" + csvRow + ",,");
+  const { findings: [finding] } = auditCitations(cafe, rows, auditTime);
+  assert.equal(finding.categoryCheck, "missing_in_citation");
+  assert.equal(finding.freshness, "never");
+  assert.equal(finding.status, "needs_verification");
+});
+
+test("date-only freshness uses inclusive UTC days and rejects invalid or future observations", () => {
+  for (const [lastCheckedAt, expected] of [
+    ["2026-12-01", "fresh"], ["2026-11-30", "aging"],
+    ["2026-10-02", "aging"], ["2026-10-01", "stale"],
+    ["", "never"], ["2026-02-29", "invalid"], ["2027-01-01", "invalid"],
+    ["2026-12-31T16:00:00Z", "fresh"], ["2026-12-31T16:00:01Z", "invalid"],
+  ]) {
+    const { findings: [finding] } = auditCitations(reference, [{ ...row, lastCheckedAt }], auditTime);
+    assert.equal(finding.freshness, expected, lastCheckedAt);
+    assert.equal(finding.status, ["fresh", "aging"].includes(expected)
+      ? "consistent_in_supplied_data" : "needs_verification", lastCheckedAt);
+  }
+});
+
+test("CSV preserves observations and prioritizes a category mismatch over stale evidence", () => {
+  const { rows } = parseCitationCsv(csvHeader + ",category,last_checked_at\n" + csvRow + ",Restaurant,2026-10-01");
+  const { findings, summary } = auditCitations(cafe, rows, auditTime);
+  assert.equal(summary.needsUpdate, 1);
+  assert.equal(summary.needsVerification, 0);
+  const [header, record] = exportCitationAuditCsv(findings).split("\r\n");
+  assert.ok(header.endsWith(',"category","category_check","last_checked_at","freshness"'));
+  assert.ok(record.endsWith(',"Restaurant","mismatch","2026-10-01","stale"'));
+});
+
+test("export quotes spreadsheet formulas in both optional columns", () => {
+  const { findings } = auditCitations(cafe, [{ ...row, category: "=1+1", lastCheckedAt: "@today" }], auditTime);
+  const exported = exportCitationAuditCsv(findings);
+  assert.ok(exported.includes("\"'=1+1\""));
+  assert.ok(exported.includes("\"'@today\""));
 });
 
 

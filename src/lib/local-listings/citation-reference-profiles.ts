@@ -23,7 +23,7 @@ export async function getCitationReferenceProfiles(): Promise<CitationReferenceP
         where: { clientId, provider: { not: "internal_demo" } },
         select: {
           id: true, businessBrandId: true, name: true, addressLine1: true, city: true, region: true,
-          postalCode: true, phone: true, website: true, updatedAt: true,
+          postalCode: true, phone: true, website: true, category: true, updatedAt: true,
         },
         orderBy: { updatedAt: "desc" },
         take: 30,
@@ -54,6 +54,7 @@ export async function getCitationReferenceProfiles(): Promise<CitationReferenceP
         address: [item.addressLine1, item.city, item.region, item.postalCode].filter(Boolean).join(", "),
         phone: item.phone ?? "",
         website: item.website ?? "",
+        category: item.category ?? "",
       },
     }));
     const google: CitationReferenceProfile[] = googleAccounts.map(item => ({
