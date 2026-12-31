@@ -1,3 +1,7 @@
+## 2026-12-31 — #613, brouillon dépendant de #686
+
+L’audit compare la colonne facultative `category` à la catégorie de référence. La colonne `last_checked_at` accepte une date UTC ou un horodatage ISO avec fuseau. Une date manquante, invalide, future ou de plus de 90 jours appelle une vérification. Les fichiers sans ces colonnes conservent le format précédent. Code en attente de validation par Taktak, aucune livraison en production. — Codex 57244799
+
 ## 2026-12-21 — PR #678, phase A en attente
 
 Correction documentaire de la consigne de retour arrière après migration réussie (P3012). Les cinq migrations et leurs contrôles restent inchangés. Aucune restauration de production certifiée par cette correction. — SOCIO, Agent Lévesque

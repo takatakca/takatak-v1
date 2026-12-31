@@ -4,15 +4,16 @@ import { useWord } from "@/components/dashboard/use-word";
 import { useMemo, useState } from "react";
 import {
   auditCitations, exportCitationAuditCsv, parseCitationCsv,
-  type BusinessNap, type CitationReferenceProfile, type FieldFinding,
+  type CitationReference, type CitationReferenceProfile, type FieldFinding,
 } from "@/lib/local-listings/citation-audit";
+import { FRESHNESS_LABELS } from "@/lib/local-listings/quality";
 import {
   citationEvidenceMatchesProfile, type SavedCitationEvidence,
 } from "@/lib/local-listings/citation-evidence";
 import { buildCitationProfileChoices } from "@/lib/local-listings/citation-profile-choices";
 import { useDashboardLanguage } from "@/components/layout/dashboard-language";
 
-const EMPTY: BusinessNap = { name: "", address: "", phone: "", website: "" };
+const EMPTY: CitationReference = { name: "", address: "", phone: "", website: "" };
 const FIELDS = ["name", "address", "phone", "website"] as const;
 const FIELD_NAMES: Record<(typeof FIELDS)[number], string> = {
   name: "Business name", address: "Full street address", phone: "Phone number", website: "Website",
@@ -37,7 +38,7 @@ export function CitationAuditWorkbench({
   const w = useWord();
   const fr = useDashboardLanguage() === "fr";
   const fieldName = (field: (typeof FIELDS)[number]) => (fr ? FIELD_NAMES_FR[field] : FIELD_NAMES[field]);
-  const [reference, setReference] = useState<BusinessNap>(EMPTY);
+  const [reference, setReference] = useState<CitationReference>(EMPTY);
   const [selectedProfile, setSelectedProfile] = useState("");
   const [csv, setCsv] = useState("");
   const [evidenceMode, setEvidenceMode] = useState<"csv" | "saved">("csv");
@@ -59,6 +60,9 @@ export function CitationAuditWorkbench({
   const ready = FIELDS.some(f => reference[f].trim()) &&
     results.summary.total > 0 && (evidenceMode === "saved" || !parsed.error);
   const hasEnoughReference = FIELDS.every(f => reference[f].trim());
+  const hasCategory = results.findings.some(item => item.categoryCheck !== null);
+  const hasDate = results.findings.some(item => item.freshness !== null);
+  const checkLabels = fr ? CHECK_LABEL_FR : CHECK_LABEL;
   const profileChoices = useMemo(() => buildCitationProfileChoices(profiles), [profiles]);
   const hasSameNameProfiles = profileChoices.some(choice => choice.sharesName);
 
@@ -100,7 +104,10 @@ export function CitationAuditWorkbench({
             onChange={event => {
               setSelectedProfile(event.target.value);
               const match = profiles.find(item => item.id === event.target.value);
-              if (match) setReference({ ...match.nap });
+              setReference(match ? { ...match.nap } : EMPTY);
+              if (!match || !savedEvidence.some(item => citationEvidenceMatchesProfile(match, item))) {
+                setEvidenceMode("csv");
+              }
             }}>
             <option value="">{fr ? "Saisir les informations à la main" : "Enter information manually"}</option>
             {profileChoices.map(choice => <option key={choice.id} value={choice.id}>{w(choice.label)}</option>)}
@@ -122,6 +129,17 @@ export function CitationAuditWorkbench({
               />
             </label>
           ))}
+          {evidenceMode === "csv" && <label className="block text-sm font-medium text-slate-800">
+            {fr ? "Catégorie de référence (facultatif)" : "Reference category (optional)"}
+            <input className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              autoComplete="off" maxLength={500} value={reference.category ?? ""}
+              placeholder={fr ? "Ex. Boulangerie" : "e.g. Bakery"}
+              onChange={event => setReference(previous => ({ ...previous, category: event.target.value }))}
+            />
+            {hasCategory && !reference.category?.trim() && <span className="mt-1 block text-xs text-amber-800">
+              {fr ? "Ajoutez une catégorie pour la comparer à celle du CSV." : "Enter a category to compare it with the CSV."}
+            </span>}
+          </label>}
         </div>
         {!hasEnoughReference && <p className="mt-3 text-xs text-amber-800">{fr ? "Pour une comparaison complète, remplissez les quatre champs de référence." : "For a complete comparison, fill in all four reference fields."}</p>}
       </section>
@@ -154,7 +172,12 @@ export function CitationAuditWorkbench({
             </ul>
           </div>
         )}
-        <p className="mb-3 text-xs text-slate-500">{fr ? "En-têtes de colonnes du CSV : directory, name, address, phone, website, listing_url. Jusqu’à 500 lignes, 250 Ko. Les valeurs peuvent être entre guillemets et contenir des virgules." : "CSV column headers: directory, name, address, phone, website, listing_url. Up to 500 records, 250 KB. Values may be quoted and contain commas."}</p>
+        <p className="text-xs text-slate-600">{fr
+          ? "Le CSV accepte directory, name, address, phone, website et listing_url. Limite de 500 lignes et 250 Ko."
+          : "CSV columns include directory, name, address, phone, website and listing_url. Limit of 500 rows and 250 KB."}</p>
+        <p className="mb-3 mt-1 text-xs text-slate-600">{fr
+          ? "Pour comparer les catégories et repérer les vérifications à refaire, ajoutez category et last_checked_at (AAAA-MM-JJ). Les cellules vides de ces colonnes seront signalées."
+          : "Add category and last_checked_at (YYYY-MM-DD) to compare categories and spot checks due for renewal. Blank cells in these columns are flagged."}</p>
         <label className="mb-3 block text-sm font-medium text-slate-800">
           {fr ? "Choisir un fichier CSV local" : "Select a local CSV file"}
           <input className="mt-1 block w-full text-sm" type="file" accept=".csv,text/csv" onChange={event => void loadFile(event.target.files?.[0])} />
@@ -163,7 +186,7 @@ export function CitationAuditWorkbench({
           {fr ? "Ou collez un CSV" : "Or paste CSV"}
           <textarea className="mt-1 min-h-36 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs text-slate-900"
             spellCheck={false} value={csv} onChange={event => { setCsv(event.target.value); setEvidenceMode("csv"); }}
-            placeholder={w("directory,name,address,phone,website,listing_url\nExample Directory,My Business,123 Main St,+1 514 555 0100,https://example.ca,https://directory.example/my-business")}
+            placeholder={"directory,name,address,phone,website,listing_url,category,last_checked_at\nExample Directory,My Business,123 Main St,+1 514 555 0100,https://example.ca,https://directory.example/my-business,Bakery,2026-12-01"}
           />
         </label>
         {(fileError || (evidenceMode === "csv" && parsed.error)) && <p role="alert" className="mt-2 text-sm text-red-700">{fileError || parsed.error}</p>}
@@ -203,9 +226,14 @@ export function CitationAuditWorkbench({
           </p>
         ) : (
           <div className="overflow-x-auto">
+            {hasDate && <p className="mb-3 text-xs text-slate-600">{fr
+              ? "Dates en UTC. À jour jusqu’à 30 jours, à revoir bientôt de 31 à 90 jours, puis périmée. Vérifiez toute date manquante, invalide ou future."
+              : "Dates use UTC. Up to 30 days is current, 31–90 days is due soon, and older checks are out of date. Review missing, invalid or future dates."}</p>}
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="border-b border-slate-200 text-slate-600">
                 <tr><th className="p-2">{fr ? "Annuaire" : "Directory"}</th><th className="p-2">{fr ? "Résultat" : "Result"}</th>
+                  {hasCategory && <th className="p-2">{fr ? "Catégorie" : "Category"}</th>}
+                  {hasDate && <th className="p-2">{fr ? "Dernière vérification" : "Last checked"}</th>}
                   {FIELDS.map(field => <th className="p-2" key={field}>{fieldName(field)}</th>)}
                 </tr>
               </thead>
@@ -218,9 +246,24 @@ export function CitationAuditWorkbench({
                       {item.duplicate && <span className="block text-xs text-amber-700">{fr ? "Doublon possible" : "Possible duplicate"}</span>}
                     </td>
                     <td className="p-2">{item.status === "needs_update" ? (fr ? "À mettre à jour" : "Needs update") : item.status === "needs_verification" ? (fr ? "À vérifier" : "Needs verification") : fr ? "Cohérente avec les preuves fournies" : "Consistent in supplied evidence"}</td>
+                    {hasCategory && <td className="max-w-48 break-words p-2">
+                      <span className="block text-xs text-slate-600">{item.category || "—"}</span>
+                      <span className={item.categoryCheck === "mismatch" ? "font-medium text-red-700" : "text-slate-800"}>
+                        {item.categoryCheck === "match" ? (fr ? "Même catégorie" : "Same category")
+                          : item.categoryCheck ? checkLabels[item.categoryCheck] : "—"}
+                      </span>
+                    </td>}
+                    {hasDate && <td className="max-w-48 break-words p-2">
+                      <span className="block text-xs text-slate-600">{item.lastCheckedAt || "—"}</span>
+                      <span className={item.freshness === "fresh" ? "text-green-700" : "text-amber-800"}>
+                        {item.freshness === "invalid" ? (fr ? "Date invalide ou future" : "Invalid or future date")
+                          : item.freshness === "never" ? (fr ? "Date manquante" : "Date missing")
+                          : item.freshness ? w(FRESHNESS_LABELS[item.freshness]) : "—"}
+                      </span>
+                    </td>}
                     {FIELDS.map(field => <td key={field} className="p-2">
                       <span className={item.fields[field] === "mismatch" ? "font-medium text-red-700" : item.fields[field] === "match" ? "text-green-700" : "text-slate-500"}>
-                        {fr ? CHECK_LABEL_FR[item.fields[field]] : CHECK_LABEL[item.fields[field]]}
+                        {checkLabels[item.fields[field]]}
                       </span>
                     </td>)}
                   </tr>
