@@ -150,7 +150,7 @@ export function auditCitations(reference: BusinessNap, rows: CitationRow[]): { f
   };
 }
 
-function quoteCsv(value: string): string {
+export function quoteCsv(value: string): string {
   // Prevent spreadsheet formula injection when a customer opens an exported CSV.
   const safe = /^[\s]*[=+\-@\t\r]/.test(value) ? "'" + value : value;
   return '"' + safe.replace(/"/g, '""') + '"';

@@ -121,3 +121,22 @@ export function linkState(url: string | null | undefined): LinkState {
     return "invalid";
   }
 }
+
+const sameKey = (value: string | null | undefined) =>
+  plain(value ?? "").replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Ids of listings sharing a name and a city on the same platform. A matching
+ * name does not prove a duplicate (#613): this only asks a person to look.
+ * Nothing is merged or deleted.
+ */
+export function sameNameListingIds(
+  listings: Array<{ id: string; name: string; city: string | null; provider: string }>,
+): Set<string> {
+  const groups = new Map<string, string[]>();
+  for (const l of listings) {
+    const key = JSON.stringify([sameKey(l.name), sameKey(l.city), l.provider]);
+    groups.set(key, [...(groups.get(key) ?? []), l.id]);
+  }
+  return new Set([...groups.values()].filter((ids) => ids.length > 1).flat());
+}
