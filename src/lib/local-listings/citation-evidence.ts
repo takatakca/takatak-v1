@@ -22,16 +22,20 @@ function safeString(value: unknown): string {
   return typeof value === "string" ? value.trim().slice(0, 500) : "";
 }
 
-export function safeCitationLink(value: unknown): string {
-  const text = safeString(value);
-  if (!text) return "";
+/** Same link policy for CSV input and saved evidence. Never fetch the destination. */
+export function parseCitationLink(text: string): URL | null {
+  if (!text) return null;
   try {
     const url = new URL(text);
-    if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) return "";
-    return url.toString();
+    if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+    return url;
   } catch {
-    return "";
+    return null;
   }
+}
+
+export function safeCitationLink(value: unknown): string {
+  return parseCitationLink(safeString(value))?.toString() ?? "";
 }
 
 /**

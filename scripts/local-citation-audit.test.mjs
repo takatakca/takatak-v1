@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
-// Node's type stripping requires an explicit extension for the app's bundler import.
+// Node's type stripping requires explicit extensions for the app's bundler imports.
 const auditModule = new URL("../src/lib/local-listings/citation-audit.ts", import.meta.url);
 const hook = registerHooks({
   resolve(specifier, context, next) {
-    const quality = context.parentURL === auditModule.href && specifier === "./quality";
-    return next(quality ? "./quality.ts" : specifier, context);
+    const local = context.parentURL === auditModule.href &&
+      ["./quality", "./citation-evidence"].includes(specifier);
+    return next(local ? specifier + ".ts" : specifier, context);
   },
 });
 const {
@@ -67,6 +68,21 @@ test("ignores unsafe citation URL protocols", () => {
   const parsed = parseCitationCsv("directory,name,listing_url\nTest,Business,javascript:alert(1)");
   assert.equal(parsed.rows[0].listingUrl, "");
   assert.equal(parsed.warnings.length, 1);
+});
+
+test("CSV listing links with user information stay out of findings, warnings and exports", () => {
+  const valid = "https://example.invalid/path?from=directory";
+  const { rows, warnings } = parseCitationCsv([
+    "directory,name,listing_url",
+    "First,Sample,https://sample-user@example.invalid/",
+    "Second,Sample,https://sample-user:sample-pass@example.invalid/",
+    "Third,Sample," + valid,
+  ].join("\n"));
+  assert.deepEqual(rows.map(item => item.listingUrl), ["", "", valid]);
+  assert.equal(warnings.length, 2);
+  const findings = auditCitations(reference, rows).findings;
+  assert.doesNotMatch(JSON.stringify({ findings, warnings }), /sample-user|sample-pass/);
+  assert.doesNotMatch(exportCitationAuditCsv(findings), /sample-user|sample-pass/);
 });
 
 test("escapes spreadsheet-formula injection when exporting audit", () => {

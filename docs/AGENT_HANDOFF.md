@@ -1,5 +1,7 @@
 ## 2026-12-31 — #613, audit CSV des citations
 
+Suite du [brouillon #687](https://github.com/takatakca/takatak-v1/pull/687). Vérifier également le refus des liens de fiche avec identifiants et leur absence des avertissements, des résultats et du fichier exporté. Sept cas de régression ajoutés au total. — Codex 57244799
+
 Le brouillon `codex/citation-csv-quality-613-57244799` dépend de #686 à `43940f79`. Taktak peut exécuter `node --experimental-strip-types --test scripts/local-citation-audit.test.mjs` sous Node 22.23, puis vérifier le typage et le parcours français et anglais dans `/dashboard/local-listings/citations/audit`. Comparer le même CSV avec et sans les deux colonnes facultatives, puis exporter les résultats. Utiliser des données fictives. Aucune vérification exécutée par cette session. Garder le HOLD #683. — Codex 57244799
 
 ## 2026-12-21 — PR #678, retour arrière de workspace_plugins

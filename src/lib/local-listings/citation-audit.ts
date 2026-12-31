@@ -3,6 +3,7 @@
  * No external requests or customer content is sent to TAKATAK servers.
  */
 import { categoryKey, freshness, type Freshness } from "./quality";
+import { parseCitationLink } from "./citation-evidence";
 
 export type NapField = "name" | "address" | "phone" | "website";
 export type BusinessNap = Record<NapField, string>;
@@ -163,11 +164,9 @@ export function parseCitationCsv(csv: string): ParsedCitations {
     const record: CitationRow = { directory: "", name: "", address: "", phone: "", website: "", listingUrl: "" };
     mapped.forEach((header, idx) => { if (header) record[header] = cells[idx] ?? ""; });
     if (!record.directory) { warnings.push("Row " + (i + 1) + " skipped: directory missing."); continue; }
-    if (record.listingUrl) {
-      try {
-        const url = new URL(record.listingUrl);
-        if (!["http:", "https:"].includes(url.protocol)) throw new Error("invalid");
-      } catch { warnings.push("Row " + (i + 1) + ": listing URL is not a valid HTTP(S) link."); record.listingUrl = ""; }
+    if (record.listingUrl && !parseCitationLink(record.listingUrl)) {
+      warnings.push("Row " + (i + 1) + ": use an HTTP(S) listing URL without a username or password.");
+      record.listingUrl = "";
     }
     rows.push(record);
   }
