@@ -4,6 +4,8 @@ import { LocalListingsEmptyState } from "@/components/local-listings/local-listi
 import { LocalListingsHeader } from "@/components/local-listings/local-listings-header";
 import { LocalSourceBanner } from "@/components/local-listings/source-banner";
 import { getListingCitationsData } from "@/lib/local-listings/local-listings-data";
+import { citationPriority } from "@/lib/local-listings/quality";
+import { exportCitationFixesCsv } from "@/lib/local-listings/quality-export";
 import { accountSay } from "@/lib/dashboard/account-language";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +13,8 @@ export const dynamic = "force-dynamic";
 export default async function CitationsPage() {
   const say = await accountSay();
   const data = await getListingCitationsData();
+  const citations = [...data.citations].sort((a, b) => citationPriority(b) - citationPriority(a));
+  const toFix = citations.filter((c) => citationPriority(c) > 0).length;
   return (
     <div className="space-y-5">
       <LocalListingsHeader
@@ -28,9 +32,18 @@ export default async function CitationsPage() {
         </Link>
       </section>
       <LocalSourceBanner source={data.source} label={data.sourceLabel} />
+      {toFix ? (
+        <a
+          className="inline-flex rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          href={`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFF" + exportCitationFixesCsv(citations))}`}
+          download="takatak-citations-to-fix.csv"
+        >
+          {say("Télécharger les citations à corriger (CSV) · Download citations to fix (CSV)")} ({toFix})
+        </a>
+      ) : null}
       {data.citations.length ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          {data.citations.map((c) => <CitationCard key={c.id} citation={c} />)}
+          {citations.map((c) => <CitationCard key={c.id} citation={c} />)}
         </div>
       ) : (
         <LocalListingsEmptyState title={say("Aucune citation pour l’instant · No citations yet")} description={say("Les citations d’annuaires s’affichent ici. · Directory citations appear here.")} />

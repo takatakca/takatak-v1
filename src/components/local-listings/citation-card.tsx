@@ -23,7 +23,7 @@ export function CitationCard({ citation }: { citation: ListingCitationSummary })
           <span>NAP:</span>
           <Badge tone={localToneForStatus(citation.napStatus)}><AccountWord text={NAP_STATUS_LABELS[citation.napStatus] ?? citation.napStatus} /></Badge>
           <Badge tone="muted"><AccountWord text={LISTING_SOURCE_LABELS[citation.source] ?? citation.source} /></Badge>
-          {citation.url ? <span className="break-all">{citation.url}</span> : null}
+          {citation.url && link !== "invalid" ? <span className="break-all">{citation.url}</span> : null}
           {link !== "ok" ? <Badge tone={link === "missing" ? "muted" : "warning"}><AccountText text={LINK_LABELS[link]} /></Badge> : null}
           <Badge tone={freshnessTone(age)}><AccountText text={FRESHNESS_LABELS[age]} /></Badge>
           {citation.lastCheckedAt ? <span><AccountText text={`Vérifiée le ${citation.lastCheckedAt} · Checked ${citation.lastCheckedAt}`} /></span> : null}

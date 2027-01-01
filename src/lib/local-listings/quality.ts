@@ -95,6 +95,8 @@ export function freshness(lastCheckedAt: Date | string | null | undefined, now: 
   const time = new Date(lastCheckedAt).getTime();
   if (Number.isNaN(time)) return "never";
   const days = (now.getTime() - time) / 86_400_000;
+  // A date in the future cannot be a real check (one day of time-zone slack).
+  if (days < -1) return "stale";
   if (days <= 30) return "fresh";
   return days <= 90 ? "aging" : "stale";
 }
@@ -115,6 +117,8 @@ export function linkState(url: string | null | undefined): LinkState {
   if (!text) return "missing";
   try {
     const parsed = new URL(text);
+    // A link carrying a user name or password is refused and never shown.
+    if (parsed.username || parsed.password) return "invalid";
     if (parsed.protocol === "https:") return "ok";
     return parsed.protocol === "http:" ? "insecure" : "invalid";
   } catch {
@@ -139,4 +143,20 @@ export function sameNameListingIds(
     groups.set(key, [...(groups.get(key) ?? []), l.id]);
   }
   return new Set([...groups.values()].filter((ids) => ids.length > 1).flat());
+}
+
+/** Higher means fix first. Zero means nothing to do. Archived rows are left out. */
+export function citationPriority(
+  citation: { url: string | null; status: string; napStatus: string; lastCheckedAt: string | null },
+  now: Date = new Date(),
+): number {
+  if (citation.status === "archived") return 0;
+  const link = linkState(citation.url);
+  const age = freshness(citation.lastCheckedAt, now);
+  return (
+    (["missing", "needs_update", "error"].includes(citation.status) ? 8 : 0) +
+    (["inconsistent", "missing", "needs_review"].includes(citation.napStatus) ? 4 : 0) +
+    (link === "invalid" || link === "insecure" ? 2 : 0) +
+    (age === "stale" || age === "never" ? 1 : 0)
+  );
 }
