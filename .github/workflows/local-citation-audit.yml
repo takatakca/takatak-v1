@@ -12,6 +12,8 @@ on:
       - "src/components/local-listings/citation-audit-workbench.tsx"
       - "src/app/dashboard/local-listings/citations/**"
       - "scripts/local-citation-audit.test.mjs"
+      - "src/lib/local-listings/quality.ts"
+      - "scripts/local-listings-quality.test.mjs"
       - ".github/workflows/local-citation-audit.yml"
   workflow_dispatch:
 
@@ -28,3 +30,5 @@ jobs:
           node-version: "22"
       - name: Validate NAP evidence engine
         run: node --experimental-strip-types --test scripts/local-citation-audit.test.mjs
+      - name: Validate listing data quality rules
+        run: node --experimental-strip-types --test scripts/local-listings-quality.test.mjs

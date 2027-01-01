@@ -1,4 +1,6 @@
 // Phase 11 — Local listings view types (serializable, UI-facing).
+import type { CategoryKey, ListingField } from "./quality";
+
 export type LocalListingsDataSource = "database" | "mock" | "unavailable";
 
 export interface SourceMeta {
@@ -19,6 +21,9 @@ export interface LocalListingSummary {
   status: string;
   napStatus: string;
   lastCheckedAt: string | null;
+  categoryKey: CategoryKey | null;
+  completeness: number;
+  missingFields: ListingField[];
   qmapsLinkState?: "saved_in_takatak" | "confirmed_on_qmaps" | null;
 }
 

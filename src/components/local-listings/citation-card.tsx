@@ -3,9 +3,12 @@ import { AccountWord } from "@/components/dashboard/account-word";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody } from "@/components/ui/card";
 import { CITATION_STATUS_LABELS, LISTING_SOURCE_LABELS, NAP_STATUS_LABELS, localToneForStatus } from "@/lib/local-listings/status";
+import { FRESHNESS_LABELS, LINK_LABELS, freshness, freshnessTone, linkState } from "@/lib/local-listings/quality";
 import type { ListingCitationSummary } from "@/lib/local-listings/types";
 
 export function CitationCard({ citation }: { citation: ListingCitationSummary }) {
+  const link = linkState(citation.url);
+  const age = freshness(citation.lastCheckedAt);
   return (
     <Card>
       <CardBody className="space-y-2">
@@ -20,8 +23,10 @@ export function CitationCard({ citation }: { citation: ListingCitationSummary })
           <span>NAP:</span>
           <Badge tone={localToneForStatus(citation.napStatus)}><AccountWord text={NAP_STATUS_LABELS[citation.napStatus] ?? citation.napStatus} /></Badge>
           <Badge tone="muted"><AccountWord text={LISTING_SOURCE_LABELS[citation.source] ?? citation.source} /></Badge>
-          <span>{citation.url ?? "No URL (internal tracking)"}</span>
-          <span>· {citation.lastCheckedAt ? `Checked ${citation.lastCheckedAt}` : "Never checked"}</span>
+          {citation.url && link !== "invalid" ? <span className="break-all">{citation.url}</span> : null}
+          {link !== "ok" ? <Badge tone={link === "missing" ? "muted" : "warning"}><AccountText text={LINK_LABELS[link]} /></Badge> : null}
+          <Badge tone={freshnessTone(age)}><AccountText text={FRESHNESS_LABELS[age]} /></Badge>
+          {citation.lastCheckedAt ? <span><AccountText text={`Vérifiée le ${citation.lastCheckedAt} · Checked ${citation.lastCheckedAt}`} /></span> : null}
         </div>
       </CardBody>
     </Card>

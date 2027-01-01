@@ -15,15 +15,22 @@ import type {
   SourceMeta,
 } from "./types";
 import { LIVE_DATA_LABEL } from "@/lib/dashboard/client-labels";
+import { categoryKey, listingCompleteness } from "./quality";
 
 const MOCK_LABEL = "Mock foundation data — database not connected yet.";
 const DB_LABEL = LIVE_DATA_LABEL;
 
 // ── Mock foundation data (mirrors the seed) ──────────────────
-const MOCK_LISTINGS: LocalListingSummary[] = [
+const MOCK_LISTING_ROWS: Omit<LocalListingSummary, "categoryKey" | "completeness" | "missingFields">[] = [
   { id: "m_l1", name: "Montreal Restaurant Hub Local Listing Foundation", platformName: "Internal Local Listing Foundation", provider: "internal_demo", category: "Restaurant", brandName: "Montreal Restaurant Hub Demo", city: "Montréal", region: "Québec", country: "Canada", status: "active_internal", napStatus: "consistent_internal", lastCheckedAt: null },
   { id: "m_l2", name: "TAKATAK Business Services Listing Foundation", platformName: "Internal Local Listing Foundation", provider: "internal_demo", category: "Business services", brandName: "TAKATAK Demo Brand", city: "Montréal", region: "Québec", country: "Canada", status: "draft", napStatus: "needs_review", lastCheckedAt: null },
 ];
+
+// Demo rows carry no street address, postal code, phone or website.
+const MOCK_LISTINGS: LocalListingSummary[] = MOCK_LISTING_ROWS.map((l) => {
+  const { percent, missing } = listingCompleteness({ category: l.category, city: l.city, region: l.region });
+  return { ...l, categoryKey: categoryKey(l.category), completeness: percent, missingFields: missing };
+});
 
 const MOCK_CITATIONS: ListingCitationSummary[] = [
   { id: "m_c1", directoryName: "Internal Demo Directory", url: null, status: "found_internal", napStatus: "consistent_internal", source: "internal_demo", listingName: "Montreal Restaurant Hub Local Listing Foundation", lastCheckedAt: null },
@@ -74,13 +81,18 @@ export async function getLocalListingsData(access?: TenantAccess): Promise<Sourc
       });
       return {
         source: "database", sourceLabel: DB_LABEL,
-        listings: rows.map((l) => ({
+        listings: rows.map((l) => {
+          const { percent, missing } = listingCompleteness(l);
+          return {
           id: l.id, name: l.name, platformName: l.platformName, provider: l.provider,
           category: l.category, brandName: l.businessBrand?.name ?? null,
           city: l.city, region: l.region, country: l.country,
           status: l.status, napStatus: l.napStatus, lastCheckedAt: day(l.lastCheckedAt),
+          categoryKey: categoryKey(l.category),
+          completeness: percent, missingFields: missing,
           qmapsLinkState: readLinkState(l.metadata),
-        })),
+          };
+        }),
       };
     } catch (error) {
       logDbError("listings", error);
