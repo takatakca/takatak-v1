@@ -14,7 +14,7 @@ export function LocalListingCard({ listing }: { listing: LocalListingSummary }) 
           <div>
             <h3 className="text-sm font-semibold text-slate-900">{listing.name}</h3>
             <p className="text-[11px] text-slate-400">
-              {listing.brandName ?? "Unassigned brand"}{listing.categoryKey ? <> · <AccountText text={CATEGORY_LABELS[listing.categoryKey]} /></> : null}
+              {listing.brandName ?? <AccountText text="Marque non attribuée · Unassigned brand" />}{listing.categoryKey ? <> · <AccountText text={CATEGORY_LABELS[listing.categoryKey]} /></> : null}
             </p>
           </div>
           <Badge tone={localToneForStatus(listing.status)}><AccountWord text={LISTING_STATUS_LABELS[listing.status] ?? listing.status} /></Badge>

@@ -1,3 +1,4 @@
+import { AccountText } from "@/components/dashboard/account-text";
 import { AccountWord } from "@/components/dashboard/account-word";
 import { ImageOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,7 @@ export function PhotoCard({ photo }: { photo: ListingPhotoSummary }) {
         </div>
         <p className="text-[11px] text-slate-400">
           <Badge tone="muted"><AccountWord text={LISTING_SOURCE_LABELS[photo.source] ?? photo.source} /></Badge>
-          {" "}· {photo.imageUrl ?? "No image uploaded — internal placeholder"}
+          {" "}· {photo.imageUrl ?? <AccountText text="Aucune image téléversée (emplacement interne) · No image uploaded (internal placeholder)" />}
         </p>
       </CardBody>
     </Card>
