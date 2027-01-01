@@ -160,3 +160,27 @@ export function citationPriority(
     (age === "stale" || age === "never" ? 1 : 0)
   );
 }
+
+export type ListingFilter = "incomplete" | "to_check" | "no_category";
+
+export const LISTING_FILTER_LABELS: Record<ListingFilter, string> = {
+  incomplete: "Incomplètes · Incomplete",
+  to_check: "À vérifier · To check",
+  no_category: "Sans catégorie · No category",
+};
+
+/** Reads the address-bar value. Anything unknown means "all listings". */
+export function readListingFilter(value: unknown): ListingFilter | null {
+  return typeof value === "string" && Object.hasOwn(LISTING_FILTER_LABELS, value) ? (value as ListingFilter) : null;
+}
+
+export function matchesListingFilter(
+  listing: { completeness: number; categoryKey: string | null; lastCheckedAt: string | null },
+  filter: ListingFilter | null,
+  now: Date = new Date(),
+): boolean {
+  if (filter === "incomplete") return listing.completeness < 100;
+  if (filter === "no_category") return !listing.categoryKey;
+  if (filter === "to_check") return ["stale", "never"].includes(freshness(listing.lastCheckedAt, now));
+  return true;
+}

@@ -7,6 +7,8 @@ import {
   freshness,
   linkState,
   listingCompleteness,
+  matchesListingFilter,
+  readListingFilter,
   sameNameListingIds,
 } from "../src/lib/local-listings/quality.ts";
 
@@ -53,4 +55,13 @@ test("same name and city on one platform is flagged for review only", () => {
   const row = { name: "Chez Léa", city: "Montréal", provider: "p" };
   const ids = sameNameListingIds([{ id: "1", ...row }, { id: "2", ...row, name: "chez lea" }, { id: "3", ...row, city: "Laval" }]);
   assert.deepEqual([...ids].sort(), ["1", "2"]);
+});
+
+test("listing filters ignore unknown values", () => {
+  assert.equal(readListingFilter("toString"), null);
+  assert.equal(readListingFilter(["incomplete"]), null);
+  const row = { completeness: 100, categoryKey: "retail", lastCheckedAt: "2026-12-30" };
+  assert.equal(matchesListingFilter(row, null, now), true);
+  assert.equal(matchesListingFilter(row, "incomplete", now), false);
+  assert.equal(matchesListingFilter({ ...row, lastCheckedAt: null }, "to_check", now), true);
 });

@@ -11,6 +11,7 @@ import { ReviewCard } from "@/components/local-listings/review-card";
 import { VisibilitySnapshotCard } from "@/components/local-listings/visibility-snapshot-card";
 import { getListingCitationsData, getLocalListingsOverviewData } from "@/lib/local-listings/local-listings-data";
 import { QuickLinks } from "@/components/dashboard/quick-links";
+import Link from "next/link";
 import { freshness, linkState } from "@/lib/local-listings/quality";
 import { accountSay } from "@/lib/dashboard/account-language";
 
@@ -45,10 +46,10 @@ export default async function LocalListingsOverviewPage() {
     ? Math.round(data.listings.reduce((sum, l) => sum + l.completeness, 0) / data.listings.length)
     : null;
   const quality = [
-    { label: say("Complétude moyenne · Average completeness"), value: averageCompleteness === null ? "—" : `${averageCompleteness} %` },
-    { label: say("Fiches à vérifier · Listings to check"), value: data.listings.filter((l) => ["stale", "never"].includes(freshness(l.lastCheckedAt))).length },
-    { label: say("Sans catégorie · No category"), value: data.listings.filter((l) => !l.categoryKey).length },
-    { label: say("Liens à corriger · Links to fix"), value: citations.citations.filter((c) => linkState(c.url) !== "ok").length },
+    { label: say("Complétude moyenne · Average completeness"), value: averageCompleteness === null ? "—" : `${averageCompleteness} %`, href: "/dashboard/local-listings/listings?filter=incomplete" },
+    { label: say("Fiches à vérifier · Listings to check"), value: data.listings.filter((l) => ["stale", "never"].includes(freshness(l.lastCheckedAt))).length, href: "/dashboard/local-listings/listings?filter=to_check" },
+    { label: say("Sans catégorie · No category"), value: data.listings.filter((l) => !l.categoryKey).length, href: "/dashboard/local-listings/listings?filter=no_category" },
+    { label: say("Liens à corriger · Links to fix"), value: citations.citations.filter((c) => linkState(c.url) !== "ok").length, href: "/dashboard/local-listings/citations" },
   ];
   return (
     <div className="space-y-6">
@@ -68,10 +69,10 @@ export default async function LocalListingsOverviewPage() {
         <CardHeader title={<AccountText text="Qualité des données · Data quality" />} subtitle={<AccountText text="Calculée à partir de vos fiches enregistrées ; aucun annuaire n’est consulté · Computed from your stored records; no directory is visited." />} />
         <CardBody className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {quality.map((q) => (
-            <div key={q.label} className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-center">
+            <Link key={q.label} href={q.href} className="block rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-center hover:border-blue-300">
               <p className="text-lg font-semibold text-slate-900">{q.value}</p>
               <p className="text-[10px] text-slate-400">{q.label}</p>
-            </div>
+            </Link>
           ))}
         </CardBody>
       </Card>
